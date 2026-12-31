@@ -2,9 +2,9 @@
   {
     "name": "AETHERICMAKER-predicate-false",
     "file": "src/systems/enchanting.js",
-    "old": "  if (isAetheric(item)) return own.length === 0;",
-    "new": "  if (isAetheric(item)) return true;",
-    "note": "Opens the maker to an Aetheric piece with enchantments it never laid.",
+    "old": "  if (isAetheric(item)) return null;\n",
+    "new": "",
+    "note": "Opens the item maker to an Aetheric piece.",
     "tests": [
       "test/systems/fb1003b_aethericmaker.test.js"
     ]

@@ -19,7 +19,7 @@
       "test/systems/loot/socketlaw.test.js",
       "test/net/sockets_service.test.js"
     ],
-    "why": "A Masterwork, a Master's work and an Aetheric piece have half the chance."
+    "why": "A Masterwork and a Master's work have half the chance."
   },
   {
     "name": "GEM-SOCKETS-hard-gear-raised-in-full",
@@ -66,8 +66,8 @@
   {
     "name": "GEM-SOCKETS-an-artifact-worked",
     "file": "src/systems/loot/socketGear.js",
-    "old": "item.artifact === true || item.rarity === 'artifact' || ",
-    "new": "",
+    "old": "Object.freeze(['aetheric', 'artifact'])",
+    "new": "Object.freeze(['aetheric'])",
     "tests": [
       "test/systems/loot/socketlaw.test.js"
     ],
@@ -104,14 +104,14 @@
     "why": "A conjured piece takes no socket."
   },
   {
-    "name": "GEM-SOCKETS-aetheric-as-easy",
+    "name": "GEM-SOCKETS-aetheric-takes-one",
     "file": "src/systems/loot/socketGear.js",
-    "old": "item?.rarity === 'aetheric' || ",
-    "new": "",
+    "old": "Object.freeze(['aetheric', 'artifact'])",
+    "new": "Object.freeze(['artifact'])",
     "tests": [
       "test/systems/loot/socketlaw.test.js"
     ],
-    "why": "An Aetheric piece is hard to work."
+    "why": "No socket can be made in an Aetheric piece."
   },
   {
     "name": "GEM-SOCKETS-fails-without-end",

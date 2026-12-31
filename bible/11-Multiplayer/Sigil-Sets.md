@@ -61,8 +61,10 @@ a set but the Realm Defender's.
 
 Each is rolled after everything its event's spoils already roll, so earlier rolls never move.
 
-**Its enchantments.** The item maker takes an Aetheric piece, by the points of its own make, beside its record's affixes
-and sigil. It keeps its name (`src/systems/enchanting.js` `recordKeeps`).
+**No enchantments and no sockets.** An Aetheric piece is as its record made it: the item maker does not take it
+(`src/systems/enchanting.js` `keptEnchantments`), and no socket can be made in it (`src/systems/loot/socketGear.js`). A
+piece of Ruhn's Regalia or of the raiding parties' sets that the maker enchanted when it still took them keeps those
+enchantments (`src/systems/item/itemLaw.js` `MAKER_ERA_AETHERIC`).
 
 **The Realm Defender** (`DEFENDER_SET_PIECES`). The invasion boss's own set has a record for every Daedric piece a set
 is worn as: seven body pieces, four shields and every weapon but the arrow. Each is named "The Realm Defender's" and the

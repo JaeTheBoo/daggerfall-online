@@ -17,8 +17,8 @@ thousand and a Legendary 300, any group. Then the second pass (`moreSocketsPass`
 (Magic 120, Rare 250, Legendary 400 in a thousand). It gives a weapon or a piece of armour with one a second (Rare 300,
 Legendary 450). A Magic weapon is found with one at most.
 
-**The most a piece can have** (`src/systems/loot/socketGear.js`), found and made together, whatever its rarity: a weapon
-three, armour or a shield two, an accessory one. Hand Wraps are a weapon. An artifact, a quest item, a conjured piece,
+**The most a piece can have** (`src/systems/loot/socketGear.js`), found and made together: a weapon three, armour or a
+shield two, an accessory one. Hand Wraps are a weapon. An Aetheric piece, an artifact, a quest item, a conjured piece,
 clothing and ammunition take none. A craft's Open Setting counts as one of them, and so does the socket an imprint gem
 fills (`socketCount`). Rare clothing has one socket of its own, for an imprint gem alone.
 
@@ -32,10 +32,10 @@ jeweller's bench. The rank opens the try and does not change its chance:
 | Weapon: third | 70 | 2% | 0.5 | 3 Platinum, 1 Adamantium, Ebony or Orichalcum Ore, 1 Flawless gem, 100 Arcane Essence | 120 |
 | Accessory | 25 | 25% | 3 | 2 Gold, 1 plain gem | 60 |
 
-The gem can be of any kind. A Masterwork, a Master's work and an Aetheric piece have half the chance, and half of what a
-failed try adds. A try uses its goods and pays its experience whether it works or fails, asks no fee, and never harms
-the piece. The failed tries are on the piece (`socketFails`), its card says them, and a socket that opens clears them. A
-Lapidary's failed try keeps its gem.
+The gem can be of any kind. A Masterwork and a Master's work have half the chance, and half of what a failed try adds. A
+try uses its goods and pays its experience whether it works or fails, asks no fee, and never harms the piece. The failed
+tries are on the piece (`socketFails`), its card says them, and a socket that opens clears them. A Lapidary's failed try
+keeps its gem.
 
 **Socket Kits** (`src/systems/socketKitItems.js`). Six kits, one for each row above, each made from the goods of the try
 it holds and at its rank. One press makes one, or up to ten. A kit weighs nothing and has no quality and no first craft.

@@ -15,7 +15,6 @@ import { LAW_HOLD_S } from '../../server-account/src/verdict.js';
 import { mintAetheric, REGALIA, SERPENT_SET_PIECES } from '../../src/systems/aetheric.js';
 import { applyEnchantments } from '../../src/systems/enchanting.js';
 import { enchantmentSettings } from '../../src/systems/enchantmentCatalogue.js';
-import { ENCHANTMENT_TYPES } from '../../src/formats/magicDef.js';
 
 const cleaver = () => {
   const item = mintAetheric(REGALIA.find((r) => r.id === 'ruhn-gatecleaver'));
@@ -48,7 +47,7 @@ async function stand() {
   return { ...s, raw, seat, put, row, findings, done: () => { Date.now = realNow; } };
 }
 
-test('MAKER-KEPT judge: a checkpoint carrying a Regalia piece or a later set\'s the maker enchanted holds nothing and finds nothing; one with a row no maker laid still holds (mutant: the law\'s keep)', async () => {
+test('MAKER-KEPT judge: a checkpoint carrying a Regalia piece the maker enchanted when it took them holds nothing and finds nothing; a later set\'s piece enchanted still holds (mutant: the law\'s keep)', async () => {
   const s = await stand();
   try {
     const A = await s.seat('kept'), B = await s.seat('late');
@@ -56,11 +55,8 @@ test('MAKER-KEPT judge: a checkpoint carrying a Regalia piece or a later set\'s 
     assert.deepEqual([s.row(A.R.id).held, s.row(A.R.id).strikes, s.findings(A.R.id, 'law')], [null, 0, []]);
     const late = mintAetheric(SERPENT_SET_PIECES[0]);
     applyEnchantments(late, [enchantmentSettings('FeatherWeight', -1), enchantmentSettings('BadReactionsFrom', 1)]);
-    assert.equal((await s.put(B, [late])).tradeHeld ?? null, null);
-    assert.deepEqual([s.row(B.R.id).held, s.findings(B.R.id, 'law')], [null, []]);
-    const forged = { ...late, enchantments: [{ type: ENCHANTMENT_TYPES.EnhancesSkill, param: 20 }] };
-    await s.put(B, [forged]);
-    assert.equal(s.row(B.R.id).held, 'law', 'a found piece\'s row on a Serpent piece');
+    await s.put(B, [late]);
+    assert.equal(s.row(B.R.id).held, 'law', 'no maker ever laid a row on a Serpent piece');
   } finally { s.done(); }
 });
 

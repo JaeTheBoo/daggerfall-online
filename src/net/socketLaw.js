@@ -73,8 +73,8 @@ export const SOCKET_TRIES = Object.freeze({
   accessory: Object.freeze([JEWEL]),
 });
 
-/** The share of the odds, and of what a failed try adds, on gear that is hard to work: a Masterwork, a Master's work and
- *  an Aetheric piece. */
+/** The share of the odds, and of what a failed try adds, on gear that is hard to work: a Masterwork and a
+ *  Master's work. */
 export const HARD_SOCKET_SHARE = 0.5;
 /** A chance no try can fail at, in percent. */
 const CERTAIN = 100;

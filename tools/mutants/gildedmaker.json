@@ -56,7 +56,7 @@
   {
     "name": "GMAKER-the-name-kept-for-every-piece",
     "file": "src/systems/enchanting.js",
-    "old": "export const makerKeepsName = (item) => ['legendary', 'aetheric', 'gilded'].includes(item?.rarity);",
+    "old": "export const makerKeepsName = (item) => ['legendary', 'gilded'].includes(item?.rarity);",
     "new": "export const makerKeepsName = (item) => !!item;",
     "tests": [
       "test/systems/gildedmaker.test.js"
@@ -65,7 +65,7 @@
   {
     "name": "GMAKER-the-name-kept-for-none",
     "file": "src/systems/enchanting.js",
-    "old": "export const makerKeepsName = (item) => ['legendary', 'aetheric', 'gilded'].includes(item?.rarity);",
+    "old": "export const makerKeepsName = (item) => ['legendary', 'gilded'].includes(item?.rarity);",
     "new": "export const makerKeepsName = (item) => item === 'gilded';",
     "tests": [
       "test/systems/gildedmaker.test.js"

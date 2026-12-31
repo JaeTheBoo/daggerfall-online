@@ -48,7 +48,7 @@ import {
   GEM_GRADE_TEMPLATES, LEGENDARY_AFFIXES, standsAtTop,
 } from '../loot/lootRarity.js';
 import { ROLLED_TIERS } from '../rarityTier.js';
-import { validSetMarks, aethericById, AETHERIC_WORTH } from '../aetheric.js';
+import { validSetMarks, aethericById, AETHERIC_WORTH, REGALIA, RAID_SET_PIECES } from '../aetheric.js';
 import { validGildedMarks, GILDED_WORTH } from '../gilded.js';
 import { SIGIL_BANDS, sigilFloor, validSigil } from '../sigil/sigil.js';
 import { setPieceKind, setById, WORLD_SET_IDS } from '../sigil/sigilSets.js';
@@ -110,7 +110,7 @@ import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed } from '../
  *  credit's worth and a coin pile's count past one count (GOLD_INT_MAX, below) are findings from it on. GILDED2 moved it to
  *  5: the Gilded rung's two new records (systems/gilded.js - the Dragonfire Oath, the Sunken Sovereign) are lawful from it
  *  on, so a finding a law of 4 made against one is a finding to ask again. MAKER-KEPT moved it to 6: an Aetheric piece of a
- *  record the item maker took before AETHERIC-MAKER keeps the maker's rows laid on it then. KEY-LAW
+ *  record the item maker once took keeps the maker's rows laid on it then (MAKER_ERA_AETHERIC). KEY-LAW
  *  moved it to 7: the Weir Key (575) is a template the law knows headless - law 6 found every one 'template' on the
  *  account service, which loads none of its home (FIELD BUGS 2026-10-17). WITCH1 moved it to 8: the Witches' Festival's
  *  Soul Cake (2000) and Hearth Offering (2001) are templates the law knows headless, and the Wyrd's Raiment's nine
@@ -131,7 +131,7 @@ import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed } from '../
  *  to 14 (2026-10-25): the Reforge's count (`reforges`, systems/loot/lootRarity.js reforgeCount) is a mark of the tiers
  *  the Reforge takes alone - on a Legendary no Exalted, or a piece of no tier, a finding from it on (a law of 13 knew no
  *  such field). Nothing a law of 13 found is lawful now. 16 takes a maker's row on a Gilded piece. 17 takes a piece made
- *  with gems, a found one's trade-off, chaos mark or special affixes, and a maker's row on a Legendary or an Aetheric. */
+ *  with gems, a found one's trade-off, chaos mark or special affixes, and a maker's row on a Legendary. */
 export const ITEM_LAW_VERSION = 17;   // 15, DRAGON5: the Dwarven Dragon (1820) a template the law knows - law 14 found every one 'template'; HAND-WRAPS left it: no pair existed for a law to find against (acct224 carries the row)
 
 const T = ENCHANTMENT_TYPES;
@@ -544,12 +544,17 @@ function masterFindings(item, body, techs, gems) {
 /** The item's first enchantment row that no maker laid (the rolled flavour, the record's own). */
 const firstOwnRow = (/** @type {any} */ item) => (Array.isArray(item.enchantments) ? item.enchantments : []).find((e) => !isMakerRow(e)) ?? null;
 
-/** An Aetheric piece: its record, minted whole (aetheric.js validSetMarks), and none of a roll's marks - its rows
- *  the item maker's alone, held to its law (makerFindings). */
+/** The Aetheric records the item maker once took: Ruhn's Regalia and the raiding parties' three sets. A piece enchanted
+ *  then keeps its rows. The maker takes no Aetheric piece now, so a record added to either list later is not one of them
+ *  (test/systems/item/fb1016c_makerkept.test.js holds the list). */
+const MAKER_ERA_AETHERIC = new Set([...REGALIA, ...RAID_SET_PIECES].map((r) => r.id));
+/** An Aetheric piece: its record, minted whole (aetheric.js validSetMarks), and none of a roll's marks. It has no rows,
+ *  or the item maker's alone on a record it once took, held to its law (makerFindings). */
 function aethericFindings(/** @type {any} */ item) {
   if (!validSetMarks(copyOf(item))) return ['aetheric'];
   const rows = Array.isArray(item.enchantments) ? item.enchantments : [];
-  if (TIER_MARKS.some((k) => has(item, k)) || !rows.every(isMakerRow)) return ['aetheric'];
+  const kept = MAKER_ERA_AETHERIC.has(item.aetheric) && rows.every(isMakerRow);
+  if (TIER_MARKS.some((k) => has(item, k)) || (rows.length && !kept)) return ['aetheric'];
   return [];
 }
 
@@ -683,6 +688,7 @@ function enchantmentFindings(/** @type {any} */ item) {
  *  catalogue's, never the cost a row says of itself - within the item's power. */
 function makerFindings(/** @type {any} */ item, /** @type {any[]} */ rows, /** @type {any[]} */ maker) {
   if (!MAKER_GROUPS.includes(item.group) || (item.group === 'Weapons' && item.templateIndex === ARROW_TEMPLATE)) return ['enchantments'];   // the window lists every weapon but the Arrow (itemMakerFilter)
+  if (item.rarity === 'aetheric' && !MAKER_ERA_AETHERIC.has(item.aetheric)) return ['enchantments'];
   /** @type {any[]} */
   const chosen = [];
   /** @type {Map<string, any[]>} */

@@ -108,7 +108,7 @@ export function drawKitTab(detail, page) {
     el(
       'p',
       'px-note',
-      t('prof.kits.one', "One kit is one try. A Masterwork, a Master's work or an Aetheric piece has half the chance."),
+      t('prof.kits.one', "One kit is one try. A Masterwork or a Master's work has half the chance."),
     ),
     el(
       'p',

@@ -1,6 +1,6 @@
 // @ts-check
 // Which pieces a socket can be made in, and how many (net/socketLaw.js has each kind's tries). Any weapon, piece of
-// armour or accessory takes them, crafted or found, whatever its rarity. An artifact, a quest's item, a conjured piece,
+// armour or accessory takes them, crafted or found. An Aetheric piece, an artifact, a quest's item, a conjured piece,
 // clothing and ammunition take none. A leaf beside the ladder, so the item law, the judge and the bench read one answer.
 import { MASTERWORK } from '../../net/recipeLaw.js';
 import { SOCKET_TRIES, socketFailsMost, socketTryOf } from '../../net/socketLaw.js';
@@ -10,10 +10,13 @@ import { t } from '../textManager.js';
 /** The kind of gear each item group is, as a try names it. @type {Readonly<Record<string, import('../../net/socketLaw.js').SocketGear>>} */
 const GEAR_OF_GROUP = Object.freeze({ Weapons: 'weapon', Armor: 'armour', Jewellery: 'accessory' });
 
+/** The rarities whose pieces stay as their record made them. */
+const SOCKETLESS_RARITIES = Object.freeze(['aetheric', 'artifact']);
+
 /** The kind of gear a socket would be made in, or null for a piece that takes none. @param {any} item */
 export function socketGearOf(item) {
   const gear = Object.hasOwn(GEAR_OF_GROUP, item?.group) ? GEAR_OF_GROUP[item.group] : null;
-  if (!gear || item.artifact === true || item.rarity === 'artifact' || item.questItem === true) return null;
+  if (!gear || SOCKETLESS_RARITIES.includes(item.rarity) || item.artifact === true || item.questItem === true) return null;
   return isAmmunition(item) || item.timeForItemToDisappear > 0 ? null : gear;
 }
 
@@ -28,8 +31,8 @@ export const socketMost = (item) => {
  *  gem is apart from these. @param {any} item */
 export const imprintFillsSocket = (item) => typeof item?.imprint === 'string' && socketGearOf(item) !== null;
 
-/** Whether a piece is hard to make a socket in: a Masterwork, a Master's work, or an Aetheric piece. @param {any} item */
-export const isHardToSocket = (item) => item?.rarity === 'aetheric' || item?.quality === MASTERWORK;
+/** Whether a piece is hard to make a socket in: a Masterwork, or a Master's work. @param {any} item */
+export const isHardToSocket = (item) => item?.quality === MASTERWORK;
 
 /**
  * Whether a piece's failed tries (`socketFails`) could have come of tries: a whole number, on a piece with a socket still

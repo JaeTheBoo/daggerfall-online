@@ -166,12 +166,14 @@ test('the six kits: one for each try, each its own item with no weight, no price
   );
 });
 
-test('what takes sockets: any weapon, armor or accessory of any rarity, and never an artifact, a quest item, a conjured piece, clothing or ammunition', () => {
+test('what takes sockets: any weapon, armor or accessory, and never an Aetheric piece, an artifact, a quest item, a conjured piece, clothing or ammunition', () => {
   assert.deepEqual([weapon(), armour(), jewel()].map(socketMost), [3, 2, 1]);
   assert.equal(socketMost(weapon({ templateIndex: HAND_WRAPS_TEMPLATE })), 3, 'Hand Wraps are a weapon');
-  for (const rarity of ['magic', 'rare', 'legendary', 'aetheric'])
+  for (const rarity of ['magic', 'rare', 'legendary', 'gilded'])
     assert.equal(socketGearOf(weapon({ rarity })), 'weapon', rarity);
   for (const item of [
+    weapon({ rarity: 'aetheric' }),
+    armour({ rarity: 'aetheric' }),
     weapon({ artifact: true }),
     weapon({ rarity: 'artifact' }),
     weapon({ questItem: true }),
@@ -184,18 +186,17 @@ test('what takes sockets: any weapon, armor or accessory of any rarity, and neve
     assert.deepEqual([socketGearOf(item), socketMost(item)], [null, 0], JSON.stringify(item));
 });
 
-test('hard gear is a Masterwork, a Master’s work or an Aetheric piece', () => {
+test('hard gear is a Masterwork or a Master’s work', () => {
   assert.deepEqual(
     [
       weapon(),
       weapon({ quality: 3 }),
       weapon({ quality: 4 }),
       weapon({ quality: 5 }),
-      weapon({ rarity: 'aetheric' }),
       weapon({ rarity: 'legendary' }),
       null,
     ].map(isHardToSocket),
-    [false, false, true, false, true, false, false],
+    [false, false, true, false, false, false],
   );
 });
 
@@ -204,7 +205,7 @@ test('a piece’s failed tries are lawful only where its next socket could have 
   assert.ok(validSocketFails(weapon(), 0));
   assert.ok(validSocketFails(weapon({ socketFails: most }), 0));
   assert.ok(
-    validSocketFails(weapon({ socketFails: most + 1, rarity: 'aetheric' }), 0),
+    validSocketFails(weapon({ socketFails: most + 1, quality: 4 }), 0),
     'hard gear can fail more often',
   );
   for (const [item, open] of [

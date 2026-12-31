@@ -129,8 +129,8 @@ No older line, band or rung moves for them, and no composite ceiling.
 - Five affixes on every found Legendary (`06-Systems/Loot-Rarity.md`; the owner approved it). A record keeps its own, and
   special ones fill the rest. An Exalted has all five at the top of the Legendary band, in place of one line more from
   its top half. Each line stays inside the band, and each kind keeps its top for all worn gear.
-- The item maker takes an identified Legendary and an Aetheric piece (`06-Systems/Gilded.md` tells how it takes a Gilded
-  one; the owner approved both), for the points of the piece's own make. Its rows are Daggerfall's own.
+- The item maker takes an identified Legendary (`06-Systems/Gilded.md` tells how it takes a Gilded piece; the owner
+  approved both), for the points of the piece's own make. Its rows are Daggerfall's own. It takes no Aetheric piece.
 - Trade-offs and a chaos roll on what elites and bosses drop (`06-Systems/Loot-Rarity.md`; the owner approved the
   chances). Each result stays inside the bands. No line, band or rung moves.
 

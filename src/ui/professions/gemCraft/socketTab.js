@@ -160,7 +160,7 @@ function oddsRow(box, el, next) {
       ? [
           t(
             'prof.sockets.hard',
-            "A Masterwork, a Master's work or an Aetheric piece has half the chance of other gear.",
+            "A Masterwork or a Master's work has half the chance of other gear.",
           ),
         ]
       : []),
@@ -249,7 +249,7 @@ export function drawSocketTab(detail, page) {
         'px-note',
         t(
           'prof.sockets.none',
-          'You carry no weapon, armor or accessory that takes a socket. Artifacts, quest items, clothing and arrows take none.',
+          'You carry no weapon, armor or accessory that takes a socket. Artifacts, Aetheric gear, quest items, clothing and arrows take none.',
         ),
       ),
     );
