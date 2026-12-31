@@ -193,8 +193,8 @@
   {
     "name": "CHAIN-ARMOUR-leathers-sewn-while-shut",
     "file": "src/ui/professions/profPages.js",
-    "old": "  if (p.chainArmourOpen?.(frameWake(rerender)) === true) works(LEATHER_RECIPES,",
-    "new": "  works(LEATHER_RECIPES,",
+    "old": "...(isMail ? LEATHER_RECIPES : []),",
+    "new": "...LEATHER_RECIPES,",
     "tests": [
       "test/ui/chainarmourstations.test.js"
     ],

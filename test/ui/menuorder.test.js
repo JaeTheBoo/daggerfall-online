@@ -182,8 +182,8 @@ test('MENU-ORDER the forge\'s works and the anvil\'s patterns are cards, and a s
     const station = (id) => root.querySelectorAll('.prof-station').find((section) => section.attrs['data-station'] === id);
     const pictured = craftStations('smithing').concat(craftStations('building')).map(({ id, icon, isHere }) => [id, icon, isHere]);
     assert.deepEqual(pictured, [['forge', 'forge', true], ['anvil', 'anvil', true], ['workbench', 'saw', false]]);
-    assert.ok(find(station('forge'), '.prof-works'), 'the forge\'s works, cards');
-    assert.ok(find(station('forge'), '.prof-works').querySelectorAll('button').some((b) => b.textContent === 'Smelt'));
+    assert.ok(find(station('forge'), '.prof-recipes'), 'the goods the forge refines, cards');
+    assert.ok(find(station('forge'), '.prof-recipes').querySelectorAll('button').some((b) => b.querySelector('b').textContent === 'ingot:steel'));
     assert.ok(find(station('anvil'), '.prof-recipes'), 'the anvil\'s patterns, cards');
     assert.match(said(station('workbench')), /Furniture Store/, 'away: where it is worked');
     assert.equal(station('workbench').querySelectorAll('button').length, 0, 'and nothing to press');

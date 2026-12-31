@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { hostStations, openPage } from '../craftStation.mjs';
 import { freshRecord } from '../gemRecords.mjs';
 import { lessonsAsked } from '../lessons.mjs';
+import { GATHERING_SLOT_BY_NAME } from '../../src/characters/gatheringSlots.js';
 import { UNKNOWN_GEM_TYPES } from '../../src/net/gemVeins.js';
 import { SPECIAL_GEMS } from '../../src/net/specialGemLaw.js';
 import { gemVeinKind } from '../../src/scenes/gemHost.js';
@@ -84,8 +85,9 @@ test('the gathering tools ask for their page in both packs, and a page waits whi
   assert.deepEqual(await lessonsAsked(() => openGatheringPicker(/** @type {any} */ ({ entity, items, push() {} }))), [
     'gathering-tools',
   ]);
-  const deps = /** @type {any} */ ({ entity, items, said: () => '', act: () => {} });
-  assert.deepEqual(await lessonsAsked(() => openGatheringWindow(deps)), ['gathering-tools']);
+  const deps = /** @type {any} */ ({ entity, items, said: () => null, equip: () => {}, page: null });
+  const openAxes = () => openGatheringWindow(deps, GATHERING_SLOT_BY_NAME.GatheringAxe);
+  assert.deepEqual(await lessonsAsked(openAxes), ['gathering-tools']);
   assert.ok(stationWindowOpen());
 
   let now = 0;

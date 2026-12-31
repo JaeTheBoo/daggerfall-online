@@ -398,8 +398,8 @@
   {
     "name": "AUDIT32-P5-cures-live-while-sewing",
     "file": "src/ui/professions/profPages.js",
-    "old": "    b.disabled = state.busy || hold || most < 1 || !!short;",
-    "new": "    b.disabled = state.busy || most < 1 || !!short;",
+    "old": "    isShut: state.busy || !!state.act || !!short || isHeld || chaining(),",
+    "new": "    isShut: state.busy || !!short || isHeld || chaining(),",
     "tests": [
       "test/ui/audit32_pages.test.js"
     ]

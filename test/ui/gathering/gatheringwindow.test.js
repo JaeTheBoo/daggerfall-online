@@ -1,12 +1,12 @@
 // The five gathering slots as both pack windows show them: what each slot offers (src/systems/gatheringPanel.js), the
-// enhanced pack's Tools socket and its window (gatheringWindow.js), and the classic pack's door and lists
-// (src/ui/native/gatheringPickers.js), each pressed as a player presses it.
+// enhanced pack's row of slots (gatheringShelf.js) and an empty slot's list of tools (gatheringWindow.js), and the classic
+// pack's door and lists (src/ui/native/gatheringPickers.js), each pressed as a player presses it.
 import { keydown as dispatchKeydown } from '../../chargenDom.mjs';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { GATHERING_SLOT_BY_NAME, GATHERING_TOOL } from '../../../src/characters/gatheringSlots.js';
-import { gatheringSlotViews, carriesTools, shelfTool } from '../../../src/systems/gatheringPanel.js';
+import { gatheringSlotViews, carriesTools } from '../../../src/systems/gatheringPanel.js';
 import { equipItem } from '../../../src/systems/equip.js';
 import { createForagingItem } from '../../../src/systems/foraging/foragingInstall.js';
 import { itemLongName } from '../../../src/systems/item/itemInfo.js';
@@ -21,7 +21,7 @@ import { SETTLE_MS, stationWindowOpen } from '../../../src/ui/professions/statio
 installSmithing();
 
 const body = globalThis.document.body;
-const { GatheringAxe, GatheringPick, GatheringHerbs } = GATHERING_SLOT_BY_NAME;
+const { GatheringAxe, GatheringPick, GatheringHerbs, GatheringNet } = GATHERING_SLOT_BY_NAME;
 /** A Magic tool with `uses` of its uses left. */
 const affixed = (template, uses) => {
   const tool = createForagingItem(template);
@@ -55,8 +55,6 @@ test("each slot shows its tool, the pack's tools for it and the kit that would r
   assert.deepEqual([at(GatheringAxe).tool, at(GatheringAxe).choices], [null, [axe]]);
   assert.deepEqual(at(GatheringHerbs).choices, [sickle, basket], 'a sickle and a basket share the herb slot');
   assert.equal(at(GatheringHerbs).needsRepair, false);
-  assert.equal(shelfTool(views), pick);
-  assert.equal(shelfTool(gatheringSlotViews({}, [])), null);
   assert.deepEqual([carriesTools(entity.items), carriesTools([kit])], [true, false]);
 });
 
@@ -81,10 +79,21 @@ function standPack(entity, run) {
   let time = 900_000;
   const press = (node) =>
     node.onclick({ timeStamp: (time += 1000), detail: 1, stopPropagation() {}, preventDefault() {} });
-  const socket = () => host.querySelectorAll('.wornsock').find((node) => node.dataset.gathering === '');
+  const socket = (label) =>
+    host
+      .querySelector('.toolshelf')
+      .querySelectorAll('.shelfgrp')
+      .find((group) => group.querySelector('.shelflabel').textContent === label)
+      .querySelector('.wornsock');
   const box = () => body.children.find((node) => node.classList?.contains('gathering')) ?? null;
+  /** A press of the card of the item picked. */
+  const act = (words) =>
+    host
+      .querySelector('.card')
+      ?.querySelectorAll('.act')
+      .find((button) => button.textContent === words) ?? null;
   try {
-    run({ host, press, socket, box, exits: () => exits });
+    run({ host, press, socket, box, act, exits: () => exits });
   } finally {
     for (const button of box()?.querySelectorAll('.act') ?? []) if (button.textContent === 'Close') press(button);
     view.unmount();
@@ -94,41 +103,61 @@ function standPack(entity, run) {
 }
 const allText = (node) => `${node.textContent ?? ''}${(node.children ?? []).map(allText).join(' ')}`;
 
-test('the enhanced pack: the Tools socket opens the window, whose presses equip, repair and take off', () => {
-  const { entity, pick, axe, kit } = gatherer();
-  standPack(entity, ({ press, socket, box }) => {
-    assert.equal(socket().title, 'Gathering tools: 1 of 5 slots filled');
-    press(socket());
-    assert.ok(stationWindowOpen(), 'the window stands');
-    const cards = () => box().querySelectorAll('.gather-slot');
-    assert.equal(cards().length, 5);
-    const cardOf = (name) => cards().find((card) => allText(card).includes(name));
-    assert.ok(allText(cardOf('Pick')).includes('Worn out'), allText(cardOf('Pick')));
-
-    press(
-      cardOf('Pick')
-        .querySelectorAll('.act')
-        .find((button) => button.textContent === 'Repair'),
+test('the enhanced pack: every slot stands under the accessories, an empty one naming what it takes, and a press on it lists the tools for it alone (mutants: a slot with no tool drawn as nothing; the list of another slot)', () => {
+  const { entity, pick, axe } = gatherer();
+  const net = createForagingItem(GATHERING_TOOL.FishingNet);
+  entity.items.push(net);
+  standPack(entity, ({ host, press, socket, box }) => {
+    const [accessories, tools] = host.querySelectorAll('.wornshelf');
+    assert.ok(tools.classList.contains('toolshelf') && !accessories.classList.contains('toolshelf'));
+    const labels = tools.querySelectorAll('.shelflabel').map((node) => node.textContent);
+    assert.deepEqual(labels, ['Axe', 'Pick', 'Herbs', 'Net', 'Knife']);
+    assert.deepEqual(
+      labels.map((label) => socket(label).classList.contains('wornempty')),
+      [true, false, true, true, true],
     );
+    assert.match(socket('Herbs').title, /^Takes a Sickle or a Basket\. For: /);
+    assert.equal(socket('Axe').getAttribute('aria-label'), 'Axe slot: choose a tool');
+
+    press(socket('Net'));
+    assert.ok(stationWindowOpen(), 'the list stands over the pack');
+    const rows = box().querySelectorAll('.gather-row');
+    assert.deepEqual([rows.length, allText(rows[0]).includes(itemLongName(net))], [1, true]);
+    press(rows[0]);
+    assert.equal(slotsOf(entity)[GatheringNet], net, 'a press puts it in its slot');
+    assert.equal(stationWindowOpen(), false, 'and shuts the list');
+    assert.ok(!socket('Net').classList.contains('wornempty'));
+
+    press(socket('Axe'));
+    press(box().querySelector('.gather-row'));
+    assert.deepEqual([slotsOf(entity)[GatheringAxe], slotsOf(entity)[GatheringPick]], [axe, pick]);
+
+    press(socket('Knife'));
+    assert.ok(allText(box()).includes('You carry no tool for this slot.'));
+  });
+});
+
+test("the enhanced pack: a tool in its slot is a worn piece, whose card repairs it with the pack's kit and takes it off (mutants: no Repair on the card; Repair on a tool that needs none)", () => {
+  const { entity, pick, axe, kit } = gatherer();
+  equipItem(entity, axe);
+  axe.currentCondition = 1;
+  standPack(entity, ({ press, socket, act }) => {
+    press(socket('Pick'));
+    assert.equal(stationWindowOpen(), false, 'a worn tool opens its card, not a list');
+    assert.equal(act('Repair').title, `Uses your ${itemLongName(kit)}`);
+    press(act('Repair'));
     assert.equal(pick.currentCondition, pick.maxCondition, 'the kit made it whole');
     assert.ok(!entity.items.includes(kit), 'the kit is spent');
-    assert.equal(cardOf('Pick').querySelectorAll('.act').length, 0, 'nothing left to repair');
-
-    press(cardOf('Axe').querySelector('.gather-well'));
-    const rows = box().querySelectorAll('.gather-row');
-    assert.equal(rows.length, 1);
-    press(rows[0]);
-    assert.equal(slotsOf(entity)[GatheringAxe], axe, 'the Wood-Axe is in its slot');
-    assert.equal(cards().length, 5, 'and the five cards are back');
-
-    press(cardOf('Pick').querySelector('.gather-well'));
-    press(
-      box()
-        .querySelectorAll('.act')
-        .find((button) => button.textContent === 'Take it off'),
-    );
+    press(socket('Pick'));
+    assert.equal(act('Repair'), null, 'nothing left to repair');
+    press(act('Take off'));
     assert.equal(slotsOf(entity)[GatheringPick], null);
     assert.ok(entity.items.includes(pick), "it is the pack's still");
+    assert.ok(socket('Pick').classList.contains('wornempty'));
+
+    press(socket('Axe'));
+    assert.equal(act('Repair').disabled, true, 'no kit is left');
+    assert.equal(act('Repair').title, 'A Repair Kit makes it whole, or a smith does.');
   });
 });
 
@@ -137,7 +166,7 @@ test("the pack's keys wait while the window stands over it", (t) => {
   t.mock.method(globalThis.performance, 'now', () => now);
   const { entity } = gatherer();
   standPack(entity, ({ press, socket, exits }) => {
-    press(socket());
+    press(socket('Herbs'));
     now += SETTLE_MS;
     dispatchKeydown('Escape', undefined, { stopImmediatePropagation() {} });
     assert.equal(stationWindowOpen(), false, 'Escape shuts the window');

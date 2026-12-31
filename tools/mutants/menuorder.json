@@ -189,12 +189,12 @@
     ]
   },
   {
-    "name": "MENUORDER-stores-works-a-column",
+    "name": "MENUORDER-refining-cards-no-picture",
     "file": "src/ui/professions/profPages.js",
-    "old": "const cards = el('div', 'prof-works');",
-    "new": "const cards = el('div', 'prof-works-off');",
+    "old": "picture: (entry) => goodPicture(entry.work.out, el, wake) });",
+    "new": "picture: () => null });",
     "tests": [
-      "test/ui/menuorder.test.js"
+      "test/ui/professions/refining.test.js"
     ]
   },
   {

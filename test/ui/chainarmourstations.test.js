@@ -2,7 +2,7 @@
 // metal while the switch lets this player make them, and gone while it does not or has not answered yet.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hostStations, later, openPage } from '../craftStation.mjs';
+import { hostStations, later, openPage, refinery } from '../craftStation.mjs';
 import { installRoleplayRealismItems } from '../../src/systems/roleplayRealismItems/rriInstall.js';
 import { TEMPER_HOW } from '../../src/ui/professions/profPages.js';
 
@@ -21,6 +21,8 @@ const MAIL = [
 const BRIGANDINE = ['Jerkin', 'Cuisse', 'Helmet', 'Left Vambrace', 'Right Vambrace', 'Gloves', 'Boots'].map(
   (piece) => `Brigandine ${piece}`,
 );
+/** What the loom weaves and spins. */
+const CLOTHS = ['cloth:silk', 'cloth:linen', 'cloth:wool'];
 const GOODS = {
   'ingot:daedric': 9,
   'leather:dragonscale': 9,
@@ -41,8 +43,7 @@ function stand(station, family, over = {}) {
   const page = openPage();
   page.choice(family).onclick();
   const patterns = () => page.nodes('.prof-recipe').map((card) => card.querySelector('b').textContent);
-  const works = () => page.nodes('.prof-smelt').map((row) => row.querySelector('b').textContent);
-  return { page, patterns, works, calls };
+  return { page, patterns, refining: refinery(page.root, station), calls };
 }
 const OPEN = { chainArmourOpen: () => true };
 
@@ -70,25 +71,29 @@ test('the anvil lists the seven mail pieces after the plate in ten metals, and m
 });
 
 test('the loom sews the two better leathers from what is held, and lists the seven Brigandine pieces with the leather armour', async () => {
-  const { page, patterns, works, calls } = stand('loom', 'Leather', OPEN);
-  assert.deepEqual(
-    works(),
-    ['leather:hardened', 'leather:reinforced', 'leather:dragonscale x3', 'cloth:silk'],
-    'between the cures and the weaves',
-  );
+  const { page, patterns, refining, calls } = stand('loom', 'Leather', OPEN);
   assert.deepEqual(
     patterns().filter((name) => name.startsWith('Brigandine')),
     BRIGANDINE,
   );
   assert.ok(patterns().includes('Cuirass'));
-  page.button('Sew').onclick();
+  page.pattern('Brigandine Jerkin').onclick();
+  assert.match(page.text(), /leather:dragonscale/, 'the metal names its leather');
+  refining.open();
+  assert.deepEqual(
+    refining.goods(),
+    ['leather:cured', 'leather:hardened', 'leather:reinforced', 'leather:dragonscale', ...CLOTHS],
+    'between the cures and the weaves',
+  );
+  refining.pick('leather:dragonscale');
+  assert.match(refining.text(), /leather:dragonscale x3/);
+  refining.pick('leather:reinforced');
+  refining.button('Refine').onclick();
   await later();
   assert.deepEqual(
     calls.map((call) => [call.kind, call.id]),
     [['smelt', 'sew:reinforced']],
   );
-  page.pattern('Brigandine Jerkin').onclick();
-  assert.match(page.text(), /leather:dragonscale/, 'the metal names its leather');
   page.close();
 });
 
@@ -99,7 +104,12 @@ test('while the switch is shut, or has not answered, neither station lists them;
     anvil.page.close();
     const loom = stand('loom', 'Leather', over);
     assert.ok(loom.patterns().includes('Cuirass') && !loom.patterns().some((name) => name.startsWith('Brigandine')));
-    assert.deepEqual(loom.works(), ['leather:hardened', 'cloth:silk'], 'the cure and the weave stand');
+    loom.refining.open();
+    assert.deepEqual(
+      loom.refining.goods(),
+      ['leather:cured', 'leather:hardened', ...CLOTHS],
+      'the cures and the weaves stand',
+    );
     loom.page.close();
   }
   /** @type {Array<() => void>} */

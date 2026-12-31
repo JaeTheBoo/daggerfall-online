@@ -48,8 +48,8 @@
   {
     "name": "MEND-WORN-magic-unasked",
     "file": "src/systems/enchantments.js",
-    "old": "    if (isEnchantedItem(it) && !allowMagicRepairs) continue;\n    if (toolLasts(it)) continue;",
-    "new": "    if (toolLasts(it)) continue;",
+    "old": "    if (isEnchantedItem(it) && !allowMagicRepairs) continue;\n",
+    "new": "",
     "tests": [
       "test/systems/mend_worn.test.js"
     ]

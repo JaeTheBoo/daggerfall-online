@@ -20,6 +20,7 @@ import { PROF_ACT_CSS } from '../professions/profActStyle.js';   // PROF-RETICLE
 import { MADE_BOX_CSS } from '../professions/madeBoxStyle.js';
 import { CRAFT_WINDOW_CSS } from '../professions/craftWindowStyle.js';
 import { GATHERING_CSS } from '../gathering/gatheringStyle.js';
+import { NUMBER_BOX_CSS } from '../numberBox.js';
 import { AFFIX_LIST_CSS, GEM_CRAFT_CSS } from '../professions/gemCraft/gemCraftStyle.js';
 import { PROF_STATION_CSS } from '../professions/profStationStyle.js';   // PROF-STATIONS: the stations' acts, dressed
 import { plusDress, GRIMOIRE_DRESS, mountGrimoireDress } from '../grimoireDress.js';   // GRIM1: the Daggerfall Online Grimoire dress over the kit
@@ -1785,10 +1786,7 @@ export const PROF_CSS = `/* ── PROF1: THE PROFESSIONS ── */
 .prof-mat.on { border-color: var(--brass, #c08a3e); background: rgba(192,138,62,0.16); }
 .prof-count { color: #f3cf86; font-variant-numeric: tabular-nums; }
 .prof-split { grid-column: 1 / -1; font-size: 11px; color: var(--bone); }
-/* MENU-ORDER: a station's works and patterns as cards in a grid - a short page of tiles where a long column of lines stood */
-.prof-works { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 6px; margin: 4px 0 10px; }
-.prof-works > .prof-smelt { margin: 0; padding: 8px 10px; border: 1px solid rgba(192,138,62,0.22); background: rgba(10,8,6,0.45); }
-.prof-works > .prof-smelt.prof-locked { border-color: rgba(192,138,62,0.1); }
+/* a station's patterns and the goods it refines, as cards in a grid */
 .prof-recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 6px; margin: 4px 0 10px; }
 .prof-recipes > .prof-recipe { margin: 0; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 46px; }
 /* A profession's header: its name and rank, its bar and its experience. Then a station's shows (All, Can make now,
@@ -1836,7 +1834,7 @@ export const PROF_CSS = `/* ── PROF1: THE PROFESSIONS ── */
    spanned its row and pushed the count and the button into the name's and the count's tracks (a 220px button, a 0px
    fourth track; on a phone the button in the 64px track, 30px past the pane). The pause window's pane is 428px at 800,
    so the rows are the phone's everywhere, as they always drew. */
-.prof-smelt b { grid-column: 1; grid-row: 1; } .prof-smelt .prof-qty { grid-column: 2; grid-row: 1; }
+.prof-smelt b { grid-column: 1; grid-row: 1; }
 .prof-smelt .act { grid-column: 3; grid-row: 1; } .prof-smelt .prof-split { grid-column: 1 / -1; grid-row: 2; }
 @media (max-width: 560px) { .prof-smelt .act { min-width: 0; } }
 /* FB1017 REFORGE-STACK (measured in Chromium at 260 and 428): a row's short word spans the row under its line - flowed, it
@@ -1868,9 +1866,7 @@ export const PROF_CSS = `/* ── PROF1: THE PROFESSIONS ── */
 .prof-strike.hit { color: #f6d58a; }
 .prof-strike.miss { color: #d98b6e; }
 @media (prefers-reduced-motion: reduce) { .prof-heatbar { box-shadow: none; } }
-/* PROF11: the mason's bench - a work's two buttons in the row's button track; the chisel's stone, its scored lines
-   across it, the marked one lit (a shape as well as a colour: its line doubled), the chisel's own line framed */
-.prof-smelt .prof-workacts { grid-column: 3; grid-row: 1; display: flex; gap: 4px; }
+/* PROF11: the mason's bench - the chisel's stone, its scored lines across it, the marked one lit (a shape as well as a colour: its line doubled), the chisel's own line framed */
 .prof-stone { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px;
   background: linear-gradient(180deg, #8a8478, #6c675d 60%, #57534b); border: 1px solid rgba(192,138,62,0.5); }
 .prof-chisel-line { position: relative; height: 22px; padding: 0 6px; text-align: left; font: inherit; font-size: 11px; color: #2a2620;
@@ -2378,6 +2374,7 @@ ${NOTICE_CSS}
 ${MADE_BOX_CSS}
 ${GATHERING_CSS}
 ${PROF_CSS}
+${NUMBER_BOX_CSS}
 ${CRAFT_WINDOW_CSS}
 ${ARENA_WINDOW_CSS}
 /* ── WEAR-UI: THE HOTBAR'S WEAR BAR, ON EVERY PICTURE OF A PIECE THAT WEARS (ui/enhanced/enhancedInventory.js wearBar) ──

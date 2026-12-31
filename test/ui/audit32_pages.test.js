@@ -23,7 +23,7 @@ import {
   setProfessionsPages, resetProfPages, setDownProfAct, profActUnderWay, _loomForTests,
 } from '../../src/ui/professions/profPages.js';
 import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
-import { drawStationPages } from '../craftStation.mjs';
+import { drawStationPages, refinery } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -147,16 +147,21 @@ test('AUDIT 32 P5: the loom\'s cures held while it sews; a craft in flight keeps
   let answerCraft;
   const p = pages({ craft: () => new Promise((r) => { answerCraft = r; }) });
   try {
+    const cures = refinery(() => p.root, 'loom');
+    const openCures = () => { cures.open(); cures.pick('leather:cured'); };
     pickShirt(p);
     p.btn('Start sewing').onclick();
-    assert.equal(p.btn('Cure').disabled, true, 'held under the stitch');
+    openCures();
+    assert.equal(cures.button('Refine').disabled, true, 'held under the stitch');
     setDownProfAct();
     p.draw();
     pickShirt(p);
     p.btn('Quick craft').onclick();   // a craft in flight
     await tick();
-    assert.equal(p.btn('Cure').disabled, false);
-    await p.btn('Cure').onclick();   // a cure asked and answered under it
+    openCures();
+    assert.equal(cures.button('Refine').disabled, false);
+    await cures.button('Refine').onclick();   // a cure asked and answered under it
+    pickShirt(p);
     assert.deepEqual([p.btn('At the loom...')?.disabled, p.btn('Quick craft').disabled], [true, true], 'the craft still in flight');
     answerCraft({ ok: true, text: 'made' });
     await tick();
@@ -284,7 +289,7 @@ test('AUDIT 32 P3/P13: the pause window\'s redraw keeps the field typed in and i
 test('AUDIT 32 P7/P9: the work rows placed, never flowed (measured in Chromium at 360 and 800); the body\'s prompt wraps inside the screen, the choice key\'s line its own on a phone', () => {
   const css = src('src/ui/enhanced/enhancedPlusStyle.js');
   assert.match(css, /\.prof-smelt \{ display: grid; grid-template-columns: minmax\(0, 1fr\) 64px auto;/);
-  assert.match(css, /\.prof-smelt b \{ grid-column: 1; grid-row: 1; \} \.prof-smelt \.prof-qty \{ grid-column: 2; grid-row: 1; \}/);
+  assert.match(css, /\.prof-smelt b \{ grid-column: 1; grid-row: 1; \}/);
   assert.match(css, /\.prof-smelt \.act \{ grid-column: 3; grid-row: 1; \} \.prof-smelt \.prof-split \{ grid-column: 1 \/ -1; grid-row: 2; \}/);
   assert.match(css, /\.prof-prompt \{ position: fixed;[\s\S]*?width: max-content; max-width: calc\(100vw - 24px\); box-sizing: border-box; white-space: normal;/);
   assert.match(css, /@media \(max-width: 560px\) \{ \.prof-prompt \.prof-alt \{ display: block; \} \}/);

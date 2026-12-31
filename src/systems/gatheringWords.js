@@ -61,13 +61,6 @@ export const toolStateText = (tool) =>
     ? t('gather.tool.state', '{rarity}. {uses}', { rarity: tierLabel(tool), uses: toolUsesText(tool) })
     : toolUsesText(tool);
 
-/** What the pack's Tools socket says: "Gathering tools: 3 of 5 slots filled". @param {readonly { tool: any }[]} views */
-export const gatheringCountText = (views) =>
-  t('gather.shelf.count', 'Gathering tools: {filled} of {slots} slots filled', {
-    filled: views.filter(({ tool }) => tool).length,
-    slots: views.length,
-  });
-
 /** The tool whose picture stands for an empty slot. @param {{ takes: readonly number[] }} slot */
 export const slotPictureItem = ({ takes }) => ({
   group: 'UselessItems2',

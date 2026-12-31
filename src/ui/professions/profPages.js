@@ -14,7 +14,7 @@ import { sellableUnits } from '../storesWalled.js';
 import {
   trackXpForRank, rankName, PROF_RANK_MAX,
   MATERIAL_FAMILIES, WITHDRAW_MAX, professionName, SMELT_RECIPES, SMELT_MAX, FORGE_FEE,
-  withdrawable, stockOf, STOCK_MAX, BURN_RECIPES, SAW_RECIPES, WORKBENCH_FEE, WOODS, workPer, workSpecRank, CURE_RECIPES, LEATHER_RECIPES,
+  withdrawable, stockOf, STOCK_MAX, BURN_RECIPES, SAW_RECIPES, WORKBENCH_FEE, WOODS, CURE_RECIPES, LEATHER_RECIPES,
   WEAVE_RECIPES, SPIN_RECIPES, LINEN, LOOM_FEE, WEAVERS_STOCK, STANDARD_SILK,   // CLOTH-GEMS: the loom's Linen and Wool
   MASON_RECIPES, MASON_FEE, workOpen,   // PROF11: the mason's bench
   JEWEL_FEE,   // PROF10: the jeweller's bench
@@ -44,7 +44,7 @@ import {
   isChainArmour,
 } from '../../net/recipeLaw.js';
 import { SOCKET_KITS_A_PRESS } from '../../net/socketLaw.js';
-import { combineXpLine, craftXpLine, dishFirstLine, masonWorksFirstLine, capLine, paidXp, refineXpLine, socketKitXpLine, socketXpLine } from '../craftXpWords.js';   // CRAFT-FIRST-SHOWN: what a craft pays, and its first, said in its box; CRAFT-LIMIT-SAID: as the service credits it
+import { combineXpLine, craftXpLine, dishFirstLine, capLine, paidXp, refineXpLine, refiningXpLine, socketKitXpLine, socketXpLine } from '../craftXpWords.js';   // CRAFT-FIRST-SHOWN: what a craft pays, and its first, said in its box; CRAFT-LIMIT-SAID: as the service credits it
 import {
   STATION_TRACKS, CRAFT_TRACKS, stationsOf, trackBar, toNextWords, firstBadge, recipeFirstOwed, workFirstOwed, madeShown,
 } from './craftHall.js';   // CRAFT-HALL
@@ -55,6 +55,8 @@ import { rerollOdds, spentAffixes } from './gemCraft/rerollOdds.js';
 import { drawMasterBox, resetMasterBoxes } from './masterBox.js';
 import { dropPresses, keepPress, pressAgain } from './stationPresses.js';
 import { actButton, actKey, startActLoop, wantsCalm } from './stationActs.js';
+import { drawRefineBox, refineEntry, refiningWord } from './refineBox.js';
+import { numberBox } from '../numberBox.js';
 import { dyeSwatch } from './dyeSwatch.js';
 import { drawQualityBoxes, oddsAfterSteps } from './qualityBoxes.js';
 import { drawGemSockets } from './gemCraft/gemSockets.js';
@@ -281,8 +283,6 @@ export function carryRows(book, carriedHeld, heldKeys = null) {
   }
   return out;
 }
-/** PROF2: the forge's counts by recipe, a smelt in flight, and its last word. */
-const _forge = { counts: /** @type {Record<string, number>} */ ({}), busy: false, word: /** @type {string|null} */ (null) };
 /** What every craft station's page keeps: the family shown, the pattern picked and what the last was made of (the next
  *  pattern's first choice), the recipe picked, a craft in flight, a counter's purchase or a work in flight, the station's
  *  last word, and its small game. The gems chosen stand in `gems` (gemCraft/gemPicks.js). */
@@ -290,23 +290,24 @@ const craftPage = () => ({
   family: '', pattern: /** @type {string|null} */ (null), madeOf: /** @type {string|null} */ (null), picked: /** @type {string|null} */ (null),
   busy: false, crafting: false, word: /** @type {string|null} */ (null), counts: /** @type {Record<string, number>} */ ({}), heartwood: false, ...noGame(),
 });
+/** What a station that crafts too keeps of its refining: the good picked, its source, and how many of each. */
+const refinePicks = () => ({ pattern: /** @type {string|null} */ (null), picked: /** @type {string|null} */ (null), madeOf: /** @type {string|null} */ (null), counts: /** @type {Record<string, number>} */ ({}) });
+/** The forge only refines. @type {any} */
+const _forge = craftPage();
 /** @type {any} */
 const _anvil = { ...craftPage(), family: 'weapons' };
 /** @type {any} */
-const _bench = { ...craftPage(), family: 'staves' };
+const _bench = { ...craftPage(), family: 'staves', refining: refinePicks() };
 /** The loom keeps the clothing shown and the dye chosen too. @type {any} */
-const _loom = { ...craftPage(), family: 'leather', clothing: null, dye: null };
+const _loom = { ...craftPage(), family: 'leather', clothing: null, dye: null, refining: refinePicks() };
 /** The jeweler's bench keeps the tab shown, and the gem picked to combine. @type {any} */
 const _jewel = { ...craftPage(), tab: 'make', combine: null };
 /** The mason's bench: its small game makes a work and its count, or a carving. @type {any} */
 const _mason = craftPage();
 /** The fire: its small game cooks a dish, by its recipe. @type {any} */
 const _cook = craftPage();
-/** PROF12: the alchemy station - the potion chosen, a brew in flight and its word, the transmutations' counts and busy. */
-const _alchemy = {
-  picked: /** @type {string|null} */ (null), crafting: false, word: /** @type {string|null} */ (null),
-  counts: /** @type {Record<string, number>} */ ({}), busy: false,
-};
+/** The alchemy station keeps its transmutations. @type {any} */
+const _alchemy = craftPage();
 /** PROF12: the enchanting station - the piece pressed once (a disenchant is pressed twice), one in flight and its word. */
 const _enchant = { armed: /** @type {string|null} */ (null), busy: false, word: /** @type {string|null} */ (null) };
 /** CRAFT4: the temper - the piece in flight, the station its word is (the anvil's or the loom's) and the word; the
@@ -396,14 +397,14 @@ export const profActUnderWay = () => !!(_anvil.act || _bench.act || _loom.act ||
 /** A fresh visit starts plain (the menu calls it with its own reset). */
 export function resetProfPages() {
   _stores.word = null; _stores.benchWord = null; _stores.picked = null;
-  _stores.qty = 1; _forge.word = null; _forge.counts = {};
-  for (const station of [_anvil, _bench, _loom, _jewel, _mason, _cook]) {
+  _stores.qty = 1;
+  for (const station of [_forge, _anvil, _bench, _loom, _jewel, _mason, _cook, _alchemy]) {
     endGame(station);
     Object.assign(station, { word: null, picked: null, pattern: null, madeOf: null, counts: {}, heartwood: false, chained: false });
     resetGemPicks(station);
+    if (station.refining) station.refining = refinePicks();
   }
   _loom.dye = null; _cook.crafting = false; _jewel.crafting = false; _jewel.tab = 'make'; _jewel.combine = null; resetSocketPicks(_jewel); resetRefinePicks(_jewel);
-  _alchemy.word = null; _alchemy.picked = null; _alchemy.crafting = false; _alchemy.counts = {};   // PROF12
   _enchant.word = null; _enchant.armed = null;   // PROF12
   resetMasterBoxes();   // MASTER-ART
   for (const station of [_forge, _anvil, _bench, _loom, _mason, _cook, _jewel, _alchemy]) dropPresses(station);
@@ -614,12 +615,11 @@ function craftTimes(box, el, state, rerender, { ready, most, once }) {
   if (most < 2 && !state.repeat) return;
   const row = el('div', 'prof-times');
   const n = Math.max(2, Math.min(state.times ?? 2, Math.max(2, most)));
-  const qty = el('input', 'prof-qty');
-  qty.type = 'number'; qty.min = '2'; qty.max = String(Math.max(2, most)); qty.value = String(n);
-  qty.disabled = !ready;
   const go = el('button', 'act', state.repeat ? t('prof.page.times.going', 'Crafting {done} of {of}...', state.repeat) : t('prof.page.times.go', 'Craft x{n}', { n }));
-  // AUDIT HORIZONTAL A4: the button says the count typed - it said x2 and crafted five
-  qty.oninput = () => { state.times = Math.max(2, Math.min(Math.max(2, most), Math.floor(Number(qty.value) || 2))); go.textContent = t('prof.page.times.go', 'Craft x{n}', { n: state.times }); };
+  const qty = numberBox({
+    value: n, least: 2, most: Math.max(2, most), isShut: !ready,
+    change: (count) => { state.times = count; go.textContent = t('prof.page.times.go', 'Craft x{n}', { n: count }); },   // the button says the count typed
+  });
   go.type = 'button';
   go.disabled = !ready || most < 2;
   go.onclick = async () => {
@@ -757,9 +757,7 @@ export function drawStoresPage(detail, rerender, kit) {
   if (pick) {
     const bar = el('div', 'prof-matbar');
     bar.append(el('span', 'prof-matline', t('prof.page.stores.matLine', '{name} x{n}, grade {tier}, {value} silver each', { name: pick.name, n: pick.total, tier: pick.tier, value: pick.value })));
-    const qty = el('input', 'prof-qty');
-    qty.type = 'number'; qty.min = '1'; qty.max = String(Math.min(WITHDRAW_MAX, pick.total)); qty.value = String(Math.min(_stores.qty, pick.total, WITHDRAW_MAX));
-    qty.oninput = () => { _stores.qty = Math.max(1, Math.min(WITHDRAW_MAX, pick.total, Math.floor(Number(qty.value) || 1))); };
+    const qty = numberBox({ value: _stores.qty, most: Math.min(WITHDRAW_MAX, pick.total), change: (count) => { _stores.qty = count; } });
     const go = el('button', 'act primary', _stores.busy ? t('prof.page.stores.sending', 'Sending...') : t('prof.page.stores.withdraw', 'Withdraw to pack'));
     go.type = 'button';
     go.disabled = _stores.busy || !withdrawable(pick.material);   // PROF3: the smith's stock stays at the bench
@@ -1021,10 +1019,7 @@ function drawCarryStores(detail, rerender, kit) {
     const outMost = Math.min(WITHDRAW_MAX, pick.total, room);
     const inMost = Math.min(DEPOSIT_MAX, pick.carried + (pick.uncounted | 0), storesRoomOf(book, pick));   // AUDIT2 BAG1 U1: and the Stores' room; LOOT-LOOSE: and the loose
     const most = Math.max(1, outMost, inMost);
-    const qty = el('input', 'prof-qty');
-    qty.type = 'number'; qty.min = '1'; qty.max = String(most); qty.value = String(Math.min(_stores.qty, most));
-    qty.setAttribute('aria-label', 'How many');   // AUDIT2 BAG1 U14: the field said what it counts
-    qty.oninput = () => { _stores.qty = Math.max(1, Math.min(most, Math.floor(Number(qty.value) || 1))); };
+    const qty = numberBox({ value: _stores.qty, most, change: (count) => { _stores.qty = count; } });
     const run = (fn) => async () => {
       if (_stores.busy) return;
       _stores.busy = true; rerender();
@@ -1080,15 +1075,12 @@ export function smeltable(r, held, embers = null) {
   return Math.max(0, n);
 }
 
-/** DAEDRIC-SMELT: a work's embers a unit as its row says them beside its inputs - "1 Deadlands Ember (3)", the pack's
- *  count, or none where the book holds no pack (the service's purse is the bound). */
-const emberIns = (r, embers) => (!(r.embers > 0) ? [] : [Number.isSafeInteger(embers)
-  ? t('prof.page.work.emberHeld', '{n, plural, one {# Deadlands Ember} other {# Deadlands Embers}} ({held})', { n: r.embers, held: embers })
-  : t('prof.page.work.ember', '{n, plural, one {# Deadlands Ember} other {# Deadlands Embers}}', { n: r.embers })]);
-/** A work's inputs as its row says them: "2 Iron Ore (14) + 1 Coal (3)" - DAEDRIC-SMELT: and its embers. */
-const workIns = (r, p, held, embers = null) => [...r.inputs.map((inp) => t('prof.page.work.input', '{n} {name} ({held})', { n: inp.n, name: p.name(inp.key), held: held(inp.key) })), ...emberIns(r, embers)].join(' + ');
-/** A work's yield as its row names it: "Charcoal x2" where a unit makes more than one. */
-const workOut = (name, per) => (per > 1 ? t('prof.page.work.out', '{name} x{n}', { name, n: per }) : name);
+/** The Deadlands Embers `n` of a work spend, and the pack's where the book holds one: the service's purse is the bound. */
+const embersWord = (n, held) => (Number.isSafeInteger(held)
+  ? t('prof.page.work.emberHeld', '{n, plural, one {# Deadlands Ember} other {# Deadlands Embers}} ({held})', { n, held })
+  : t('prof.page.work.ember', '{n, plural, one {# Deadlands Ember} other {# Deadlands Embers}}', { n }));
+/** What a work makes: "Charcoal x2", or the name alone for one. */
+const workOut = (name, n) => (n > 1 ? t('prof.page.work.out', '{name} x{n}', { name, n }) : name);
 /** "rank 25" - what a recipe or an unlock asks. */
 export const rankWord = (rank) => t('prof.page.rankN', 'rank {rank}', { rank });
 /** A craft's head: "Iron Longsword - rank 0". */
@@ -1105,44 +1097,94 @@ const benchBusyWord = () => t('prof.page.craft.atBench', 'At the bench...');
 const quickWord = () => t('prof.page.craft.quick', 'Quick craft');
 
 /**
- * A forge's or a workbench's rows of no-act work (PROF2's smelts; PROF4's burns and saws): each recipe's inputs as the
- * Stores hold them, how many it can make, a count and its button - its yield a unit said where it is more than one.
+ * What a station refines. `state` is its page state and `picks` the good chosen (the same, where it only refines), `rank` its
+ * profession's for a work that asks one, `notesOf` what to know of a work, `waits` where its goods are short.
+ * @typedef {{ state: any, picks: any, place: any, short: string | null, rank?: number, saleOf?: CraftStation['saleOf'],
+ *   notesOf?: (work: any, waits: boolean) => string[], isHeld?: boolean, game?: HTMLElement | null,
+ *   refine?: (work: any, count: number) => void, quick?: (work: any, count: number) => void }} RefineStation */
+/** A good's picture on a card or a tile, the size of a piece's, or null while it is made. @param {string} key @param {Function} el @param {() => void} wake */
+const goodPicture = (key, el, wake) => pictureNode(_provider?.picture?.(key, wake, CARD_PICTURE) ?? null, el, 'gem-piece-picture');
+/** How a refining work stands: open at the rank, and held for one. @param {any} entry @param {number} rank @param {any} book */
+function workStanding({ work, inputs }, rank, book) {
+  const held = (/** @type {string} */ key) => workOf(book, key);
+  const open = workOpen(work, rank);
+  return { open, can: open && smeltable(work, held, book.embers?.() ?? null) > 0, raw: false, share: heldShare(inputs, held) };
+}
+/**
+ * The goods a station refines, as its crafts stand: a card a good, and under them the box of the one picked.
+ * @param {HTMLElement} detail @param {any} kit @param {() => void} rerender @param {readonly any[]} works @param {RefineStation} station
  */
-function workRows(detail, rerender, el, recipes, state, verb, busyVerb, go, short = null, hold = false) {
-  hold = hold || chaining();   // AUDIT CRAFT1 F1: held under a craft running its chain
+function drawRefinery(detail, kit, rerender, works, station) {
+  const { el } = kit;
+  const { picks, rank = 0 } = station;
+  const p = /** @type {ProfPagesProvider} */ (_provider);
+  const wake = frameWake(rerender);
+  const list = works.map((work) => refineEntry(work, p.name));
+  const stand = standings((entry) => workStanding(entry, rank, p.book));
+  patternRows(detail, el, list, picks, rerender, { stand, word: (entry, s) => (s.open ? makeWord(s.can, false) : rankWord(entry.rank)), picture: (entry) => goodPicture(entry.work.out, el, wake) });
+  const entry = pickedIn(list, picks);
+  if (entry) drawGoodBox(detail, kit, rerender, { entry, list, stand }, station);
+}
+/**
+ * The box of the good picked: what it can be made from, what it takes and gives, how many, and Refine.
+ * @param {HTMLElement} detail @param {any} kit @param {() => void} rerender
+ * @param {{ entry: any, list: readonly any[], stand: (entry: any) => Standing }} chosen @param {RefineStation} station
+ */
+function drawGoodBox(detail, kit, rerender, { entry, list, stand }, station) {
+  const { el } = kit;
+  const { state, picks, place, short, rank = 0, saleOf, notesOf, isHeld = false, game = null } = station;
+  const { work } = entry;
   const p = /** @type {ProfPagesProvider} */ (_provider);
   const book = p.book;
-  const held = (k) => workOf(book, k);
-  const embers = book.embers?.() ?? null;   // DAEDRIC-SMELT: the pack's embers, the Daedric smelt's bound beside its inputs
-  const cards = el('div', 'prof-works');   // MENU-ORDER: the works a grid of cards - what it makes, from what, how many, the press
-  detail.append(cards);
-  for (const r of recipes) {
-    const most = smeltable(r, held, embers);
-    const row = el('div', `prof-smelt${most ? '' : ' prof-locked'}`);
-    // PROF7: the choice that raises a work is read at its own rank - a Tanner's at 50
-    const per = workPer(r, r.more ? { [r.more.profession]: book.track(r.more.profession)?.specs?.[workSpecRank(r)] ?? null } : {});
-    row.append(el('b', null, workOut(p.name(r.out), per)), el('span', 'prof-split', workIns(r, p, held, embers)));
-    const qty = el('input', 'prof-qty');
-    qty.type = 'number'; qty.min = '1'; qty.max = String(Math.max(1, most));
-    qty.value = String(Math.max(1, Math.min(state.counts[r.id] ?? 1, Math.max(1, most))));
-    qty.oninput = () => { state.counts[r.id] = Math.max(1, Math.min(SMELT_MAX, Math.floor(Number(qty.value) || 1))); };
-    const b = el('button', 'act', state.busy && _workingOn === r.id ? busyVerb : verb);
-    b.type = 'button';
-    b.disabled = state.busy || hold || most < 1 || !!short;   // AUDIT 32 P5: `hold` - an act under way at the station
-    const count = () => Math.max(1, Math.min(state.counts[r.id] ?? 1, smeltable(r, held, book.embers?.() ?? null)));
-    b.onclick = async () => {
-      if (state.busy || hold) return;
-      state.busy = true; _workingOn = r.id; rerender();
-      const res = await go(r.id, count());
-      state.busy = false; _workingOn = null;
-      state.word = res?.text ?? null;
-      rerender();
-      showMade(state, [res]);
-    };
-    keepPress(state, `work ${r.id}`, b);
-    row.append(qty, b);
-    cards.append(row);
-  }
+  const wake = frameWake(rerender);
+  const held = (/** @type {string} */ key) => workOf(book, key);
+  const embers = () => book.embers?.() ?? null;
+  const box = el('div', 'prof-craft');
+  detail.append(box);
+  box.append(el('b', null, entry.rank ? craftHead(entry.name, entry.rank) : entry.name));
+  if (list.some((other) => other !== entry && other.product === entry.product)) box.append(el('b', 'gem-head', t('prof.works.from', 'Made from')));
+  materialRow(box, el, list, entry, picks, rerender, stand, !!game, null, {
+    picture: ({ inputs }) => goodPicture(inputs[0].key, el, wake),
+    note: ({ inputs }) => t('prof.refine.held', '{n} held', { n: held(inputs[0].key) }),
+  });
+  const each = chainYield(work, (profession) => book.track(profession));
+  const drawSums = (/** @type {HTMLElement} */ sums, /** @type {number} */ count) => {
+    const takes = el('div', 'prof-refine-part'), gives = el('div', 'prof-refine-part');
+    const goodsTaken = goodsRow(takes, el, work.inputs.map((/** @type {{ key: string, n: number }} */ { key, n }) => ({ key, n: n * count })), { state, place, saleOf }, rerender, wake);
+    if (work.embers) {
+      const need = work.embers * count, have = embers();
+      const line = el('div', `prof-input${have !== null && have < need ? ' prof-short' : ''}`);
+      line.append(el('span', null, embersWord(need, have)));
+      goodsTaken.append(line);
+    }
+    const goods = el('div', 'prof-goods'), good = el('div', 'prof-input');
+    const picture = pictureNode(p.picture?.(work.out, wake) ?? null, el, 'prof-matpic');
+    good.append(...(picture ? [picture] : []), el('span', null, workOut(entry.name, each * count)));
+    goods.append(good);
+    gives.append(el('b', 'gem-head', t('prof.works.gets', 'You get')), goods);
+    sums.append(takes, gives);
+    const owed = stand(entry).open ? workFirstOwed(madeOf(book), work) : null;
+    const pays = refiningXpLine(work, count, book.track(work.xp)?.rank ?? 0, professionName(work.xp), craftPayOf(book, work.xp), owed);
+    if (pays) sums.append(el('p', 'px-note', pays));
+  };
+  const most = () => (workOpen(work, rank) ? smeltable(work, held, embers()) : 0);
+  const smelt = async (/** @type {number} */ count) => {
+    if (state.busy || chaining()) return;
+    state.busy = true; _workingOn = work.id; rerender();
+    const res = await p.smelt?.(work.id, count);
+    state.busy = false; _workingOn = null; state.word = res?.text ?? null;
+    rerender();
+    showMade(state, [res]);
+  };
+  const { refine, quick } = station;
+  drawRefineBox(box, {
+    el, state, counts: picks.counts, work, most, drawSums, game,
+    isShut: state.busy || !!state.act || !!short || isHeld || chaining(),   // a craft running its chain may spend what this would
+    isBusy: state.busy && _workingOn === work.id,
+    notes: notesOf?.(work, most() < 1) ?? [],
+    refine: refine ? (count) => refine(work, count) : (count) => void smelt(count),
+    quick: quick ? (count) => quick(work, count) : null,
+  });
 }
 
 /**
@@ -1170,50 +1212,38 @@ function counterBuy(line, { el, p, state, rerender, key, need, sale, who, counte
   line.append(buy);
 }
 
+/** The Charcoal a smith sells, and the works of a forge: the ingots and the brass, then the logs burnt to Charcoal. */
+const CHARCOAL = 'wood:charcoal';
+const FORGE_WORKS = Object.freeze([...SMELT_RECIPES, ...BURN_RECIPES]);
+/** What the smelter should know of a forge's work: where Charcoal comes from while none is held, and a Daedric Ingot's heart
+ *  and ember while they are short. @param {any} work @param {boolean} waits */
+const forgeNotes = (work, waits) => [
+  ...([work.out, ...work.inputs.map((/** @type {{ key: string }} */ input) => input.key)].includes(CHARCOAL) && workOf(_provider?.book, CHARCOAL) < 1
+    ? [t('prof.page.forge.charcoal', 'Steel needs Charcoal. Burn a log here to make it, or buy it from the smith.')] : []),
+  ...(work.embers && waits ? [daedricWord()] : []),
+];
 /**
- * PROF2: THE FORGE (bible/06-Systems/Professions-Arc.md 4.1, 23) - under the Stores, the smelts: each recipe's inputs
- * as the Stores hold them, how many it can make, a count and Smelt; PROF4: and the logs burnt to Charcoal. Only at a
- * forge: a Weaponsmith's or an Armorer's, whose use fee is paid a smelt, or the player's own home forge.
+ * The forge, where ore becomes ingots and logs become Charcoal: a Weaponsmith's or an Armorer's, whose fee is paid a smelt,
+ * or the player's own. A smith's also sells the Charcoal that Steel takes.
  * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
  */
-function drawForge(detail, rerender, { el, divider }) {
+function drawForge(detail, rerender, kit) {
+  const { el } = kit;
   const p = _provider;
   if (!p?.forge || !p.smelt) return;
-  const book = p.book;
   const forge = p.forge();
-  detail.append(divider(t('prof.page.forge', 'The Forge')));
-  if (!forge) {
-    detail.append(el('p', 'px-note', t('prof.page.forge.away', 'Smelting is done at a forge: a Weaponsmith\'s or an Armorer\'s ({fee} gold a smelt), or your own home\'s forge.', { fee: FORGE_FEE })));
-    return;
-  }
-  detail.append(el('p', 'px-note', forge.kind === 'shop' ? t('prof.page.forge.shop', 'The smith\'s forge - {fee} gold a smelt.', { fee: forge.fee }) : t('prof.page.forge.home', 'Your forge.')));
-  const short = purseShort(forge, 'forge');
-  if (short) detail.append(el('p', 'px-note prof-short', short));
-  workRows(detail, rerender, el, SMELT_RECIPES, _forge, t('prof.page.forge.smelt', 'Smelt'), t('prof.page.forge.smelting', 'Smelting...'), (id, n) => p.smelt(id, n), short);
-  // DAEDRIC-SMELT (bible/06-Systems/Professions-Arc.md section 53): where the Daedric smelt's heart and ember come from,
-  // said while the forge cannot smelt one - as the Steel line says the Charcoal (below)
-  if (daedricWaits(book)) detail.append(el('p', 'px-note', daedricWord()));
-  // PROF4: the logs a forge burns - those the Stores hold (a log a Charcoal; a Charcoal Burner's two)
-  const burns = BURN_RECIPES.filter((r) => workOf(book, r.inputs[0].key) > 0);
-  if (burns.length) workRows(detail, rerender, el, burns, _forge, t('prof.page.forge.burn', 'Burn'), t('prof.page.forge.burning', 'Burning...'), (id, n) => p.smelt(id, n), short);
-  if (r0Charcoal(book)) {
-    const line = el('p', 'px-note', t('prof.page.forge.charcoal', 'Steel needs Charcoal. Burn a log here to make it, or buy it from the smith.'));
-    // CHARCOAL-BUY (AUDIT 2026-10-01 part four): and here is where - the smith's stock was bought only on an anvil
-    // recipe short of an input, and no anvil recipe takes Charcoal, so its counter never stood: a smith who fells no
-    // tree smelted no Steel. At a smith's forge, the Charcoal a Steel smelt asks, from the counter
-    const sale = stockOf('wood:charcoal');
-    const steel = SMELT_RECIPES.find((r) => r.inputs.some((i) => i.key === 'wood:charcoal'));
-    const need = steel?.inputs.find((i) => i.key === 'wood:charcoal')?.n ?? 1;
-    if (sale && forge.kind === 'shop') counterBuy(line, { el, p, state: _forge, rerender, key: 'wood:charcoal', need, sale, who: 'smith' });
-    detail.append(line);
-  }
+  const top = stationTop(detail, kit, {
+    id: 'forge', state: _forge, place: forge, head: t('prof.page.forge', 'The Forge'), down: '',
+    away: t('prof.page.forge.away', 'Smelting is done at a forge: a Weaponsmith\'s or an Armorer\'s ({fee} gold a smelt), or your own home\'s forge.', { fee: FORGE_FEE }),
+    here: () => (forge?.kind === 'shop' ? t('prof.page.forge.shop', 'The smith\'s forge - {fee} gold a smelt.', { fee: forge.fee }) : t('prof.page.forge.home', 'Your forge.')),
+  });
+  if (!top) return;
+  drawRefinery(detail, kit, rerender, FORGE_WORKS, {
+    state: _forge, picks: _forge, place: forge, short: top.short, notesOf: forgeNotes,
+    saleOf: (key) => (key === CHARCOAL ? { sale: stockOf(CHARCOAL), who: 'smith' } : null),
+  });
   if (_forge.word) detail.append(el('p', 'prof-word', _forge.word));
 }
-/** Whether the Steel line needs its word: no Charcoal held. */
-const r0Charcoal = (book) => workOf(book, 'wood:charcoal') < 1;
-/** DAEDRIC-SMELT: the forge's work that spends embers (the Daedric Ingot's), and whether it cannot be smelted now. */
-const DAEDRIC_SMELT = SMELT_RECIPES.find((r) => r.embers > 0) ?? null;
-const daedricWaits = (book) => !!DAEDRIC_SMELT && smeltable(DAEDRIC_SMELT, (k) => workOf(book, k), book.embers?.() ?? null) < 1;
 /** DAEDRIC-SMELT: the Daedric line - what its smelt takes, and where a heart and an ember are won (systems/loot/lootThemes.js
  *  CREATURE_INGREDIENT_THEME, the daedra's hearts; systems/riteChest.js RITE_HEART, the Breach's faithful's chest;
  *  accounts.js EMBERS_EARNED_SQL, the embers the account earned). */
@@ -1222,6 +1252,8 @@ const daedricWord = () => t('prof.page.forge.daedric', DAEDRIC_LINE);
 
 // ─── WHAT THE STATIONS MAKE ─────
 
+/** The first of a workbench's and a loom's lists: what the station refines, by the kinds of gear it makes. */
+const REFINING = 'refining';
 /** The anvil's families, in its row's order, and the metals a family is made in. */
 const toolsWord = () => t('prof.page.family.tools', 'Tools');
 export const ANVIL_FAMILIES = Object.freeze([wordRow('weapons', () => t('prof.page.family.weapons', 'Weapons')), wordRow('armour', () => t('prof.page.family.armour', 'Armour')),
@@ -1254,7 +1286,7 @@ export function chainOf(inputs, book) {
 export const fromRaw = (inputs, book) => chainOf(inputs, book)?.ok === true;
 /** A recipe row's word: held now, made from raw, or wanting its inputs. */
 export const makeWord = (can, raw) => (can ? t('prof.page.craft.canMake', 'can make now') : raw ? t('prof.page.craft.fromRaw', 'can make from raw') : t('prof.page.craft.wants', 'needs materials'));   // L10N4: in the player's language (the recipe rows' words, where CRAFT1 moved them)
-/** A work's verb, as the stations' own rows say it ('Smelt', 'Burn', 'Saw', 'Cure', 'Sew', 'Weave', 'Spin', 'Cut', 'Mix'). */
+/** A work's verb in the chain's words: "smelt Iron Ingot x3". @param {string} id */
 const workVerb = (id) => { const v = String(id).split(':')[0]; return ['burn', 'saw', 'cure', 'sew', 'weave', 'spin', 'cut', 'mix'].includes(v) ? v : 'smelt'; };
 /**
  * CRAFT1: THE CHAIN SAID under a recipe whose inputs are not held as they stand - the works the craft runs first and the
@@ -1627,6 +1659,7 @@ function goodsRow(box, el, spends, { state, place, saleOf, takes = t('prof.page.
     row.append(line);
   }
   box.append(el('b', 'gem-head', takes), row);
+  return row;
 }
 /** The quality a recipe comes out at, and what can still change it. @param {HTMLElement} box @param {Function} el @param {any} r @param {CraftStation} station
  *  @param {{ rank: number, specs: any, gemCraft: import('./gemCraft/gemSockets.js').GemCraft | null, gems: readonly string[] }} crafter */
@@ -1791,7 +1824,7 @@ function heartwoodToggle(box, el, r, book, state, rerender, locked = false) {
 }
 /** The workbench's families, in its row's order: staves and bows by wood, the arrows, the furniture by wood, the Basket,
  *  the Ram Kit. */
-export const BENCH_FAMILIES = Object.freeze([wordRow('staves', () => t('prof.page.family.staves', 'Staves')), wordRow('bows', () => t('prof.page.family.bows', 'Bows')),
+export const BENCH_FAMILIES = Object.freeze([wordRow(REFINING, refiningWord), wordRow('staves', () => t('prof.page.family.staves', 'Staves')), wordRow('bows', () => t('prof.page.family.bows', 'Bows')),
   wordRow('arrows', () => localizedText('Arrows', 'Arrows')), wordRow('furniture', () => t('prof.page.family.furniture', 'Furniture')), wordRow('tools', toolsWord),
   wordRow('siege', () => t('prof.page.family.siege', 'Siege'))]);
 /** The woods a family is shown by - every wood for the staves and bows, DFU's furniture's four and the beds' for the
@@ -1879,7 +1912,6 @@ function drawWorkbench(detail, rerender, kit) {
   const { el } = kit;
   const p = _provider;
   if (!p?.workbench || !p.craft || !p.smelt) return;
-  const smelt = p.smelt;
   const book = p.book;
   const bench = p.workbench();
   const top = stationTop(detail, kit, {
@@ -1888,11 +1920,13 @@ function drawWorkbench(detail, rerender, kit) {
     here: () => (bench?.kind === 'shop' ? t('prof.page.bench.shop', 'The {who, select, carpenter {carpenter} other {furnisher}}\'s workbench - {fee} gold a craft or a saw.', { who: bench.who ?? 'furnisher', fee: bench.fee }) : t('prof.page.bench.home', 'Your workbench.')),
   });
   if (!top) return;
-  const saws = SAW_RECIPES.filter((r) => workOf(book, r.inputs[0].key) > 0);
-  if (saws.length) workRows(detail, rerender, el, saws, _bench, t('prof.page.bench.saw', 'Saw'), t('prof.page.bench.sawing', 'Sawing...'), (id, n) => smelt(id, n), top.short, !!_bench.act);
-  else detail.append(el('p', 'px-note', t('prof.page.bench.noLogs', 'A log saws into two planks here. Logs come from Logging.')));
   familyRow(detail, el, BENCH_FAMILIES, _bench, rerender);
-  drawCraftStation(detail, kit, rerender, {
+  if (_bench.family === REFINING) {
+    drawRefinery(detail, kit, rerender, SAW_RECIPES, {
+      state: _bench, picks: _bench.refining, place: bench, short: top.short,
+      notesOf: (work, waits) => (waits ? [t('prof.page.bench.noLogs', 'A log saws into two planks here. Logs come from Logging.')] : []),
+    });
+  } else drawCraftStation(detail, kit, rerender, {
     id: 'workbench', state: _bench, place: bench, profession: 'carpentry', list: benchRecipes(_bench.family), short: top.short,
     clean: () => t('prof.page.bench.clean', 'Draw the plane true to the grain to raise the quality one step.'),
     busy: t('prof.page.bench.crafting', 'At the workbench...'),
@@ -1920,7 +1954,7 @@ function drawWorkbench(detail, rerender, kit) {
 
 /** The loom's families, in its row's order: the leather armour and the Brigandine, the clothing, the rugs, tapestries and skins, the
  *  Fishing-Net. */
-export const LOOM_FAMILIES = Object.freeze([wordRow('leather', () => localizedText('leather', 'Leather')), wordRow('clothing', () => t('prof.page.family.clothing', 'Clothing')),
+export const LOOM_FAMILIES = Object.freeze([wordRow(REFINING, refiningWord), wordRow('leather', () => localizedText('leather', 'Leather')), wordRow('clothing', () => t('prof.page.family.clothing', 'Clothing')),
   wordRow('furnishings', () => t('prof.page.family.furnishings', 'Furnishings')), wordRow('tools', toolsWord)]);
 /** DFU's two clothing groups, as the loom's row names them. */
 const CLOTHING_ROW = Object.freeze([wordRow('MensClothing', () => t('prof.page.loom.mens', 'Men\'s')), wordRow('WomensClothing', () => t('prof.page.loom.womens', 'Women\'s'))]);
@@ -1948,6 +1982,12 @@ const loomNotes = (r, name) => [
   ...(r.family === 'furnishings' ? [t('prof.page.loom.furnishings', 'Furnishings go to your things. Place them in a room of your own with Decorate.')] : []),
 ];
 
+/** Where the hides of a cure and the goods of a cloth come from, while they are short. @param {any} work @param {boolean} waits */
+const loomWorkNotes = (work, waits) => (!waits ? [] : CURE_RECIPES.includes(work)
+  ? [t('prof.page.loom.noHides', 'Two hides cure into one leather here (one hide for a Tanner). Hides come from skinning bodies you kill (Hunting).')]
+  : work.out === LINEN.key || SPIN_RECIPES.includes(work)
+    ? [t('prof.page.loom.noCloth', 'Two Root Tendrils weave into a Linen Bolt here, and two furs - a Rat, Wolf or Tiger Pelt, a Boar or Bear Hide - spin into a Wool Bolt. Root Tendrils grow in the mountain woods, the haunted woods and the swamps.')] : []);
+
 /**
  * The loom: the tanning rack's cures, the better leathers, the weave and the spin, then Outfitting's recipes, a garment's dye and the stitch. A
  * Clothing Store's also sells the Weavers' Linen and Wool.
@@ -1957,8 +1997,6 @@ function drawLoom(detail, rerender, kit) {
   const { el } = kit;
   const p = _provider;
   if (!p?.loom || !p.craft || !p.smelt) return;
-  const smelt = p.smelt;
-  const book = p.book;
   const loom = p.loom();
   const top = stationTop(detail, kit, {
     id: 'loom', state: _loom, place: loom, head: t('prof.page.loom', 'The Loom'), down: needleDownLine(),
@@ -1967,18 +2005,15 @@ function drawLoom(detail, rerender, kit) {
   });
   if (!top) return;
   const isLocked = !!_loom.act;
-  const works = (/** @type {readonly any[]} */ recipes, /** @type {string} */ verb, /** @type {string} */ busyVerb) => {
-    const ready = recipes.filter((r) => workOf(book, r.inputs[0].key) > 0);
-    if (ready.length) workRows(detail, rerender, el, ready, _loom, verb, busyVerb, (id, n) => smelt(id, n), top.short, isLocked);
-    return ready;
-  };
-  if (!works(CURE_RECIPES, t('prof.page.loom.cure', 'Cure'), t('prof.page.loom.curing', 'Curing...')).length)
-    detail.append(el('p', 'px-note', t('prof.page.loom.noHides', 'Two hides cure into one leather here (one hide for a Tanner). Hides come from skinning bodies you kill (Hunting).')));
-  if (p.chainArmourOpen?.(frameWake(rerender)) === true) works(LEATHER_RECIPES, t('prof.page.loom.sew', 'Sew'), t('prof.page.loom.sewing', 'Sewing...'));
-  const weaves = works(WEAVE_RECIPES, t('prof.page.loom.weave', 'Weave'), t('prof.page.loom.weaving', 'Weaving...'));
-  const spins = works(SPIN_RECIPES, t('prof.page.loom.spin', 'Spin'), t('prof.page.loom.spinning', 'Spinning...'));
-  if (!spins.length && !weaves.some((r) => r.out === LINEN.key)) detail.append(el('p', 'px-note', t('prof.page.loom.noCloth', 'Two Root Tendrils weave into a Linen Bolt here, and two furs - a Rat, Wolf or Tiger Pelt, a Boar or Bear Hide - spin into a Wool Bolt. Root Tendrils grow in the mountain woods, the haunted woods and the swamps.')));
   familyRow(detail, el, LOOM_FAMILIES, _loom, rerender);
+  if (_loom.family === REFINING) {
+    const isMail = p.chainArmourOpen?.(frameWake(rerender)) === true;
+    drawRefinery(detail, kit, rerender, [...CURE_RECIPES, ...(isMail ? LEATHER_RECIPES : []), ...WEAVE_RECIPES, ...SPIN_RECIPES], {
+      state: _loom, picks: _loom.refining, place: loom, short: top.short, notesOf: loomWorkNotes,
+    });
+    if (_loom.word) detail.append(el('p', 'prof-word', _loom.word));
+    return;
+  }
   const clothing = _loom.clothing ?? p.clothing?.() ?? 'MensClothing';
   if (_loom.family === 'clothing') {
     const pick = (/** @type {string} */ id) => { Object.assign(_loom, { clothing: id, picked: null, pattern: null }); rerender(); };
@@ -2040,182 +2075,149 @@ function chiselKey(e, strike) {
   _mason.act?.aim(line);
   strike(e);
 }
-/** The verb a mason's work is done with on its button: the cut's "Cut", the mix's "Mix". */
-export const masonVerb = (id) => (id === 'cut:stone' ? t('prof.page.mason.cut', 'Cut') : t('prof.page.mason.mix', 'Mix'));
+/**
+ * The chisel under way: the stone's lines, the marked one lit, and the strikes so far. A line is struck as it is pressed;
+ * the arrows and a digit set the chisel, and Space and Enter strike.
+ * @param {Function} el @param {string} label what is cut, mixed or carved @param {(clean: boolean) => void} finish @param {() => void} rerender
+ */
+function chiselPanel(el, label, finish, rerender) {
+  const { act } = _mason;
+  const panel = el('div', 'prof-heat prof-chisel');
+  panel.append(el('span', 'prof-heatword', t('prof.page.chisel.how', 'The chisel ({what}): strike the marked line {n, plural, one {once} other {# times}}. Press the line, or set the chisel with the arrows and strike with Space', { what: label, n: act.state.need })));
+  const stone = el('div', 'prof-stone');
+  const lines = Array.from({ length: CHISEL_ACT.lines }, (_, i) => {
+    const line = el('button', `prof-chisel-line${i === act.mark ? ' marked' : ''}${i === act.state.at ? ' at' : ''}`, String(i + 1));
+    line.type = 'button';
+    line.setAttribute?.('aria-label', t('prof.page.chisel.line', 'Strike line {n}', { n: i + 1 }));
+    // struck on the pointer's down, its own moment; a click nobody pointed at (a screen reader's) strikes once
+    let isPointed = false;
+    line.onpointerdown = (event) => { event?.preventDefault?.(); isPointed = true; _mason.act?.aim(i); _mason.press?.(event); };
+    line.onclick = (event) => { if (isPointed) { isPointed = false; return; } _mason.act?.aim(i); _mason.press?.(event); };
+    return line;
+  });
+  stone.append(...lines);
+  const { row, marks } = pipRow(el, act.state.strikes, act.state.need);
+  const hit = actButton(el, strikeWord(), (event) => _mason.press?.(event));
+  panel.append(stone, row, hit, setDownButton(el, t('prof.page.chisel.setDown', 'Set the chisel down'), () => { setGameDown(_mason, chiselDownLine()); rerender(); }));
+  _mason.els = { surface: stone, lines, marks, hit };
+  if (!_mason.loop) runGame(_mason, { finish, press: (running, lead) => running.strike(lead), presses: (running) => running.state.strikes, paint: paintChisel, key: chiselKey });
+  return panel;
+}
+/** What the mason should know of a work: what goes into it and what the chisel adds, or where the stone comes from. */
+const masonNotes = () => [workOf(_provider?.book, 'stone:rough') > 0
+  ? t('prof.page.mason.works', 'Two Rough Stone are cut into one Cut Stone (two for a Quarryman). Sulphur, Lead and five Rough Stone mix into ten Mortar. Hit the marked line with every strike for half again as much Building experience.')
+  : t('prof.page.mason.noStone', 'Rough Stone is quarried from the boulders of the rock fields with a Pick-Axe (Mining).')];
 
 /**
- * PROF11: THE MASON'S BENCH - the works (Rough Stone cut to Cut Stone, a Quarryman's two a cut; Mortar mixed ten at a
- * time), each its inputs as the Stores hold them, the rank it asks, a count, and the chisel (or Quick); then the
- * Sculptor's stone decor - the column, the bench, the font, the plinth - each its stone, the odds, Craft (the chisel)
- * and Quick craft. THE CHISEL (9.4): the stone's lines, the marked one lit and moving by the glint's rule; a press on a
- * line strikes it (the arrows and a digit set the chisel, Space and Enter strike), every strike true a clean act - a
- * carving's quality step, a work's half again of its XP. Only at a mason's bench: a General Store's, its fee a cut, a mix
- * or a carving, or the player's own home's.
+ * The mason's bench: Rough Stone cut, Mortar mixed, and the Sculptor's stone decor, a card each. What is picked is worked
+ * with the chisel or quickly: a clean chisel lifts a carving's quality a step, and gives a work half again its experience.
+ * A General Store's bench asks its fee a cut, a mix or a carving; the player's own asks none.
  * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
  */
 function drawMasonBench(detail, rerender, kit) {
-  const { el, divider } = kit;
+  const { el } = kit;
   const p = _provider;
   if (!p?.mason || !p.smelt) return;
   const book = p.book;
   const bench = p.mason();
-  detail.append(divider(t('prof.page.mason', 'The Mason\'s Bench')));
-  if (!bench) {
-    endGame(_mason);
-    detail.append(el('p', 'px-note', t('prof.page.mason.away', 'Masonry is done at a mason\'s bench: a General Store\'s ({fee} gold a cut, a mix or a carving), or your own home\'s.', { fee: MASON_FEE })));
-    return;
-  }
-  const track = book.track('masonry');
-  const rank = track?.rank ?? 0;
-  const specs = track?.specs ?? {};
-  detail.append(el('p', 'px-note', bench.kind === 'shop' ? t('prof.page.mason.shop', 'The mason\'s bench - {fee} gold a cut, a mix or a carving.', { fee: bench.fee }) : t('prof.page.mason.home', 'Your mason\'s bench.')));
-  const made = madeOf(book);   // CRAFT-HALL
-  const short = purseShort(bench, 'mason');
-  if (short) detail.append(el('p', 'px-note prof-short', short));
-  // AUDIT 30 A2's law: Gentle acts switched on under the chisel sets it down - nothing spent, the work a plain one
-  if (_mason.act && getPref('gentleActs') === true) setGameDown(_mason, chiselDownLine());
-  const striking = !!_mason.act;
-  const gentle = getPref('gentleActs') === true;
-  const elsewhere = handsAt(_mason);   // AUDIT 32 P2: one act a page
-  const held = (k) => workOf(book, k);
-  // WHAT THE CHISEL'S END ASKS (AUDIT 30 A3's law: the work it began on): a work its count, by the forge's route; a
-  // carving its craft
-  const finishFor = (what) => async (clean) => {
-    const c = clean === true && getPref('gentleActs') !== true;
+  const top = stationTop(detail, kit, {
+    id: 'mason', state: _mason, place: bench, head: t('prof.page.mason', 'The Mason\'s Bench'), down: chiselDownLine(),
+    away: t('prof.page.mason.away', 'Masonry is done at a mason\'s bench: a General Store\'s ({fee} gold a cut, a mix or a carving), or your own home\'s.', { fee: MASON_FEE }),
+    here: () => (bench?.kind === 'shop' ? t('prof.page.mason.shop', 'The mason\'s bench - {fee} gold a cut, a mix or a carving.', { fee: bench.fee }) : t('prof.page.mason.home', 'Your mason\'s bench.')),
+  });
+  if (!top) return;
+  const { short } = top;
+  const { rank = 0, specs = {} } = book.track('masonry') ?? {};
+  const wake = frameWake(rerender);
+  const elsewhere = handsAt(_mason);
+  const held = (/** @type {string} */ key) => workOf(book, key);
+  // what the chisel's end asks for: what it began on, a work its count or a carving
+  const finishFor = (/** @type {{ kind: 'work' | 'carve', id: string, count: number }} */ what) => async (/** @type {boolean} */ isClean) => {
+    const clean = isClean === true && getPref('gentleActs') !== true;
     if (what.kind === 'work') {
       _mason.busy = true; _workingOn = what.id; rerender();
-      const res = await p.smelt(what.id, what.count, { clean: c });
+      const res = await p.smelt?.(what.id, what.count, { clean });
       _mason.busy = false; _workingOn = null; _mason.word = res?.text ?? null; rerender();
       showMade(_mason, [res]);
       return;
     }
     _mason.crafting = true; rerender();
-    const res = p.craft ? await p.craft(what.id, { clean: c }) : null;
+    const res = p.craft ? await p.craft(what.id, { clean }) : null;
     _mason.crafting = false; _mason.word = res?.text ?? null; rerender();
     showMade(_mason, [res]);
   };
-  /** @returns {any} a work's (MASON_RECIPES) or a carving's (MASONRY_RECIPES) recipe */
-  const recipeOfWhat = (what) => (what.kind === 'work' ? MASON_RECIPES : MASONRY_RECIPES).find((x) => x.id === what.id) ?? null;
-  const begin = (what) => {
-    if (gentle) { void finishFor(what)(false); return; }   // Gentle acts: a plain work, no chisel
-    _mason.act = createChiselAct({ strikes: chiselStrikes(recipeOfWhat(what)), markS: chiselMarkS(rank, p.chiselBand?.() ?? 1) });
+  const begin = (/** @type {{ kind: 'work' | 'carve', id: string, count: number }} */ what, /** @type {any} */ recipe) => {
+    if (getPref('gentleActs') === true) { void finishFor(what)(false); return; }   // Gentle acts: a plain work, no chisel
+    _mason.act = createChiselAct({ strikes: chiselStrikes(recipe), markS: chiselMarkS(rank, p.chiselBand?.() ?? 1) });
     _mason.making = what;
     rerender();
+    showGame(_mason);
   };
-  // THE CHISEL under way: the stone's lines, the marked one lit, the strikes so far
+  const works = MASON_RECIPES.map((work) => refineEntry(work, p.name));
+  const list = [...works, ...MASONRY_RECIPES];
+  const stand = standings((entry) => {
+    if (entry.work) return workStanding(entry, rank, book);
+    const open = recipeOpen(entry, rank, specs), can = open && craftable(entry, held);
+    return { open, can, raw: open && !can && fromRaw(entry.inputs, book), share: heldShare(entry.inputs, held) };
+  });
+  const made = madeOf(book);
+  const isLocked = !!_mason.act;
+  patternRows(detail, el, list, _mason, rerender, {
+    stand, locked: isLocked,
+    word: (entry, s) => (s.open ? makeWord(s.can, s.raw) : entry.spec ? t('prof.page.mason.sculptors', 'a Sculptor\'s') : rankWord(entry.rank)),
+    first: (entry) => (entry.work ? workFirstOwed(made, entry.work) : recipeFirstOwed(made, entry)),
+    picture: (entry) => (entry.work ? goodPicture(entry.work.out, el, wake) : piecePictureNode(entry, { el, provider: p, wake, box: CARD_PICTURE })),
+  });
+  const picked = pickedIn(list, _mason);
+  let game = null;
   if (_mason.act) {
     const what = _mason.making;
-    const r = recipeOfWhat(what);
-    const label = what.kind === 'work' ? t('prof.page.chisel.work', '{name}, {n, plural, one {# time} other {# times}}', { name: p.name(r?.out ?? ''), n: what.count }) : (r?.name ?? '');
-    const panel = el('div', 'prof-heat prof-chisel');
-    panel.append(el('span', 'prof-heatword', t('prof.page.chisel.how', 'The chisel ({what}): strike the marked line {n, plural, one {once} other {# times}}. Press the line, or set the chisel with the arrows and strike with Space', { what: label, n: _mason.act.state.need })));
-    const stone = el('div', 'prof-stone');
-    const lines = [];
-    for (let i = 0; i < CHISEL_ACT.lines; i++) {
-      const b = el('button', `prof-chisel-line${i === _mason.act.mark ? ' marked' : ''}${i === _mason.act.state.at ? ' at' : ''}`, String(i + 1));
-      b.type = 'button';
-      b.setAttribute?.('aria-label', t('prof.page.chisel.line', 'Strike line {n}', { n: i + 1 }));
-      // AUDIT 32 P1's law: struck on the pointer's DOWN, its own moment; a click nobody pointed at (a screen reader's) once
-      let pointed = false;
-      b.onpointerdown = (e) => { e?.preventDefault?.(); pointed = true; _mason.act?.aim(i); _mason.press?.(e); };
-      b.onclick = (e) => { if (pointed) { pointed = false; return; } _mason.act?.aim(i); _mason.press?.(e); };
-      lines.push(b);
-      stone.append(b);
-    }
-    const { row, marks } = pipRow(el, _mason.act.state.strikes, _mason.act.state.need);
-    const hit = actButton(el, strikeWord(), (e) => _mason.press?.(e));
-    panel.append(stone, row, hit, setDownButton(el, t('prof.page.chisel.setDown', 'Set the chisel down'), () => { setGameDown(_mason, chiselDownLine()); rerender(); }));
-    detail.append(panel);
-    _mason.els = { surface: stone, lines, marks, hit };
-    if (!_mason.loop) runGame(_mason, { finish: finishFor(what), press: (act, lead) => act.strike(lead), presses: (act) => act.state.strikes, paint: paintChisel, key: chiselKey });
+    const making = list.find((entry) => entry.id === what.id);
+    const label = what.kind === 'work' ? t('prof.page.chisel.work', '{name}, {n, plural, one {# time} other {# times}}', { name: making?.name ?? '', n: what.count }) : (making?.name ?? '');
+    game = chiselPanel(el, label, finishFor(what), rerender);
+    _mason.game = game;
   }
-  // THE WORKS: the cut and the mix, each the rank it asks
-  for (const r of MASON_RECIPES) {
-    const open = workOpen(r, rank);
-    const most = open ? smeltable(r, held) : 0;
-    // the Quarryman's two a cut - a choice read at its own rank (50), as the Tanner's
-    const per = workPer(r, r.more ? { [r.more.profession]: book.track(r.more.profession)?.specs?.[workSpecRank(r)] ?? null } : {});
-    const row = el('div', `prof-smelt prof-mason${most ? '' : ' prof-locked'}`);
-    const ins = workIns(r, p, held);
-    const owed = open ? workFirstOwed(made, r) : null;   // CRAFT-HALL
-    row.append(el('b', null, workOut(p.name(r.out), per)), el('span', 'prof-split', [open ? ins : t('prof.page.work.insRank', '{inputs} - rank {rank}', { inputs: ins, rank: r.rank }), firstBadge(owed)].filter(Boolean).join(' · ')));
-    const qty = el('input', 'prof-qty');
-    qty.type = 'number'; qty.min = '1'; qty.max = String(Math.max(1, most));
-    qty.value = String(Math.max(1, Math.min(_mason.counts[r.id] ?? 1, Math.max(1, most))));
-    qty.oninput = () => { _mason.counts[r.id] = Math.max(1, Math.min(SMELT_MAX, Math.floor(Number(qty.value) || 1))); };
-    const count = () => Math.max(1, Math.min(_mason.counts[r.id] ?? 1, smeltable(r, held)));
-    const shut = _mason.busy || _mason.crafting || striking || most < 1 || !!short || !!elsewhere;
-    const acts = el('span', 'prof-workacts');
-    const go = el('button', 'act', _mason.busy && _workingOn === r.id ? benchBusyWord() : masonVerb(r.id));
-    go.type = 'button';
-    go.disabled = shut;
-    go.onclick = () => { if (!go.disabled) begin({ kind: 'work', id: r.id, count: count() }); };
-    const quick = el('button', 'act', t('prof.page.mason.quick', 'Quick'));
-    quick.type = 'button';
-    quick.disabled = shut;
-    quick.onclick = () => { if (!quick.disabled) void finishFor({ kind: 'work', id: r.id, count: count() })(false); };
-    keepPress(_mason, `work ${r.id}`, go);
-    keepPress(_mason, `quick ${r.id}`, quick);
-    acts.append(go, quick);
-    row.append(qty, acts);
-    detail.append(row);
-  }
-  detail.append(el('p', 'px-note', held('stone:rough') > 0
-    ? t('prof.page.mason.works', 'Two Rough Stone are cut into one Cut Stone (two for a Quarryman). Sulphur, Lead and five Rough Stone mix into ten Mortar. Hit the marked line with every strike for half again as much Building experience.')
-    : t('prof.page.mason.noStone', 'Rough Stone is quarried from the boulders of the rock fields with a Pick-Axe (Mining).')));
-  const worksOwed = { cut: workFirstOwed(made, MASON_RECIPES.find((x) => x.id.startsWith('cut:'))), mix: workFirstOwed(made, MASON_RECIPES.find((x) => x.id.startsWith('mix:'))) };
-  detail.append(el('p', 'px-note', masonWorksFirstLine(rank, professionName('masonry'), craftPayOf(book, 'masonry'), worksOwed)));   // CRAFT-FIRST-SHOWN: a work's first, the service's (smeltAtForge); CRAFT-LIMIT-SAID; CRAFT-HALL: each work's, owed or made
-  if (elsewhere && !_mason.act) detail.append(el('p', 'px-note', handsLine(elsewhere)));
-  // THE SCULPTOR'S STONE DECOR (3.3, 9.3): a column, a bench, a font, a statue plinth
-  detail.append(el('p', 'px-note', specs[100] === SCULPTOR ? t('prof.page.mason.decor', 'Stone decor, carved for a room of your own:')
-    : t('prof.page.mason.decorSculptor', 'Stone decor, such as columns, benches, fonts and statue plinths, is carved by a Sculptor (a Masonry choice at 100).')));
-  for (const r of MASONRY_RECIPES) {
-    const open = recipeOpen(r, rank, specs);
-    const can = open && craftable(r, held);
-    const raw = open && !can && fromRaw(r.inputs, book);   // CRAFT1
-    const row = el('button', `prof-recipe${_mason.picked === r.id ? ' on' : ''}${can || raw ? '' : ' prof-locked'}`);
-    row.type = 'button';
-    row.disabled = striking;
-    row.append(el('b', null, r.name), el('span', 'prof-split', open ? makeWord(can, raw) : t('prof.page.mason.sculptors', 'a Sculptor\'s')));
-    const owed = open ? recipeFirstOwed(made, r) : null;   // CRAFT-HALL
-    if (owed !== null) row.append(el('span', `prof-first${owed ? '' : ' made'}`, firstBadge(owed)));
-    row.onclick = () => { _mason.picked = r.id; rerender(); };
-    detail.append(row);
-  }
-  const r = MASONRY_RECIPES.find((x) => x.id === _mason.picked);
-  if (r && p.craft) {
+  if (elsewhere && !game) detail.append(el('p', 'px-note', handsLine(elsewhere)));
+  if (picked?.work) {
+    drawGoodBox(detail, kit, rerender, { entry: picked, list, stand }, {
+      state: _mason, picks: _mason, place: bench, short, rank, game, isHeld: _mason.crafting || !!elsewhere, notesOf: masonNotes,
+      refine: (work, count) => begin({ kind: 'work', id: work.id, count }, work),
+      quick: (work, count) => void finishFor({ kind: 'work', id: work.id, count })(false),
+    });
+  } else if (picked && p.craft) {
     const box = el('div', 'prof-craft');
-    box.append(el('b', null, t('prof.page.mason.carvingHead', '{name} - a Sculptor\'s', { name: r.name })));
-    for (const inp of r.inputs) {
-      const have = held(inp.key);
-      const line = el('div', `prof-input${have >= inp.n ? '' : ' prof-short'}`);
-      line.append(el('span', null, inputLine(p.name(inp.key), have, inp.n)));
-      box.append(line);
-    }
-    const chain = chainNote(box, el, p, book, r.inputs);   // CRAFT1: the works it runs first
-    _mason.chained = chain?.ok === true;   // AUDIT CRAFT1 F1: a craft pressed now runs its chain - the work rows held under it
-    box.append(el('p', 'px-note', t('prof.page.mason.decorGoes', 'Stone decor goes to your things. Place it in a room of your own with Decorate.')));
-    const open = recipeOpen(r, rank, specs);
-    if (open) {
-      const odds = qualityOdds(rank - r.rank, { masterwright: false });
-      box.append(el('p', 'px-note', t('prof.page.mason.odds', 'Quality chances: {odds}. They get better the further your rank ({rank}) is above the recipe\'s ({need}). Hit the marked line with every strike to raise the result one quality.', { odds: oddsText(odds), rank, need: r.rank })));
-      box.append(el('p', 'px-note', craftXpLine(r, rank, professionName('masonry'), craftPayOf(book, 'masonry'), 0, recipeFirstOwed(made, r))));   // CRAFT-FIRST-SHOWN; CRAFT-LIMIT-SAID; CRAFT-HALL
-    }
-    const ready = open && (craftable(r, held) || chain?.ok === true) && !_mason.busy && !_mason.crafting && !_mason.act && !elsewhere && !short;
-    const go = el('button', 'act primary', _mason.crafting ? benchBusyWord() : craftWord());
-    go.type = 'button';
-    go.disabled = !ready;
-    go.onclick = () => { if (!go.disabled) begin({ kind: 'carve', id: r.id, count: 1 }); };
-    const quick = el('button', 'act', quickWord());
-    quick.type = 'button';
-    quick.disabled = !ready;
-    quick.onclick = () => { if (!quick.disabled) void finishFor({ kind: 'carve', id: r.id, count: 1 })(false); };
-    keepPress(_mason, 'craft', go);
-    keepPress(_mason, 'quick', quick);
-    box.append(go, quick);
-    craftTimes(box, el, _mason, rerender, { ready, most: open ? feesPaid(bench, craftsHeld(r.inputs, book)) : 0, once: () => p.craft?.(r.id, { clean: false }) ?? Promise.resolve(null) });   // CRAFT-HALL: carvings x N
     detail.append(box);
+    box.append(el('b', null, t('prof.page.mason.carvingHead', '{name} - a Sculptor\'s', { name: picked.name })));
+    goodsRow(box, el, picked.inputs, { state: _mason, place: bench }, rerender, wake);
+    const chain = chainNote(box, el, p, book, picked.inputs);
+    _mason.chained = chain?.ok === true;   // a craft pressed now runs its chain, so the works are held under it
+    box.append(el('p', 'px-note', t('prof.page.mason.decorGoes', 'Stone decor goes to your things. Place it in a room of your own with Decorate.')));
+    const { open } = stand(picked);
+    if (open) {
+      const odds = qualityOdds(rank - picked.rank, { masterwright: false });
+      box.append(el('p', 'px-note', t('prof.page.mason.odds', 'Quality chances: {odds}. They get better the further your rank ({rank}) is above the recipe\'s ({need}). Hit the marked line with every strike to raise the result one quality.', { odds: oddsText(odds), rank, need: picked.rank })));
+      box.append(el('p', 'px-note', craftXpLine(picked, rank, professionName('masonry'), craftPayOf(book, 'masonry'), 0, recipeFirstOwed(made, picked))));
+    }
+    if (game) box.append(game);
+    else {
+      const what = Object.freeze({ kind: /** @type {const} */ ('carve'), id: picked.id, count: 1 });
+      const ready = open && (craftable(picked, held) || chain?.ok === true) && !_mason.busy && !_mason.crafting && !elsewhere && !short;
+      const acts = el('div', 'prof-acts');
+      const press = (/** @type {string} */ name, /** @type {string} */ look, /** @type {string} */ words, /** @type {() => void} */ run) => {
+        const button = el('button', look, words);
+        button.type = 'button';
+        button.disabled = !ready;
+        button.onclick = () => { if (!button.disabled) run(); };
+        keepPress(_mason, name, button);
+        acts.append(button);
+      };
+      press('craft', 'act primary', _mason.crafting ? benchBusyWord() : craftWord(), () => begin(what, picked));
+      press('quick', 'act', quickWord(), () => void finishFor(what)(false));
+      craftTimes(acts, el, _mason, rerender, { ready, most: open ? feesPaid(bench, craftsHeld(picked.inputs, book)) : 0, once: () => p.craft?.(picked.id, { clean: false }) ?? Promise.resolve(null) });
+      box.append(acts);
+    }
   }
+  if (specs[100] !== SCULPTOR) detail.append(el('p', 'px-note', t('prof.page.mason.decorSculptor', 'Stone decor, such as columns, benches, fonts and statue plinths, is carved by a Sculptor (a Masonry choice at 100).')));
   if (_mason.word) detail.append(el('p', 'prof-word', _mason.word));
 }
 
@@ -2630,7 +2632,7 @@ function drawAlchemyStation(detail, rerender, kit) {
   }
   // A TRANSMUTER'S TRANSMUTATIONS (3.3): two of a metal and a Mercury into the next up the ladder, at a station
   if (p.smelt && station) {
-    if (specs[100] === TRANSMUTER.id) workRows(detail, rerender, el, TRANSMUTE_RECIPES, _alchemy, t('prof.page.alchemy.transmute', 'Transmute'), t('prof.page.alchemy.transmuting', 'Transmuting...'), (id, k) => /** @type {any} */ (p.smelt)(id, k), short);
+    if (specs[100] === TRANSMUTER.id) drawRefinery(detail, kit, rerender, TRANSMUTE_RECIPES, { state: _alchemy, picks: _alchemy, place: station, short });
     else detail.append(el('p', 'px-note', t('prof.page.alchemy.transmuter', 'A Transmuter (an Alchemy choice at 100) turns two of a metal and a Mercury into one of the next metal up: Tin, Copper, Silver, Gold, Platinum.')));
   }
   detail.append(el('p', 'px-note', t('prof.page.alchemy.sources', 'Herbs come from Herbalism, metals and gems from veins, and body parts from Hunting. Buy the rest at the Apothecaries\' counter. Your potions go to your pack.')));

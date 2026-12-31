@@ -5187,7 +5187,9 @@ function pauseStats(body) {
   // it was simply the only one of the two with no way out. Each door
   // appears ONLY when the host handed one over, because a button that
   // opens nothing is PX14's drawn door.
-  const doors = statsSec === 'master' ? [] : [   // SOFTCAP6: the Master Skills page carries none of the sheet's doors
+  // the Master Skills page and the Professions page, which fills the pane to its foot, carry none of the sheet's doors
+  const hasDoors = statsSec !== 'master' && statsSec !== 'professions';
+  const doors = !hasDoors ? [] : [
     [t('pause.door.pack', 'Pack'), hooks.openPack], [t('pause.door.spellbook', 'Spellbook'), hooks.openSpellbook], [t('pause.door.chronicle', 'Chronicle'), hooks.openChronicle],
     // ARENA3: THE ARENA WINDOW, once a banner is worn (bible/11-Multiplayer/Arena.md 5 - "from the pause menu's Arena entry
     // once you have joined"): the host's arm (scenes/arena/arenaGate.js windowOverlay, shown in its own slot)
@@ -5224,7 +5226,7 @@ function pauseStats(body) {
   // Firmament stood (ASCEND-ANYTIME's and FIRM1's) - both moved to the Growth tab with the specialisations and the
   // captain's stars, drawn in its pane. A page of this window, so it neither resumes nor hands off; a count on it when
   // something waits there (a level owed, a path open, the captain's points).
-  if (statsSec !== 'master') {
+  if (hasDoors) {
     const row = el('div', 'px-sheetdoors');
     const n = Object.values(growthDue({ entity: playerEntity, captain: holdingsProvider()?.captain ?? null })).reduce((a, b) => a + b, 0);
     const g = el('button', n ? 'act primary' : 'act', n ? t('pause.door.growthCount', 'Growth ({n})', { n }) : t('pause.door.growth', 'Growth'));

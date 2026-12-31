@@ -19,7 +19,7 @@ import { xpForRank, WEAVERS_STOCK } from '../../src/net/professionLaw.js';
 import { mintPiece, repairKitUse } from '../../src/systems/smithItems.js';
 import { itemLongName } from '../../src/systems/item/itemInfo.js';
 import { setProfessionsPages } from '../../src/ui/professions/profPages.js';
-import { drawStationPages } from '../craftStation.mjs';
+import { drawStationPages, refinery } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { PROF_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
 import { hostText } from '../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
@@ -322,17 +322,19 @@ function pagesAt({ held, tracks, forge = null, workbench = null, purse = null })
 test('AUDIT 30 U13 + U20: a station\'s fee the purse cannot meet is not offered, and says so; a smelt under way names its own row alone', async () => {
   const p = pagesAt({ held: { 'ingot:iron': 20, 'metal:tin': 5, 'ore:iron': 10, 'wood:pine': 4 }, tracks: { smithing: 0, mining: 0 }, forge: { kind: 'shop', fee: 25 }, purse: 10 });
   assert.match(p.root.textContent, /The smith asks 25 gold a smelt; you carry 10\./);
-  assert.ok(p.buttons().filter((b) => b.textContent === 'Smelt').every((b) => b.disabled), 'refused after the press');
+  const shop = refinery(() => p.root, 'forge');
+  shop.pick('metal:brass');
+  assert.equal(shop.button('Refine').disabled, true, 'refused after the press');
   p.buttons().find((b) => b.textContent.startsWith('Dagger')).onclick();   // PIN MOVED (CRAFT2): the pattern - its Iron the metal held
   assert.equal(p.buttons().find((b) => b.textContent === 'Heat the metal').disabled, true, 'the heat struck, then the smith refused');
   const q = pagesAt({ held: { 'metal:iron': 10, 'log:pine': 4 }, tracks: { smithing: 0, mining: 0, logging: 0 }, forge: { kind: 'home', fee: 0 } });
-  const smelts = q.buttons().filter((b) => b.textContent === 'Smelt');
-  const burns = q.buttons().filter((b) => b.textContent === 'Burn');
-  assert.ok(smelts.length && burns.length);
-  await Promise.race([smelts.find((b) => !b.disabled).onclick(), tick()]);
+  const forge = refinery(() => q.root, 'forge');
+  forge.pick('ingot:iron');
+  await Promise.race([forge.button('Refine').onclick(), tick()]);
   q.draw();
-  assert.equal(q.buttons().filter((b) => b.textContent === 'Burning...').length, 0, 'a smelt called every row of the forge "Burning..."');
-  assert.equal(q.buttons().filter((b) => b.textContent === 'Smelting...').length, 1);
+  assert.equal(forge.button('Refining...').disabled, true);
+  forge.pick('wood:charcoal');
+  assert.deepEqual([forge.button('Refining...'), forge.button('Refine').disabled], [null, true], 'a smelt under way called the burn its own');
   q.release();
   await tick();
   setProfessionsPages(null);
@@ -383,6 +385,7 @@ test('AUDIT 30 A9: the heat\'s Space and Enter are not taken from a text field o
   globalThis.document.addEventListener = orig;
   await new Promise((r) => setTimeout(r, 30));
   assert.ok(heard.length, 'the heat listens');
+  refinery(() => p.root, 'forge').pick('metal:brass');
   const search = p.root.querySelector('input');
   const button = p.buttons().find((b) => b.textContent === 'Let it cool');
   try {

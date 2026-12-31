@@ -532,13 +532,13 @@ export const TUTORIALS = Object.freeze([
     get trigger() { return t('tutorials.gatheringTools.trigger', 'When you first open your gathering tools.'); },
     get body() {
       return [
-        t('tutorials.gatheringTools.slots', 'Your pack has five Tools slots. A tool in the pack still works, but it gives its affixes only from its slot.'),
+        t('tutorials.gatheringTools.slots', 'Your pack has five slots for gathering tools. A tool in the pack still works, but gives its affixes only from its slot.'),
       ];
     },
     get points() {
       return [
         t('tutorials.gatheringTools.found', 'Enemies and treasure hold tools with affixes. Smiths, carpenters and outfitters make them with gems.'),
-        t('tutorials.gatheringTools.worn', 'A tool with affixes never breaks. When its uses run out, a Repair Kit or a smith makes it whole.'),
+        t('tutorials.gatheringTools.worn', 'A tool with affixes never breaks. A Repair Kit, a smith or worn gear with Repairs Objects mends it.'),
       ];
     },
   }),

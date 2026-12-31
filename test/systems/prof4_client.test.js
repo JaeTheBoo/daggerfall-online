@@ -365,7 +365,7 @@ test('PROF4 pieces: the woods withdraw as their templates, a log and a plank eac
 test('PROF4 pages: the Workbench at a Furniture Store - the saws for the logs held, the families and woods, a bed\'s Linen from the furnisher, a Heartwood for a plank, Craft drawn with the plane (its pass asks the craft clean), Quick craft; a home\'s sells nothing; away, the word; the Forge burns the logs; the Anvil lists the smith\'s alone; Smithing, Logging and Carpentry practised', async () => {
   const { setProfessionsPages, BENCH_FAMILIES, benchRecipes, anvilRecipes, planeWord } = await import('../../src/ui/professions/profPages.js');
   const { drawProfessionsPage } = await import('../../src/ui/professions/professionsPage.js');
-  const { drawStationPages } = await import('../craftStation.mjs');
+  const { drawStationPages, refinery } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', false);
   const held = new Map([['log:oak', 2], ['plank:oak', 7], ['wood:heartwood', 1]]);
@@ -396,13 +396,16 @@ test('PROF4 pages: the Workbench at a Furniture Store - the saws for the logs he
   const press = (label) => buttons().find((b) => b.textContent.startsWith(label)).onclick();
   assert.match(text(), /The Workbench/);
   assert.match(text(), /The furnisher's workbench - 50 gold a craft or a saw/);
-  assert.match(text(), /plank:oak x2/, 'a saw\'s yield said');
-  assert.match(text(), /wood:charcoal/, 'the Forge burns the logs held');
-  await buttons().find((b) => b.textContent === 'Burn').onclick();
-  assert.deepEqual(works.at(-1), ['burn:oak', 1], 'the Forge\'s Burn is the held log\'s');
-  await buttons().find((b) => b.textContent === 'Saw').onclick();
+  const forge = refinery(() => root, 'forge'), saws = refinery(() => root, 'workbench');
+  forge.pick('wood:charcoal');
+  await forge.button('Refine').onclick();
+  assert.deepEqual(works.at(-1), ['burn:oak', 1], 'the Forge\'s Charcoal is the held log\'s');
+  saws.open();
+  saws.pick('plank:oak');
+  assert.match(saws.text(), /plank:oak x2/, 'a saw\'s yield said');
+  await saws.button('Refine').onclick();
   assert.deepEqual(works.at(-1), ['saw:oak', 1]);
-  assert.deepEqual(BENCH_FAMILIES.map(([id]) => id), ['staves', 'bows', 'arrows', 'furniture', 'tools', 'siege']);
+  assert.deepEqual(BENCH_FAMILIES.map(([id]) => id), ['refining', 'staves', 'bows', 'arrows', 'furniture', 'tools', 'siege']);
   assert.ok(anvilRecipes('tools', 'ingot:iron').every((r) => r.profession === 'smithing'), 'the Basket is the workbench\'s');
   assert.deepEqual(benchRecipes('furniture', 'plank:oak').map((r) => r.id), ['table-large:oak', 'table-small:oak', 'chair:oak', 'bed-plain-double:oak']);
   press('Furniture');

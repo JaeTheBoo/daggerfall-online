@@ -1062,7 +1062,9 @@ ${G} .talk-list > *, ${G} .talk-row { border-color: transparent !important; }
 ${G} .prof-tile { background: rgba(120,70,20,0.08) !important; border-color: transparent !important; color: ${T.ink} !important; text-shadow: none !important; }
 ${G} .prof-tile:is(:hover, :focus-visible) { background: rgba(142,26,16,0.08) !important; }
 ${G} .prof-tile.on { background: rgba(142,26,16,0.14) !important; color: ${T.red} !important; }
+${G} .prof-tile > span { line-height: 16px; }
 ${G} .prof-hint { color: ${T.ink} !important; }
+${G} .prof-page > .prof-pane { background: none; border-color: rgba(120,70,20,0.35); }
 ${G} .prof-spec { background: rgba(120,70,20,0.1) !important; border-color: transparent !important; box-shadow: none !important; color: ${T.ink} !important; }
 ${G} .prof-spec b { color: ${T.red} !important; text-shadow: none !important; }
 ${G} .prof-spec:hover:not(:disabled) { background: rgba(142,26,16,0.08) !important; }
@@ -1924,7 +1926,7 @@ ${G} .px-home.px-title:not(.px-over) .px-menu:not([data-level="top"]) .doorbtn {
    right. (Wide screens; a phone keeps the stacked pack.) */
 @media (min-width: 1000px) {
   ${G} .pack-shell .pack { display: grid; grid-template-columns: 132px minmax(0, 1fr) minmax(230px, 290px);
-    grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "tabs tabs tabs" "shelf doll list"; gap: 10px 12px; padding: 8px 14px 10px; }
+    grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "tabs tabs tabs" "shelf doll list" "tools tools list"; gap: 10px 12px; padding: 8px 14px 10px; }
   ${G} .pack-shell .pack-main, ${G} .pack-shell .charcol, ${G} .pack-shell .pack-dock { display: contents; }
   ${G} .pack-shell .packcats { grid-area: tabs; padding: 0; border: 0; overflow: visible; }
   ${G} .pack-shell .pack-dock .packcats .packtabs, ${G} .pack-shell .packtabs { display: grid; grid-template-columns: repeat(10, minmax(0, auto)); gap: 4px; }
@@ -1948,14 +1950,16 @@ ${G} .px-home.px-title:not(.px-over) .px-menu:not([data-level="top"]) .doorbtn {
   ${G} .pack-shell .shelfpair.shelfone { grid-template-columns: var(--sock); }
   ${G} .pack-shell .wornsock { width: var(--sock); height: var(--sock); max-height: none; aspect-ratio: auto; }
   ${G} .pack-shell .shelflabel { line-height: 17px; }
+  /* the tool slots: a row under the accessories and the figure, at a socket's own size */
+  ${G} .pack-shell .wornshelf.toolshelf { --sock: 46px; grid-area: tools; flex-direction: row; justify-content: space-evenly; container-type: normal; padding: 0; }
   ${G} .pack-shell .packlists { grid-area: list; min-height: 0; padding: 8px; background: rgba(14,8,3,0.55);
     border: 2px solid; border-color: ${T.outline} ${T.woodLit} ${T.woodLit} ${T.woodMid}; box-shadow: inset 2px 3px 8px rgba(0,0,0,0.55); }
   ${G} .pack-shell .charcol > :not(.equipped):not(.wornshelf), ${G} .pack-shell .pack-dock > :not(.packcats):not(.packlists) { grid-column: 2 / 4; }
   /* SET-ROW (2026-10-11, Mac: "this shouldnt happen the inventory box next to the paperdoll shouldnt get smaller aswell"):
      the worn sets' lines stood in a row of their own across the doll AND the goods, and the goods' box gave up their
      height. They are the doll's: a row under the doll alone, the goods' box running down beside them to the band */
-  ${G} .pack-shell .pack:has(> .pack-main .setstrip, .setstrip) { grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: "tabs tabs tabs" "shelf doll list" "shelf sets list"; }
+  ${G} .pack-shell .pack:has(> .pack-main .setstrip, .setstrip) { grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "tabs tabs tabs" "shelf doll list" "shelf sets list" "tools tools list"; }
   ${G} .pack-shell .charcol > .setstrip { grid-area: sets !important; margin: 0 !important; min-width: 0; }
 }
 /* THE BOOKS - a window that is a list beside a page (the character and system window, the spellbook, the chronicle)

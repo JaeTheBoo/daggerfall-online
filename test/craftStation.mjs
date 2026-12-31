@@ -135,6 +135,43 @@ export function openPage(drawPage = drawStationPages) {
   };
 }
 
+/**
+ * A station's refining, pressed as a player does: its list, a good's card, what it is made from, and the box's presses.
+ * @param {() => any} page the drawn pages @param {string} station
+ */
+export function refinery(page, station) {
+  const section = () =>
+    [...page().querySelectorAll('.prof-station')].find((one) => one.getAttribute('data-station') === station);
+  const buttons = () => [...section().querySelectorAll('button')];
+  const cards = () => buttons().filter((button) => button.className.includes('prof-recipe'));
+  const box = () => section().querySelector('.prof-craft');
+  const inBox = (selector) => [...(box()?.querySelectorAll(selector) ?? [])];
+  const pressIn = (list, words, what) => {
+    const button = list.find((one) => one.textContent.startsWith(words));
+    assert.ok(button, `${station}: ${what} ${words}`);
+    button.onclick();
+  };
+  return {
+    /** Opens the list, at a station that makes gear too. */
+    open: () => pressIn(buttons(), 'Refining', 'the list'),
+    /** The goods' names, a card each. */
+    goods: () => cards().map((card) => card.querySelector('b').textContent),
+    card: (good) => cards().find((card) => card.textContent.startsWith(good)) ?? null,
+    pick: (good) => pressIn(cards(), good, 'a card of'),
+    from: (source) => pressIn(inBox('.prof-made')[0]?.querySelectorAll('button') ?? [], source, 'a source'),
+    /** What each source's picture is of. */
+    sources: () =>
+      inBox('.prof-made')[0]
+        .querySelectorAll('img')
+        .map((picture) => picture.getAttribute('src')),
+    /** The box's button of these words. */
+    button: (words) => inBox('button').find((button) => button.textContent === words) ?? null,
+    count: () => inBox('input')[0] ?? null,
+    text: () => box()?.textContent ?? '',
+    notes: () => inBox('p').map((note) => note.textContent),
+  };
+}
+
 /** The Professions page drawn into the document with a profession chosen. @param {string} profession */
 export function openProfession(profession) {
   resetProfessionsPage();

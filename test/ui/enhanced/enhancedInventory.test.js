@@ -171,7 +171,7 @@ test('U53: every equip slot the game has is on the map', () => {
   // hunts for the slots. The point of a schematic is that NONE of them
   // is hidden - a slot the player cannot see is a slot they cannot
   // empty - so the map must cover the enum, None excepted.
-  // The five gathering slots are in the Gathering window, not on the body's map.
+  // The five gathering slots are a row of their own under the accessories, not on the body's map.
   const real = Object.entries(EQUIP_SLOTS).filter(([, v]) => v !== EQUIP_SLOTS.None && !isGatheringSlot(v));
   for (const [name, id] of real) {
     assert.ok(SLOT_MAP[id], `${name} (${id}) has no node on the map`);
@@ -1048,7 +1048,7 @@ test('PX21a: mounts and the cart get their own place - the tab they fall into is
   // place it opens - and it refuses through the session, not twice.
   assert.match(src, /if \(isCart && owned\) \{\n\s*node\.onclick = toggleWagon;/);
   assert.match(src, /el\(isCart && owned \? 'button' : 'div',/, 'a plaque that only reports is not a button');
-  assert.match(src, /col2\.append\(accessoryShelf\(\)\);/, 'the shelf stands where the strip stood');
+  assert.match(src, /col2\.append\(accessoryShelf\(\), toolShelf\(\)\);/, 'the shelf stands where the strip stood');
   assert.doesNotMatch(src, /function transportStrip\(/, 'the strip is retired (PLUS-DEAD)');
   assert.doesNotMatch(read('src/ui/enhanced/enhancedStyle.js'), /\.pack-shell \.transport \{/, 'and its sheet with it');
 });
@@ -2468,11 +2468,14 @@ test('PLUS11: under Plus the twelve accessory slots stand on a shelf of labelled
       for (const it of k.e.items) assert.ok(equipItem(k.e, it), `${it.name} goes on`);
       k.view.repaint();
       const { dom } = k;
-      assert.equal(dom.doc.querySelectorAll('.wornshelf').length, 1, 'one shelf');
+      const [accessories, tools, ...others] = dom.doc.querySelectorAll('.wornshelf');
+      assert.equal(others.length, 0, 'one shelf, and the gathering tools\' row under it');
+      const labels = (shelf) => shelf.querySelectorAll('.shelflabel').map((n) => n.textContent);
       assert.equal(dom.doc.querySelectorAll('.transport').length, 0, 'and no Mount / Cart strip - they moved into the grid');
-      assert.deepEqual(dom.doc.querySelectorAll('.shelflabel').map((n) => n.textContent),
-        ['Amulets', 'Rings', 'Bracelets', 'Bracers', 'Marks', 'Crystals', 'Lantern', 'Tools'], 'the classic shelf\'s six pairs, the lantern\'s one socket and the gathering tools\'');
-      assert.equal(dom.doc.querySelectorAll('.wornsock').length, 14, 'twelve sockets, the lantern\'s and the tools\'');
+      assert.deepEqual(labels(accessories), ['Amulets', 'Rings', 'Bracelets', 'Bracers', 'Marks', 'Crystals', 'Lantern'], 'the classic shelf\'s six pairs and the lantern\'s one socket');
+      assert.deepEqual(labels(tools), ['Axe', 'Pick', 'Herbs', 'Net', 'Knife'], 'a slot for each kind of gathering tool');
+      assert.equal(accessories.querySelectorAll('.wornsock').length, 13, 'twelve sockets and the lantern\'s');
+      assert.equal(tools.querySelectorAll('.wornsock').length, 5, 'and the five tools\'');
       const filled = dom.doc.querySelectorAll('.wornsock').filter((n) => !n.classList.contains('wornempty'));
       assert.equal(filled.length, 2, 'the amulet and the ring, each in its own socket');
       for (const n of filled) {

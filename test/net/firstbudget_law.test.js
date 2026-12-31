@@ -14,7 +14,7 @@ import { MASON_RECIPES, WORK_RECIPES, PROFESSIONS, trackOf, xpForRank } from '..
 import { alchemyDiscoveryXp } from '../../src/net/alchemyRanks.js';
 import { MIX_EFFECTS } from '../../src/net/mixTables.js';
 import { mixXp } from '../../src/net/mixLaw.js';
-import { craftXpLine, dishFirstLine, masonWorksFirstLine } from '../../src/ui/craftXpWords.js';
+import { craftXpLine, dishFirstLine, refiningXpLine } from '../../src/ui/craftXpWords.js';
 import { craftPace, firstShares, MASTER_CRAFTS } from '../../tools/craftPace.mjs';
 import { MINT_VERSION } from '../../src/net/productRecord.js';
 
@@ -74,7 +74,7 @@ test('FIRST-BUDGET the words say it: the anvil\'s, the workbench\'s and the loom
   assert.equal(craftXpLine(recipeById('staff:pine'), 0, 'Building'), '20 Building experience, and 1,832 more the first time you make this piece at this grade.');
   assert.equal(craftXpLine(recipeById('leather-boots:cured'), 10, 'Outfitting'), '40 Outfitting experience, and 504 more the first time you make this piece at this grade.');
   assert.equal(dishFirstLine(recipeById('stew:north'), 'Provisioning'), 'The first time you cook this dish: 3,171 more Provisioning experience.');
-  assert.equal(masonWorksFirstLine(0, 'Building'), 'Your first cut and your first mix each earn 1,832 more Building experience.');
+  assert.equal(refiningXpLine(MASON_RECIPES[0], 1, 0, 'Building', {}, true), '20 Building experience, plus a 1,832 first-time bonus.');
 });
 
 test('FIRST-BUDGET the pace it makes (tools/craftPace.mjs), and the shares it derives: crafts to Journeyman and to Master, every act at its best, clean where it can be - the flat 500: Smithing 45 and 168, Jewelcrafting 426 and 1,181, Outfitting 45 and 172, Building 116 and 525, Provisioning\'s four dishes 264 and 699; the law: Outfitting and Building at Master in 170 - Outfitting at Journeyman in 45, Building in 14 (one share a track matches Master, not both) - each share the least that does it, one XP less a 171st craft; Smithing on the floor, at Master in 168; two held where the walk would derive a share that reaches Journeyman in a handful, Provisioning at 3,171, 149 and 569, and Jewelcrafting at 2,000, 13 and 553; Alchemy walked by its own curve, not here; none under the floor (mutants: a share moved; the target moved; the floor dropped; the bisection off by one; the walk\'s flat ignored; the cloth bought; the pan unclean)', () => {

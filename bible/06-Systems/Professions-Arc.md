@@ -146,11 +146,11 @@ bench, grind each gem at the jeweller's wheel, the pan at a fire.
 
 **The Professions page.** The pause window's Stats tab holds it (`src/ui/professions/professionsPage.js`). Every
 profession is a tile with its picture and its rank out of 100, the five that gather apart from the seven crafts. One
-click shows a profession beside the tiles: its bar and experience, whether the character specializes in it, how it
-works, what raises it, what each rank unlocks, and its perks. A second click on a craft opens its window, and so does
-the page's **Open** button, for a key, a pad or a finger. The second click counts for 500 ms
-(`src/ui/clickPairs.js`). On a narrow screen the page stands under the tiles, and is brought up once a second click can
-no longer come.
+click shows a profession under the tiles: its bar and experience, whether the character specializes in it, how it
+works, what raises it, what each rank unlocks, and its perks. That part scrolls by itself, and the tiles stand. A second
+click on a craft opens its window, and so does the page's **Open** button, for a key, a pad or a finger. The second
+click counts for 500 ms (`src/ui/clickPairs.js`). Where the screen is too short for both, the page of the profession is
+brought up once a second click can no longer come.
 
 **A craft's window.** Each craft is worked in a window of its own (`src/ui/professions/craftWindow.js`), with its rank
 and bar at the top. A craft with more than one station has a tab for each: Smithing's are Forge, Anvil and Temper. The
@@ -158,6 +158,13 @@ station the player stands at opens first, and a station that is away says where 
 Professions or Stores page, or straight over the game when a station is pressed (`craftOverlay.js`). The Professions
 key opens it where exactly one craft is worked, else the Professions page (`profPages.js` `professionsKeyAt`). Escape
 sets down the work under way first, then closes the window.
+
+**Refining.** Ingots, Charcoal, planks, leathers, cloth, Cut Stone, Mortar and transmuted metals are cards as a
+station's gear is: a picture, a name, whether it can be made now, and the first-time bonus where the work has one
+(`profPages.js` `drawRefinery`). The mason's works alone have one. The loom and the workbench keep theirs under
+**Refining**, the first of their lists. The box of the good picked shows what it can be made from, what the count takes
+and gives, and its experience. At its foot stand a number box (`src/ui/numberBox.js`) and **Refine**
+(`refineBox.js`). The number box also says how many at Craft x N and in the Stores.
 
 **Motherlodes.** Three tier-6 veins rise each UTC day on the world's mountains and deserts, one in each third of the
 day and each in its own region. Every region that holds such land is as likely as another, so most rise in the Bay's
@@ -420,6 +427,8 @@ This is a departure.
 - `src/ui/professions/professionsPage.js`, `src/ui/professions/craftWindow.js`, `src/ui/professions/craftOverlay.js`,
   `src/ui/clickPairs.js`, `test/ui/professions/professionspage.test.js`, `test/ui/professions/craftwindow.test.js` -
   the Professions page, a craft's window over a page and over the game, the double click
+- `src/ui/professions/refineBox.js`, `src/ui/numberBox.js`, `test/ui/professions/refining.test.js`,
+  `test/ui/numberbox.test.js` - the goods a station refines, and the box that says how many
 - `src/ui/professions/madeItems.js`, `src/ui/professions/madeShow.js`, `src/ui/professions/madeBox.js`,
   `src/ui/professions/stationPresses.js`, `test/ui/professions/madebox.test.js` - the window of finished pieces: what
   shares a card and its words, the cards, the window, the press made again

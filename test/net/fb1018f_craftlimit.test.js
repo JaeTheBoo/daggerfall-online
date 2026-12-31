@@ -345,6 +345,7 @@ test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building,
   try {
     page.press('The Workbench', 'Staff');
     assert.equal(page.box('The Workbench')[1].at(-1), LIMIT(0, 'Building', SO));
+    page.press('The Mason\'s Bench', 'stone:cut');
     assert.ok(page.notes('The Mason\'s Bench').includes(LIMIT(0, 'Building', SO)), 'the works\' first: none');
     page.press('The Fire', 'Hunter\'s Stew');
     const fire = page.box('The Fire')[1];
@@ -660,6 +661,7 @@ test('AUDIT FB1018f L5-7 the rooms between an act\'s own XP and its first\'s 500
       const mixedNotes = page.mortar(MIX);
       if (aroom < own + found) assert.match(mixedNotes, new RegExp(`At most ${aroom} Alchemy experience`), 'the new effect\'s discovery pays');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
       else assert.match(mixedNotes, new RegExp(`${own} Alchemy experience a potion that comes out, and ${found} for its new effects`));   // PIN MOVED (VOICE2); PIN MOVED (FIRST-BUDGET); PIN MOVED (CRAFT-HALL): still to earn, as the Worker says
+      page.press('The Mason\'s Bench', 'stone:cut');
       assert.ok(page.notes('The Mason\'s Bench').includes(LIMIT(works, 'Building', SO)), page.notes('The Mason\'s Bench').join('|'));
     } finally { page.done(); }
   }
@@ -732,6 +734,7 @@ test('AUDIT FB1018f L5-6 the Firmament\'s hand at the fire, the alchemy station 
     assert.equal((await M.book.refresh()).ok, true);
     page = standPage(M.book, { mason: true });
     try {
+      page.press('The Mason\'s Bench', 'stone:cut');
       assert.ok(page.notes('The Mason\'s Bench').includes(LIMIT(most - 1, 'Building', SOE)), page.notes('The Mason\'s Bench').join('|'));
     } finally { page.done(); }
     // the fire's clean pan with the town's step, the percent on it, as the Worker pays it

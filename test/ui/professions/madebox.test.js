@@ -395,13 +395,11 @@ test('Craft x N shows every piece in one window, and one that stops partway hand
 test('the forge shows what it smelted', async (t) => {
   const stand = await standStations(t, { held: { 'metal:iron': 8 } });
   try {
-    const smelt = [...stand.station('The Forge').querySelectorAll('button')].filter((node) => node.textContent === 'Smelt');
-    const ready = smelt.find((node) => !node.disabled);
-    assert.ok(ready, 'the iron stands to be smelted');
-    await ready.onclick();
+    await stand.press('The Forge', 'ingot:iron');
+    await stand.press('The Forge', 'Refine');
     const made = stand.shown[0].answers[0].made;
     assert.deepEqual([made.items.length, made.items[0].stackCount], [1, 1]);
-    assert.equal(stand.shown[0].again.words(), 'Smelt');
+    assert.equal(stand.shown[0].again.words(), 'Refine');
   } finally {
     stand.done();
   }

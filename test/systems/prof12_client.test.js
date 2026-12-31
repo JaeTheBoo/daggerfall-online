@@ -44,7 +44,7 @@ import {
   disenchantLostText,
 } from '../../src/ui/professions/profPages.js';
 import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
-import { drawStationPages } from '../craftStation.mjs';
+import { drawStationPages, refinery } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
@@ -60,7 +60,7 @@ function pageOf(draw0 = drawStationPages, more = {}) {
   const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); draw0(root, draw, { ...kit, ...more }); };
   draw();
   return {
-    draw, text: () => root.textContent,
+    draw, root: () => root, text: () => root.textContent,
     button: (label) => [...root.querySelectorAll('button')].find((b) => b.textContent === label) ?? null,
     buttonStarting: (label) => [...root.querySelectorAll('button')].find((b) => b.textContent.startsWith(label)) ?? null,
     recipe: (prefix) => [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-recipe') && b.textContent.startsWith(prefix)) ?? null,
@@ -167,14 +167,18 @@ test('PROF12 pages: The Alchemy Station - away, the word; at a home\'s, no fee a
   page = pageOf();
   assert.equal(page.button('Open the Potion Maker'), null, 'no door, no button');
   assert.match(page.text(), /A Transmuter \(an Alchemy choice at 100\) turns two of a metal and a Mercury/);
-  assert.equal(page.button('Transmute'), null);
+  assert.equal(refinery(page.root, 'alchemy').card('metal:copper'), null);
   page.done();
   const { calls: calls2 } = stubPages({ alchemy: { kind: 'shop', fee: ALCHEMY_FEE }, alchemyTrack: { rank: 100, specs: { 50: 'distiller', 100: 'transmuter' } }, held: { 'metal:tin': 3, 'metal:mercury': 1 } });
   page = pageOf();
   assert.match(page.text(), /The alchemist's station - \d+ gold a mix\./);
-  assert.match(page.text(), /metal:copper2 metal:tin \(3\) \+ 1 metal:mercury \(1\)/, 'Tin to Copper, its inputs as the Stores hold them');
-  assert.match(page.text(), /metal:silver2 metal:copper \(0\) \+ 1 metal:mercury \(1\)/);
-  const go = page.button('Transmute');
+  const metals = refinery(page.root, 'alchemy');
+  metals.pick('metal:silver');
+  assert.match(metals.text(), /metal:copper 0 \/ 2/);
+  assert.equal(metals.button('Refine').disabled, true);
+  metals.pick('metal:copper');
+  assert.match(metals.text(), /metal:tin 2 \/ 2 \(3 stored\)metal:mercury 1 \/ 1/, 'Tin to Copper, its inputs as the Stores hold them');
+  const go = metals.button('Refine');
   assert.equal(go.disabled, false);
   go.onclick();
   await settle(_alchemyForTests());

@@ -151,7 +151,7 @@ async function pageAt(heldIn, rank = 70, at = 'forge') {
   const buttons = () => [...root.querySelectorAll('button')];
   return {
     crafted, text: () => root.textContent, buttons,
-    rows: () => buttons().filter((b) => b.className.includes('prof-recipe')),
+    rows: () => [...root.querySelectorAll('.prof-station')].filter((one) => one.getAttribute('data-station') !== 'forge').flatMap((one) => [...one.querySelectorAll('.prof-recipe')]),   // the forge's goods are cards too
     made: () => buttons().filter((b) => b.parentNode?.className?.includes('prof-made')),
     press: (label) => buttons().find((b) => b.textContent.startsWith(label)).onclick(),
     done: () => { setProfessionsPages(null); setPref('gentleActs', false); resetProfPages(); root.remove(); },

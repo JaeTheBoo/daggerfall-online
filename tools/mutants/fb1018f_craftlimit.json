@@ -195,8 +195,8 @@
   {
     "name": "CRAFT-LIMIT-SAID-words-mason-cap-dropped",
     "file": "src/ui/craftXpWords.js",
-    "old": "  capLine(\n    profession,\n    pay,\n    scaleXp(masonXp(1, rank, { clean: true }), pay.pct ?? 0) +\n      (owed && owed.cut === false && owed.mix === false ? 0 : workFirstXp(MASON_RECIPES[0])),\n  ) ||\n  (owed && owed.cut !== null && owed.mix !== null\n    ? t(\n        'prof.page.mason.worksOwed',\n        'First-time bonus, {more, number} {profession} experience each: first cut {cut, select, owed {still to earn} other {made}}, first mix {mix, select, owed {still to earn} other {made}}.',\n        {\n          more: workFirstXp(MASON_RECIPES[0]),\n          profession,\n          cut: owed.cut ? 'owed' : 'made',\n          mix: owed.mix ? 'owed' : 'made',\n        },\n      )\n    : t(\n        'prof.page.mason.worksFirst',\n        'Your first cut and your first mix each earn {more, number} more {profession} experience.',\n        { more: workFirstXp(MASON_RECIPES[0]), profession },\n      ));",
-    "new": "  owed && owed.cut !== null && owed.mix !== null\n    ? t(\n        'prof.page.mason.worksOwed',\n        'First-time bonus, {more, number} {profession} experience each: first cut {cut, select, owed {still to earn} other {made}}, first mix {mix, select, owed {still to earn} other {made}}.',\n        {\n          more: workFirstXp(MASON_RECIPES[0]),\n          profession,\n          cut: owed.cut ? 'owed' : 'made',\n          mix: owed.mix ? 'owed' : 'made',\n        },\n      )\n    : t(\n        'prof.page.mason.worksFirst',\n        'Your first cut and your first mix each earn {more, number} more {profession} experience.',\n        { more: workFirstXp(MASON_RECIPES[0]), profession },\n      );",
+    "old": "  if (limited) return limited;\n  if (more > 0)",
+    "new": "  if (more > 0)",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -287,8 +287,8 @@
   {
     "name": "CRAFT-LIMIT-SAID-pages-mason-works-unpaid",
     "file": "src/ui/professions/profPages.js",
-    "old": "masonWorksFirstLine(rank, professionName('masonry'), craftPayOf(book, 'masonry'), worksOwed)",
-    "new": "masonWorksFirstLine(rank, professionName('masonry'), {}, worksOwed)",
+    "old": "professionName(work.xp), craftPayOf(book, work.xp), owed)",
+    "new": "professionName(work.xp), {}, owed)",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -297,8 +297,8 @@
   {
     "name": "CRAFT-LIMIT-SAID-pages-mason-carving-unpaid",
     "file": "src/ui/professions/profPages.js",
-    "old": "      box.append(el('p', 'px-note', craftXpLine(r, rank, professionName('masonry'), craftPayOf(book, 'masonry'), 0, recipeFirstOwed(made, r))));",
-    "new": "      box.append(el('p', 'px-note', craftXpLine(r, rank, professionName('masonry'), {}, 0, recipeFirstOwed(made, r))));",
+    "old": "      box.append(el('p', 'px-note', craftXpLine(picked, rank, professionName('masonry'), craftPayOf(book, 'masonry'), 0, recipeFirstOwed(made, picked))));\n",
+    "new": "      box.append(el('p', 'px-note', craftXpLine(picked, rank, professionName('masonry'), {}, 0, recipeFirstOwed(made, picked))));\n",
     "tests": [
       "test/net/fb1015f_firstcraft.test.js"
     ],
@@ -661,8 +661,8 @@
   {
     "name": "L5-words-mason-most-first-only",
     "file": "src/ui/craftXpWords.js",
-    "old": "  capLine(\n    profession,\n    pay,\n    scaleXp(masonXp(1, rank, { clean: true }), pay.pct ?? 0) +\n      (owed && owed.cut === false && owed.mix === false ? 0 : workFirstXp(MASON_RECIPES[0])),\n  ) ||",
-    "new": "  capLine(profession, pay, owed && owed.cut === false && owed.mix === false ? 0 : workFirstXp(MASON_RECIPES[0])) ||",
+    "old": "capLine(profession, pay, earns(true) + more)",
+    "new": "capLine(profession, pay, more)",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -671,8 +671,8 @@
   {
     "name": "L5-words-mason-most-plain",
     "file": "src/ui/craftXpWords.js",
-    "old": "    scaleXp(masonXp(1, rank, { clean: true }), pay.pct ?? 0) +",
-    "new": "    scaleXp(masonXp(1, rank, { clean: false }), pay.pct ?? 0) +",
+    "old": "capLine(profession, pay, earns(true) + more)",
+    "new": "capLine(profession, pay, earns(false) + more)",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -681,8 +681,8 @@
   {
     "name": "L5-words-mason-most-unscaled",
     "file": "src/ui/craftXpWords.js",
-    "old": "    scaleXp(masonXp(1, rank, { clean: true }), pay.pct ?? 0) +",
-    "new": "    masonXp(1, rank, { clean: true }) +",
+    "old": "      work.act ? masonXp(count, rank, { clean }) : smeltXp(material(work.out)?.tier ?? 0, count, rank),\n      pay.pct ?? 0,",
+    "new": "      work.act ? masonXp(count, rank, { clean }) : smeltXp(material(work.out)?.tier ?? 0, count, rank),\n      0,",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],

@@ -199,7 +199,7 @@ test('BAG-CRAFT the stations read what may be worked: a Steel Longsword whose go
   const book = createProfBook({ door, storage: memStorage(), character: () => mac.character, sleep: noWait, carry: hands(e) });
   assert.equal((await book.refresh()).ok, true);
   const { setProfessionsPages, resetProfPages } = await import('../../src/ui/professions/profPages.js');
-  const { drawStationPages } = await import('../craftStation.mjs');
+  const { drawStationPages, refinery } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   resetProfPages();
   setPref('gentleActs', true);
@@ -217,7 +217,9 @@ test('BAG-CRAFT the stations read what may be worked: a Steel Longsword whose go
   try {
     draw();
     const buttons = () => [...root.querySelectorAll('button')];
-    assert.ok(buttons().some((b) => b.textContent === 'Burn'), 'the forge burns the bag\'s Pine Logs');
+    const forge = refinery(() => root, 'forge');
+    forge.pick('wood:charcoal');
+    assert.equal(forge.button('Refine').disabled, false, 'the forge burns the bag\'s Pine Logs');
     const sword = buttons().find((b) => b.className.includes('prof-recipe') && b.textContent.startsWith('Longsword'));
     assert.equal(sword?.textContent, 'Longswordcan make nowFirst-time bonus', 'the bag\'s goods, uncounted, held as they stand');   // PIN MOVED (CRAFT-HALL): its first-time bonus still to earn, starred
     sword.onclick();

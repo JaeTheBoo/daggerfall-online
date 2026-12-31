@@ -193,8 +193,8 @@
   {
     "name": "CLOTHGEMS-pages-nocloth-always",
     "file": "src/ui/professions/profPages.js",
-    "old": "  if (!spins.length && !weaves.some((r) => r.out === LINEN.key)) detail.append(",
-    "new": "  if (true) detail.append(",
+    "old": "const loomWorkNotes = (work, waits) => (!waits ? [] :",
+    "new": "const loomWorkNotes = (work, waits) => (false ? [] :",
     "tests": [
       "test/systems/clothgems_client.test.js"
     ]

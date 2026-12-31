@@ -1,7 +1,7 @@
 // @ts-check
 // The Professions page: the professions as tiles, the gathering ones apart from the crafts, each with its picture and its
-// rank of 100. One click shows a profession's own page beside the tiles. A second click on a craft opens the window it
-// is worked in (ui/professions/craftWindow.js), as its Open button does.
+// rank of 100. One click shows a profession's own page under the tiles, which scrolls by itself while they stand. A second
+// click on a craft opens the window it is worked in (ui/professions/craftWindow.js), as its Open button does.
 import { enchantDiscountPct } from '../../net/alchemyLaw.js';
 import { accountRefusalText } from '../../net/accountClient.js';
 import { xpPct } from '../../net/firmament/firmamentLaw.js';
@@ -65,15 +65,15 @@ let isArmedFree = false;
 let refusal = /** @type {string | null} */ (null);
 /** The clicks on the tiles, for the second that opens a craft. */
 const clicks = createClickPairs();
-/** The tiles and the page beside them, as last drawn. */
-let drawn = /** @type {{ list: HTMLElement, pane: HTMLElement } | null} */ (null);
+/** The chosen profession's page, as last drawn. */
+let pageShown = /** @type {HTMLElement | null} */ (null);
 let showTimer = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined);
 
 /** Forgets what was armed and refused: a visit starts plain. */
 export function resetProfessionsPage() {
   armedPerk = null;
   refusal = null;
-  drawn = null;
+  pageShown = null;
   clearTimeout(showTimer);
   clicks.clear();
   resetSpecializePress();
@@ -124,41 +124,23 @@ export function drawProfessionsPage(detail, rerender, kit) {
   const host = professionsProvider();
   if (!host) return;
   readStale(host.book, rerender);
-  const columns = kit.el('div', 'prof-cols');
+  const page = kit.el('div', 'prof-page');
   const pane = kit.el('div', 'prof-pane');
-  const list = drawTiles(rerender, kit, host.book);
-  columns.append(list, pane);
-  drawn = { list, pane };
+  // a redraw keeps the page's place, and another profession's page starts at its top (ui/domRepaint.js)
+  pane.setAttribute('data-scroll-key', selected);
   drawProfession(pane, rerender, kit, host);
-  detail.append(columns);
+  pageShown = pane;
+  page.append(drawTiles(rerender, kit, host.book), pane);
+  detail.append(page);
 }
 
-/** The box that scrolls what `node` stands in, or null. @param {HTMLElement} node */
-function scrollerOf(node) {
-  let box = node.parentElement;
-  while (
-    box &&
-    !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(globalThis.getComputedStyle(box).overflowY))
-  )
-    box = box.parentElement;
-  return box;
-}
-
-/** Brings the page of the tile just chosen into view, from its top. On a narrow screen it stands under the tiles, and is
- *  brought up only when a second click can no longer come: until then the tile stays under the finger. */
-function showPane() {
+/** Brings the page of the tile just chosen into view where a small screen leaves it under the edge. It moves only when a
+ *  second click can no longer come: until then the tile stays under the finger. */
+function showPage() {
   clearTimeout(showTimer);
-  if (!drawn?.pane.isConnected) return;
-  const { list, pane } = drawn;
-  const scroller = scrollerOf(pane);
-  if (!scroller) return;
-  const rise = () => pane.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-  const isUnder = pane.getBoundingClientRect().top >= list.getBoundingClientRect().bottom;
-  if (isUnder)
-    showTimer = setTimeout(() => {
-      if (pane.isConnected) scroller.scrollTop += rise();
-    }, DOUBLE_CLICK_MS);
-  else if (rise() < 0) scroller.scrollTop = 0;
+  showTimer = setTimeout(() => {
+    if (pageShown?.isConnected) pageShown.scrollIntoView({ block: 'nearest' });
+  }, DOUBLE_CLICK_MS);
 }
 
 /** The tiles of the gathering professions, then those of the crafts. @param {() => void} rerender @param {PageKit} kit
@@ -212,7 +194,7 @@ function professionTile({ id, kind }, rerender, { el, openCraft }, book) {
     }
     selectProfession(id);
     rerender();
-    showPane();
+    showPage();
   };
   return tile;
 }

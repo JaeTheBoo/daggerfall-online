@@ -81,8 +81,9 @@ import { registerQuickAct } from '../plus/plusPad.js';   // PADPLUS5: the pad's 
 import { EQUIP_SLOTS } from '../../characters/paperdoll/paperdoll.js';
 import { isGatheringTool } from '../../characters/gatheringSlots.js';
 import { toolLasts } from '../../net/toolGifts.js';
-import { gatheringSlotViews, shelfTool } from '../../systems/gatheringPanel.js';
-import { gatheringCountText, toolWornOutText } from '../../systems/gatheringWords.js';
+import { gatheringSlotViews } from '../../systems/gatheringPanel.js';
+import { toolWornOutText } from '../../systems/gatheringWords.js';
+import { gatheringShelf, toolRepairButton } from '../gathering/gatheringShelf.js';
 import { openGatheringWindow } from '../gathering/gatheringWindow.js';
 import { stationWindowOpen } from '../professions/stationWindow.js';
 import { dfWornEquipment } from '../../formats/morrowind/mwItemMap.js';   // PX25
@@ -2247,7 +2248,6 @@ const SHELF_GROUPS = Object.freeze([
   // crystals"): one socket, a lantern hung at the belt (systems/beltLantern.js) - after the Crystals in Plus's row, under
   // them in the Grimoire's column (the same shelf, each dress's own flow)
   { label: 'Lantern', lantern: true },
-  { label: 'Tools', gathering: true },   // the Gathering group: one socket that opens its five slots
   { label: 'Other', slot: 'Unnamed', hiddenEmpty: true },
 ]);
 const DOLL_AREA = '1 / 2 / span 5 / auto';
@@ -2526,7 +2526,6 @@ function accessoryShelf() {
   }
   for (const g of SHELF_GROUPS) {
     if (g.lantern) { shelf.append(lanternGroup(g)); continue; }   // BELT-LANTERN
-    if (g.gathering) { shelf.append(gatheringGroup()); continue; }
     const rows = bySlot.get(g.slot) ?? [];
     if (g.hiddenEmpty && !rows.some((r) => r.item)) continue;
     const grp = el('div', 'shelfgrp');
@@ -2596,34 +2595,19 @@ function lanternGroup(g) {
   grp.append(pair, el('span', 'shelflabel', g.label));
   return grp;
 }
-/** The shelf's Tools socket: the tool most in need of a look, or the open diamond. A press opens the Gathering window, and
- *  a tool dropped on the body goes to its slot. */
-function gatheringGroup() {
-  const views = gatheringSlotViews(deps.entity, deps.items?.() ?? []);
-  const shown = shelfTool(views);
-  const socket = el('button', `wornsock${shown ? '' : ' wornempty'}`);
-  socket.type = 'button';
-  socket.dataset.gathering = '';
-  socket.title = gatheringCountText(views);
-  socket.setAttribute('aria-label', socket.title);
-  if (shown) {
-    markItemFrame(socket, shown);
-    socket.append(tileWithWear(itemLine(shown, deps.entity), socket, SLOT_BOX.socket, false));
-  } else socket.append(el('span', 'worntile', '\u25c7'));
-  socket.onclick = (event) => { event?.stopPropagation?.(); if (!takeDragClick()) openGathering(); };
-  const pair = el('div', 'shelfpair shelfone');
-  pair.append(socket);
-  const group = el('div', 'shelfgrp shelfgrp-tools');
-  group.append(pair, el('span', 'shelflabel', t('gather.shelf', 'Tools')));
-  return group;
-}
-/** Opens the Gathering window over the pack; its presses are the pack's own wear, take-off and use. */
-function openGathering() {
-  hideTip(); closeMenu(); closeInfo(); picked = null;
-  openGatheringWindow({
-    entity: deps.entity, items: () => deps.items?.() ?? [], equip: (tool) => wear(tool), takeOff,
-    repair: (kit, tool) => use(kit, deps.items?.() ?? [], tool), said: () => notice, page: host,
+/** The gathering tools' five slots, a row under the accessories: a tool there is a worn piece, and an empty slot opens the
+ *  list of the pack's tools for it. A tool dropped on the row goes to its own slot. */
+function toolShelf() {
+  return gatheringShelf(gatheringSlotViews(deps.entity, deps.items?.() ?? []), {
+    socketOf: (tool, label) => shelfSocket({ label, item: tool }, { label }),
+    choose: (slot) => { if (!takeDragClick()) openToolList(slot); },
+    wake: render,
   });
+}
+/** Opens the list of a gathering slot's tools over the pack; a press on one is the pack's own wear. @param {number} slot */
+function openToolList(slot) {
+  hideTip(); closeMenu(); closeInfo(); picked = null;
+  openGatheringWindow({ entity: deps.entity, items: () => deps.items?.() ?? [], equip: (tool) => wear(tool), said: () => notice, page: host }, slot);
 }
 /** BELT-LANTERN: hang a lantern at the belt and light it (one act, the light's own door - useItem - after the mark, so
  *  the hand law sees the belt and asks no hand). */
@@ -2649,7 +2633,7 @@ function characterCol() {
   col2.append(equippedList());
   // PLUS11: the accessory shelf stands where the Mount / Cart strip stood (they are a cell of the grid; PLUS-DEAD took
   // the strip itself, which plain Enhanced alone drew)
-  col2.append(accessoryShelf());
+  col2.append(accessoryShelf(), toolShelf());
   // SET5: a line a worn set - its pieces of nine, its tiers' pips, its stage; a press shows that set's piece (ui/setCard.js)
   // AUDIT FINAL F1: a set line's press is a PICK, and a pick puts the gold field away (AUDIT2 GOLD-DROP 2, main's: one floater
   // at a time) - the line stops its click's propagation (setCard.js), so the frame's click-away never ran either
@@ -3693,6 +3677,8 @@ function itemActs(picked, side, { qty = true } = {}) {
         : () => use(picked, null);
       acts.append(b);
     }
+    const repairAct = toolRepairButton(gatheringSlotViews(deps.entity, deps.items?.() ?? []).find(({ tool }) => tool === picked), (kit, tool) => use(kit, deps.items?.() ?? [], tool));
+    if (repairAct) acts.append(repairAct);
     // BELT-LANTERN: a lantern hangs at the belt from its card, and comes off it there
     if (isLanternItem(picked)) {
       const onBelt = picked.beltLantern === true;

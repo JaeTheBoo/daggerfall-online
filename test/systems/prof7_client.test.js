@@ -400,7 +400,7 @@ test('PROF7 pieces: the loom\'s - leather armour DFU\'s at Leather with the qual
 test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held and the weave, the families, the clothing\'s groups and cloths, the Weavers\' Linen, a garment\'s dye, Craft drawn with the stitch (eight on the beat ask it clean, in the dye it began in), Quick craft; a home\'s sells nothing; away, the word; Hunting and Outfitting practised, Hunting\'s day the account\'s; Smithing\'s unlocks whole again', async () => {
   const { setProfessionsPages, LOOM_FAMILIES, loomRecipes, dyeWord, PROF_STATIONS, stationColdLine } = await import('../../src/ui/professions/profPages.js');
   const { drawProfessionsPage } = await import('../../src/ui/professions/professionsPage.js');
-  const { drawStationPages } = await import('../craftStation.mjs');
+  const { drawStationPages, refinery } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', false);
   const held = new Map([['hide:bear', 4], ['hide:spider', 3], ['leather:cured', 1]]);
@@ -432,12 +432,16 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   assert.match(stationColdLine('loom'), /The loom is still/);
   assert.match(text(), /The Loom/);
   assert.match(text(), /The tailor's loom and tanning rack - 50 gold a craft, a cure or a weave/);
-  assert.match(text(), /leather:cured x2/, 'a Tanner\'s cure said');
-  await buttons().find((b) => b.textContent === 'Cure').onclick();
+  const refining = refinery(() => root, 'loom');
+  refining.open();
+  refining.pick('leather:cured');
+  assert.match(refining.text(), /leather:cured x2/, 'a Tanner\'s cure said');
+  await refining.button('Refine').onclick();
   assert.deepEqual(works.at(-1), ['cure:bear', 1]);
-  await buttons().find((b) => b.textContent === 'Weave').onclick();
+  refining.pick('cloth:silk');
+  await refining.button('Refine').onclick();
   assert.deepEqual(works.at(-1), ['weave:silk', 1]);
-  assert.deepEqual(LOOM_FAMILIES.map(([id]) => id), ['leather', 'clothing', 'furnishings', 'tools']);
+  assert.deepEqual(LOOM_FAMILIES.map(([id]) => id), ['refining', 'leather', 'clothing', 'furnishings', 'tools']);
   assert.equal(loomRecipes('clothing', 'cloth:wool', 'MensClothing').length, 41);
   assert.equal(loomRecipes('clothing', 'cloth:wool', 'WomensClothing').length, 35);
   assert.deepEqual(loomRecipes('tools').map((r) => r.id), ['fishingnet:linen']);

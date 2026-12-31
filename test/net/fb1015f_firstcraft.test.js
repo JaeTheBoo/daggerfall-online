@@ -202,7 +202,8 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     press('The Workbench', 'Staff');
     assert.deepEqual([box('The Workbench')[0], box('The Workbench')[1].at(-1)], ['Pine Staff - rank 0', TOP]);
     // THE MASON'S BENCH: the works' first, and a Sculptor's carving
-    assert.ok(station('The Mason\'s Bench').querySelectorAll('p').some((p) => p.textContent === TOP));
+    press('The Mason\'s Bench', 'stone:cut');
+    assert.ok(box('The Mason\'s Bench')[1].includes(TOP));
     press('The Mason\'s Bench', 'Stone Column');
     assert.deepEqual([box('The Mason\'s Bench')[0], box('The Mason\'s Bench')[1].at(-1)], ['Stone Column - a Sculptor\'s', TOP]);
     // THE FIRE: a dish's first, beside the pans' XP
@@ -226,7 +227,8 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     draw();
     press('The Workbench', 'Staff');
     assert.deepEqual([box('The Workbench')[0], box('The Workbench')[1].at(-1)], ['Pine Staff - rank 0', FIRST(5, 'Building', 1832)]);
-    assert.ok(station('The Mason\'s Bench').querySelectorAll('p').some((p) => p.textContent === 'First-time bonus, 1,832 Building experience each: first cut still to earn, first mix still to earn.'));   // PIN MOVED (CRAFT-HALL): each work's own   // PIN MOVED (FIRST-BUDGET): Building's share, each work   // PIN MOVED (VOICE2): experience in a sentence (Voice.md rule 3)
+    press('The Mason\'s Bench', 'stone:cut');
+    assert.ok(box('The Mason\'s Bench')[1].includes(FIRST(140, 'Building', 1832)), box('The Mason\'s Bench')[1].join('|'));
   } finally {
     setProfessionsPages(null);
     root?.remove?.();

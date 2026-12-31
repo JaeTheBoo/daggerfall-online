@@ -27,10 +27,10 @@ import { decorFurnishingEntry, furnishingKinds, furnishingLooks, isFurnishing } 
 import { decorItemName } from '../../src/systems/decor/decorItems.js';
 import {
   setProfessionsPages, resetProfPages, setDownProfAct, profActUnderWay, _masonForTests, _loomForTests,
-  PROF_STATIONS, stationColdLine, MASON_COLD_LINE, CHISEL_DOWN_LINE, masonVerb,
+  PROF_STATIONS, stationColdLine, MASON_COLD_LINE, CHISEL_DOWN_LINE,
 } from '../../src/ui/professions/profPages.js';
 import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
-import { drawStationPages } from '../craftStation.mjs';
+import { drawStationPages, refinery } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { hostText } from '../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
@@ -60,11 +60,13 @@ function pageOf() {
   let root = null;
   const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
+  const mason = refinery(() => root, 'mason');
   return {
-    draw, text: () => root.textContent, buttons: () => [...root.querySelectorAll('button')],
+    draw, mason, text: () => root.textContent, buttons: () => [...root.querySelectorAll('button')],
     button: (label) => [...root.querySelectorAll('button')].find((b) => b.textContent === label) ?? null,
+    /** The stone cut: its card, and Refine. */
+    cut() { mason.pick('stone:cut'); mason.button('Refine').onclick(); },
     lines: () => [...root.querySelectorAll('.prof-chisel-line')],
-    qty: (i) => [...root.querySelectorAll('.prof-qty')][i],
     done() { root?.remove?.(); },
   };
 }
@@ -127,10 +129,10 @@ test('PROF11 DONE WHEN: Rough Stone cut with a clean chisel at a General Store\'
     assert.match(page.text(), /The Mason's Bench/);
     assert.match(page.text(), /The mason's bench - 50 gold a cut, a mix or a carving\./);
     // THE CUT: five cuts, the chisel struck true four times
-    const cutQty = page.qty(0);
-    cutQty.value = '5';
-    cutQty.oninput();
-    page.button('Cut').onclick();
+    page.mason.pick('Cut Stone');
+    page.mason.count().value = '5';
+    page.mason.count().oninput();
+    page.mason.button('Refine').onclick();
     assert.equal(page.lines().length, CHISEL_ACT.lines, 'the stone\'s five lines');
     assert.match(page.text(), /The chisel \(Cut Stone, 5 times\): strike the marked line 4 times/);
     strikes(page, 4);
@@ -141,11 +143,12 @@ test('PROF11 DONE WHEN: Rough Stone cut with a clean chisel at a General Store\'
     assert.deepEqual([said.at(-1), player.gold], ['+1982 building', 950]);   // PIN MOVED (SMITH-RRI): Building's 1,832   // PIN MOVED (FIRST-BUDGET)   // PIN MOVED (CRAFT3): the service answers the Building track
     // THE MIX: rank 10 opens it - PIN MOVED (FIRST-BUDGET): the cut alone brought 650 of 1,000; with its first's -
     // Building's share - 1,973 now, rank 14, so the Mortar stands open after it (Mortar's rank pinned by the service's own test)
-    assert.match(page.text(), /Mortar x10[^]*Mix/, 'the cut alone past rank 10: the Mortar open');
+    assert.match(page.mason.card('Mortar').textContent, /can make now/, 'the cut alone past rank 10: the Mortar open');
     track(xpForRank(10));
     assert.equal((await book.refresh({ force: true })).ok, true);
     page.draw();
-    page.buttons().filter((b) => b.textContent === 'Quick')[1].onclick();
+    page.mason.pick('Mortar');
+    page.mason.button('Quick').onclick();
     await settled();
     assert.equal(book.held('stone:mortar'), 10, 'ten at a time');
     assert.deepEqual([book.held('metal:sulphur'), book.held('metal:lead'), book.held('stone:rough')], [0, 0, 5]);
@@ -223,16 +226,20 @@ test('PROF11 pages: the Mason\'s Bench at a General Store - the cut and the mix 
     assert.equal(stationColdLine('mason'), MASON_COLD_LINE);
     assert.match(MASON_COLD_LINE, /Masonry is done online\.$/);
     assert.match(page.text(), /The mason's bench - 50 gold a cut, a mix or a carving\./);
-    assert.match(page.text(), /stone:cut2 stone:rough \(9\)/, 'the cut and its stone held');
-    assert.match(page.text(), /stone:mortar x101 metal:sulphur \(2\) \+ 1 metal:lead \(2\) \+ 5 stone:rough \(9\) - rank 10/, 'ten a mix, shut below rank 10');
-    assert.deepEqual([masonVerb('cut:stone'), masonVerb('mix:mortar')], ['Cut', 'Mix']);
-    assert.equal(page.button('Mix').disabled, true, 'Mortar shut at rank 0');
+    const { mason } = page;
+    mason.pick('stone:mortar');
+    assert.match(mason.text(), /^stone:mortar - rank 10/);
+    assert.match(mason.text(), /metal:sulphur 1 \/ 1 \(2 stored\)metal:lead 1 \/ 1 \(2 stored\)stone:rough 5 \/ 5 \(9 stored\).*stone:mortar x10/, 'ten a mix');
+    assert.equal(mason.button('Refine').disabled, true, 'Mortar shut at rank 0');
     // the chisel: four on the mark, clean
-    page.qty(0).value = '3'; page.qty(0).oninput();
-    page.button('Cut').onclick();
+    mason.pick('stone:cut');
+    assert.match(mason.text(), /stone:rough 2 \/ 2 \(9 stored\)/, 'the cut and its stone held');
+    mason.count().value = '3'; mason.count().oninput();
+    assert.match(mason.text(), /stone:rough 6 \/ 6 \(9 stored\).*stone:cut x3/, 'the sums follow the count');
+    mason.button('Refine').onclick();
     assert.equal(profActUnderWay(), true);
-    assert.equal(page.button('Cut').disabled, true, 'the buttons held while the chisel is struck');
-    assert.equal(page.buttons().find((b) => b.textContent === 'Quick').disabled, true);
+    assert.deepEqual([mason.button('Refine'), mason.button('Quick')], [null, null], 'the chisel stands in the presses\' place');
+    assert.equal(mason.card('stone:mortar').disabled, true, 'and no other good is picked under it');
     assert.equal(page.buttons().find((b) => b.textContent.startsWith('Stone Column')).disabled, true);
     strikes(page, 4);
     await tick(); await tick();
@@ -240,7 +247,7 @@ test('PROF11 pages: the Mason\'s Bench at a General Store - the cut and the mix 
     assert.equal(profActUnderWay(), false);
     // one strike off the mark: not clean
     page.draw();
-    page.button('Cut').onclick();
+    page.cut();
     strikes(page, 4, (a, i) => (i === 2 ? (a.mark + 1) % CHISEL_ACT.lines : a.mark));
     await tick(); await tick();
     assert.deepEqual(calls.at(-1), ['smelt', 'cut:stone', 3, false]);
@@ -250,11 +257,11 @@ test('PROF11 pages: the Mason\'s Bench at a General Store - the cut and the mix 
     await tick();
     assert.deepEqual(calls.at(-1), ['smelt', 'cut:stone', 3, false]);
     assert.equal(_masonForTests().act, null);
-    // Gentle acts: the Cut button works plainly, no chisel - asked at once
+    // Gentle acts: Refine works plainly, no chisel - asked at once
     setPref('gentleActs', true);
     page.draw();
     const before = calls.length;
-    page.button('Cut').onclick();
+    page.cut();
     await tick();
     assert.equal(_masonForTests().act, null);
     assert.equal(calls.length, before + 1, 'a plain cut asked at once');
@@ -262,7 +269,7 @@ test('PROF11 pages: the Mason\'s Bench at a General Store - the cut and the mix 
     // Gentle acts switched on under the chisel (the page not drawn since): its end asks the work plain
     setPref('gentleActs', false);
     page.draw();
-    page.button('Cut').onclick();
+    page.cut();
     assert.ok(_masonForTests().act);
     setPref('gentleActs', true);
     strikes(page, 4);
@@ -275,16 +282,18 @@ test('PROF11 pages: the Mason\'s Bench at a General Store - the cut and the mix 
   stubPages({ rank: 50, specs: { 50: 'quarryman', 100: null } });
   const q = pageOf();
   try {
-    assert.match(q.text(), /stone:cut x22 stone:rough/);
-    assert.equal(q.button('Mix').disabled, false);
-    assert.doesNotMatch(q.text(), /- rank 10/);
+    q.mason.pick('stone:cut');
+    assert.match(q.mason.text(), /stone:rough 2 \/ 2.*stone:cut x2/);
+    q.mason.pick('stone:mortar');
+    assert.equal(q.mason.button('Refine').disabled, false);
   } finally { q.done(); }
   // the purse short of the mason's fee: offered nothing
   stubPages({ purse: 10 });
   const poor = pageOf();
   try {
     assert.match(poor.text(), /The mason asks 50 gold a cut, a mix or a carving; you carry 10\./);
-    assert.equal(poor.button('Cut').disabled, true);
+    poor.mason.pick('stone:cut');
+    assert.equal(poor.mason.button('Refine').disabled, true);
   } finally { poor.done(); }
   // a home's bench: no fee
   stubPages({ bench: { kind: 'home', fee: 0 } });
@@ -295,12 +304,12 @@ test('PROF11 pages: the Mason\'s Bench at a General Store - the cut and the mix 
   const away = pageOf();
   try {
     assert.match(away.text(), /Masonry is done at a mason's bench: a General Store's \(50 gold a cut, a mix or a carving\), or your own home's\./);
-    assert.equal(away.button('Cut'), null);
+    assert.equal(away.mason.card('stone:cut'), null);
   } finally { away.done(); }
   // no Rough Stone: where it comes from
   stubPages({ held: { 'stone:rough': 0 } });
   const none = pageOf();
-  try { assert.match(none.text(), /Rough Stone is quarried from the boulders of the rock fields with a Pick-Axe \(Mining\)\./); } finally { none.done(); }
+  try { none.mason.pick('stone:cut'); assert.match(none.text(), /Rough Stone is quarried from the boulders of the rock fields with a Pick-Axe \(Mining\)\./); } finally { none.done(); }
   setProfessionsPages(null);
 });
 
@@ -308,7 +317,7 @@ test('PROF11 pages: the chisel\'s keys - the arrows move it a line, a digit sets
   const { calls } = stubPages();
   const page = pageOf();
   try {
-    page.button('Cut').onclick();
+    page.cut();
     let a = _masonForTests().act;
     assert.equal(a.state.at, 2, 'the chisel set on the middle line');
     key({ code: 'ArrowDown' });
@@ -346,12 +355,12 @@ test('PROF11 pages: the chisel\'s keys - the arrows move it a line, a digit sets
     assert.equal(calls.length, 0, 'its keys gone with it');
     // Set the chisel down by its own button
     page.draw();
-    page.button('Cut').onclick();
+    page.cut();
     page.button('Set the chisel down').onclick();
     assert.equal(_masonForTests().act, null);
     assert.match(page.text(), /You set the chisel down; nothing is spent\./);
     // the page shut under it: let go on its next frame
-    page.button('Cut').onclick();
+    page.cut();
     a = _masonForTests().act;
     page.done();
     await new Promise((r) => setTimeout(r, 40));
@@ -368,11 +377,12 @@ test('PROF11 pages: the chisel\'s keys - the arrows move it a line, a digit sets
     assert.ok(_loomForTests().act, 'the stitch under way');
     both.draw();
     assert.match(both.text(), /Your hands are at the loom\. Finish there first\./);
-    assert.equal(both.button('Cut').disabled, true);
+    both.mason.pick('stone:cut');
+    assert.equal(both.mason.button('Refine').disabled, true);
     setDownProfAct();
     // and the other way: the chisel under way holds the loom
     both.draw();
-    both.button('Cut').onclick();
+    both.cut();
     assert.ok(_masonForTests().act);
     both.draw();
     assert.match(both.text(), /Your hands are at the mason's bench\. Finish there first\./);
@@ -394,12 +404,11 @@ test('PROF11 pages: the Sculptor\'s stone decor - shut to all but a Sculptor ("a
   const { calls } = stubPages({ rank: 100, specs: { 50: 'quarryman', 100: 'sculptor' }, held: { 'stone:cut': 20, 'stone:mortar': 5 } });
   const open = pageOf();
   try {
-    assert.match(open.text(), /Stone decor, carved for a room of your own:/);
     assert.deepEqual(open.buttons().filter((b) => b.className.includes('prof-recipe')).map((b) => b.textContent), [
-      'Stone Columncan make now', 'Stone Benchcan make now', 'Stone Fontcan make now', 'Statue Plinthcan make now',
+      'stone:cutcan make now', 'stone:mortarcan make now', 'Stone Columncan make now', 'Stone Benchcan make now', 'Stone Fontcan make now', 'Statue Plinthcan make now',
     ]);
     open.buttons().find((b) => b.textContent.startsWith('Stone Font')).onclick();
-    assert.match(open.text(), /Stone Font - a Sculptor'sstone:cut 10 \/ 10 \(20 stored\)stone:mortar 3 \/ 3 \(5 stored\)/);
+    assert.match(open.text(), /Stone Font - a Sculptor'sWhat it takesstone:cut 10 \/ 10 \(20 stored\)stone:mortar 3 \/ 3 \(5 stored\)/);
     assert.match(open.text(), /Stone decor goes to your things\. Place it in a room of your own with Decorate\./);
     open.button('Craft').onclick();
     assert.equal(_masonForTests().act.state.need, 7, 'a carving\'s seven');

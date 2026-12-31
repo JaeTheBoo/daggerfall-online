@@ -46,7 +46,7 @@ import {
   PAN_DOWN_LINE, FIRE_AWAY_LINE,
 } from '../../src/ui/professions/profPages.js';
 import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
-import { drawStationPages } from '../craftStation.mjs';
+import { drawStationPages, refinery } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
@@ -321,7 +321,9 @@ test('PROF9 pages: the pan\'s keys - Space takes it off (a held key\'s repeat no
     _cookForTests().act.cancel();
     setDownProfAct();
     page.draw();
-    page.buttons().find((b) => b.textContent === 'Cut').onclick();
+    const mason = refinery(page.root, 'mason');
+    mason.pick('stone:cut');
+    mason.button('Refine').onclick();
     page.draw();
     assert.equal(page.button('Cook').disabled, true, 'the chisel holds the fire');
     assert.match(page.text(), /Your hands are at the mason's bench\. Finish there first\./);

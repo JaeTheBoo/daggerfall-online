@@ -2139,6 +2139,10 @@
 !/src/ui/gate/gateMapMark.js
 !/src/ui/gate/gateMarksView.js
 !/src/ui/gate/gateVeil.js
+!/src/ui/gathering/
+/src/ui/gathering/*
+!/src/ui/gathering/*.js
+!/src/ui/gathering/*.mjs
 !/src/ui/gfxPrepBar.js
 !/src/ui/glyphFace.js
 !/src/ui/growth/
@@ -2253,6 +2257,7 @@
 !/src/ui/nodeMarks.js
 !/src/ui/noticeDoor.js
 !/src/ui/noticeWindow.js
+!/src/ui/numberBox.js
 !/src/ui/oreMapTip.js
 !/src/ui/overworldModel.js
 !/src/ui/packArt.js
@@ -2294,6 +2299,7 @@
 !/src/ui/professions/profReticle.js
 !/src/ui/professions/profStationStyle.js
 !/src/ui/professions/professionsPage.js
+!/src/ui/professions/refineBox.js
 !/src/ui/profileBadge.js
 !/src/ui/profileBody.js
 !/src/ui/profileIcons.js
@@ -2804,10 +2810,16 @@
 !/test/ui/enhanced/
 /test/ui/enhanced/*
 !/test/ui/enhanced/groundClip.test.js
+!/test/ui/gathering/
+/test/ui/gathering/*
+!/test/ui/gathering/*.js
+!/test/ui/gathering/*.mjs
+!/test/ui/numberbox.test.js
 !/test/ui/professions/
 /test/ui/professions/*
 !/test/ui/professions/craftwindow.test.js
 !/test/ui/professions/professionspage.test.js
+!/test/ui/professions/refining.test.js
 !/test/ui/shippedFonts.test.js
 !/test/ui/windowparts.test.js
 !/tools/

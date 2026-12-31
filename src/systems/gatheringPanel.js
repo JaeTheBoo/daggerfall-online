@@ -43,13 +43,5 @@ export function gatheringSlotViews(entity, items) {
   });
 }
 
-/** The tool the pack's one Tools socket shows: the equipped one with the least of its uses left, or null.
- *  @param {GatheringSlotView[]} views */
-export function shelfTool(views) {
-  const share = (/** @type {any} */ tool) => (tool.currentCondition ?? 0) / Math.max(1, tool.maxCondition ?? 1);
-  const tools = views.map(({ tool }) => tool).filter(Boolean);
-  return tools.sort((a, b) => share(a) - share(b))[0] ?? null;
-}
-
 /** Whether a character carries a gathering tool, equipped or not. @param {any[]} items */
 export const carriesTools = (items) => items.some(isGatheringTool);

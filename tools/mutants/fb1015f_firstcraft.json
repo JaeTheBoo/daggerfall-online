@@ -51,8 +51,8 @@
   {
     "name": "FB1015C-mason-works-more-whole",
     "file": "src/ui/craftXpWords.js",
-    "old": "        { more: workFirstXp(MASON_RECIPES[0]), profession },",
-    "new": "        { more: masonXp(1, rank) + workFirstXp(MASON_RECIPES[0]), profession },",
+    "old": "  const more = owed === true ? workFirstXp(work) : 0;\n  const limited",
+    "new": "  const more = owed === true ? xp + workFirstXp(work) : 0;\n  const limited",
     "tests": [
       "test/net/fb1015f_firstcraft.test.js",
       "test/ui/professions/crafthall.test.js"
@@ -122,7 +122,7 @@
   {
     "name": "FB1015C-mason-works-unsaid",
     "file": "src/ui/professions/profPages.js",
-    "old": "  detail.append(el('p', 'px-note', masonWorksFirstLine(rank, professionName('masonry'), craftPayOf(book, 'masonry'), worksOwed)));   // CRAFT-FIRST-SHOWN: a work's first, the service's (smeltAtForge); CRAFT-LIMIT-SAID; CRAFT-HALL: each work's, owed or made\n",
+    "old": "    if (pays) sums.append(el('p', 'px-note', pays));\n",
     "new": "",
     "tests": [
       "test/net/fb1015f_firstcraft.test.js"
@@ -132,7 +132,7 @@
   {
     "name": "FB1015C-mason-carving-unsaid",
     "file": "src/ui/professions/profPages.js",
-    "old": "      box.append(el('p', 'px-note', craftXpLine(r, rank, professionName('masonry'), craftPayOf(book, 'masonry'), 0, recipeFirstOwed(made, r))));   // CRAFT-FIRST-SHOWN; CRAFT-LIMIT-SAID; CRAFT-HALL\n",
+    "old": "      box.append(el('p', 'px-note', craftXpLine(picked, rank, professionName('masonry'), craftPayOf(book, 'masonry'), 0, recipeFirstOwed(made, picked))));\n",
     "new": "",
     "tests": [
       "test/net/fb1015f_firstcraft.test.js"

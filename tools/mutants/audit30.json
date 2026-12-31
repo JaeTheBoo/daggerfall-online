@@ -433,8 +433,8 @@
   {
     "name": "AUDIT30-U20-every-row-busy",
     "file": "src/ui/professions/profPages.js",
-    "old": "state.busy && _workingOn === r.id ? busyVerb : verb",
-    "new": "state.busy ? busyVerb : verb",
+    "old": "isBusy: state.busy && _workingOn === work.id,",
+    "new": "isBusy: state.busy,",
     "tests": [
       "test/net/audit30_client.test.js"
     ]

@@ -75,8 +75,6 @@ import {
   TRANSPORT_HORSE,
   TRANSPORT_SMALL_CART,
 } from './item/itemTemplates.js'; // MEND-WORN: the mend order's one home, and the smith's refusal
-import { isGatheringSlot } from '../characters/gatheringSlots.js';
-import { toolLasts } from '../net/toolGifts.js';
 import { WEAPONS } from '../characters/weapons.js'; // MEND-WORN / MEND-ARMOUR: a tick is the classic Dagger's share
 import { repoolWeapon } from './conditionRepair.js'; // MEND-WORN: a weapon on its row's pool moves before a mend on the pool, as before a wear
 import { creditOwnMend } from './item/foundMark.js'; // MEND-THIRD: the ring's mend credited past a found piece's mark
@@ -469,7 +467,7 @@ export const repairsObjectsMend = (it) =>
  *  condition is their fuel (Arrow, Torch, Lantern, Candle, Holy Candle), and the port's on the Dwemer Pellet, a
  *  campfire's nights and the rest items' doses (AUDIT REST II H7). RepairsObjects.cs reads no such flag, so a lit
  *  torch first in the pack was refuelled as it burned. An enchanted piece only under AllowMagicRepairs
- *  (RepairsObjects.cs:93). Never a gathering tool with affixes, which a kit or a smith repairs. */
+ *  (RepairsObjects.cs:93). A gathering tool in its slot is worn, as a ring is. */
 export function repairsObjectsTarget(items, { allowMagicRepairs = false } = {}) {
   let best = null,
     bestTier = 0;
@@ -483,7 +481,6 @@ export function repairsObjectsTarget(items, { allowMagicRepairs = false } = {}) 
       continue;
     if (templateByIndex(it.templateIndex)?.isNotRepairable) continue;
     if (isEnchantedItem(it) && !allowMagicRepairs) continue;
-    if (toolLasts(it)) continue;
     if (it.templateIndex === TRANSPORT_SMALL_CART || it.templateIndex === TRANSPORT_HORSE) continue; // AUDIT WAGONS4: a wagon's condition is its upkeep - a Wagon Yard's or a kit's, never a held enchantment's (DFU's wagon never wore)
     // FIELD BUGS 2026-10-15d MEND-TIERS (Unconquerable: "worn items should always repair before backpack items"; Mac's
     // call): a worn piece that wears itself on the round the tick mends (Cast When Held's degrade, Item Deteriorates) is
@@ -501,7 +498,7 @@ export function repairsObjectsTarget(items, { allowMagicRepairs = false } = {}) 
  *  piece that wears itself is below its condition the pack waits, Mac's accepted trade-off: Cast When Held wears a point
  *  on a tick's round out of rest (HELD_DEGRADE_RATE is a multiple of CONDITION_PER_ROUNDS) and an all-the-time Item Deteriorates
  *  on every one, so while such a piece is worn the tick holds it and the pack is not mended. */
-const mendTier = (it) => (wearsItself(it) ? 1 : it.equipSlot != null && !isGatheringSlot(it.equipSlot) ? 0 : 2);
+const mendTier = (it) => (wearsItself(it) ? 1 : it.equipSlot != null ? 0 : 2);
 /** MEND-STARVE: a WORN piece whose own held enchantment wears it a point on the rounds Repairs Objects mends - Cast When
  *  Held (CastWhenHeld.cs:27, HELD_DEGRADE_RATE) and Item Deteriorates (ItemDeteriorates.cs:29). */
 const wearsItself = (it) =>

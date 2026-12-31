@@ -1,0 +1,146 @@
+[
+  {
+    "name": "NUMBER-BOX-a-step-past-the-end",
+    "file": "src/ui/numberBox.js",
+    "old": "  const step = (by) => () => set(countIn(now() + by, least, top));",
+    "new": "  const step = (by) => () => set(now() + by);",
+    "tests": [
+      "test/ui/numberbox.test.js"
+    ]
+  },
+  {
+    "name": "NUMBER-BOX-an-end-left-open",
+    "file": "src/ui/numberBox.js",
+    "old": "    more.disabled = isShut || count >= top;",
+    "new": "    more.disabled = isShut;",
+    "tests": [
+      "test/ui/numberbox.test.js"
+    ]
+  },
+  {
+    "name": "NUMBER-BOX-the-typed-count-unheld",
+    "file": "src/ui/numberBox.js",
+    "old": "    shutEnds(now());\n    change(now());",
+    "new": "    shutEnds(now());\n    change(Number(field.value));",
+    "tests": [
+      "test/ui/numberbox.test.js"
+    ]
+  },
+  {
+    "name": "NUMBER-BOX-the-field-left-wrong",
+    "file": "src/ui/numberBox.js",
+    "old": "  field.onchange = () => {\n    field.value = String(now());\n  };\n",
+    "new": "",
+    "tests": [
+      "test/ui/numberbox.test.js"
+    ]
+  },
+  {
+    "name": "NUMBER-BOX-a-shut-box-steps",
+    "file": "src/ui/numberBox.js",
+    "old": "    less.disabled = isShut || count <= least;",
+    "new": "    less.disabled = count <= least;",
+    "tests": [
+      "test/ui/numberbox.test.js"
+    ]
+  },
+  {
+    "name": "NUMBER-BOX-a-most-under-the-least",
+    "file": "src/ui/numberBox.js",
+    "old": "  const top = Math.max(least, most);",
+    "new": "  const top = most;",
+    "tests": [
+      "test/ui/numberbox.test.js"
+    ]
+  },
+  {
+    "name": "REFINING-a-card-for-each-source",
+    "file": "src/ui/professions/refineBox.js",
+    "old": "    product: work.out,",
+    "new": "    product: work.id,",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
+  },
+  {
+    "name": "REFINING-the-count-forgotten",
+    "file": "src/ui/professions/refineBox.js",
+    "old": "        counts[work.id] = chosen;",
+    "new": "        counts.last = chosen;",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
+  },
+  {
+    "name": "REFINING-the-sums-not-repainted",
+    "file": "src/ui/professions/refineBox.js",
+    "old": "        counts[work.id] = chosen;\n        drawSums();",
+    "new": "        counts[work.id] = chosen;",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
+  },
+  {
+    "name": "REFINING-an-open-press-with-no-goods",
+    "file": "src/ui/professions/refineBox.js",
+    "old": "  const isReady = !isShut && page.most() > 0;",
+    "new": "  const isReady = !isShut;",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
+  },
+  {
+    "name": "REFINING-the-notes-unsaid",
+    "file": "src/ui/professions/refineBox.js",
+    "old": "...page.notes.map((note) => el('p', 'px-note', note))",
+    "new": "",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
+  },
+  {
+    "name": "REFINING-the-takes-for-one",
+    "file": "src/ui/professions/profPages.js",
+    "old": "({ key, n: n * count })), { state, place, saleOf }",
+    "new": "({ key, n })), { state, place, saleOf }",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
+  },
+  {
+    "name": "REFINING-the-gives-for-one",
+    "file": "src/ui/professions/profPages.js",
+    "old": "workOut(entry.name, each * count)",
+    "new": "workOut(entry.name, each)",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
+  },
+  {
+    "name": "REFINING-the-first-bonus-unsaid",
+    "file": "src/ui/professions/profPages.js",
+    "old": "const owed = stand(entry).open ? workFirstOwed(madeOf(book), work) : null;",
+    "new": "const owed = null;",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
+  },
+  {
+    "name": "REFINING-the-charcoal-note-while-held",
+    "file": "src/ui/professions/profPages.js",
+    "old": " && workOf(_provider?.book, CHARCOAL) < 1\n",
+    "new": "\n",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
+  },
+  {
+    "name": "REFINING-one-pick-with-the-gear",
+    "file": "src/ui/professions/profPages.js",
+    "old": "state: _loom, picks: _loom.refining, place: loom,",
+    "new": "state: _loom, picks: _loom, place: loom,",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
+  }
+]

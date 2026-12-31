@@ -39,7 +39,8 @@ spell's window has the press too: it casts at once, one pass over the lot. DFU s
 
 **Professions and stations** (`src/ui/professions/professionsPage.js`, `craftWindow.js`). The professions are tiles,
 each its glyph, its name and its rank out of 100. A craft's window has a pictured tab for each of its stations, dimmed
-where the player is away from it. Works and patterns are cards in a grid.
+where the player is away from it. The goods it refines and the gear it makes are cards in a grid, and the box of the one
+picked stands under them.
 
 **The rest.** The Market's views are pictured chips (`MARKET_VIEW_ICONS`, `src/ui/marketTab.js`). The Reforge's pages
 (`REFORGE_PAGE_ICONS`), the shipmaster's tabs (`SHIPYARD_TAB_ICONS`) and a merchant's presses (`MERCHANT_ICONS`) wear

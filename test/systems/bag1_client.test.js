@@ -840,7 +840,7 @@ test('BAG1 (AUDIT2 H1/U2/U1/U11/U14): the Stores page empties the bag into the p
   assert.equal(storesRoomOf(book, book.store(OAK)), 3);
   const deposits = [];
   let emptied = 0;
-  withDom((dom) => {
+  await withDom(async (dom) => {
     resetProfPages();
     const kit = { el: (tag, cls, text) => { const n = dom.mk(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }, divider: (w) => { const n = dom.mk('h3'); n.textContent = w; return n; }, meter: () => dom.mk('div') };
     let town = false;
@@ -867,7 +867,7 @@ test('BAG1 (AUDIT2 H1/U2/U1/U11/U14): the Stores page empties the bag into the p
     assert.equal(qty.getAttribute('aria-label'), 'How many', 'the field says what it counts');
     qty.value = '10';
     qty.oninput();
-    btn('Put in').onclick();
+    await btn('Put in').onclick();
     assert.deepEqual(deposits, [[OAK, 3]], 'the Stores\' three, never ten for a refusal');
     assert.equal(said().includes(BAG_WORDS.noRoom), false, 'room for the logs: no reason');
     mintCarried(store, OAK, roomFor(store, OAK));   // the bag and the pack full

@@ -1,35 +1,36 @@
 // @ts-check
-// The Gathering window's layout (ui/gathering/gatheringWindow.js) and its button on the pack's figure. The window wears
-// the finished-pieces window's frame, so the kit and its themes paint it. Part of the Plus sheet.
+// The enhanced pack's row of tool slots (ui/gathering/gatheringShelf.js) and the list of tools for one of them
+// (ui/gathering/gatheringWindow.js), which wears the finished-pieces window's frame, so the kit and its themes paint it.
+// Part of the Plus sheet, after the accessory shelf's own rules.
 
-/** Five cards across, two on a narrow screen. */
-export const GATHERING_CSS = `/* THE GATHERING WINDOW */
-.made-box.gathering > .card { width: min(1040px, calc(100vw - 32px)); }
+/** The row is the accessory shelf's, one socket a group at the accessories' own size. On a wide screen the column has one
+ *  height: the figure keeps its five rows whole, and the lines of sets and trade-offs scroll in what is left. */
+export const GATHERING_CSS = `/* THE TOOL SLOTS */
+.pack-shell .toolshelf { margin-top: 0; }
+.pack-shell .toolshelf .wornsock { max-height: 40px; }
+.pack-shell .toolshelf .shelfpair { max-width: 84px; }
+.pack-shell .toolshelf .wornempty { cursor: pointer; }
+.pack-shell .toolshelf .wornempty:hover, .pack-shell .toolshelf .wornempty:focus-visible { border-color: #c9b88f; outline: none; }
+.pack-shell .toolshelf .wornempty .gather-picture { filter: brightness(0.4) saturate(0.4); }
+.pack-shell .toolshelf .wornempty img { max-width: 100%; max-height: 100%; }
+@media (min-width: 1000px) {
+  .pack-shell .charcol .wornmap.plus5 { grid-template-rows: repeat(5, minmax(44px, 1fr)); }
+  .pack-shell .charcol .equipped { min-height: 270px; }
+  .pack-shell .charcol > .setstrip { flex: 0 1 auto; min-height: 54px; }
+}
+@media (max-width: 640px) { .pack-shell .toolshelf .shelfgrp { flex: 1 1 0; } .pack-shell .toolshelf .shelfpair { max-width: 54px; } }
+.gather-picture { display: inline-flex; align-items: center; justify-content: center; }
+/* THE LIST OF A SLOT'S TOOLS */
+.made-box.gathering > .card { width: min(560px, calc(100vw - 32px)); }
 .gather-body { display: flex; flex-direction: column; gap: 10px; }
 .gather-said { margin: 0; text-align: center; font-size: 14px; color: #f3cf86; }
-.gather-slots { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 760px) { .gather-slots { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.gather-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; text-align: center; min-width: 0;
-  background: rgba(0,0,0,0.28); border: 1px solid rgba(163,152,128,0.28); }
 .gather-slot-name { margin: 0; font: inherit; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #c9b88f; }
-.gather-well { width: 88px; height: 84px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
-  background: rgba(0,0,0,0.45); border: 2px solid; border-color: var(--rar-hi, #6d6252) var(--rar-lo, #231e18) var(--rar-lo, #231e18) var(--rar-hi, #6d6252); }
-.gather-well:hover, .gather-well:focus-visible { outline: 2px solid #f3cf86; outline-offset: 1px; }
-.gather-picture { display: inline-flex; align-items: center; justify-content: center; }
-.gather-slot.empty .gather-picture { filter: brightness(0.35) saturate(0.4); }
 .gather-tool { font-size: 15px; line-height: 1.2; color: var(--rar, #d8cfae); overflow-wrap: anywhere; }
 .gather-note { margin: 0; font-size: 13px; line-height: 1.3; color: #b9ab93; }
-.gather-meter { display: block; width: 100%; height: 5px; background: rgba(0,0,0,0.6); border: 1px solid #3a332a; }
-.gather-meter i { display: block; height: 100%; background: #7fae5c; }
-.gather-lines { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 1.35; color: #d8cfae; }
-.gather-slot > .act { margin-top: auto; min-height: 32px; }
 .gather-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; font: inherit; text-align: left; cursor: pointer; color: #d8cfae;
   background: rgba(0,0,0,0.28); border: 1px solid rgba(163,152,128,0.28); }
-.gather-row:hover, .gather-row:focus-visible, .gather-row[aria-pressed='true'] { outline: none; border-color: var(--rar, #f3cf86); }
+.gather-row:hover, .gather-row:focus-visible { outline: none; border-color: var(--rar, #f3cf86); }
 .gather-row > .gather-picture { flex: 0 0 44px; }
 .gather-row-words { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .gather-row-words small { font-size: 13px; color: #b9ab93; }
-.gather-row-mark { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #f3cf86; }
-.gather-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-@media (pointer: coarse) { .gather-slot > .act, .gather-acts .act { min-height: 44px; } }
 `;

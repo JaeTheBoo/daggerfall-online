@@ -5,12 +5,13 @@ import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { GATHERING_TOOL } from '../../src/characters/gatheringSlots.js';
-import { mendCaused } from '../../src/net/realm/mendLaw.js';
+import { mendCaused, ringMended } from '../../src/net/realm/mendLaw.js';
 import { printOf } from '../../src/net/realm/pieceBook.js';
 import { CHOP_ACT, FISH_ACT, HERB_ACT, MINE_ACT, TRACE_ACT, tracePoints } from '../../src/net/professionLaw.js';
+import { toolWorks } from '../../src/net/toolGifts.js';
 import { NODE_MARK_M } from '../../src/scenes/gatherHost.js';
 import { createChopAct } from '../../src/systems/chopAct.js';
-import { repairsObjectsTarget } from '../../src/systems/enchantments.js';
+import { repairsObjectsMend, repairsObjectsTarget } from '../../src/systems/enchantments.js';
 import { equipItem, unequipItem } from '../../src/systems/equip.js';
 import { FLY_S, createFishAct } from '../../src/systems/fishAct.js';
 import {
@@ -223,10 +224,33 @@ test('one repair kit makes a tool with affixes whole, and only where the player 
   assert.deepEqual([done?.from, done?.to, tool.currentCondition, alone.length], [0, 100, tool.maxCondition, 1]);
   tool.currentCondition = 10;
   assert.equal(repairRefusal(tool), null, 'a smith takes it');
-  assert.equal(repairsObjectsTarget([tool, plain], { allowMagicRepairs: true }), plain, 'no enchantment repairs it');
-  const worn = { ...sword, equipSlot: 20 };
+});
+
+test('a worn piece that repairs objects mends the tools too, one in its slot as worn gear', () => {
+  const worn = affixed(GATHERING_TOOL.WoodAxe, [{ id: 'toolYield', value: 5 }], 0);
+  const plain = { ...createForagingItem(GATHERING_TOOL.PickAxe), currentCondition: 40 };
+  const carried = { ...createForagingItem(GATHERING_TOOL.WoodAxe), currentCondition: 3 };
+  const sword = { group: 'Weapons', templateIndex: 120, material: 0, currentCondition: 500, maxCondition: 1000 };
+  wearing(worn);
   equipItem({ items: [plain] }, plain);
-  assert.equal(repairsObjectsTarget([plain, worn]), worn, 'an equipped plain tool waits behind worn gear');
+  const pack = [carried, sword, plain, worn];
+  assert.equal(repairsObjectsTarget(pack), worn, 'the worn-out tool in its slot, before the pack');
+  worn.currentCondition += repairsObjectsMend(worn);
+  assert.equal(worn.currentCondition, 1, 'a tick gives a use back, and the tool works again');
+  assert.equal(toolWorks(worn), true);
+  worn.currentCondition = worn.maxCondition;
+  assert.equal(repairsObjectsTarget(pack), plain, 'then the plain tool in its slot');
+  plain.currentCondition = plain.maxCondition;
+  assert.equal(repairsObjectsTarget(pack), carried, "then the pack's, the most worn first");
+});
+
+test('the character’s home takes the uses a worn repair gives a tool, and none without it', () => {
+  const tool = { ...affixed(GATHERING_TOOL.WoodAxe, [{ id: 'toolYield', value: 5 }], 0), uid: 'b'.repeat(16) };
+  const told = (/** @type {boolean} */ worn, /** @type {number} */ uses) =>
+    ringMended({}, worn, tool, [tool.uid, uses]);
+  assert.deepEqual(told(true, 1).rp, [[tool.uid, 1]]);
+  assert.equal(told(false, 1).rp, undefined);
+  assert.equal(told(true, tool.maxCondition + 1).rp, undefined, 'never past whole');
 });
 
 test('the character’s home lets a kit make such a tool whole, and no plain one', () => {

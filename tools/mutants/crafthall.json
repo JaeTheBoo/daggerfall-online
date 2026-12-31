@@ -92,8 +92,8 @@
   {
     "name": "CRAFT-HALL-spent-line-where-unknown",
     "file": "src/ui/craftXpWords.js",
-    "old": "  if (owed === false)",
-    "new": "  if (owed !== true)",
+    "old": "  if (owed === false)\n    return (\n      capLine(profession, pay, xp) ||",
+    "new": "  if (owed !== true)\n    return (\n      capLine(profession, pay, xp) ||",
     "tests": [
       "test/ui/professions/crafthall.test.js"
     ]
@@ -372,8 +372,8 @@
   {
     "name": "CRAFT-HALL-A4-label-stale",
     "file": "src/ui/professions/profPages.js",
-    "old": " go.textContent = t('prof.page.times.go', 'Craft x{n}', { n: state.times }); };",
-    "new": " };",
+    "old": " go.textContent = t('prof.page.times.go', 'Craft x{n}', { n: count }); },",
+    "new": " },",
     "tests": [
       "test/ui/professions/crafthall.test.js"
     ],
@@ -398,5 +398,14 @@
       "test/ui/professions/crafthall.test.js"
     ],
     "note": "AUDIT HORIZONTAL A7: the option's English glued in the host, outside t()"
+  },
+  {
+    "name": "CRAFT-HALL-refining-made-said-where-unknown",
+    "file": "src/ui/craftXpWords.js",
+    "old": "  if (owed === false)\n    return t(\n      'prof.page.craft.xpMade',\n      '{xp} {profession} experience. You have made this before, so no first-time bonus.',\n      {\n        xp,\n        profession,\n      },\n    );\n  return t('prof.works.xp',",
+    "new": "  if (owed !== true)\n    return t(\n      'prof.page.craft.xpMade',\n      '{xp} {profession} experience. You have made this before, so no first-time bonus.',\n      {\n        xp,\n        profession,\n      },\n    );\n  return t('prof.works.xp',",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
   }
 ]

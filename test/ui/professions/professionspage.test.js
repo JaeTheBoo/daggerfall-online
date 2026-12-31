@@ -1,4 +1,4 @@
-// The Professions page (ui/professions/professionsPage.js): its tiles, the page one click shows beside or under them, and
+// The Professions page (ui/professions/professionsPage.js): its tiles, the page one click shows under them, and
 // the second click that opens a craft. Driven through the stand-in document, over the stand-in host of
 // test/craftStation.mjs.
 import { hostStations, later } from '../../craftStation.mjs';
@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { CRAFTS_ABOVE_JOURNEYMAN, PROFESSIONS, professionName } from '../../../src/net/professionLaw.js';
 import { DOUBLE_CLICK_MS } from '../../../src/ui/clickPairs.js';
 import { element } from '../../../src/ui/domElement.js';
+import { CRAFT_WINDOW_CSS } from '../../../src/ui/professions/craftWindowStyle.js';
 import { professionIcon, setProfessionsPages } from '../../../src/ui/professions/profPages.js';
 import {
   drawProfessionsPage,
@@ -14,22 +15,16 @@ import {
   selectProfession,
 } from '../../../src/ui/professions/professionsPage.js';
 
-const NARROW = Object.freeze({ tiles: { top: 0, bottom: 300 }, pane: { top: 320, bottom: 1200 } });
-const WIDE = Object.freeze({ tiles: { top: -400, bottom: 200 }, pane: { top: -400, bottom: 900 } });
-
 /** A click of the pointer. @param {number} timeStamp @param {number} [detail] the click's count, as the browser gives it */
 const click = (timeStamp, detail = 1) => ({ timeStamp, detail });
 
-/** The page in a box that scrolls. `places` is where the tiles and the page of the chosen one stand, by the box's top. */
-function stand(t, { ranks = {}, places = null, isMenuWithCrafts = true } = {}) {
+/** The page in a box. `shown` keeps each time the chosen profession's page was brought into view. */
+function stand(t, { ranks = {}, isMenuWithCrafts = true } = {}) {
   hostStations({ ranks });
   resetProfessionsPage();
   selectProfession('herbalism');
   const box = element('div');
   document.body.append(box);
-  Object.assign(box, { scrollHeight: 2000, clientHeight: 600, scrollTop: places === WIDE ? 400 : 0 });
-  const { getComputedStyle } = globalThis;
-  globalThis.getComputedStyle = (node) => ({ overflowY: node === box ? 'auto' : 'visible' });
   const opened = [];
   const kit = {
     el: element,
@@ -37,28 +32,30 @@ function stand(t, { ranks = {}, places = null, isMenuWithCrafts = true } = {}) {
     meter: () => element('div', 'px-meter'),
     ...(isMenuWithCrafts ? { openCraft: (craft) => opened.push(craft) } : {}),
   };
+  const shown = [];
+  const pane = () => box.querySelector('.prof-pane');
+  const title = () => box.querySelector('.prof-track-top').querySelector('b').textContent;
   const draw = () => {
     box.replaceChildren();
     drawProfessionsPage(box, draw, kit);
-    if (!places) return;
-    box.querySelector('.prof-list').getBoundingClientRect = () => places.tiles;
-    box.querySelector('.prof-pane').getBoundingClientRect = () => places.pane;
+    pane().scrollIntoView = (how) => shown.push([title(), how.block]);
   };
   draw();
   t.after(() => {
     resetProfessionsPage();
     box.remove();
-    globalThis.getComputedStyle = getComputedStyle;
     setProfessionsPages(null);
   });
   const tiles = () => [...box.querySelectorAll('.prof-tile')];
   return {
     box,
     opened,
+    shown,
+    pane,
     tiles,
     tile: (profession) => tiles().find((tile) => tile.getAttribute('data-focus') === `profession-${profession}`),
-    title: () => box.querySelector('.prof-track-top').querySelector('b').textContent,
-    headings: () => [...box.querySelector('.prof-pane').querySelectorAll('h3')].map((node) => node.textContent),
+    title,
+    headings: () => [...pane().querySelectorAll('h3')].map((node) => node.textContent),
   };
 }
 
@@ -151,26 +148,26 @@ test("a craft's page has a button that opens it, for a finger, a key and a pad; 
   assert.deepEqual([bare.box.querySelector('.prof-open'), bare.title()], [null, 'Alchemy']);
 });
 
-test('where the page stands under the tiles, it is brought up once a second click can no longer come, and not at all if one opened the craft (mutants: the tile moved from under the finger; the page left below)', async (t) => {
-  const { box, tile, opened } = stand(t, { places: NARROW });
+test('the page of the tile just chosen is brought into view once a second click can no longer come, and not at all if one opened the craft (mutants: the tile moved from under the finger; the page left below)', async (t) => {
+  const { tile, opened, shown } = stand(t);
   tile('mining').onclick(click(1000));
   await later(DOUBLE_CLICK_MS / 5);
-  assert.equal(box.scrollTop, 0, 'the tile stays under the finger');
+  assert.deepEqual(shown, [], 'the tile stays under the finger');
   await later(DOUBLE_CLICK_MS + 60);
-  assert.equal(box.scrollTop, 320);
-  box.scrollTop = 0;
+  assert.deepEqual(shown, [['Mining', 'nearest']]);
   tile('smithing').onclick(click(9000));
   tile('smithing').onclick(click(9200, 2));
   await later(DOUBLE_CLICK_MS + 60);
-  assert.deepEqual([opened, box.scrollTop], [['smithing'], 0]);
+  assert.deepEqual([opened, shown.length], [['smithing'], 1]);
 });
 
-test('where the page stands beside the tiles, a click brings back its top at once, and moves nothing when the top is in view (mutants: the new page shown from its middle; the wait of the narrow screen)', (t) => {
-  const { box, tile } = stand(t, { places: WIDE });
+test("the page scrolls by itself under the tiles: a redraw keeps its place, and another profession's page starts at its top (mutants: the page scrolled with the tiles; every page at the last one's place)", (t) => {
+  const { box, pane, tile } = stand(t);
+  const [list, page] = box.querySelector('.prof-page').children;
+  assert.deepEqual([list.className, page], ['prof-list', pane()], 'the page stands under the tiles');
+  assert.match(CRAFT_WINDOW_CSS, /\.prof-page > \.prof-pane \{ contain: size; overflow-y: auto;/);
+  const key = () => pane().getAttribute('data-scroll-key');
+  assert.equal(key(), 'herbalism');
   tile('mining').onclick(click(1000));
-  assert.equal(box.scrollTop, 0);
-  const inView = stand(t, { places: { tiles: { top: 40, bottom: 300 }, pane: { top: 40, bottom: 900 } } });
-  inView.box.scrollTop = 15;
-  inView.tile('mining').onclick(click(1000));
-  assert.equal(inView.box.scrollTop, 15);
+  assert.equal(key(), 'mining');
 });

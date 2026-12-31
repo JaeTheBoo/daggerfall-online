@@ -218,8 +218,8 @@
   {
     "name": "AUDIT-CRAFT1-F1-rows-unheld",
     "file": "src/ui/professions/profPages.js",
-    "old": "  hold = hold || chaining();   // AUDIT CRAFT1 F1: held under a craft running its chain\n",
-    "new": "",
+    "old": "    isShut: state.busy || !!state.act || !!short || isHeld || chaining(),",
+    "new": "    isShut: state.busy || !!state.act || !!short || isHeld,",
     "tests": [
       "test/net/craft1_chain.test.js"
     ]
@@ -320,8 +320,8 @@
   {
     "name": "AUDIT-CRAFT1-R2-mason-locked-anyway",
     "file": "src/ui/professions/profPages.js",
-    "old": "${_mason.picked === r.id ? ' on' : ''}${can || raw ? '' : ' prof-locked'}",
-    "new": "${_mason.picked === r.id ? ' on' : ''}${can ? '' : ' prof-locked'}",
+    "old": "`prof-recipe${state.pattern === pt.id ? ' on' : ''}${s.can || s.raw ? '' : ' prof-locked'}`",
+    "new": "`prof-recipe${state.pattern === pt.id ? ' on' : ''}${s.can ? '' : ' prof-locked'}`",
     "tests": [
       "test/net/craft1_chain.test.js"
     ]
@@ -329,8 +329,8 @@
   {
     "name": "AUDIT-CRAFT1-R2-mason-word",
     "file": "src/ui/professions/profPages.js",
-    "old": "open ? makeWord(can, raw) : t('prof.page.mason.sculptors', 'a Sculptor\\'s')",
-    "new": "open ? makeWord(can, false) : t('prof.page.mason.sculptors', 'a Sculptor\\'s')",
+    "old": "makeWord(s.can, s.raw) : entry.spec ?",
+    "new": "makeWord(s.can, false) : entry.spec ?",
     "tests": [
       "test/net/craft1_chain.test.js"
     ]

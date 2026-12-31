@@ -343,7 +343,7 @@ test('AUDIT CRAFT1 book: a refused work\'s answer carries the material the servi
 
 test('CRAFT1 anvil page: a recipe whose inputs are made from raw says so, its box says what is refined first and from what, and Craft is offered; a chain short at the bottom says what is short and offers none', async () => {
   const { setProfessionsPages } = await import('../../src/ui/professions/profPages.js');
-  const { drawStationPages } = await import('../craftStation.mjs');
+  const { drawStationPages, refinery } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', true);
   const held = new Map(Object.entries(RAW));
@@ -371,7 +371,8 @@ test('CRAFT1 anvil page: a recipe whose inputs are made from raw says so, its bo
   const row = buttons().find((b) => b.textContent.startsWith('Longsword'));
   assert.match(row.textContent, /can make from raw/);
   assert.equal(row.className.includes('prof-locked'), false);
-  row.onclick();
+  refinery(() => root, 'forge').pick('ingot:iron');
+  buttons().find((b) => b.textContent.startsWith('Longsword')).onclick();
   assert.match(root.textContent, /Steel Longsword - rank 10/);
   assert.match(root.textContent, /Refined first: smelt ingot:iron x3, burn wood:charcoal x3, smelt ingot:steel x3, cure leather:cured x1 - from metal:iron x6, log:pine x3, hide:rat x2\./);
   const craft = buttons().find((b) => b.textContent === 'Craft');
@@ -380,11 +381,10 @@ test('CRAFT1 anvil page: a recipe whose inputs are made from raw says so, its bo
   let done = null;
   craftWait = new Promise((r) => { done = r; });
   craft.onclick();
-  const smeltRows = buttons().filter((b) => /^Smelt/.test(b.textContent));
-  assert.ok(smeltRows.length > 0);
-  assert.ok(smeltRows.every((b) => b.disabled), 'the forge\'s rows held under the craft');
+  const forge = refinery(() => root, 'forge');
+  assert.equal(forge.button('Refine').disabled, true, 'the forge\'s refining held under the craft');
   done(); await new Promise((r) => setTimeout(r, 5));   // the press's handler answers nothing: its craft lands a tick on
-  assert.ok(buttons().filter((b) => /^Smelt/.test(b.textContent)).some((b) => !b.disabled), 'and let go after');
+  assert.equal(forge.button('Refine').disabled, false, 'and let go after');
   assert.deepEqual(crafted, ['longsword:steel']);
   held.set('metal:iron', 4);
   draw();
@@ -476,7 +476,7 @@ test('CRAFT1 host: the world\'s craft says what its chain refined first - made o
   assert.match(world, /movedFirstText\(r\)\}\$\{chain \? ` \$\{chain\}` : ''\}` \};/);
   const pages = src('src/ui/professions/profPages.js');
   assert.match(pages, /const ready = free && \(craftable\(r, held, spends\) \|\| chain\?\.ok === true\);/, 'the four craft stations\' one box offers the chain');
-  assert.match(pages, /\(craftable\(r, held\) \|\| chain\?\.ok === true\) && !_mason\./, 'and the mason\'s bench');
+  assert.match(pages, /\(craftable\(picked, held\) \|\| chain\?\.ok === true\) && !_mason\./, 'and the mason\'s bench');
   assert.equal((pages.match(/const chain = chainNote\(box, el, p, book, /g) ?? []).length, 2, 'both say it');
   for (const st of ['_anvil', '_bench', '_loom', '_jewel']) assert.match(pages, new RegExp(`drawCraftStation\\(detail, kit, rerender, \\{\\s+id: '\\w+', state: ${st},`), `${st} is drawn by the one box`);
   const book = src('src/net/profBook.js');

@@ -26,7 +26,7 @@ import {
   STATION_TRACKS, CRAFT_TRACKS, trackBar, toNextWords, firstOwed, recipeFirstOwed, workFirstOwed, stationsOf,
   xpSources, gradeNote, firstBadge, GATHER_TOPS, benchTop, madeShown,
 } from '../../../src/ui/professions/craftHall.js';
-import { craftXpLine, dishFirstLine, masonWorksFirstLine } from '../../../src/ui/craftXpWords.js';
+import { craftXpLine, dishFirstLine, refiningXpLine } from '../../../src/ui/craftXpWords.js';
 import {
   setProfessionsPages, resetProfPages, PROF_PAGE_SECTIONS, PROF_STATS_PAGES, professionsKeyAt, stationsHere, stationOfDoor,
   stationDoorAt, craftsHeld, CRAFT_TIMES_MAX, PATTERN_SHOWS, patternFirst, madeOf, stationActLabel,
@@ -175,8 +175,10 @@ test('CRAFT-HALL a station\'s line says the first owed or spent where it is know
   const stew = recipeById('stew:north');
   assert.equal(dishFirstLine(stew, 'Provisioning', {}, 30, false), 'You have cooked this before, so no first-time bonus.');
   assert.equal(dishFirstLine(stew, 'Provisioning', {}, 30, true), `First time cooking this: ${FIRST_MAKE_SHARE.provisioning.toLocaleString('en')} more Provisioning experience.`);
-  assert.equal(masonWorksFirstLine(0, 'Building', {}, { cut: false, mix: true }), `First-time bonus, ${FIRST_MAKE_SHARE.building.toLocaleString('en')} Building experience each: first cut made, first mix still to earn.`);
-  assert.equal(masonWorksFirstLine(0, 'Building', {}, null), `Your first cut and your first mix each earn ${FIRST_MAKE_SHARE.building.toLocaleString('en')} more Building experience.`);
+  const [cut] = MASON_RECIPES;
+  assert.equal(refiningXpLine(cut, 1, 0, 'Building', {}, true), `20 Building experience, plus a ${FIRST_MAKE_SHARE.building.toLocaleString('en')} first-time bonus.`);
+  assert.equal(refiningXpLine(cut, 3, 0, 'Building', {}, false), '60 Building experience. You have made this before, so no first-time bonus.');
+  assert.equal(refiningXpLine(cut, 3, 0, 'Building', {}, null), '60 Building experience.', 'unknown: the work\'s own');
 });
 
 // ─── THE PAGES ───────────────────────────────────────────────────────
@@ -300,11 +302,12 @@ test('CRAFT-HALL the anvil: the show row (All, Can make now, First-time bonus - 
     assert.equal(CRAFT_TIMES_MAX, 10);
     const times = anvil().querySelector('.prof-times');
     assert.ok(times, 'Craft x N where three are held');
-    assert.equal(times.querySelector('button').textContent, 'Craft x2');
+    const go = [...times.querySelectorAll('button')].find((b) => b.textContent.startsWith('Craft'));
+    assert.equal(go.textContent, 'Craft x2');
     times.querySelector('input').value = '3';
     times.querySelector('input').oninput();
-    assert.equal(times.querySelector('button').textContent, 'Craft x3', 'AUDIT HORIZONTAL A4: the button says the count typed');
-    await times.querySelector('button').onclick();
+    assert.equal(go.textContent, 'Craft x3', 'AUDIT HORIZONTAL A4: the button says the count typed');
+    await go.onclick();
     assert.deepEqual(crafts.map(([id]) => id), ['dagger:iron', 'dagger:iron', 'dagger:iron'], 'quick crafts, one after another, the third refused');
     assert.ok(crafts.every(([, o]) => o.clean === false));
     assert.match(root.textContent, /Made 2 of 3\. Refused\./);

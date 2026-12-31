@@ -751,8 +751,8 @@
   {
     "name": "PROF4-forge-no-burns",
     "file": "src/ui/professions/profPages.js",
-    "old": "  const burns = BURN_RECIPES.filter((r) => workOf(book, r.inputs[0].key) > 0);",
-    "new": "  const burns = [];",
+    "old": "Object.freeze([...SMELT_RECIPES, ...BURN_RECIPES]);",
+    "new": "Object.freeze([...SMELT_RECIPES]);",
     "tests": [
       "test/systems/prof4_client.test.js"
     ]

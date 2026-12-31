@@ -83,8 +83,8 @@
   {
     "name": "PROF-PAGE-the-tile-moved-from-under-the-finger",
     "file": "src/ui/professions/professionsPage.js",
-    "old": "    }, DOUBLE_CLICK_MS);",
-    "new": "    }, 0);",
+    "old": "  }, DOUBLE_CLICK_MS);",
+    "new": "  }, 0);",
     "tests": [
       "test/ui/professions/professionspage.test.js"
     ]
@@ -92,7 +92,7 @@
   {
     "name": "PROF-PAGE-left-below",
     "file": "src/ui/professions/professionsPage.js",
-    "old": "      if (pane.isConnected) scroller.scrollTop += rise();",
+    "old": "    if (pageShown?.isConnected) pageShown.scrollIntoView({ block: 'nearest' });\n",
     "new": "",
     "tests": [
       "test/ui/professions/professionspage.test.js"
@@ -108,10 +108,10 @@
     ]
   },
   {
-    "name": "PROF-PAGE-shown-from-its-middle",
+    "name": "PROF-PAGE-every-page-at-one-place",
     "file": "src/ui/professions/professionsPage.js",
-    "old": "  else if (rise() < 0) scroller.scrollTop = 0;\n",
-    "new": "",
+    "old": "  pane.setAttribute('data-scroll-key', selected);",
+    "new": "  pane.setAttribute('data-scroll-key', 'page');",
     "tests": [
       "test/ui/professions/professionspage.test.js"
     ]
@@ -119,8 +119,8 @@
   {
     "name": "PROF-PAGE-moved-with-its-top-in-view",
     "file": "src/ui/professions/professionsPage.js",
-    "old": "  else if (rise() < 0) scroller.scrollTop = 0;",
-    "new": "  else scroller.scrollTop = 0;",
+    "old": "    if (pageShown?.isConnected) pageShown.scrollIntoView({ block: 'nearest' });\n",
+    "new": "    if (pageShown?.isConnected) pageShown.scrollIntoView({ block: 'start' });\n",
     "tests": [
       "test/ui/professions/professionspage.test.js"
     ]

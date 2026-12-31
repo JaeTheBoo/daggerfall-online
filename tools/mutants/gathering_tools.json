@@ -184,5 +184,77 @@
       "test/ui/gathering/gatheringwindow.test.js"
     ],
     "why": "Escape shuts the Gathering window and not the pack under it."
+  },
+  {
+    "name": "GATHER-TOOL-in-its-slot-is-not-worn",
+    "file": "src/systems/enchantments.js",
+    "old": "const mendTier = (it) => (wearsItself(it) ? 1 : it.equipSlot != null ? 0 : 2);",
+    "new": "const mendTier = (it) => (wearsItself(it) ? 1 : it.equipSlot != null && it.equipSlot < 27 ? 0 : 2);",
+    "tests": [
+      "test/systems/gatheringgear_acts.test.js"
+    ]
+  },
+  {
+    "name": "GATHER-TOOL-the-enchantment-skips-tools",
+    "file": "src/systems/enchantments.js",
+    "old": "    if (templateByIndex(it.templateIndex)?.isNotRepairable) continue;\n    if (isEnchantedItem(it)",
+    "new": "    if (templateByIndex(it.templateIndex)?.isNotRepairable || it.equipSlot >= 27) continue;\n    if (isEnchantedItem(it)",
+    "tests": [
+      "test/systems/gatheringgear_acts.test.js"
+    ]
+  },
+  {
+    "name": "GATHER-TOOL-an-empty-slot-says-nothing",
+    "file": "src/ui/gathering/gatheringShelf.js",
+    "old": "  socket.title = slotTakesText(view);\n",
+    "new": "",
+    "tests": [
+      "test/ui/gathering/gatheringwindow.test.js"
+    ]
+  },
+  {
+    "name": "GATHER-TOOL-the-list-of-another-slot",
+    "file": "src/ui/gathering/gatheringShelf.js",
+    "old": "    choose(view.slot);",
+    "new": "    choose(view.slot + 1);",
+    "tests": [
+      "test/ui/gathering/gatheringwindow.test.js"
+    ]
+  },
+  {
+    "name": "GATHER-TOOL-the-list-stays-open",
+    "file": "src/ui/gathering/gatheringWindow.js",
+    "old": "    if (viewNow().tool === tool) close();\n    else draw(deps.said());",
+    "new": "    draw(deps.said());",
+    "tests": [
+      "test/ui/gathering/gatheringwindow.test.js"
+    ]
+  },
+  {
+    "name": "GATHER-TOOL-no-repair-on-the-card",
+    "file": "src/ui/enhanced/enhancedInventory.js",
+    "old": "    if (repairAct) acts.append(repairAct);\n",
+    "new": "",
+    "tests": [
+      "test/ui/gathering/gatheringwindow.test.js"
+    ]
+  },
+  {
+    "name": "GATHER-TOOL-repair-on-a-whole-tool",
+    "file": "src/ui/gathering/gatheringShelf.js",
+    "old": "  if (!view?.needsRepair) return null;",
+    "new": "  if (!view?.tool) return null;",
+    "tests": [
+      "test/ui/gathering/gatheringwindow.test.js"
+    ]
+  },
+  {
+    "name": "GATHER-TOOL-repair-with-no-kit",
+    "file": "src/ui/gathering/gatheringShelf.js",
+    "old": "  button.disabled = !kit;\n",
+    "new": "",
+    "tests": [
+      "test/ui/gathering/gatheringwindow.test.js"
+    ]
   }
 ]

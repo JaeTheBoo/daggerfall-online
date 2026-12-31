@@ -103,6 +103,10 @@ ${AFFIX_LIST_CSS}
 .prof-goods .prof-input { gap: 6px; min-height: 32px; padding: 3px 8px; border: 2px solid ${T.stoneDim}; background: ${WELL}; }
 .prof-goods .prof-input.prof-short { color: ${SHORT}; border-color: #7a3a2c; }
 .prof-goods .prof-matpic { margin: 0; }
+/* what refining takes and gives stand side by side where the box has the width */
+.prof-refine { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.prof-refine > .prof-refine-part { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.prof-refine > .px-note { flex: 1 1 100%; }
 .prof-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px -8px -8px; padding: 10px 8px; }
 .prof-craft > .prof-acts { position: sticky; bottom: 0; z-index: 1; background: #0d0f13; border-top: 2px solid ${T.stoneDim}; }
 

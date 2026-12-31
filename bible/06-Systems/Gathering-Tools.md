@@ -82,11 +82,14 @@ the longer of the two counts. The compass then marks 32 nodes at most.
 **Wear and repair.** A tool with affixes loses a use as a plain one does, and Long Wear leaves some uses unspent
 (`src/systems/foraging/foragingInstall.js` `wearLasting`). At nothing it stays in its slot, gives nothing and works no
 node. One Repair Kit of any metal makes it whole, and so does a smith. A kit goes to a tool only when the player names it.
-A plain tool breaks for good, and no kit mends it.
+Worn gear with Repairs Objects mends a tool too, and one in its slot as early as any worn piece
+(`src/systems/enchantments.js` `repairsObjectsTarget`). A plain tool breaks for good, and no kit mends it.
 
-**On screen.** The enhanced pack's shelf has a Tools socket. A press opens the five slots, each with its tool, uses,
-affixes and repair (`src/ui/gathering/gatheringWindow.js`). The classic pack has the word "Tools" in the corner of the
-figure, which opens the same slots as Daggerfall's lists (`src/ui/native/gatheringPickers.js`).
+**On screen.** The enhanced pack has a row of five sockets under the accessories, a named one for each slot
+(`src/ui/gathering/gatheringShelf.js`). A tool there is a worn piece: a press shows its card, with Take off and Repair,
+and it can be dragged off. An empty slot shows a dim picture of what it takes. A press on it lists the pack's tools for
+that slot, and a press on one of those equips it (`gatheringWindow.js`). The classic pack has the word "Tools" in the
+corner of the figure, which opens the same slots as Daggerfall's lists (`src/ui/native/gatheringPickers.js`).
 
 **The switch.** `toolAffixes` on the staff page's Settings (`src/net/jewelParts.js`). While it is off no tool is found or
 made with affixes. The ones players have keep working.
@@ -107,7 +110,7 @@ made with affixes. The ones players have keep working.
   tool gives, and the home's word on it
 - `server-account/src/harvestTool.js`, `professions.js` and migration `0256` - the harvest's side
 - `src/systems/mineAct.js`, `chopAct.js`, `herbAct.js`, `fishAct.js`, `traceAct.js` - the acts
-- `src/ui/gathering/`, `src/ui/native/gatheringPickers.js` - the two windows
+- `src/ui/gathering/`, `src/ui/native/gatheringPickers.js` - the row of slots, its lists, and the classic pack's
 - `test/characters/gatheringslots.test.js`, `test/systems/toolaffixes.test.js`, `gatheringgear.test.js`,
   `gatheringgear_acts.test.js`, `test/net/toolgifts.test.js`, `toolcraft.test.js`, `test/server/harvest_tools.test.js`,
   `test/ui/gathering/gatheringwindow.test.js`, `tools/mutants/gathering_tools.json`
