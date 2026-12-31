@@ -1,8 +1,9 @@
 // @ts-check
 // What a gem vein or an Amber Tree gives. Each has one of three qualities, and a richer one asks a higher rank. The
 // quality and the gatherer's rank set the grade of its gem in one roll. Low gems come beside it: one in every vein, and
-// more in a richer vein or tree. Now and then one gives an Unknown Gem too, more likely after each that did not. The account service rolls a harvest (server-account/src/gemHarvest.js); the
-// page reads the qualities for its rocks and its words. Pure: odds and dice in, answers out.
+// more in a richer vein or tree. Now and then one gives an Unknown Gem too, at its quality's own chance each time. The
+// account service rolls a harvest (server-account/src/gemHarvest.js); the page reads the qualities for its rocks and
+// its words. Pure: odds and dice in, answers out.
 import { GEM_GRADES, gemId } from '../systems/loot/gemGrades.js';
 import { TREE_GEM } from './gemTables.js';
 import { topTierOf } from './professionLaw.js';
@@ -68,7 +69,8 @@ const QUALITY_ROWS = Object.freeze(GEM_QUALITIES.map((row) => ({ row, weight: ro
 const isRich = (vein) => vein.extras > 0;
 /** The quality a vein's roll `unit` (in [0, 1)) gives. `rareShare` is what Rare spawns adds to the odds of the two richer
  *  ones. @param {number} unit @param {number} [rareShare] */
-export const gemQualityAt = (unit, rareShare = 0) => pickByWeight(raisedOdds(QUALITY_ROWS, isRich, rareShare), unit).row;
+export const gemQualityAt = (unit, rareShare = 0) =>
+  pickByWeight(raisedOdds(QUALITY_ROWS, isRich, rareShare), unit).row;
 
 /** The two best grades, which Gem Quality favours. @param {number} grade a place in GEM_GRADES */
 const isBestGrade = (grade) => grade >= GEM_GRADES.indexOf('flawless');
@@ -133,22 +135,19 @@ export const gemXpTier = (rank) => topTierOf(rank);
 
 /** The four types of Unknown Gem, each as likely as the next: what refining one can make. */
 export const UNKNOWN_GEM_TYPES = Object.freeze(['weapon', 'technique', 'armour', 'accessory']);
-/** What each vein with no Unknown Gem adds to the next one's chance, until one is found. */
-export const UNKNOWN_GEM_STEP = 0.001;
 
-/** The chance that `vein` gives an Unknown Gem after `misses` veins that gave none. `findShare` is what a tool adds to the
- *  vein's own chance, beside what the misses add. @param {GemQuality} vein @param {number} misses @param {number} [findShare] */
-export const unknownGemChance = (vein, misses, findShare = 0) =>
-  Math.min(1, vein.unknown * (1 + findShare) + UNKNOWN_GEM_STEP * Math.max(0, misses));
+/** The chance that `vein` gives an Unknown Gem, the same however many before it gave none. `findShare` is the share of
+ *  the vein's own chance that a tool adds. @param {GemQuality} vein @param {number} [findShare] */
+export const unknownGemChance = (vein, findShare = 0) => Math.min(1, vein.unknown * (1 + findShare));
 
 /** The four types as a draw takes them, each as likely as the next. */
 const TYPE_ROWS = Object.freeze(UNKNOWN_GEM_TYPES.map((row) => ({ row, weight: 1 })));
 
 /** The type of the Unknown Gem a vein gives, or null for none: two dice, the find's and the type's.
- *  @param {{ vein: GemQuality, misses: number, findShare?: number, favoured?: { type: string, share: number } | null }} found
+ *  @param {{ vein: GemQuality, findShare?: number, favoured?: { type: string, share: number } | null }} found
  *    `favoured` the type a tool finds more of, and by what share @param {() => number} dice @returns {string | null} */
-export function unknownGemFind({ vein, misses, findShare = 0, favoured = null }, dice) {
-  const found = dice() < unknownGemChance(vein, misses, findShare);
+export function unknownGemFind({ vein, findShare = 0, favoured = null }, dice) {
+  const found = dice() < unknownGemChance(vein, findShare);
   const types = raisedOdds(TYPE_ROWS, (type) => type === favoured?.type, favoured?.share ?? 0);
   const type = pickByWeight(types, dice()).row;
   return found ? type : null;

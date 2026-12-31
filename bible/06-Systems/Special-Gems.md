@@ -5,7 +5,7 @@ Fifty-eight have an effect of their own and eighteen give a weapon a technique. 
 
 ## How it works
 
-**Where they come from.** Unknown Gems come from gem veins and Amber Trees (`Gem-Veins.md`), and 1 in 20 elites and
+**Where they come from.** Unknown Gems come from gem veins and Amber Trees (`Gem-Veins.md`), and 1 in 100 elites and
 champions holds one (`src/systems/specialGems/leaderGem.js`), each type as likely. The game server alone rolls that,
 with no Luck and no Magic Find.
 

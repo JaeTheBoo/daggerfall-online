@@ -10,7 +10,7 @@ import { isUnknownGem } from '../../src/net/unknownGemLaw.js';
 
 const ORC = 7;
 const LEVEL = 12;
-const BODIES = 300;
+const BODIES = 3000;
 const terms = { g: 1, lv: LEVEL, n: 1, tm: 1 };
 const STATS = ['strength', 'intelligence', 'willpower', 'agility', 'endurance', 'personality', 'speed', 'luck'];
 const career = () => ({ ...Object.fromEntries(STATS.map((stat) => [stat, 50])), attackModifierFlags: 0 });
@@ -29,13 +29,13 @@ const bodies = (where, mark) =>
 const gemsIn = (lists) => lists.flat().filter(isUnknownGem).length;
 const plain = (lists) => JSON.stringify(lists.map((items) => items.filter((item) => !isUnknownGem(item))));
 
-test('elites and champions of the game server may hold an Unknown Gem, about one in twenty; a common foe never does, and the rest of the list is the same', () => {
+test('elites and champions of the game server may hold an Unknown Gem, about one in a hundred; a common foe never does, and the rest of the list is the same', () => {
   const elite = { eliteFoe: true };
   const champion = { champion: 0 };
   for (const [name, mark] of Object.entries({ elite, champion })) {
     const lists = bodies(place, mark);
     const found = gemsIn(lists);
-    assert.ok(found > BODIES * 0.02 && found < BODIES * 0.09, `${name}: ${found} of ${BODIES}`);
+    assert.ok(found > BODIES * 0.006 && found < BODIES * 0.014, `${name}: ${found} of ${BODIES}`);
     const without = bodies({ ...place, unknownGems: false }, mark);
     assert.deepEqual([gemsIn(without), plain(without) === plain(lists)], [0, true], name);
     assert.deepEqual(bodies(place, mark), lists, `${name}: the same bodies hold the same`);

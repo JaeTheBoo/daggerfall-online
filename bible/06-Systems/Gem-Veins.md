@@ -39,9 +39,10 @@ own best tier. A gem vein is Mining and an Amber Tree is Logging, which gives it
 Firmament move those logs, never a gem.
 
 **Unknown Gems** (`src/net/unknownGemLaw.js`). There are four types, each as likely: Weapon, Technique, Armour and
-Accessory. A Sparse find has a 2.5% chance of one, a Plentiful 5% and a Bountiful 10%. Each find without one adds a
-tenth of a percent to the next, until one is found: about one in 20 finds. An Unknown Gem goes into the pack. It weighs nothing, has no price, and no shop
-trades it. Elites and champions hold some too, and a jeweler opens one into a special gem (`Special-Gems.md`).
+Accessory. A Sparse find has a 2.5% chance of one, a Plentiful 5% and a Bountiful 10%, so about one find in 28 gives
+one. The chance is the same however many finds before it gave none. An Unknown Gem goes into the pack. It weighs nothing,
+has no price, and no shop trades it. Elites and champions hold some too, and a jeweler opens one into a special gem
+(`Special-Gems.md`).
 
 **Its record.** The service writes one row for each Unknown Gem it gives (`gem_records`, `gemRecords.js`). A save that
 holds one with no row, of another type, spent, or a second time is found out by the save's own check, as a forged

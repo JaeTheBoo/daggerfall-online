@@ -17,11 +17,3 @@ CREATE TABLE IF NOT EXISTS gem_records (
   spent_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_gem_records_finder ON gem_records (player, char_id);
-
--- How many gem veins and Amber Trees a character has worked since its last Unknown Gem: each adds to the next one's chance.
-CREATE TABLE IF NOT EXISTS gem_vein_misses (
-  player  TEXT NOT NULL,
-  char_id TEXT NOT NULL,
-  misses  INTEGER NOT NULL CHECK (misses >= 0),
-  PRIMARY KEY (player, char_id)
-);

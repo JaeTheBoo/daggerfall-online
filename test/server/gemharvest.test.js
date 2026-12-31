@@ -1,7 +1,7 @@
 // @ts-check
 // A gem vein's and an Amber Tree's harvest at the service (server-account/src/gemHarvest.js, professions.js
 // harvestNode): the gem the node's own law names, its extras, the experience of the gatherer's own tier, and the
-// Unknown Gem with its record and its count of misses. A node only on ground the judge read, taken once, a request
+// Unknown Gem with its record. A node only on ground the judge read, taken once, a request
 // asked twice answered the same. The two switches, and an ore vein's gems while gem veins are shut. In the Bay and past.
 import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,8 +44,8 @@ const DAY = utcDay(NOW);
 const SKYRIM = regionOfTheatre(3);
 const CYRODIIL = regionOfTheatre(9);
 const DRAGONTAIL = 1;
-/** Misses enough that the next vein must give an Unknown Gem. */
-const CERTAIN = 1000;
+/** Dice that all fall at nothing, so a vein that may give an Unknown Gem gives one. */
+const SURE = () => 0;
 /** A dungeon's ground past the Bay, for ids from RUINS on. */
 const RUINS = 0x80000;
 const RUIN_GROUND = { climate: CLIMATES.Woodlands, region: CYRODIIL };
@@ -77,10 +77,9 @@ async function atNow(body) {
   }
 }
 
-/** Runs `body` with the service's dice drawn from a seed, the same each time. @template T
- *  @param {number} seed @param {() => Promise<T>} body @returns {Promise<T>} */
-async function withDice(seed, body) {
-  const rolls = seededRng(seed);
+/** Runs `body` with the service's dice drawn from `rolls`, the same each time. @template T
+ *  @param {() => number} rolls @param {() => Promise<T>} body @returns {Promise<T>} */
+async function withDice(rolls, body) {
   const dice = mock.method(globalThis.crypto, 'getRandomValues', (/** @type {Uint8Array} */ bytes) =>
     bytes.set(Array.from(bytes, () => Math.floor(rolls() * 256))),
   );
@@ -110,12 +109,6 @@ async function stand(ground, { parts = {}, rank = 40, env = {}, down = false } =
         'INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, ?, ?, NULL, NULL, ?)',
       )
       .run(gatherer.id, gatherer.character, profession, xpForRank(rank), NOW);
-  const misses = () =>
-    raw.prepare('SELECT misses FROM gem_vein_misses WHERE player = ?').get(gatherer.id)?.misses ?? null;
-  const setMisses = (/** @type {number} */ count) =>
-    raw
-      .prepare('INSERT OR REPLACE INTO gem_vein_misses (player, char_id, misses) VALUES (?, ?, ?)')
-      .run(gatherer.id, gatherer.character, count);
   let requests = 0;
   /** A harvest of node `key` on `where`. @param {string} key @param {{ climate: number, region: number }} where @param {object} [said] */
   const harvest = (key, where, said = {}) =>
@@ -136,7 +129,7 @@ async function stand(ground, { parts = {}, rank = 40, env = {}, down = false } =
       },
       gatherer.secret,
     );
-  return { service, raw, gatherer, misses, setMisses, harvest };
+  return { service, raw, gatherer, harvest };
 }
 
 /** Every pixel of a block of the land, with the nodes `nodesOf` stands on it, until `count` nodes are found.
@@ -213,12 +206,9 @@ for (const [where, corner, mountain, wood] of PLACES) {
         );
         assert.equal(body.unknownGem, undefined, 'none while its switch is off');
       }
-      assert.equal(rig.misses(), null, 'and nothing counted');
-      rig.setMisses(CERTAIN);
-      const felled = await rig.harvest(sure.key, wood);
+      const felled = await withDice(SURE, () => rig.harvest(sure.key, wood));
       assert.equal(felled.status, 200, JSON.stringify(felled.body));
       assert.equal(felled.body.unknownGem, undefined, 'none from a tree that would hold one for certain');
-      assert.equal(rig.misses(), CERTAIN);
     }));
 
   test(`${where}, a richer vein or Amber Tree is refused below its rank and given at it`, () =>
@@ -285,7 +275,7 @@ test('the Gatherer affix gives one more log of a tree now and then, never past i
       const rig = await stand(ground, { parts: { unknownGems: 'off' }, rank: 60 });
       const counts = [];
       for (const [index, node] of nodesNear(corner, kind, ground, nodesOf, count).entries()) {
-        const { body } = await withDice(index + 1, () => rig.harvest(node.key, ground, { act: { gatherer } }));
+        const { body } = await withDice(seededRng(index + 1), () => rig.harvest(node.key, ground, { act: { gatherer } }));
         counts.push(body.qty);
       }
       return counts;
@@ -340,21 +330,18 @@ test('a gem node stands on read ground alone: past the count, on ground the judg
     assert.equal((await blind.harvest(vein.key, mountain)).body.error, 'bad-node');
   }));
 
-test('an Unknown Gem: sure after enough misses, its record its own, the count cleared, the same gem to a request asked twice, and none to a page that carries no goods', () =>
+test('an Unknown Gem: its record its own, the same gem to a request asked twice, and none to a page that carries no goods', () =>
   atNow(async () => {
     const [, corner, mountain] = PLACES[0];
     const rig = await stand(mountain);
-    const [first, second, third] = nodesNear(corner, GEM_VEIN, mountain, gemVeins, 3);
-    rig.setMisses(CERTAIN);
-    const plain = await rig.harvest(first.key, mountain, { carry: false, held: undefined });
+    const [first, second] = nodesNear(corner, GEM_VEIN, mountain, gemVeins, 2);
+    const plain = await withDice(SURE, () => rig.harvest(first.key, mountain, { carry: false, held: undefined }));
     assert.equal(plain.status, 200, JSON.stringify(plain.body));
     assert.equal(plain.body.unknownGem, undefined);
-    assert.equal(rig.misses(), CERTAIN, 'and its vein is not counted');
-    const found = await rig.harvest(second.key, mountain, { rid: 'gem-again-1' });
+    const found = await withDice(SURE, () => rig.harvest(second.key, mountain, { rid: 'gem-again-1' }));
     const { type, id } = found.body.unknownGem;
     assert.ok(UNKNOWN_GEM_TYPES.includes(type));
     assert.match(id, /^[0-9a-f]{16}$/);
-    assert.equal(rig.misses(), 0);
     const record = { ...rig.raw.prepare('SELECT * FROM gem_records').get() };
     assert.deepEqual(record, {
       id,
@@ -370,9 +357,6 @@ test('an Unknown Gem: sure after enough misses, its record its own, the count cl
     const again = await rig.harvest(second.key, mountain, { rid: 'gem-again-1' });
     assert.deepEqual(again.body.unknownGem, { type, id });
     assert.equal(rig.raw.prepare('SELECT COUNT(*) AS count FROM gem_records').get().count, 1);
-    assert.equal(rig.misses(), 0);
-    const next = await rig.harvest(third.key, mountain);
-    assert.equal(rig.misses(), next.body.unknownGem ? 0 : 1, 'the next vein starts the count again');
   }));
 
 test("a save's Unknown Gems are held to their records: true ones pass; an id never written, another type, a spent one and a second of the same are named", async () => {
@@ -545,7 +529,7 @@ test('an ore vein holds gems only while gem veins are shut', () =>
       let gems = 0;
       for (const [index, vein] of nodesNear(corner, 'vein', mountain, veins, 60).entries()) {
         const struck = () => rig.harvest(vein.key, mountain, { act: { glints: 9, clean: true } });
-        if ((await withDice(index + 1, struck)).body.gem) gems++;
+        if ((await withDice(seededRng(index + 1), struck)).body.gem) gems++;
       }
       return gems;
     };

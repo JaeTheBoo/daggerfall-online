@@ -273,8 +273,8 @@
  {
   "name": "SPECIAL-GEM-a-leaders-chance-doubled",
   "file": "src/systems/specialGems/leaderGem.js",
-  "old": "LEADER_GEM_CHANCE = 0.05",
-  "new": "LEADER_GEM_CHANCE = 0.1",
+  "old": "LEADER_GEM_CHANCE = 0.01",
+  "new": "LEADER_GEM_CHANCE = 0.02",
   "tests": [
    "test/systems/specialGems/setting.test.js"
   ]

@@ -7,7 +7,7 @@ import { mintUnknownGem } from '../gems.js';
 import { idFromRolls } from '../loot/grantUid.js';
 
 /** The chance that an elite or a champion holds one, at every level. No Luck and no Magic Find changes it. */
-export const LEADER_GEM_CHANCE = 0.05;
+export const LEADER_GEM_CHANCE = 0.01;
 
 /** An Unknown Gem for a leader's body, every type as likely as the next, or null. @param {() => number} rolls */
 export function leaderGem(rolls) {

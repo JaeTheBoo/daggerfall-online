@@ -93,24 +93,11 @@ export const unknownGemsOpen = async (ctx, player, env) => openTo((await gemSwit
 /** Whether `player` may make the mail set, Brigandine and their leathers. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export const chainArmourOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).chainArmour, player, env);
 
-/**
- * What a gem harvest needs beside its ground: whether the switches are open to `player`, and how many veins in a row
- * gave this character no Unknown Gem.
- * @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env @param {string} character
- */
-export async function gemHarvestReads(ctx, player, env, character) {
-  const [switches, row] = await Promise.all([
-    gemSwitches(ctx),
-    ctx.db
-      .prepare('SELECT misses FROM gem_vein_misses WHERE player = ?1 AND char_id = ?2')
-      .bind(player.id, character)
-      .first(),
-  ]);
-  return {
-    open: openTo(switches.gemVeins, player, env),
-    unknowns: openTo(switches.unknownGems, player, env),
-    misses: Number(row?.misses ?? 0),
-  };
+/** What a gem harvest needs beside its ground: whether gem veins, and the Unknown Gems in them, are open to `player`.
+ *  @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+export async function gemHarvestReads(ctx, player, env) {
+  const switches = await gemSwitches(ctx);
+  return { open: openTo(switches.gemVeins, player, env), unknowns: openTo(switches.unknownGems, player, env) };
 }
 
 /**
@@ -168,38 +155,24 @@ export function gemHarvestGoods(n, found, { rank, march, tideMult, tool = NO_GIF
  * that carries its goods, for it is an item of the pack and never a count of the Stores. A Pick-Axe's Unknown Gem Find
  * raises the chance, as a Wood-Axe's Rare Finds does at an Amber Tree, and its one favoured type comes more often.
  * @param {NonNullable<ReturnType<typeof gemNodeOf>>} found
- * @param {{ unknowns: boolean, misses: number }} reads @param {{ carry: boolean, tool?: ToolGifts }} page
+ * @param {{ unknowns: boolean }} reads @param {{ carry: boolean, tool?: ToolGifts }} page
  * @param {() => number} dice @param {() => string} mintRecordId
  */
-export function unknownGemOf(found, { unknowns, misses }, { carry, tool = NO_GIFTS }, dice, mintRecordId) {
+export function unknownGemOf(found, { unknowns }, { carry, tool = NO_GIFTS }, dice, mintRecordId) {
   if (!unknowns || !carry) return null;
   // a tool has one of the two: Unknown Gem Find is a Pick-Axe's own, and it has no Rare Finds
   const findShare = giftShare(tool, 'unknownGemFind') + giftShare(tool, 'toolFinds');
-  const type = unknownGemFind({ vein: found.quality, misses, findShare, favoured: favouredGem(tool) }, dice);
+  const type = unknownGemFind({ vein: found.quality, findShare, favoured: favouredGem(tool) }, dice);
   return type === null ? null : { type, id: mintRecordId() };
 }
 
-/**
- * What a gem harvest writes beside every harvest's own rows, each only where the decision's row stands: the Unknown
- * Gem's record, and the count of veins without one, which a find clears. Nothing is counted while none can be found.
- * @param {any} db @param {{ player: string, rid: string, nonce: string, nowS: number, counted: boolean }} harvest
- */
-export function gemHarvestSteps(db, { player, rid, nonce, nowS, counted }) {
-  if (!counted) return [];
-  const row = 'FROM node_harvests WHERE player = ?1 AND rid = ?2 AND n = ?3';
-  return [
-    db
-      .prepare(
-        `INSERT OR IGNORE INTO gem_records (id, kind, type, source, player, char_id, found_at)
-        SELECT unknown_id, 'unknown', unknown_type, node, player, char_id, ?4 ${row} AND unknown_id IS NOT NULL`,
-      )
-      .bind(player, rid, nonce, nowS),
-    db
-      .prepare(
-        `INSERT INTO gem_vein_misses (player, char_id, misses)
-        SELECT player, char_id, CASE WHEN unknown_id IS NULL THEN 1 ELSE 0 END ${row}
-        ON CONFLICT (player, char_id) DO UPDATE SET misses = CASE WHEN excluded.misses = 0 THEN 0 ELSE gem_vein_misses.misses + 1 END`,
-      )
-      .bind(player, rid, nonce),
-  ];
-}
+/** The record of the Unknown Gem a harvest found, written only where the harvest's own row stands.
+ *  @param {any} db @param {{ player: string, rid: string, nonce: string, nowS: number }} harvest */
+export const unknownGemRecordStep = (db, { player, rid, nonce, nowS }) =>
+  db
+    .prepare(
+      `INSERT OR IGNORE INTO gem_records (id, kind, type, source, player, char_id, found_at)
+      SELECT unknown_id, 'unknown', unknown_type, node, player, char_id, ?4
+      FROM node_harvests WHERE player = ?1 AND rid = ?2 AND n = ?3 AND unknown_id IS NOT NULL`,
+    )
+    .bind(player, rid, nonce, nowS);

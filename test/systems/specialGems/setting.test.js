@@ -170,14 +170,14 @@ test("each gem's card has its power's name, what it does and where it goes, and 
   assert.deepEqual([lostGemLines(ring()), specialGemsLostLines([ring()])], [[], []]);
 });
 
-test("a leader's Unknown Gem: one body in twenty, each type as likely as the next, with a record's id from the same dice", () => {
-  assert.equal(LEADER_GEM_CHANCE, 0.05);
+test("a leader's Unknown Gem: one body in a hundred, each type as likely as the next, with a record's id from the same dice", () => {
+  assert.equal(LEADER_GEM_CHANCE, 0.01);
   const steered =
     (...draws) =>
     () =>
       draws.shift() ?? 0.5;
-  assert.equal(leaderGem(steered(0.05)), null, 'the chance itself is a miss');
-  const types = UNKNOWN_GEM_TYPES.map((_, at) => leaderGem(steered(0.0499, (at + 0.5) / UNKNOWN_GEM_TYPES.length)));
+  assert.equal(leaderGem(steered(0.01)), null, 'the chance itself is a miss');
+  const types = UNKNOWN_GEM_TYPES.map((_, at) => leaderGem(steered(0.0099, (at + 0.5) / UNKNOWN_GEM_TYPES.length)));
   assert.deepEqual(types.map(unknownGemTypeOf), [...UNKNOWN_GEM_TYPES]);
   assert.match(types[0].provenance, /^[0-9a-f]{16}$/);
   assert.equal(leaderGem(steered(0, 0)).provenance, types[0].provenance, 'the same dice, the same record');

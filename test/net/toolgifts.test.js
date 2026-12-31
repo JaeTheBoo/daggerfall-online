@@ -306,12 +306,9 @@ test('Gem Yield, Gem Quality and Unknown Gem Find at a Bountiful vein', () => {
   const poor = gemFinds({ kind: 'ruby', vein: sparse, rank: 60, more: 1 }, dice(0, 0));
   assert.equal(poor.extraQty, 2, 'a poor vein gives a second low gem by the tool');
   assert.equal(gemFinds({ kind: 'ruby', vein: sparse, rank: 60 }, dice(0, 0)).extraQty, 1);
-  near(unknownGemChance(bountiful, 0, 0.5), 0.15);
+  near(unknownGemChance(bountiful, 0.5), 0.15);
   const weapon = (/** @type {number} */ unit) =>
-    unknownGemFind(
-      { vein: bountiful, misses: 0, findShare: 0.5, favoured: { type: 'weapon', share: 0.6 } },
-      dice(0, unit),
-    );
+    unknownGemFind({ vein: bountiful, findShare: 0.5, favoured: { type: 'weapon', share: 0.6 } }, dice(0, unit));
   near(
     meanOf((unit) => Number(weapon(unit) === 'weapon')),
     0.4,

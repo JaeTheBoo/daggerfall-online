@@ -113,16 +113,6 @@
     "why": "The extra gems are Chipped or Flawed."
   },
   {
-    "name": "GEM-VEINS-misses-add-nothing",
-    "file": "src/net/gemVeins.js",
-    "old": "  Math.min(1, vein.unknown * (1 + findShare) + UNKNOWN_GEM_STEP * Math.max(0, misses));",
-    "new": "  Math.min(1, vein.unknown * (1 + findShare));",
-    "tests": [
-      "test/net/gemlaw.test.js"
-    ],
-    "why": "Each vein with no Unknown Gem makes the next more likely."
-  },
-  {
     "name": "GEM-VEINS-any-key-spelling",
     "file": "src/net/nodeLaw.js",
     "old": "dungeonNodeKey(kind, { dungeon, day, slot }) === s ? { kind, dungeon, day, slot } : null;",
@@ -193,16 +183,6 @@
       "test/server/gemharvest.test.js"
     ],
     "why": "Its own switch shuts the Unknown Gems."
-  },
-  {
-    "name": "GEM-VEINS-misses-never-cleared",
-    "file": "server-account/src/gemHarvest.js",
-    "old": "DO UPDATE SET misses = CASE WHEN excluded.misses = 0 THEN 0 ELSE gem_vein_misses.misses + 1 END",
-    "new": "DO UPDATE SET misses = gem_vein_misses.misses + 1",
-    "tests": [
-      "test/server/gemharvest.test.js"
-    ],
-    "why": "A find clears the count."
   },
   {
     "name": "GEM-VEINS-a-find-unrecorded",

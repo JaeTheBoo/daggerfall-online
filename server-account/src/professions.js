@@ -100,7 +100,7 @@ import { regionalTablesAt, regionalVersionsAnswer } from './gatherTables.js';
 import { rollStartMs } from '../../src/net/regionalVersions.js';
 import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
 import { AMBER_TREE, DEEP_GEM_VEIN, GEM_VEIN, isGemNode } from '../../src/net/gemNodes.js';
-import { chainArmourOpen, gemCraftingOpen, gemHarvestGoods, gemHarvestReads, gemHarvestSteps, gemNodeOf, gemSwitches, gemWordOf, newAffixesOpenTo, socketsOpen, toolAffixesOpenTo, unknownGemOf } from './gemHarvest.js';
+import { chainArmourOpen, gemCraftingOpen, gemHarvestGoods, gemHarvestReads, gemNodeOf, gemSwitches, gemWordOf, newAffixesOpenTo, socketsOpen, toolAffixesOpenTo, unknownGemOf, unknownGemRecordStep } from './gemHarvest.js';
 import { judgedLand } from './judgedLand.js';
 import { takeMeasured, takeProofOf, takeUnproved } from './takeProof.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
@@ -673,7 +673,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     // and by the regional tables in force when that roll's half hour began, a dungeon's gem vein by the day's first; a
     // dungeon's ore and a body draw none
     pixelGround || gemNode ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,
-    gemNode ? gemHarvestReads(ctx, player, env, character) : null,
+    gemNode ? gemHarvestReads(ctx, player, env) : null,
     toolSaid(env, player, character, n.kind, body?.tool, at),
   ]);
   if (over) return { error: 'prof-rate' };
@@ -883,7 +883,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     db.prepare(`INSERT INTO ${TX} (player, char_id, material, origin, qty)
       SELECT player, char_id, extra, 'own', extra_qty FROM node_harvests WHERE ${mine} AND extra IS NOT NULL
       ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = ${TX}.qty + excluded.qty`).bind(player.id, rid, nonce),
-    ...(gemNode ? gemHarvestSteps(db, { player: player.id, rid, nonce, nowS, counted: carry && gemReads?.unknowns === true }) : []),
+    ...(unknownGem ? [unknownGemRecordStep(db, { player: player.id, rid, nonce, nowS })] : []),
     // SEAT1d: the Levy's units to the seat's stockpile, beside the harvest that paid them - once (the request's own row)
     ...(levy > 0 ? [
       db.prepare(`INSERT OR IGNORE INTO town_seat_levies (player, rid, key, week, material, qty, at)
