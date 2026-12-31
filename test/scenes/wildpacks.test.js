@@ -20,6 +20,7 @@ import { SOLITARY_TYPES } from '../../src/characters/mobile/mobileFactions.js';
 import { ENCOUNTER_PUPPETS_MAX, MAX_ACTIVE_ENCOUNTER_FOES } from '../../src/scenes/exteriorFoes.js';
 import { setHarderEnemiesBook } from '../../src/net/harderEnemiesSwitch.js';
 import { TIER_GROUND, setTierHere } from '../../src/systems/wild/wildZone.js';
+import { onlinePage } from '../onlinePage.mjs';
 
 afterEach(() => {
   setTierHere(0);
@@ -146,16 +147,17 @@ test('with no grant a grown pack rolls its marks once by the grant’s own rule:
   assert.equal(ownPackMarks(null, rolls), null);
 });
 
-test('no pack grows on Cyrodiil’s tiers or the open sea, nor while the realm’s switch is off; the pool’s bound grows with the packs and a peer still reads it all', () => {
+test('no pack grows on Cyrodiil’s tiers or the open sea, nor offline or while the realm’s switch is off; the pool’s bound grows with the packs and a peer still reads it all', () => {
   const player = { level: 40 };
-  assert.equal(wildPackLevel(player), 40);
+  const levelOnline = () => onlinePage(() => wildPackLevel(player));
+  assert.deepEqual([levelOnline(), wildPackLevel(player)], [40, 0]);
   setTierHere(2, TIER_GROUND.cyrodiil);
-  assert.equal(wildPackLevel(player), 0);
+  assert.equal(levelOnline(), 0);
   setTierHere(1, TIER_GROUND.sea);
-  assert.equal(wildPackLevel(player), 0);
+  assert.equal(levelOnline(), 0);
   setTierHere(0);
   setHarderEnemiesBook({ harderEnemiesOpen: () => false });
-  assert.equal(packsAt(wildPackLevel(player)).sizeOf([ORC, ORC]), 2, 'today’s size');
+  assert.equal(packsAt(levelOnline()).sizeOf([ORC, ORC]), 2, 'today’s size');
   assert.deepEqual(
     [0, 10, 20, 30, 60].map((level) => grownPoolCap(MAX_ACTIVE_ENCOUNTER_FOES, level)),
     [8, 8, 12, 16, 16],

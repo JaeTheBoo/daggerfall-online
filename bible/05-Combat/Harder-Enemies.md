@@ -43,10 +43,11 @@ a doubled pack pays one and a half times, three quarters each. Renown and a Trib
 otherwise (`bodyCarriesLoot`, `src/systems/foeLootCap.js`). An elite's, a champion's and a named foe's always does, and
 a quest's item and the player's own arrows are always there. A pack that did not grow pays in full.
 
-**Where packs do not grow.** Cyrodiil's tiers, the open sea and Elite Dungeons, which have more foes already. Places
-that set their own difficulty (`setsItsOwn`, `src/systems/dungeon/farDungeon.js`): a main quest's dungeon, an Abyss
-Dungeon, a capital's castle. And what a caller counted itself: a bounty, a raid, a quest's foes, a delve's waves, a
-search, a grave, the watch and a rest's ambush.
+**Where packs do not grow.** Offline (`ownPackLevel`), where the player's own computer runs every enemy: a weak one
+draws a large dungeon twice as full at about half the frame rate. Cyrodiil's tiers, the open sea and Elite Dungeons,
+which have more foes already. Places that set their own difficulty (`setsItsOwn`,
+`src/systems/dungeon/farDungeon.js`): a main quest's dungeon, an Abyss Dungeon, a capital's castle. And what a caller
+counted itself: a bounty, a raid, a quest's foes, a delve's waves, a search, a grave, the watch and a rest's ambush.
 
 **The switch.** `harderEnemies` on the staff page's Settings (`src/net/jewelParts.js`). While it is off, a new pack has
 its older size and a new enemy its older health (`src/net/harderEnemiesSwitch.js`). What stands already keeps what it

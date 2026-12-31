@@ -202,6 +202,19 @@ test('Ember Burst burns those near a kill of the weapon, but not a kill that cam
   assert.equal(scene.harmTo(near), 40);
 });
 
+test('Ember Burst burns the nearest five and no more, however many stand near', () => {
+  const dead = gemFoe(1);
+  const crowd = [3, 2.5, 2, 1.5, 0.5, 4, 4.5].map((x) => gemFoe(x));
+  const scene = gemScene(['emberBurst'], { foes: [dead, ...crowd] });
+  strike(scene, dead);
+  dead.dead = true;
+  killGems(scene.player, dead, dead.ai.feet, NEVER);
+  assert.deepEqual(
+    crowd.map((foe) => scene.harmTo(foe)),
+    [40, 40, 40, 40, 40, 0, 0],
+  );
+});
+
 test('a kill by a gem’s own damage sets no other gem off', () => {
   const [struck, weak, third] = [gemFoe(1), gemFoe(3, 0, { health: 10 }), gemFoe(5)];
   const scene = gemScene(['stormArc', 'emberBurst'], { foes: [struck, weak, third] });

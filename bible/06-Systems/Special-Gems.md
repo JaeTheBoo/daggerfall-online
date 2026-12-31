@@ -60,7 +60,7 @@ average hit" is a running mean of about twenty hits (`gemState.js`).
 | Fulgurite | Uncommon | Stormbrand | 50% of the weapon's damage becomes shock. Armor does not stop that part. |
 | Adamite | Uncommon | Venombrand | 50% of the weapon's damage becomes poison. Armor does not stop that part. |
 | Charoite | Uncommon | Spellbrand | 50% of the weapon's damage becomes magic. Armor does not stop that part. |
-| Fire Opal | Rare | Ember Burst | An enemy you kill explodes, for 40% of the killing hit as fire to enemies within 4 meters. |
+| Fire Opal | Rare | Ember Burst | An enemy you kill explodes, for 40% of the killing hit as fire to the nearest 5 enemies within 4 meters. |
 | Labradorite | Rare | Seeking Wisps | 15% chance on a hit to release 3 wisps. They home in on enemies within 10 meters, for 20% of the hit each as magic. |
 | Bloodstone | Rare | Phantom Blades | 10% chance on a hit to pierce the enemy with 6 phantom blades. Each does 10% of the hit, and the bleed 30% over 3 seconds. |
 | Zircon | Rare | Mind of Fire | Each hit does extra fire damage: 1% of the hit for every 10 Intelligence. |
@@ -77,7 +77,7 @@ average hit" is a running mean of about twenty hits (`gemState.js`).
 | Tiger's Eye | Common | Aftershock | Landing from a jump staggers enemies within 3 meters, once in 15 seconds. |
 | Desert Rose | Common | Dust Veil | 10% chance when you are hit to raise sand for 3 seconds. Enemies within 3 meters miss 20% more often. |
 | Aventurine | Common | Lucky Break | When an enemy misses you, you get back 3% of your fatigue. |
-| Hemimorphite | Common | Static Charge | Each blow you take adds a charge. Charge 5 sets off a shock wave, for 60% of your average hit within 4 meters. |
+| Hemimorphite | Common | Static Charge | Each blow you take adds a charge. Charge 5 sets off a shock wave, for 60% of your average hit to the nearest 5 enemies within 4 meters. |
 | Sardonyx | Common | Ringing Shield | A blow you block staggers enemies within 3 meters, once in 8 seconds. For a shield alone. |
 | Snowflake Obsidian | Uncommon | Frost Nova | Dropping below 50% health freezes enemies within 5 meters for 2 seconds, once in 30 seconds. |
 | Larimar | Uncommon | Breakwater | When 3 or more enemies are within 3 meters, a wave pushes them back 4 meters, once in 20 seconds. |

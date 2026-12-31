@@ -85,6 +85,17 @@
     "why": "Daggerfall's own foes stay as they are."
   },
   {
+    "name": "PACKS-grow-offline",
+    "file": "src/systems/packLevel.js",
+    "old": "  if (!isOnlinePage()) return 0;\n",
+    "new": "",
+    "tests": [
+      "test/systems/harderenemies.test.js",
+      "test/scenes/wildpacks.test.js"
+    ],
+    "why": "Offline the player's own computer runs every enemy."
+  },
+  {
     "name": "PACKS-an-elite-dungeon-grows",
     "file": "src/characters/foeCompanions.js",
     "old": " && location.elite !== true && ",

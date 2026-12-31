@@ -599,6 +599,24 @@
   ]
  },
  {
+  "name": "SPECIAL-GEM-the-charge-strikes-a-whole-crowd",
+  "file": "src/systems/specialGems/guardGems.js",
+  "old": "foesAround(radius).slice(0, enemies);\n  showGem('staticCharge'",
+  "new": "foesAround(radius);\n  showGem('staticCharge'",
+  "tests": [
+   "test/systems/specialGems/guards.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-the-burst-burns-a-whole-crowd",
+  "file": "src/systems/specialGems/killGems.js",
+  "old": "of foesNear(feet, radius).slice(0, enemies))",
+  "new": "of foesNear(feet, radius))",
+  "tests": [
+   "test/systems/specialGems/strikes.test.js"
+  ]
+ },
+ {
   "name": "SPECIAL-GEM-a-giant-again-at-once",
   "file": "src/systems/specialGems/guardGems.js",
   "old": "  if (!isReady(state, 'giantForm')) return;\n",

@@ -157,12 +157,13 @@ a player.
   after 3 s without an attack; Giant Form 40% for 8 s in 90; Twin Arts 20% on the hit after a spell; Two Moons 12% in
   all over both kinds; a Mind 1% for each 10 Intelligence. A Brand turns half the hit into an element and adds nothing.
   Rising Tempo gives 4% attack speed a hit, 20% at most, under the floor of 0.25 s a swing.
-- **Harm of its own, on a hit** (shares of that hit): Storm Arc 40%, Skystone 60%, Ember Burst 40%, Seeking Wisps 20%
-  each for three, Phantom Blades 60% and a bleed of 30%, Hailstorm 25% a second for 5 s, Carry Through 50% at most,
-  Shared Fate 15%, Split Bolt 10%, Lingering Ground 5% a second. A gem's harm sets off no other gem's harm.
-- **Harm by itself** (shares of the average hit): Static Charge 60%, Shatterward 80%, Constellation 60% for each of
-  five, Restless Dead a whole one every 3 s for 8 s, Circling Stones 20%, Guardian Flame 15% every 2 s, Fire Trail 10%
-  a second.
+- **Harm of its own, on a hit** (shares of that hit): Storm Arc 40%, Skystone 60%, Ember Burst 40% to the nearest
+  five, Seeking Wisps 20% each for three, Phantom Blades 60% and a bleed of 30%, Hailstorm 25% a second for 5 s, Carry
+  Through 50% at most, Shared Fate 15%, Split Bolt 10%, Lingering Ground 5% a second. A gem's harm sets off no other
+  gem's harm.
+- **Harm by itself** (shares of the average hit): Static Charge 60% to the nearest five, Shatterward 80%,
+  Constellation 60% for each of five, Restless Dead a whole one every 3 s for 8 s, Circling Stones 20%, Guardian Flame
+  15% every 2 s, Fire Trail 10% a second.
 - **Guards**, outside `GUARD_TOPS`, since each is paid for or waits: a stone 30% off one blow, one every 8 s; Arcane
   Skin 25% of a hit for 2 magicka a point; Overflow's shield 10% of maximum health; Bodyguard one blow in 30 s, which
   the sworn Revenant takes. Dust Veil adds a 20% miss for 3 s. Reflect sends back one spell in five.

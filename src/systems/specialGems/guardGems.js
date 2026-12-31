@@ -113,10 +113,10 @@ export function guardedByGems(player, attacker, points, kind) {
 
 /** Static Charge's wave, at the last charge. @param {any} player */
 function chargeUp(player) {
-  const { blows, share, radius } = GEM_EFFECTS.staticCharge;
+  const { blows, share, enemies, radius } = GEM_EFFECTS.staticCharge;
   const state = gemStateOf(player);
   state.charges++;
-  const foes = state.charges < blows ? [] : foesAround(radius);
+  const foes = state.charges < blows ? [] : foesAround(radius).slice(0, enemies);
   showGem('staticCharge', { count: state.charges, foes });
   if (state.charges < blows) return;
   state.charges = 0;

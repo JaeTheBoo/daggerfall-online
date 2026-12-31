@@ -112,7 +112,7 @@ const DOES = Object.freeze({
   emberBurst: (numbers) =>
     t(
       'gem.does.emberBurst',
-      'An enemy you kill explodes, for {share}% of the killing hit as fire to enemies within {radius} meters.',
+      'An enemy you kill explodes, for {share}% of the killing hit as fire to the nearest {enemies} enemies within {radius} meters.',
       numbers,
     ),
   seekingWisps: (numbers) =>
@@ -192,7 +192,7 @@ const DOES = Object.freeze({
   staticCharge: (numbers) =>
     t(
       'gem.does.staticCharge',
-      'Each blow you take adds a charge. Charge {blows} sets off a shock wave, for {share}% of your average hit within {radius} meters.',
+      'Each blow you take adds a charge. Charge {blows} sets off a shock wave, for {share}% of your average hit to the nearest {enemies} enemies within {radius} meters.',
       numbers,
     ),
   ringingShield: (numbers) =>

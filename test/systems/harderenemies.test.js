@@ -15,6 +15,7 @@ import { HARDER_THREAT, heroThreat } from '../../src/systems/heroThreat.js';
 import { ownPackLevel, packLevelFor } from '../../src/systems/packLevel.js';
 import { progressionScaling } from '../../src/systems/skillSoftcap.js';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
+import { onlinePage } from '../onlinePage.mjs';
 
 const off = { harderEnemiesOpen: () => false };
 const close = (actual, wanted, what) =>
@@ -90,15 +91,17 @@ test('it is worn once, it answers the player, and an enemy with a scale of its o
   );
 });
 
-test("packs grow by the party leader's level whoever stands them, by the player's own alone, and not with the switch or the loot ladder off", () => {
+test("packs grow by the party leader's level whoever stands them, by the player's own alone, and not offline or with the switch or the loot ladder off", () => {
   const mate = (acct, cl, online = true) => ({ acct, online, p: { cl } });
   const party = (leader, others) => ({ party: { leader }, others: () => others });
   const me = { level: 28 };
-  assert.equal(ownPackLevel(me, null), 28);
-  assert.equal(ownPackLevel(me, party('me', [mate('a', 27)])), 28, "my own party's by mine");
-  assert.equal(ownPackLevel(me, party('a', [mate('a', 26), mate('b', 40)])), 26);
-  assert.equal(ownPackLevel(me, party('a', [mate('a', 26, false)])), 28, 'a leader who is away sets none');
-  assert.equal(ownPackLevel(me, { party: null, others: () => [] }), 28);
+  const levelIn = (social) => onlinePage(() => ownPackLevel(me, social));
+  assert.equal(levelIn(null), 28);
+  assert.equal(levelIn(party('me', [mate('a', 27)])), 28, "my own party's by mine");
+  assert.equal(levelIn(party('a', [mate('a', 26), mate('b', 40)])), 26);
+  assert.equal(levelIn(party('a', [mate('a', 26, false)])), 28, 'a leader who is away sets none');
+  assert.equal(levelIn({ party: null, others: () => [] }), 28);
+  assert.equal(ownPackLevel(me, null), 0, 'offline a pack has the size it had');
   withSwitchOff(() => assert.equal(packLevelFor(28), 0));
   _resetForTests();
   setPref('lootRarity', false);

@@ -34,9 +34,10 @@ function carryThrough(player, feet, { hit, health }) {
 
 /** @param {any} player @param {number[]} feet @param {import('./gemState.js').StrikeNote} note */
 function emberBurst(player, feet, { hit }) {
-  const { share, radius } = GEM_EFFECTS.emberBurst;
+  const { share, enemies, radius } = GEM_EFFECTS.emberBurst;
   showGem('emberBurst', { at: feet });
-  for (const foe of foesNear(feet, radius)) hurtWithGem(player, foe, (hit * share) / 100, 'emberBurst', 'fire');
+  for (const foe of foesNear(feet, radius).slice(0, enemies))
+    hurtWithGem(player, foe, (hit * share) / 100, 'emberBurst', 'fire');
 }
 
 /** Lights a star. The fifth waits for an enemy near (tickGems.js). @param {any} player

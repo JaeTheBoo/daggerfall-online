@@ -91,6 +91,16 @@ test('Static Charge lets go at the fifth hit, by the average hit, and a spell ch
   assert.equal(gemStateOf(scene.player).charges, 0);
 });
 
+test('Static Charge strikes the nearest five and no more, however many stand near', () => {
+  const crowd = [3.5, 1, 3, 1.5, 2, 2.5, 3.8].map((x) => gemFoe(x));
+  const scene = fight(['staticCharge'], { foes: crowd });
+  for (let blow = 0; blow < 5; blow++) hurtGems(scene.player, 5, 'melee', NEVER);
+  assert.deepEqual(
+    crowd.map((foe) => scene.harmTo(foe)),
+    [0, 60, 60, 60, 60, 60, 0],
+  );
+});
+
 test('Giant Form comes when the lost health sums to the player’s most, for eight seconds, once in ninety', () => {
   const scene = fight(['giantForm']);
   hurtGems(scene.player, 60, 'melee', NEVER);
