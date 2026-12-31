@@ -269,8 +269,9 @@ The anvil lists the two only while the mod's `newWeapons` class is registered (`
 **Mail and Brigandine.** Both are made in the ten metals from Iron to Daedric, at the metal's rank as plate is, and
 take gems as every armour does (`src/net/recipeLaw.js` `MAIL`, `BRIGANDINE`). Neither is made Warforged. A mail piece
 is Smithing's and takes about three quarters of the plate piece's ingots, 18 for the seven. A Brigandine piece is
-Outfitting's and takes half of the plate's ingots and as much leather, 10 and 10 for the seven. The Armoursmith's step
-counts for mail and the Leatherworker's for Brigandine. The old chain, made in Steel alone, is no longer made. A piece
+Outfitting's and takes half of the plate's ingots and as much leather, 10 and 10 for the seven. Either takes Brass for
+its rivets and buckles: two for a Hauberk or a Jerkin and one for every other piece. The Armoursmith's step counts for
+mail and the Leatherworker's for Brigandine. The old chain, made in Steel alone, is no longer made. A piece
 of it keeps its name, its numbers and its temper.
 
 **The leather of a metal.** Brigandine of a better metal needs a better leather: Cured for Iron to Silver, Hardened for
@@ -282,6 +283,13 @@ step is for leather armour alone.
 **Their switch.** `chainArmour` on the staff page's Settings (`src/net/jewelParts.js`). While it is off, the service
 makes no mail, no Brigandine and neither leather (`prof-chain-closed`), and the stations do not list them. Pieces already
 made keep their temper, repair and disenchant.
+
+**Brass and Zinc.** The forge makes a Brass from a Copper and a Zinc, at any rank (`SMELT_RECIPES`). Socket tries, Socket
+Kits, mail and Brigandine use it, and an Alchemist can mix it. Zinc is the game's own metal (`src/net/professionLaw.js`
+`ZINC`), since Daggerfall has none, and no potion takes it. Its veins stand in the Mountain Woods, the Haunted Woodlands
+and the Rainforest at tier 1, coloured rose (`src/scenes/mineHost.js` `ORE_WASH`). Vein tables that staff saved before
+there was Zinc are read with it added there (`src/net/commonNodes.js` `withZinc`). Tin is the metal of daggers and short
+blades. Zinc's picture is from a free photograph (`src/systems/professions/goodsArt.js`).
 
 **Temper and reforge.** Tempering raises a piece of Rare or below one quality step, up to Superior, for half its
 recipe's materials. It leaves the affixes alone. Reforging (Enchanting 50) replaces one affix of a Magic or Rare piece

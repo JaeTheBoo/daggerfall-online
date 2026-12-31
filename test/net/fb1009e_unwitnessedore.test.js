@@ -33,10 +33,10 @@ const stood = (climate, confirmed, region = 21) => {   // Anticlere: a lesser ho
   return [...out].sort();
 };
 
-test('UNWITNESSED-ORE law: a vein on ground the game server has not read is held to tier 3 - the Mountain stands Silver beside its Iron, the Mountain Woods its Silver beside its three; Gold and the rare ores only on read ground', () => {
+test('UNWITNESSED-ORE law: a vein on ground the game server has not read is held to tier 3 - the Mountain stands Silver beside its Iron, the Mountain Woods its Silver beside its four; Gold and the rare ores only on read ground', () => {
   assert.equal(UNCONFIRMED_VEIN_TIER, 3);
   assert.deepEqual(stood(C.Mountain, false), ['metal:iron', 'metal:silver'], 'the field\'s mountains: Iron alone before');
-  assert.deepEqual(stood(C.MountainWoods, false), ['metal:copper', 'metal:iron', 'metal:lead', 'metal:silver']);
+  assert.deepEqual(stood(C.MountainWoods, false), ['metal:copper', 'metal:iron', 'metal:lead', 'metal:silver', 'metal:zinc']);
   assert.deepEqual(stood(C.Mountain, true), ['metal:gold', 'metal:iron', 'metal:platinum', 'metal:silver', 'ore:mithril', 'ore:moonstone'], 'the read Mountain\'s table and its region\'s rare ores');
   // no other climate's unread ground stands a metal past tier 3
   for (const k of ['Woodlands', 'HauntedWoodlands', 'Swamp', 'Rainforest', 'Subtropical', 'Desert', 'Desert2']) {

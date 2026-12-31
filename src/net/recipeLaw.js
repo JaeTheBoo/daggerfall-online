@@ -102,6 +102,7 @@ export const ARMOR_PLATE = 0x0200;
 
 const TIN = 'metal:tin',
   COPPER = 'metal:copper',
+  BRASS = 'metal:brass',
   LEATHER = 'leather:cured',
   OAK = 'plank:oak',
   PINE = 'plank:pine';
@@ -195,8 +196,12 @@ const MAIL_INGOTS = 0.75;
 const BRIGANDINE_SHARE = 0.5;
 /** The ingots the plate piece `plateId` takes. @param {string} plateId */
 const plateIngots = (plateId) => PLATE.find((p) => p.id === plateId)?.ingots ?? 0;
+/** The Brass a mail or a Brigandine piece takes for its rivets and buckles: as many as the plate piece worn in its place
+ *  takes Cured Leather for its straps. @param {string} plateId */
+const brassFittings = (plateId) =>
+  PLATE.find((piece) => piece.id === plateId)?.also.find(([key]) => key === LEATHER)?.[1] ?? 1;
 /** The mail set, in the ten metals: Roleplay & Realism's five pieces and the Coif and Mail Gloves (rriItems.js), each
- *  named with the plate piece it stands in for. Ingots and nothing else. */
+ *  named with the plate piece it stands in for. Ingots, and Brass for the rivets. */
 export const MAIL = Object.freeze(
   /** @type {[string, string, number, string][]} */ ([
     ['hauberk', 'Hauberk', 515, 'cuirass'],
@@ -207,7 +212,9 @@ export const MAIL = Object.freeze(
     ['gloves', 'Gloves', 1943, 'gauntlets'],
     ['sollerets', 'Sollerets', 519, 'boots'],
   ]).map(([id, name, templateIndex, plateId]) =>
-    product(`mail-${id}`, `Mail ${name}`, 'mail', templateIndex, Math.ceil(plateIngots(plateId) * MAIL_INGOTS)),
+    product(`mail-${id}`, `Mail ${name}`, 'mail', templateIndex, Math.ceil(plateIngots(plateId) * MAIL_INGOTS), [
+      [BRASS, brassFittings(plateId)],
+    ]),
   ),
 );
 /** The plain chain the anvil made before the mail set, in Steel alone: the plate's seven pieces at its ingots' share. */
@@ -597,7 +604,7 @@ export const BRIGANDINE_LEATHER = Object.freeze({
   'ingot:daedric': DRAGONSCALE_LEATHER.key,
 });
 /** The Brigandine set, Roleplay & Realism's seven (rriItems.js): each piece's word, its template and the piece worn in
- *  its place, whose plate gives half its ingots and whose leather gives half its leather. */
+ *  its place, whose plate gives half its ingots and its Brass, and whose leather gives half its leather. */
 export const BRIGANDINE = Object.freeze(
   /** @type {[string, string, number, string][]} */ ([
     ['jerkin', 'Jerkin', 520, 'cuirass'],
@@ -614,6 +621,7 @@ export const BRIGANDINE = Object.freeze(
       templateIndex,
       ingots: Math.ceil(plateIngots(worn) * BRIGANDINE_SHARE),
       leather: Math.ceil(Number(LEATHER_PIECES.find(([piece]) => piece === worn)?.[3] ?? 0) * BRIGANDINE_SHARE),
+      brass: brassFittings(worn),
     }),
   ),
 );
@@ -796,6 +804,7 @@ export const OUTFITTING_RECIPES = Object.freeze([
         inputs: [
           [metal, piece.ingots],
           [leather, piece.leather],
+          [BRASS, piece.brass],
         ],
         pattern: piece.name,
         madeOf: metalWord(metal),

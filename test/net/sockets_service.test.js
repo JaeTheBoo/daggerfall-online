@@ -31,10 +31,16 @@ const LANDS = 0;
 const FAILS = 0xffffffff;
 /** The goods of each try, by its gear and its place. */
 const GOODS = {
-  'weapon 1': { 'metal:silver': 3, 'gem:chipped-ruby': 1 },
-  'weapon 2': { 'metal:gold': 3, 'essence:arcane': 50, 'gem:jade': 1 },
-  'weapon 3': { 'metal:platinum': 3, 'essence:arcane': 100, 'gem:flawless-ruby': 1, 'ore:ebony': 1 },
-  'accessory 1': { 'metal:gold': 2, 'gem:jade': 1 },
+  'weapon 1': { 'metal:silver': 3, 'metal:brass': 1, 'gem:chipped-ruby': 1 },
+  'weapon 2': { 'metal:gold': 3, 'metal:brass': 2, 'essence:arcane': 50, 'gem:jade': 1 },
+  'weapon 3': {
+    'metal:platinum': 3,
+    'metal:brass': 2,
+    'essence:arcane': 100,
+    'gem:flawless-ruby': 1,
+    'ore:ebony': 1,
+  },
+  'accessory 1': { 'metal:gold': 2, 'metal:brass': 1, 'gem:jade': 1 },
 };
 
 /** A jeweler at `rank` holding the goods of `times` tries. */
@@ -57,7 +63,7 @@ const held = (s, who, goods) =>
   Object.keys(goods).map((key) => s.stores(who, key).reduce((sum, [, qty]) => sum + qty, 0));
 const rows = (s) => s.raw.prepare('SELECT * FROM prof_sockets ORDER BY rowid').all();
 
-test('a try by hand: a weapon third socket spends its platinum, Essence, gem and ore, pays 120 XP whether it lands or fails, and answers a word signed for the home', async () => {
+test('a try by hand: a weapon third socket spends its platinum, Brass, Essence, gem and ore, pays 120 XP whether it lands or fails, and answers a word signed for the home', async () => {
   const goods = GOODS['weapon 3'];
   const { s, mac } = await jewelerFor(goods, { rank: 70, times: 2 });
   const ask = { nth: 3, gem: 'flawless-ruby', ore: 'ore:ebony' };
@@ -71,7 +77,7 @@ test('a try by hand: a weapon third socket spends its platinum, Essence, gem and
   assert.deepEqual(landed.body.stores.map((store) => store.material).sort(), Object.keys(goods).sort());
   const failed = await drawing([FAILS], () => tries(s, mac, { ...ask, fails: 4, hard: true }));
   assert.deepEqual([failed.body.opened, failed.body.xp, failed.body.kept], [false, 120, null]);
-  assert.deepEqual(held(s, mac, goods), [0, 0, 0, 0], 'a failed try spends the same');
+  assert.deepEqual(held(s, mac, goods), [0, 0, 0, 0, 0], 'a failed try spends the same');
   assert.equal(s.xpOf(mac), xpForRank(70) + 240);
   const word = await verifyMadeWord(failed.body.mw, s.identityPublic, { subtle: globalThis.crypto.subtle });
   assert.deepEqual([word.w, word.g], ['socket', [['socket', 'weapon', 3, 4, true, false]]]);
@@ -172,10 +178,10 @@ test('a Lapidary keeps the gem of a failed try and spends it on one that lands',
   const ask = { nth: 3, gem: 'flawless-ruby', ore: 'ore:ebony' };
   const failed = await drawing([FAILS], () => tries(s, mac, ask));
   assert.equal(failed.body.kept, 'flawless-ruby');
-  assert.deepEqual(held(s, mac, goods), [3, 100, 2, 1], 'all but the gem');
+  assert.deepEqual(held(s, mac, goods), [3, 2, 100, 2, 1], 'all but the gem');
   const landed = await drawing([LANDS], () => tries(s, mac, ask));
   assert.equal(landed.body.kept, null);
-  assert.deepEqual(held(s, mac, goods), [0, 0, 1, 0]);
+  assert.deepEqual(held(s, mac, goods), [0, 0, 0, 1, 0]);
 });
 
 test('every kit is made from the goods of its try, once its rank is reached, pays its XP and no first craft, and mints a lawful kit from a signed record', async () => {

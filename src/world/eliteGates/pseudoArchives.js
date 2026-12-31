@@ -278,6 +278,13 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     "the woods' pictures - each log, each plank, the Resin and the Heartwood, from free photographs",
   ),
   N(
+    38394,
+    'systems/professions/goodsArt.js',
+    'GOODS_PICTURE_ARCHIVE',
+    'port',
+    "the crafting goods' pictures - Zinc's, from a free photograph",
+  ),
+  N(
     38400,
     'world/capitalShapes.js',
     'CAPITAL_ARCHIVE',

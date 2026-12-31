@@ -69,6 +69,7 @@ export const LODESTONE_RECORD = 66;
 export const ORE_WASH = Object.freeze({
   'metal:copper': Object.freeze([1.9, 1.0, 0.45]),
   'metal:lodestone': Object.freeze([1.25, 0.6, 0.5]),
+  'metal:zinc': Object.freeze([1.9, 0.95, 1.4]),   // a rose, as its red ore is
   'metal:silver': Object.freeze([1.6, 1.65, 1.8]),
   'metal:platinum': Object.freeze([1.75, 1.6, 1.05]),
   'ore:moonstone': Object.freeze([1.25, 1.55, 2.4]),

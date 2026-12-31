@@ -251,14 +251,14 @@ test('PROF2 service: a smelt - two Iron an Iron Ingot, the inputs spent bought f
   assert.deepEqual((await s.call('/v1/prof/smelt', { ...body, rid: rid(), count: 2 }, mac.secret)).body, { error: 'stores-short' }, 'two Iron left: one ingot');
   assert.deepEqual((await s.call('/v1/prof/smelt', { ...body, rid: rid(), recipe: 'ingot:warforged' }, mac.secret)).body, { error: 'bad-recipe' }, 'PIN MOVED (DAEDRIC-SMELT): the Daedric ingot is smelted now - the Warforged, a siege\'s Spoils, is no forge\'s');
   assert.deepEqual((await s.call('/v1/prof/smelt', { ...body, rid: rid(), count: SMELT_MAX + 1 }, mac.secret)).body, { error: 'bad-qty' });
-  // two inputs: Brass of a Copper and a Tin, the product bought where either input's unit was
+  // two inputs: Brass of a Copper and a Zinc, the product bought where either input's unit was
   s.give(mac, 'metal:copper', 'own', 4);
-  s.give(mac, 'metal:tin', 'bought', 1);
-  s.give(mac, 'metal:tin', 'own', 3);
+  s.give(mac, 'metal:zinc', 'bought', 1);
+  s.give(mac, 'metal:zinc', 'own', 3);
   const b = await s.call('/v1/prof/smelt', { character: mac.character, recipe: 'metal:brass', count: 4, rid: rid() }, mac.secret);
   assert.deepEqual([b.body.own, b.body.bought, b.body.xp], [3, 1, 80], 'Brass is tier 2');
   assert.deepEqual(s.stores(mac, 'metal:brass'), [['bought', 1], ['own', 3]]);
-  assert.deepEqual([s.stores(mac, 'metal:copper'), s.stores(mac, 'metal:tin')], [[], []]);
+  assert.deepEqual([s.stores(mac, 'metal:copper'), s.stores(mac, 'metal:zinc')], [[], []]);
 });
 
 test('PROF2 service: a smelt refused - the product\'s room; the crafter\'s limit holds Smithing at 50 behind three crafts past it; the switch shut; a smelt made answered after', async () => {

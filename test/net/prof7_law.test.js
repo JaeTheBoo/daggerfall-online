@@ -19,6 +19,7 @@ import {
   OUTFITTING_RECIPES, RECIPES, SMITH_RECIPES, CARPENTRY_RECIPES, recipeById, recipeOpen, qualitySteps, takesQuality, GARMENTS,
   GARMENT_BOLTS, LEATHER_PIECES, GARMENT_DYES, dyeOk, garmentGroup, STITCH_ACT, stitchBand, beatAt, onBeat, ARMOR_LEATHER,
   RUGS, TAPESTRIES, PELTS, FISHING_NET_TEMPLATE, craftXp, firstCraftXp, MASONRY_RECIPES, COOKING_RECIPES, JEWELCRAFTING_RECIPES,
+  BRIGANDINE,
 } from '../../src/net/recipeLaw.js';
 import { mintProductRecord, readProductRecord, productRecordValid } from '../../src/net/productRecord.js';
 import { UNYIELDED, CRAFTED_FAMILIES, marketCatalogue, pieceListable } from '../../src/net/marketLaw.js';
@@ -237,6 +238,8 @@ test('PROF7 law: Outfitting\'s recipes (9.3) - the leather armour in Cured and H
   assert.ok(OUTFITTING_RECIPES.every((r) => r.profession === 'outfitting' && (r.metal === null) === (r.kind !== 'brigandine')));
   assert.deepEqual(['iron', 'steel', 'silver', 'moonstone', 'dwarven', 'mithril', 'adamantium', 'ebony', 'orichalcum', 'daedric'].map((metal) => recipeById(`brigandine-jerkin:${metal}`).leather.slice('leather:'.length)),
     ['cured', 'cured', 'cured', 'hardened', 'hardened', 'hardened', 'reinforced', 'reinforced', 'reinforced', 'dragonscale'], 'the better the metal of Brigandine, the better its leather');
+  assert.equal(ins('brigandine-jerkin:mithril'), '3 ingot:mithril + 3 leather:hardened + 2 metal:brass');
+  assert.deepEqual(BRIGANDINE.map(({ brass }) => brass), [2, 1, 1, 1, 1, 1, 1], 'Brass for the rivets, as many as the mail takes');
   assert.equal(RECIPES.length, SMITH_RECIPES.length + CARPENTRY_RECIPES.length + OUTFITTING_RECIPES.length + MASONRY_RECIPES.length + COOKING_RECIPES.length + JEWELCRAFTING_RECIPES.length);
   assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length, 'every id its own');
   const knife = recipeById('knife:iron');

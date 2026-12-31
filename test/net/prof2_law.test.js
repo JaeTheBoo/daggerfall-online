@@ -93,11 +93,11 @@ test('PROF2 law: the act - 4 / 5 / 7 strikes by tier, the glint 1.2 s (2 s at Ma
 test('PROF2 law: the veins\' tables are each climate\'s common metals, the rare ores apart; a vein\'s tier is drawn over its table\'s tiers by the nodes\' weights, held to UNCONFIRMED_VEIN_TIER (3) unconfirmed', () => {
   const keys = (c) => [...VEIN_TABLES[c]];
   assert.deepEqual(keys(C.Woodlands), ['metal:iron', 'metal:copper', 'metal:tin', 'metal:lodestone']);
-  assert.deepEqual(keys(C.MountainWoods), ['metal:iron', 'metal:copper', 'metal:silver', 'metal:lead']);
+  assert.deepEqual(keys(C.MountainWoods), ['metal:iron', 'metal:copper', 'metal:silver', 'metal:lead', 'metal:zinc']);
   assert.deepEqual(keys(C.Mountain), ['metal:iron', 'metal:silver', 'metal:gold']);
-  assert.deepEqual(keys(C.HauntedWoodlands), ['metal:iron', 'metal:lead', 'metal:mercury']);
+  assert.deepEqual(keys(C.HauntedWoodlands), ['metal:iron', 'metal:lead', 'metal:mercury', 'metal:zinc']);
   assert.deepEqual(keys(C.Swamp), ['metal:iron', 'metal:mercury', 'metal:sulphur']);
-  assert.deepEqual(keys(C.Rainforest), ['metal:iron', 'metal:copper', 'metal:gold']);
+  assert.deepEqual(keys(C.Rainforest), ['metal:iron', 'metal:copper', 'metal:gold', 'metal:zinc']);
   assert.deepEqual(keys(C.Subtropical), ['metal:iron', 'metal:copper', 'metal:tin', 'metal:sulphur']);
   assert.deepEqual(keys(C.Desert), ['metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold']);
   assert.deepEqual(keys(C.Desert2), keys(C.Desert));
@@ -230,7 +230,7 @@ test('PROF2 law: smelting (PROF0 4.1) - two of a raw metal an ingot, Steel and B
     ['ingot:iron', 'ingot:iron', '2 metal:iron'],
     ['ingot:steel', 'ingot:steel', '1 ingot:iron + 1 wood:charcoal'],
     ['ingot:silver', 'ingot:silver', '2 metal:silver'],
-    ['metal:brass', 'metal:brass', '1 metal:copper + 1 metal:tin'],
+    ['metal:brass', 'metal:brass', '1 metal:copper + 1 metal:zinc'],
     ['ingot:moonstone', 'ingot:moonstone', '2 ore:moonstone'],
     ['ingot:dwarven', 'ingot:dwarven', '2 ore:dwarven'],
     ['ingot:mithril', 'ingot:mithril', '2 ore:mithril'],

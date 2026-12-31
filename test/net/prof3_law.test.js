@@ -35,7 +35,8 @@ test('PROF3 law: 9.3\'s recipes - the weapons, the plate and the shields at ever
   assert.deepEqual([ins('helm:iron'), ins('buckler:iron'), ins('greaves:iron')], [[['ingot:iron', 2], ['leather:cured', 1]], [['ingot:iron', 3], ['leather:cured', 1]], [['ingot:iron', 4], ['leather:cured', 1]]]);
   assert.deepEqual([ins('roundshield:iron'), ins('kiteshield:iron'), ins('towershield:iron')].map((x) => x[0][1]), [3, 4, 5]);
   assert.deepEqual(MAIL.map((p) => [p.id, p.templateIndex, p.ingots]), [['mail-hauberk', 515, 5], ['mail-chausses', 516, 3], ['mail-coif', COIF_TEMPLATE, 2], ['mail-lspaulder', 517, 2], ['mail-rspaulder', 518, 2], ['mail-gloves', MAIL_GLOVES_TEMPLATE, 2], ['mail-sollerets', 519, 2]], 'the plate piece x 0.75, rounded up');
-  assert.deepEqual(ins('mail-hauberk:daedric'), [['ingot:daedric', 5]], 'ingots and nothing else');
+  assert.deepEqual(ins('mail-hauberk:daedric'), [['ingot:daedric', 5], ['metal:brass', 2]], 'ingots, and Brass for the rivets');
+  assert.deepEqual(MAIL.map(({ id }) => ins(`${id}:iron`)[1]), [2, 1, 1, 1, 1, 1, 1].map((brass) => ['metal:brass', brass]), 'two on the Hauberk and one on each other piece');
   assert.equal(recipeById('mail-hauberk:warforged'), null, 'the ten metals, never the Warforged');
   // the plain chain in Steel is made no more: its recipes are read for the pieces they made
   assert.deepEqual(RETIRED_CHAIN_RECIPES.map((r) => r.id), ['cuirass', 'greaves', 'helm', 'lpauldron', 'rpauldron', 'gauntlets', 'boots'].map((id) => `chain-${id}:steel`));

@@ -54,15 +54,16 @@ test('each try as the owner approved it: its rank, first chance, what a failed t
       return [gear, at + 1, rank, odds, more, xp, ...goodsText(attempt, gem, ore ? SOCKET_ORES[0] : null)];
     }),
   );
-  const first = [10, 40, 5, 20, 'metal:silver 3', 'gem:chipped-ruby 1'];
-  const second = [40, 10, 2, 60, 'metal:gold 3', 'essence:arcane 50', 'gem:ruby 1'];
+  const first = [10, 40, 5, 20, 'metal:silver 3', 'metal:brass 1', 'gem:chipped-ruby 1'];
+  const second = [40, 10, 2, 60, 'metal:gold 3', 'metal:brass 2', 'essence:arcane 50', 'gem:ruby 1'];
+  const third = ['metal:platinum 3', 'metal:brass 2', 'essence:arcane 100', 'ore:adamantium 1', 'gem:flawless-ruby 1'];
   assert.deepEqual(rows, [
     ['weapon', 1, ...first],
     ['weapon', 2, ...second],
-    ['weapon', 3, 70, 2, 0.5, 120, 'metal:platinum 3', 'essence:arcane 100', 'ore:adamantium 1', 'gem:flawless-ruby 1'],
+    ['weapon', 3, 70, 2, 0.5, 120, ...third],
     ['armour', 1, ...first],
     ['armour', 2, ...second],
-    ['accessory', 1, 25, 25, 3, 60, 'metal:gold 2', 'gem:ruby 1'],
+    ['accessory', 1, 25, 25, 3, 60, 'metal:gold 2', 'metal:brass 1', 'gem:ruby 1'],
   ]);
 });
 
@@ -204,10 +205,7 @@ test('a piece’s failed tries are lawful only where its next socket could have 
   const most = socketFailsMost(SOCKET_TRIES.weapon[0], false);
   assert.ok(validSocketFails(weapon(), 0));
   assert.ok(validSocketFails(weapon({ socketFails: most }), 0));
-  assert.ok(
-    validSocketFails(weapon({ socketFails: most + 1, quality: 4 }), 0),
-    'hard gear can fail more often',
-  );
+  assert.ok(validSocketFails(weapon({ socketFails: most + 1, quality: 4 }), 0), 'hard gear can fail more often');
   for (const [item, open] of [
     [weapon({ socketFails: most + 1 }), 0],
     [weapon({ socketFails: 0 }), 0],

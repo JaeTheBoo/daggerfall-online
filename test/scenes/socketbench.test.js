@@ -39,6 +39,7 @@ async function stand({ rank = 25, kits = 0, spec100 = null } = {}) {
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(rank), { spec100 });
   s.give(mac, 'metal:silver', 'own', 30);
+  s.give(mac, 'metal:brass', 'own', 10);
   s.give(mac, 'gem:chipped-ruby', 'own', 10);
   const state = {
     atBench: true,
@@ -95,7 +96,7 @@ test('a try by hand spends its goods, and its answer is laid on the piece: a fai
   assert.deepEqual([failed.ok, failed.opened, c.sword.socketFails], [true, false, 1]);
   assert.match(failed.text, /The try failed\. The next one has a chance of 45%/);
   assert.match(failed.text, /\+20 Jewelcrafting experience/);
-  assert.deepEqual([c.left('metal:silver'), c.left('gem:chipped-ruby')], [27, 9]);
+  assert.deepEqual([c.left('metal:silver'), c.left('metal:brass'), c.left('gem:chipped-ruby')], [27, 9, 9]);
   const landed = await drawing([LANDS], () => c.bench.tryByHand(c.sword, HAND));
   assert.deepEqual([landed.opened, c.sword.sockets, c.sword.socketFails], [true, ['empty'], undefined]);
   assert.match(landed.text, /Longsword has a new open socket/);

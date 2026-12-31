@@ -580,7 +580,7 @@ const made = (key, family, tier, templateIndex, name, icon, dye) =>
   Object.freeze({ key, family, tier, templateIndex, name, icon, dye });
 
 /** DFU's metals (MetalIngredients, itemTemplatesData.js) at PROF0 4.1's tiers: Iron, Tin, Copper, Lead, Sulphur 1;
- *  Lodestone, Mercury 2; Silver 3; Gold 4; Platinum 5 - and Brass, smelted from Copper and Tin, 2. */
+ *  Lodestone, Mercury 2; Silver 3; Gold 4; Platinum 5 - and Brass, smelted from Copper and Zinc, 2. */
 export const METALS = Object.freeze([
   dfu('metal:iron', 'metals', 1, 'MetalIngredients', 71),
   dfu('metal:tin', 'metals', 1, 'MetalIngredients', 66),
@@ -606,6 +606,8 @@ export const ORES = Object.freeze([
   made('ore:ebony', 'metals', 6, 614, 'Ebony Ore', ICON_LODESTONE, 'Ebony'),
   made('ore:orichalcum', 'metals', 6, 615, 'Orichalcum Ore', ICON_LODESTONE, 'Orcish'),
 ]);
+/** Zinc (616): a raw metal of the port's own, as DFU has no item for it. The forge makes Brass of it and Copper. */
+export const ZINC = made('metal:zinc', 'metals', 1, 616, 'Zinc', ICON_LODESTONE, null);
 /** Raw Stalhrim (732), Skyrim's rarest vein at tier 5: Alchemy's ingredient, mined as an ore is. Its template is
  *  Alchemy's own (systems/professions/alchemyTemplates.js), so it is registered there and drawn by its found picture. */
 const STALHRIM_TEMPLATE = 732;
@@ -1292,6 +1294,7 @@ const MINED = new Map(
   [
     ...METALS,
     ...ORES,
+    ZINC,
     STALHRIM,
     ...INGOTS,
     ...STONES,
@@ -1535,7 +1538,7 @@ export const DAEDRIC_EMBERS = 1;
 export const workEmbers = (r, count) =>
   Number.isSafeInteger(r?.embers) && r.embers > 0 && Number.isSafeInteger(count) && count > 0 ? r.embers * count : 0;
 /** The forge's recipes, in the window's order: two of a raw metal an ingot; Steel an Iron Ingot and a Charcoal; Brass
- *  a Copper and a Tin; DAEDRIC-SMELT: Daedric an Ebony Ingot, a Daedra's Heart and a Deadlands Ember - the heart a catalyst
+ *  a Copper and a Zinc; DAEDRIC-SMELT: Daedric an Ebony Ingot, a Daedra's Heart and a Deadlands Ember - the heart a catalyst
  *  (loot's word, the loose door's: its origin never reaches the ingot, whose bound is the ember the service counts) and
  *  a Quartermaster's two ingots a unit, as every ingot's (3.3). */
 export const SMELT_RECIPES = Object.freeze([
@@ -1547,7 +1550,7 @@ export const SMELT_RECIPES = Object.freeze([
   ingot('ingot:silver', [['metal:silver', 2]]),
   recipe('metal:brass', 'metal:brass', [
     ['metal:copper', 1],
-    ['metal:tin', 1],
+    [ZINC.key, 1],
   ]), // Brass is a metal, not an ingot (PROF3)
   ingot('ingot:moonstone', [['ore:moonstone', 2]]),
   ingot('ingot:dwarven', [['ore:dwarven', 2]]),

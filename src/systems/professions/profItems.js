@@ -121,6 +121,7 @@ const PLURAL_SAME = Object.freeze([
   'Adamantium Ore',
   'Ebony Ore',
   'Orichalcum Ore',
+  'Zinc',
   'Rough Stone',
   'Cut Stone',
   'Charcoal',

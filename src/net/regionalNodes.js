@@ -9,7 +9,7 @@
 import { CLIMATES, BAY_REGION_COUNT, REGION_NAMES, REGION_RACES, regionOfTheatre, theatreOfRegion } from '../formats/mapsTables.js';
 import { KINGDOMS } from './kingdomLaw.js';
 import { minedMaterial } from './professionLaw.js';
-import { COMMON_DEFAULTS, HERB_TABLES, PLANTS, commonTablesOf, isRawOf } from './commonNodes.js';
+import { COMMON_DEFAULTS, HERB_TABLES, PLANTS, commonTablesOf, isRawOf, withZinc } from './commonNodes.js';
 import { COMMON_WEIGHT_MOST, HERB_RARITY_MOST } from './commonDraws.js';
 import { GEM_DEFAULTS, gemTablesOf } from './gemTables.js';
 import { BAY_LAND, HERB_LANDS, NATIVE_WEIGHT, growsEverywhere } from './herbLands.js';
@@ -288,9 +288,11 @@ function tablesOf(raw, dropsStale) {
   if (!Array.isArray(saved.regions)) return null;
   const regions = saved.regions.map((/** @type {any} */ home) => savedRegion(home, dropsStale));
   if (regions.includes(null) || new Set(regions.map((home) => home.region)).size !== regions.length) return null;
-  const common = saved.common === undefined ? COMMON_DEFAULTS : commonTablesOf(saved.common);
+  const savedCommon = saved.common === undefined ? COMMON_DEFAULTS : commonTablesOf(saved.common);
   const gems = saved.gems === undefined ? GEM_DEFAULTS : gemTablesOf(saved.gems);
-  if (!common || !gems) return null;
+  if (!savedCommon || !gems) return null;
+  // the gem tables and Zinc came together, so a version with no gem tables is from before both
+  const common = saved.gems === undefined ? withZinc(savedCommon) : savedCommon;
   const held = /** @type {RegionHome[]} */ (regions).filter((home) => home.resources.length > 0).sort((first, second) => first.region - second.region);
   return Object.freeze({ surveyor: saved.surveyor, regions: Object.freeze(held), common, gems });
 }

@@ -35,6 +35,7 @@
 import { t, availableLocales, intlLocale, BASE_LOCALE, PSEUDO_LOCALE } from '../systems/textManager.js';
 import { SHIPPED_FONTS } from './shippedFonts.js';
 import ALCHEMY_PICTURES from '../systems/professions/alchemyPictures.json' with { type: 'json' };
+import GOODS_PICTURES from '../systems/professions/goodsPictures.json' with { type: 'json' };
 import WOOD_PICTURES from '../systems/professions/woodPictures.json' with { type: 'json' };
 import FOUND_SOUNDS from '../systems/foundSounds.json' with { type: 'json' };
 import GEM_EFFECT_PICTURES from '../systems/gemEffectPictures.json' with { type: 'json' };
@@ -1274,7 +1275,7 @@ const PICTURE_EDITS = Object.freeze({
 
 /**
  * Every listing of found pictures the game ships: Alchemy's, one row a picture, and the gems', the special gems', their
- * effects', the Amber Trees', the woods' and the rough stone's, one row a photograph.
+ * effects', the Amber Trees', the woods', the crafting goods' and the rough stone's, one row a photograph.
  * @type {readonly { Licenses: Record<string, string>, Pictures: { name: string, title: string, page: string, author: string, license: string, edits: string[] }[] }[]}
  */
 const FOUND_PICTURES = Object.freeze([
@@ -1284,6 +1285,7 @@ const FOUND_PICTURES = Object.freeze([
   GEM_EFFECT_PICTURES,
   GEM_NODE_PICTURES,
   WOOD_PICTURES,
+  GOODS_PICTURES,
   GRIND_PICTURES,
 ]);
 

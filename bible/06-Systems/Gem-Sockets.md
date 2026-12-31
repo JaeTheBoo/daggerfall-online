@@ -27,10 +27,10 @@ jeweller's bench. The rank opens the try and does not change its chance:
 
 | Socket | Rank | First try | Added by each failed try | Uses up | Experience |
 |---|---|---|---|---|---|
-| Weapon, armour: first | 10 | 40% | 5 | 3 Silver, 1 Chipped gem | 20 |
-| Weapon, armour: second | 40 | 10% | 2 | 3 Gold, 1 plain gem, 50 Arcane Essence | 60 |
-| Weapon: third | 70 | 2% | 0.5 | 3 Platinum, 1 Adamantium, Ebony or Orichalcum Ore, 1 Flawless gem, 100 Arcane Essence | 120 |
-| Accessory | 25 | 25% | 3 | 2 Gold, 1 plain gem | 60 |
+| Weapon, armour: first | 10 | 40% | 5 | 3 Silver, 1 Brass, 1 Chipped gem | 20 |
+| Weapon, armour: second | 40 | 10% | 2 | 3 Gold, 2 Brass, 1 plain gem, 50 Arcane Essence | 60 |
+| Weapon: third | 70 | 2% | 0.5 | 3 Platinum, 2 Brass, 1 Adamantium, Ebony or Orichalcum Ore, 1 Flawless gem, 100 Arcane Essence | 120 |
+| Accessory | 25 | 25% | 3 | 2 Gold, 1 Brass, 1 plain gem | 60 |
 
 The gem can be of any kind. A Masterwork and a Master's work have half the chance, and half of what a failed try adds. A
 try uses its goods and pays its experience whether it works or fails, asks no fee, and never harms the piece. The failed

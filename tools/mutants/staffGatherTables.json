@@ -932,8 +932,8 @@
   {
     "name": "COMMON-TABLES-staff-tables-dropped",
     "file": "src/net/regionalNodes.js",
-    "old": "const common = saved.common === undefined ? COMMON_DEFAULTS : commonTablesOf(saved.common);",
-    "new": "const common = COMMON_DEFAULTS;",
+    "old": "const savedCommon = saved.common === undefined ? COMMON_DEFAULTS : commonTablesOf(saved.common);",
+    "new": "const savedCommon = COMMON_DEFAULTS;",
     "tests": [
       "test/net/commondraws.test.js",
       "test/server/staffgathertables.test.js"

@@ -1,0 +1,18 @@
+{
+  "Title": "The crafting goods' found pictures",
+  "Source": "Wikimedia Commons",
+  "Note": "Each row is a photograph from Wikimedia Commons and the item picture made from it, to match Daggerfall's: cut out, scaled to at most 42 pixels and set to Daggerfall's palette. Each keeps its own licence. The game credits each author on the About screen, and test/tooling/doctrine.test.js reads Files as what may stand under public/art/goods/.",
+  "Licenses": {},
+  "Files": ["metal-zinc.png"],
+  "Pictures": [
+    {
+      "name": "Zinc",
+      "files": ["metal-zinc.png"],
+      "title": "Zinc-sample.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Zinc-sample.jpg",
+      "author": "Ben Mills",
+      "license": "Public domain",
+      "edits": ["background", "wide", "palette"]
+    }
+  ]
+}

@@ -22,6 +22,7 @@ const NIGHTSHADE = 783;
 const COMMON_MATERIALS = Object.freeze([
   { material: 'metal:iron', kind: 'vein', tier: 1, name: 'Iron' },
   { material: 'metal:tin', kind: 'vein', tier: 1, name: 'Tin' },
+  { material: 'metal:zinc', kind: 'vein', tier: 1, name: 'Zinc' },
   { material: 'metal:copper', kind: 'vein', tier: 1, name: 'Copper' },
   { material: 'metal:lead', kind: 'vein', tier: 1, name: 'Lead' },
   { material: 'metal:sulphur', kind: 'vein', tier: 1, name: 'Sulphur' },
@@ -46,12 +47,12 @@ const MOCK_COMMON = Object.freeze({
     [DESERT]: materials('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold'),
     [DESERT_2]: materials('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold'),
     [MOUNTAIN]: materials('metal:iron', 'metal:silver', 'metal:gold'),
-    [RAINFOREST]: materials('metal:iron', 'metal:copper', 'metal:gold'),
+    [RAINFOREST]: materials('metal:iron', 'metal:copper', 'metal:gold', 'metal:zinc'),
     [SWAMP]: materials('metal:iron', 'metal:mercury', 'metal:sulphur'),
     [SUBTROPICAL]: materials('metal:iron', 'metal:copper', 'metal:tin', 'metal:sulphur'),
-    [MOUNTAIN_WOODS]: materials('metal:iron', 'metal:copper', 'metal:silver', 'metal:lead'),
+    [MOUNTAIN_WOODS]: materials('metal:iron', 'metal:copper', 'metal:silver', 'metal:lead', 'metal:zinc'),
     [WOODLANDS]: materials('metal:iron', 'metal:copper', 'metal:tin', 'metal:lodestone'),
-    [HAUNTED_WOODLANDS]: materials('metal:iron', 'metal:lead', 'metal:mercury'),
+    [HAUNTED_WOODLANDS]: materials('metal:iron', 'metal:lead', 'metal:mercury', 'metal:zinc'),
   },
   tree: {
     [MOUNTAIN]: materials('log:pine'),

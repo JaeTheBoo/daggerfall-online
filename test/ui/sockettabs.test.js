@@ -25,6 +25,7 @@ const GOODS = {
   'metal:silver': 30,
   'metal:gold': 9,
   'metal:platinum': 9,
+  'metal:brass': 9,
   'gem:chipped-jade': 4,
   'gem:ruby': 3,
   'gem:flawless-emerald': 2,
@@ -135,9 +136,11 @@ test('the Sockets tab: a piece, its open and closed sockets, the chance with wha
   page.close();
 });
 
-test('the Sockets tab: an imprint gem fills one of its piece\'s sockets, so the next try is for the one after it', () => {
+test("the Sockets tab: an imprint gem fills one of its piece's sockets, so the next try is for the one after it", () => {
   freshImprints();
-  stand({ items: [Object.assign(rareWeapon('one', { template: CLAYMORE, sockets: [] }), { imprint: 'nightwhisper' })] });
+  stand({
+    items: [Object.assign(rareWeapon('one', { template: CLAYMORE, sockets: [] }), { imprint: 'nightwhisper' })],
+  });
   const page = openTab('Sockets');
   assert.deepEqual(wells(page), [
     ['First socket', 'Holds an imprint gem.'],
@@ -239,7 +242,7 @@ test('the Socket Kits tab: each kit with the gear it can be for, its chance, and
 });
 
 test('kits made at one press: as many as the goods make, and never more than ten', async () => {
-  const { calls } = stand({ held: { 'metal:silver': 90, 'gem:chipped-ruby': 40 } });
+  const { calls } = stand({ held: { 'metal:silver': 90, 'metal:brass': 30, 'gem:chipped-ruby': 40 } });
   const page = openTab('Socket Kits');
   const count = page.nodes('input').find((input) => input.className.includes('prof-qty'));
   assert.equal(count.max, '10');
@@ -310,7 +313,8 @@ test('a special gem set from the bench: the list has the gems the piece takes, a
   rows[0].onclick();
   const asked = await windowNow();
   assert.match(asked.textContent, /Set the Pyrope in Iron Longsword\?.*It is free, and it is for good/);
-  const word = (/** @type {string} */ words) => asked.querySelectorAll('button').find((one) => one.textContent === words);
+  const word = (/** @type {string} */ words) =>
+    asked.querySelectorAll('button').find((one) => one.textContent === words);
   assert.deepEqual([one.sockets, player.items.length], [[OPEN], 4], 'nothing is set before the answer');
   word('Set it for good').onclick();
   await later(5);

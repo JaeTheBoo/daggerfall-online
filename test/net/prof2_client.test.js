@@ -339,7 +339,9 @@ test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own grou
   assert.deepEqual(inventoryItemImage(ingot), { archive: 254, record: 63, dye: DYE_COLORS.Ebony, dyeTarget: DYE_TARGETS.WeaponsAndArmor }, 'Iron\'s bar, dyed Ebony by DFU\'s own ChangeDye');
   assert.equal(inventoryItemImage(mintMaterialItem('ore:mithril', false)).dye, DYE_COLORS.Mithril);
   assert.deepEqual(inventoryItemImage(mintMaterialItem('stone:rough', false)).dyeTarget, null, 'stone is Lodestone\'s lump as it is');
-  assert.equal(MINING_TEMPLATE_ROWS.length, 19);
+  assert.equal(MINING_TEMPLATE_ROWS.length, 20);
+  const zinc = mintMaterialItem('metal:zinc', false);
+  assert.deepEqual([zinc.group, zinc.templateIndex, templateByIndex(616).name, materialCountLabel('metal:zinc', 2, false)], [PROF_ITEM_GROUP, 616, 'Zinc', 'Zinc']);
   assert.ok(MINING_TEMPLATE_ROWS.every((r) => r.stackable === true && r.rarity === 10 && r.isIngredient === false), 'never shelved, never an ingredient');
   assert.equal(mintMaterialItem('wood:charcoal', false)?.templateIndex, 652, 'PROF4: Charcoal is Logging\'s, registered with it');
   const pack = { items: [] };
@@ -350,7 +352,7 @@ test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own grou
 });
 
 test('PROF2 forge: what the Stores can smelt of a recipe - every input\'s units over its need, to a smelt\'s most; the home forge a fourth station at the alchemy station\'s licence', () => {
-  const held = (m) => ({ 'metal:iron': 9, 'metal:copper': 3, 'metal:tin': 5, 'ingot:iron': 400 }[m] ?? 0);
+  const held = (m) => ({ 'metal:iron': 9, 'metal:copper': 3, 'metal:zinc': 5, 'ingot:iron': 400 }[m] ?? 0);
   assert.equal(smeltable(smeltRecipe('ingot:iron'), held), 4);
   assert.equal(smeltable(smeltRecipe('metal:brass'), held), 3);
   assert.equal(smeltable(smeltRecipe('ingot:steel'), held), 0, 'no Charcoal');

@@ -1,7 +1,7 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
 // PROF2 (2026-09-28, Mac: "Go") - THE NEW MATERIALS AS ITEMS: the ores
-// (610-615), the ingots (620-630) and the stone (673-674) - and PROF4's
+// (610-615), Zinc (616), the ingots (620-630) and the stone (673-674) - and PROF4's
 // logs, planks, Charcoal, Resin and Heartwood (635-654) - registered as
 // custom templates in the professions' reserved range (PROF0 4.8, law
 // 2), as the Sigil Stone (570, systems/gate/gateSpoils.js) and Foraging's
@@ -49,6 +49,7 @@ import { registerCustomTemplates, registerKitDye, registerCustomItemsForGroup } 
 import { DYE_COLORS } from '../../characters/dyes.js';
 import {
   ORES,
+  ZINC,
   INGOTS,
   STONES,
   TIER_VALUES,
@@ -87,7 +88,7 @@ const weightOf = (m) => WEIGHT[m.key] ?? (m.key.startsWith('ingot:') ? WEIGHT.in
 
 /** Every row, in DFU's columns and the port's two (`stackable`, `iconDye`). */
 export const MINING_TEMPLATE_ROWS = Object.freeze(
-  [...ORES, ...INGOTS, ...STONES].map((m) =>
+  [...ORES, ZINC, ...INGOTS, ...STONES].map((m) =>
     Object.freeze({
       index: m.templateIndex,
       name: m.name,

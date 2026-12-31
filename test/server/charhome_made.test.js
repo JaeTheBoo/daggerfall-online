@@ -311,6 +311,7 @@ const tryBySelf = (c, item) => {
 const jeweler = async (c, rank = 25) => {
   c.raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(c.who.id, c.who.character, 'jewelcrafting', xpForRank(rank));
   c.give('metal:silver', 30);
+  c.give('metal:brass', 10);
   c.give('gem:chipped-ruby', 10);
   assert.equal((await c.book.refresh({ force: true })).ok, true);
 };

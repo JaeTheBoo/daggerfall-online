@@ -193,7 +193,7 @@ test('PROF3 service: a Quartermaster\'s smelt yields two ingots a unit (PROF0 3.
   assert.deepEqual([r.body.count, r.body.own + r.body.bought], [3, 6]);
   assert.deepEqual(s.stores(mac, 'ingot:iron'), [['own', 6]]);
   s.give(mac, 'metal:copper', 'own', 1);
-  s.give(mac, 'metal:tin', 'own', 1);
+  s.give(mac, 'metal:zinc', 'own', 1);
   const brass = await s.call('/v1/prof/smelt', { character: mac.character, recipe: 'metal:brass', count: 1, rid: rid() }, mac.secret);
   assert.deepEqual(s.stores(mac, 'metal:brass'), [['own', 1]], JSON.stringify(brass.body));
   s.give(mac, 'metal:iron', 'own', 2);

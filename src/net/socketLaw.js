@@ -12,6 +12,8 @@ export const SOCKET_GEAR = Object.freeze(['weapon', 'armour', 'accessory']);
 
 /** The Stores' key of Arcane Essence, spelled here so this law stays a leaf (net/professionLaw.js ARCANE_ESSENCE). */
 const ESSENCE = 'essence:arcane';
+/** The Stores' key of Brass, the fittings a socket is held in. */
+const BRASS = 'metal:brass';
 /** The tier 6 ores. A weapon's third socket uses one of them, whichever the player picks. */
 export const SOCKET_ORES = Object.freeze(['ore:adamantium', 'ore:ebony', 'ore:orichalcum']);
 
@@ -24,8 +26,8 @@ export const SOCKET_ORES = Object.freeze(['ore:adamantium', 'ore:ebony', 'ore:or
  */
 /** @returns {Readonly<SocketTry>} */
 const socketTry = (
-  /** @type {Omit<SocketTry, 'metal'|'goods'|'ore'> & { metal: string, metals: number, essence?: number, ore?: boolean }} */
-  { rank, odds, more, xp, grade, metal, metals, essence = 0, ore = false },
+  /** @type {Omit<SocketTry, 'metal'|'goods'|'ore'> & { metal: string, metals: number, brass: number, essence?: number, ore?: boolean }} */
+  { rank, odds, more, xp, grade, metal, metals, brass, essence = 0, ore = false },
 ) =>
   Object.freeze({
     rank,
@@ -37,11 +39,21 @@ const socketTry = (
     metal,
     goods: Object.freeze([
       Object.freeze({ key: metal, n: metals }),
+      Object.freeze({ key: BRASS, n: brass }),
       ...(essence ? [Object.freeze({ key: ESSENCE, n: essence })] : []),
     ]),
   });
 
-const FIRST = socketTry({ rank: 10, odds: 40, more: 5, xp: 20, grade: 'chipped', metal: 'metal:silver', metals: 3 });
+const FIRST = socketTry({
+  rank: 10,
+  odds: 40,
+  more: 5,
+  xp: 20,
+  grade: 'chipped',
+  metal: 'metal:silver',
+  metals: 3,
+  brass: 1,
+});
 const SECOND = socketTry({
   rank: 40,
   odds: 10,
@@ -50,6 +62,7 @@ const SECOND = socketTry({
   grade: 'plain',
   metal: 'metal:gold',
   metals: 3,
+  brass: 2,
   essence: 50,
 });
 const THIRD = socketTry({
@@ -60,10 +73,20 @@ const THIRD = socketTry({
   grade: 'flawless',
   metal: 'metal:platinum',
   metals: 3,
+  brass: 2,
   essence: 100,
   ore: true,
 });
-const JEWEL = socketTry({ rank: 25, odds: 25, more: 3, xp: 60, grade: 'plain', metal: 'metal:gold', metals: 2 });
+const JEWEL = socketTry({
+  rank: 25,
+  odds: 25,
+  more: 3,
+  xp: 60,
+  grade: 'plain',
+  metal: 'metal:gold',
+  metals: 2,
+  brass: 1,
+});
 
 /** The tries of each kind of gear, in the sockets' order: as many as the gear can have sockets.
  *  @type {Readonly<Record<SocketGear, readonly Readonly<SocketTry>[]>>} */
@@ -123,7 +146,7 @@ export function socketAverageTries(attempt, fails, isHard) {
 export const socketGemIds = (attempt) => (attempt ? ALL_GEM_IDS.filter((id) => gemGrade(id) === attempt.grade) : []);
 
 /**
- * What a try spends, each a Stores key and a count: its metal, its Essence, the gem the player picked and, for a weapon's
+ * What a try spends, each a Stores key and a count: its metal, its Brass, its Essence, the gem the player picked and, for a weapon's
  * third socket, the ore. Null where the gem or the ore is not one the try takes.
  * @param {Readonly<SocketTry>} attempt @param {unknown} gem the gem's id @param {unknown} ore the ore's key, null for a try that asks none
  * @returns {{ key: string, n: number }[] | null}

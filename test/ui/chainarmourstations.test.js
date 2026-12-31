@@ -25,6 +25,7 @@ const BRIGANDINE = ['Jerkin', 'Cuisse', 'Helmet', 'Left Vambrace', 'Right Vambra
 const CLOTHS = ['cloth:silk', 'cloth:linen', 'cloth:wool'];
 const GOODS = {
   'ingot:daedric': 9,
+  'metal:brass': 2,
   'leather:dragonscale': 9,
   'leather:hardened': 4,
   'leather:reinforced': 3,

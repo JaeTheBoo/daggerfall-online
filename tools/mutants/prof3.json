@@ -21,8 +21,8 @@
   {
     "name": "PROF3-law-mail-rounds-down",
     "file": "src/net/recipeLaw.js",
-    "old": "    product(`mail-${id}`, `Mail ${name}`, 'mail', templateIndex, Math.ceil(plateIngots(plateId) * MAIL_INGOTS)),",
-    "new": "    product(`mail-${id}`, `Mail ${name}`, 'mail', templateIndex, Math.floor(plateIngots(plateId) * MAIL_INGOTS)),",
+    "old": "    product(`mail-${id}`, `Mail ${name}`, 'mail', templateIndex, Math.ceil(plateIngots(plateId) * MAIL_INGOTS), [",
+    "new": "    product(`mail-${id}`, `Mail ${name}`, 'mail', templateIndex, Math.floor(plateIngots(plateId) * MAIL_INGOTS), [",
     "tests": [
       "test/net/prof3_law.test.js"
     ]
@@ -347,8 +347,8 @@
   {
     "name": "PROF3-svc-quartermaster-any",
     "file": "src/net/professionLaw.js",
-    "old": "  recipe('metal:brass', 'metal:brass', [\n    ['metal:copper', 1],\n    ['metal:tin', 1],\n  ]), // Brass is a metal, not an ingot (PROF3)",
-    "new": "  recipe(\n    'metal:brass',\n    'metal:brass',\n    [\n      ['metal:copper', 1],\n      ['metal:tin', 1],\n    ],\n    { more: QUARTERMASTER },\n  ), // Brass is a metal, not an ingot (PROF3)",
+    "old": "  recipe('metal:brass', 'metal:brass', [\n    ['metal:copper', 1],\n    [ZINC.key, 1],\n  ]), // Brass is a metal, not an ingot (PROF3)",
+    "new": "  recipe(\n    'metal:brass',\n    'metal:brass',\n    [\n      ['metal:copper', 1],\n      [ZINC.key, 1],\n    ],\n    { more: QUARTERMASTER },\n  ), // Brass is a metal, not an ingot (PROF3)",
     "tests": [
       "test/net/prof3_service.test.js"
     ]
