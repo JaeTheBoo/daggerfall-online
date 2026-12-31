@@ -1,7 +1,7 @@
 // @ts-check
-// The Overworld's marks of the gem nodes (src/scenes/gatherHost.js overworldGroups, src/ui/nodeMarks.js GEM_MARK): a gem
-// vein and an Amber Tree wear a cut gem in its own colour, never Mining's pick or Logging's pine, and are named and
-// counted among the ore and the wood. The real gathering host and its real kinds over nodes laid out by hand.
+// The marks of the gem nodes (src/scenes/gatherHost.js, src/ui/nodeMarks.js GEM_MARK): a gem vein and an Amber Tree wear
+// one colour of their own on the compass, in their light and on the Overworld, where their icon is a cut gem. There they
+// are named and counted among the ore and the wood. The real gathering host and its real kinds, over nodes laid out by hand.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,6 +12,9 @@ import { mineKind } from '../../src/scenes/mineHost.js';
 import { treeKind } from '../../src/scenes/treeHost.js';
 import { AMBER_TREE, GEM_VEIN } from '../../src/net/gemNodes.js';
 import { GEM_QUALITIES } from '../../src/net/gemVeins.js';
+import { PARTY_GREEN_CSS } from '../../src/net/social.js';
+import { createNodeGlowState, nodeGlows } from '../../src/render/nodeGlow.js';
+import { SHIP_MARK_CSS } from '../../src/ui/enhanced/enhancedHud.js';
 import { QUEST_MARK_CSS } from '../../src/ui/quest/questMarks.js';
 import {
   FIRE_MARK_CSS,
@@ -19,7 +22,9 @@ import {
   GEM_MARK_CSS,
   MOTHERLODE_MARK_CSS,
   NODE_MARK_CSS,
+  nodeCompassPoints,
   nodeMarkCss,
+  nodeMarkRgb,
 } from '../../src/ui/nodeMarks.js';
 import { TRAVEL_VIEW_MARK_COLORS, gatherGlyph } from '../../src/ui/travel/travelViewHud.js';
 import { splitOverworldMarks } from '../overworldMarks.mjs';
@@ -41,9 +46,9 @@ const ore = (/** @type {number} */ count, from = 10) =>
 const trees = (/** @type {number} */ count, from = 20) =>
   row('oak', count, from, { what: 'tree', material: 'log:oak' });
 
-/** What the Overworld marks of these nodes, each stood by its own kind.
+/** The gathering host over these nodes, each stood by its own kind.
  *  @param {{ gems?: any[], mines?: any[], woods?: any[] }} nodes */
-async function marksOf({ gems = [], mines = [], woods = [] }) {
+async function hostOver({ gems = [], mines = [], woods = [] }) {
   const book = {
     state: { open: true, today: {}, caps: { stores: 5000 } },
     stale: () => false,
@@ -84,6 +89,12 @@ async function marksOf({ gems = [], mines = [], woods = [] }) {
   );
   host.onBuilt(entry);
   await tick();
+  return host;
+}
+
+/** What the Overworld marks of these nodes. @param {Parameters<typeof hostOver>[0]} nodes */
+async function marksOf(nodes) {
+  const host = await hostOver(nodes);
   const marks = splitOverworldMarks(host.overworldGroups([0, 0, 0]));
   host.dispose();
   return marks;
@@ -104,6 +115,39 @@ test('a gem vein and an Amber Tree wear the gem mark, and ore and wood keep thei
   });
   assert.equal(singles.find(({ kind }) => kind === `gather ${GEM_MARK}`)?.label, 'Plentiful Ruby Vein');
   assert.deepEqual(groups, []);
+});
+
+test('a gem vein and an Amber Tree are violet on the compass and in their light, and ore and wood keep their own', async () => {
+  const host = await hostOver({
+    gems: veins(1, 5),
+    mines: ore(1, 10),
+    woods: [...trees(1, 15), ...ambers(1, 20)],
+  });
+  const marks = host.marks([0, 0, 0]);
+  const colours = [GEM_MARK, 'mining', 'logging', GEM_MARK];
+  assert.deepEqual(
+    marks.map(({ key }) => key),
+    ['ruby:0', 'iron:0', 'oak:0', 'amber:0'],
+  );
+  assert.deepEqual(
+    nodeCompassPoints(marks)?.map(({ mark }) => mark),
+    [...colours].reverse(),
+    'the nearest drawn last',
+  );
+  const light = createNodeGlowState();
+  const eye = [0, 0, 0];
+  nodeGlows(marks, eye, 0, light, []);
+  const lit = nodeGlows(marks, eye, 1, light, []);
+  assert.deepEqual(
+    lit.map(({ rgb }) => rgb),
+    colours.map((mark) => nodeMarkRgb(mark)),
+  );
+  assert.deepEqual(
+    marks.map(({ profession }) => profession),
+    ['mining', 'mining', 'logging', 'logging'],
+    'the profession that works them',
+  );
+  host.dispose();
 });
 
 test('gem nodes are named and counted among the ore and the wood, so the view holds no more of them than the ground', async () => {
@@ -152,12 +196,14 @@ test('the gem icon is a cut gem of its own: filled, edged, its facets cut, and l
     assert.notDeepEqual(calls, drawingOf(other).calls, other);
 });
 
-test('the gem colour is as clear of every other Overworld mark as those are of each other', () => {
+test('the gem colour is as clear of every other mark, on the Overworld and the compass, as those are of each other', () => {
   const rgb = (/** @type {string} */ hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
   const { plate, plateEdge, ...overworld } = TRAVEL_VIEW_MARK_COLORS;
   const others = [...Object.values(NODE_MARK_CSS), ...Object.values(overworld), FIRE_MARK_CSS, MOTHERLODE_MARK_CSS];
   assert.equal(nodeMarkCss(GEM_MARK), GEM_MARK_CSS);
-  for (const other of [...others, QUEST_MARK_CSS]) {
+  const compass = [PARTY_GREEN_CSS, QUEST_MARK_CSS, ...Object.values(SHIP_MARK_CSS)];
+  assert.equal(`#${nodeMarkRgb(GEM_MARK).map((part) => Math.round(part * 255).toString(16)).join('')}`, GEM_MARK_CSS);
+  for (const other of [...others, ...compass]) {
     const apart = Math.hypot(...rgb(GEM_MARK_CSS).map((part, i) => part - rgb(other)[i]));
     assert.ok(apart >= 75, `${apart} from ${other}`);
   }

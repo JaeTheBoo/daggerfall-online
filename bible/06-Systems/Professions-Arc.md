@@ -357,10 +357,10 @@ boulders, trees, herb patches) show as marks of their own, named as their menu n
 shows in its profession's count over its pixel, and Fishing's schools show only there
 (`src/scenes/gatherHost.js` `overworldGroups`).
 
-**Gem nodes on the Overworld.** A gem vein and an Amber Tree show a violet cut gem there, not Mining's pick or
-Logging's pine (`src/ui/nodeMarks.js` `GEM_MARK`, `src/ui/travel/travelViewHud.js` `gatherGlyph`). They are among
-Mining's and Logging's nearest 4 and in their counts, so the view shows as few of them as the ground holds. The compass
-and the glint keep the colour of the profession that works them.
+**Gem nodes wear violet.** A gem vein and an Amber Tree have one colour of their own (`src/ui/nodeMarks.js` `GEM_MARK`):
+on the compass, in the light round them, and on the Overworld, where they show a cut gem and not Mining's pick or
+Logging's pine (`src/ui/travel/travelViewHud.js` `gatherGlyph`). There they are among Mining's and Logging's nearest 4
+and in their counts, so the view shows as few of them as the ground holds.
 
 **A patch's picture** is its herb's world picture, as its item names it (`src/scenes/herbHost.js`). Daggerfall's plants
 and Resin draw their item flats, and a food Foraging's. A new herb draws its found picture, the one its item shows in

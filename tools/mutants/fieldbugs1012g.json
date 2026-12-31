@@ -346,8 +346,8 @@
   {
     "name": "LODE-MARK-the-floats-off-the-hex",
     "file": "src/ui/nodeMarks.js",
-    "old": "const LODE_RGB = Object.freeze([0, 0xe5 / 255, 0xc8 / 255]);",
-    "new": "const LODE_RGB = Object.freeze([0, 0xc8 / 255, 0xe5 / 255]);",
+    "old": "Object.freeze([((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255])",
+    "new": "Object.freeze([((n >> 16) & 255) / 255, (n & 255) / 255, ((n >> 8) & 255) / 255])",
     "tests": [
       "test/net/fb1012g_lodemark.test.js"
     ]

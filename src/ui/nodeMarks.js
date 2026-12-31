@@ -40,7 +40,8 @@ export const FIRE_MARK_CSS = '#ffd000';
  *  every other mark on the strip by more than the 75 the nodes keep (a Fisher's blue, the nearest, by 113) - it was
  *  Mining's copper, beside every vein and boulder in reach. Its own mark word, 'motherlode'. */
 export const MOTHERLODE_MARK_CSS = '#00e5c8';
-/** The mark word of the gem veins and the Amber Trees on the Overworld, whichever profession works them. */
+/** The mark word of the gem veins and the Amber Trees, whichever profession works them: on the Overworld and the compass,
+ *  and in their glint and glow. */
 export const GEM_MARK = 'gems';
 /** Its colour, an amethyst's: as clear of every other mark as those keep from each other. */
 export const GEM_MARK_CSS = '#9a6bff';
@@ -55,19 +56,22 @@ export const FIRE_MARK_REACH = 120;
 
 /** The mark's CSS colour for a profession, or for a mark's own word. Pure. */
 export const nodeMarkCss = (mark) => OWN_MARK_CSS[mark] ?? NODE_MARK_CSS[mark] ?? NODE_MARK_CSS[FALLBACK];
-/** The mark's colour as display-encoded floats [r, g, b], one frozen triple a profession. Pure. */
+/** Every mark's colour as display-encoded floats [r, g, b], a frozen triple each. */
 const RGB = Object.freeze(
   Object.fromEntries(
-    Object.entries(NODE_MARK_CSS).map(([k, hex]) => {
+    Object.entries({ ...NODE_MARK_CSS, ...OWN_MARK_CSS }).map(([k, hex]) => {
       const n = parseInt(hex.slice(1), 16);
       return [k, Object.freeze([((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255])];
     }),
   ),
 );
-const FIRE_RGB = Object.freeze([0xff / 255, 0xd0 / 255, 0]);
-const LODE_RGB = Object.freeze([0, 0xe5 / 255, 0xc8 / 255]);
-export const nodeMarkRgb = (profession) =>
-  profession === 'fire' ? FIRE_RGB : profession === 'motherlode' ? LODE_RGB : (RGB[profession] ?? RGB[FALLBACK]);
+/** The mark's colour in floats for a profession, or for a mark's own word. Pure. */
+export const nodeMarkRgb = (mark) => RGB[mark] ?? RGB[FALLBACK];
+/**
+ * The word whose colour a standing node wears on the compass and in its light: its own mark's, or its profession's.
+ * @param {{ mark?: string|null, profession?: string }} node
+ */
+export const nodeMarkWord = ({ mark, profession }) => mark ?? profession ?? FALLBACK;
 
 /** How dim a mark at the edge of its reach stands beside one at the player's feet: nearer reads brighter. */
 export const NODE_MARK_FAR_DIM = 0.45;
@@ -76,16 +80,16 @@ export const nodeMarkAlpha = (d, reach) => 1 - NODE_MARK_FAR_DIM * Math.min(1, M
 
 /**
  * @typedef {{ xz: number[], mark: string, a: number }} NodeCompassPoint `xz` the place's scene XZ (compassMarkerLerp's
- *   target), `mark` the profession whose colour it is drawn in, `a` its opacity
+ *   target), `mark` the profession or the mark's own word whose colour it is drawn in, `a` its opacity
  */
 /** The compass's points: one list, refilled (AUDIT WB D10's law) - the HUD reads it in the frame it is made. */
 const _points = /** @type {NodeCompassPoint[]} */ ([]);
 const _pool = /** @type {NodeCompassPoint[]} */ ([]);
 /**
- * THE COMPASS'S NODE POINTS: the gathering host's marks (`{ profession, at, d, reach }`, nearest first) and a Tracker's
+ * THE COMPASS'S NODE POINTS: the gathering host's marks (`{ profession, mark, at, d, reach }`, nearest first) and a Tracker's
  * living animals (`[x, z]` scene XZ, PROF7 - in Hunting's colour), as NodeCompassPoints - the nearest LAST, so each
  * skin draws it over the rest. Null with nothing to mark.
- * @param {ReadonlyArray<{ profession: string, at: number[], d: number, reach: number }>|null|undefined} marks
+ * @param {ReadonlyArray<{ profession: string, mark?: string|null, at: number[], d: number, reach: number }>|null|undefined} marks
  * @param {ReadonlyArray<number[]>|null|undefined} [animals]
  * @returns {NodeCompassPoint[]|null}
  */
@@ -105,7 +109,7 @@ export function nodeCompassPoints(marks, animals = null) {
   if (marks)
     for (let i = marks.length - 1; i >= 0; i--) {
       const m = marks[i];
-      put(m.at[0], m.at[2], m.profession, nodeMarkAlpha(m.d, m.reach));
+      put(m.at[0], m.at[2], nodeMarkWord(m), nodeMarkAlpha(m.d, m.reach));
     }
   return _points.length ? _points : null;
 }

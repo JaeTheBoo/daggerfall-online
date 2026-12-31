@@ -259,7 +259,7 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS),   // SETTLE-SAID
     nodeName: treeNodeName,
     overworldOne: treeNodeName,
-    overworldMark: (n) => (n.what === AMBER_TREE ? GEM_MARK : null),
+    ownMark: (n) => (n.what === AMBER_TREE ? GEM_MARK : null),
     plan(n, { entity, rank, specs }) {
       const plan = treePlan({
         node: n, taken: book.taken(n.key, 'logs'), counting: book.counting(n.key, 'logs'), rank: rank('logging'),

@@ -191,8 +191,8 @@
   {
     "name": "SENSE1-its-own-colour-ignored",
     "file": "src/render/nodeGlow.js",
-    "old": "      const rgb = m.rgb ?? nodeMarkRgb(m.profession);",
-    "new": "      const rgb = nodeMarkRgb(m.profession);",
+    "old": "      const rgb = m.rgb ?? nodeMarkRgb(nodeMarkWord(m));",
+    "new": "      const rgb = nodeMarkRgb(nodeMarkWord(m));",
     "tests": [
       "test/systems/sense1_dungeonsense.test.js"
     ]

@@ -169,8 +169,8 @@
   {
     "name": "NODE-MARKS-the-opacity-flat",
     "file": "src/ui/nodeMarks.js",
-    "old": "      put(m.at[0], m.at[2], m.profession, nodeMarkAlpha(m.d, m.reach));",
-    "new": "      put(m.at[0], m.at[2], m.profession, 1);",
+    "old": "      put(m.at[0], m.at[2], nodeMarkWord(m), nodeMarkAlpha(m.d, m.reach));",
+    "new": "      put(m.at[0], m.at[2], nodeMarkWord(m), 1);",
     "tests": [
       "test/scenes/nodemarks.test.js"
     ]

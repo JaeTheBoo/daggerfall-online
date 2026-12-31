@@ -234,7 +234,7 @@ export function gemVeinKind({ book, rockMesh = async () => null }) {
       return isProspector(specs) ? { ...size, reach: isDeep ? PROSPECT_DEEP_M : PROSPECT_M } : size;
     },
     overworldOne: gemNodeName,
-    overworldMark: () => GEM_MARK,
+    ownMark: () => GEM_MARK,
     nodeName: gemNodeName,
     tools: Object.freeze([FT.PickAxe]),
     goneSound: 'rubble',

@@ -307,7 +307,7 @@ export function aimAt(eyePos, at, view) {
  *   GATHER_SAY) - a tree's fall, a vein's rubble; none where the act's own end says it (a herb pulled)
  * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] the words of its
  *   own mark on the Overworld ("Silver Vein"); a kind with none (Fishing's schools) rides its profession's group
- * @property {(node: any) => (string|null)} [overworldMark] the icon its own mark wears there in place of its profession's (GEM_MARK)
+ * @property {(node: any) => (string|null)} [ownMark] its mark on the Overworld, the compass and in its light, in place of its profession's (GEM_MARK)
  * @property {(ctx: { specs: (profession: string) => any }) => ({ walk: number, max: number }|null)} [markReach] AUDIT
  *   MINE-PERKS: a wider reach this kind's marks need for the player - the stood pixels walked (`walk`, past MARK_WALK_M)
  *   and the compass's count (`max`, past NODE_MARK_MAX) - a Prospector's; null for none
@@ -1404,7 +1404,7 @@ export function createGatherHost(deps) {
      * NODE-MARKS (2026-10-01, Mac: "Any profession node, like herbs, should appear on the compass. The node itself
      * should also stand out with a detailed slight glow"): THE NODES STANDING NEAR `pos` - underground the dungeon's,
      * above ground the stood pixels', and the loose ones (Hunting's bodies) where they lie - each its kind's mark says
-     * stands within its reach: `{ key, profession, at: [x, y, z] its base in the scene, w, h, d, reach }`, `d` its
+     * stands within its reach: `{ key, profession, mark, at: [x, y, z] its base in the scene, w, h, d, reach }`, `d` its
      * distance on the ground, nearest first, at most NODE_MARK_MAX - and (AUDIT NODE-GLINT) `quiet` the node an act works,
      * `origin` its pictures' frame in the scene. One list, refilled each call (AUDIT WB D10's law): the
      * compass and the glow read it at once and keep none of it. The professions shut, none.
@@ -1428,9 +1428,9 @@ export function createGatherHost(deps) {
         const reach = Math.max(m.reach ?? 0, _keen.get(k) ?? NODE_MARK_M);
         const d = Math.hypot(x - pos[0], z - pos[2]);
         if (!(d <= reach)) return;
-        const r = _markPool[used] ??= { key: '', profession: '', at: [0, 0, 0], w: 0, h: 0, d: 0, reach: 0, pull: null, quiet: false, origin: [0, 0, 0], pictures: null, node: null, kind: null, src: null };
+        const r = _markPool[used] ??= { key: '', profession: '', mark: null, at: [0, 0, 0], w: 0, h: 0, d: 0, reach: 0, pull: null, quiet: false, origin: [0, 0, 0], pictures: null, node: null, kind: null, src: null };
         used++;
-        r.key = n.key; r.profession = k.professions[0]; r.at[0] = x; r.at[1] = y; r.at[2] = z; r.w = m.w; r.h = m.h; r.d = d; r.reach = reach; r.pull = m.pull ?? null;   // AUDIT BANTHA1 TREE-3: a mark's own pull
+        r.key = n.key; r.profession = k.professions[0]; r.mark = k.ownMark?.(n) ?? null; r.at[0] = x; r.at[1] = y; r.at[2] = z; r.w = m.w; r.h = m.h; r.d = d; r.reach = reach; r.pull = m.pull ?? null;   // AUDIT BANTHA1 TREE-3: a mark's own pull
         r.quiet = act?.node?.key === n.key;   // AUDIT NODE-GLINT: the node an act works lights nothing of its own - the act's glint is the one to watch
         r.origin[0] = ox; r.origin[1] = oy; r.origin[2] = oz;   // AUDIT NODE-GLINT: its pictures' frame in the scene (its pixel's translation; underground none) - a batch the walk has not reached has no origin of its own
         r.node = n; r.kind = k; r.src = src;   // NODE-OUTLINE: where its pictures are found, once the list is cut
@@ -1490,7 +1490,7 @@ export function createGatherHost(deps) {
               const k = kindOf(n);
               if (!k || !(k.mark ? k.mark(n, markCtx) : !k.gone(n))) continue;
               const profession = k.professions[0];
-              const icon = k.overworldMark?.(n) ?? profession;
+              const icon = k.ownMark?.(n) ?? profession;
               const one = k.overworldOne?.(n, markCtx) ?? null;
               if (one) {
                 const tr = deps.pixelTranslation(s.entry.px, s.entry.py, _t);

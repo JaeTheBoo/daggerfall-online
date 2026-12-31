@@ -30,7 +30,7 @@
 // Not a DFU member.
 import { FOG_FACTOR_GLSL } from './labGrass.js';
 import { buildProgram } from './glProgram.js';
-import { nodeMarkRgb } from '../ui/nodeMarks.js';
+import { nodeMarkRgb, nodeMarkWord } from '../ui/nodeMarks.js';
 
 /** The farthest a node glows from the eye (m), and where its fade toward nothing begins. */
 export const NODE_GLOW_M = 120;
@@ -96,7 +96,7 @@ export const createNodeGlowState = () =>
  * forgotten (it kindles again when it next stands near). A mark that is `quiet` (AUDIT NODE-GLINT: the node an act works -
  * the act's own glint is the one to watch) dims over NODE_GLOW_KINDLE_S as it kindled, and kindles again when it is not.
  * `nowS` any clock in seconds. Pure but for `state` and `out`.
- * @param {ReadonlyArray<{ key: string, profession?: string, at: number[], w: number, h: number, rgb?: readonly number[], gain?: number, form?: readonly number[], quiet?: boolean }>|null|undefined} marks
+ * @param {ReadonlyArray<{ key: string, profession?: string, mark?: string|null, at: number[], w: number, h: number, rgb?: readonly number[], gain?: number, form?: readonly number[], quiet?: boolean }>|null|undefined} marks
  * @param {number[]|null|undefined} eye @param {number} nowS @param {NodeGlowState} state @param {NodeGlow[]} out
  */
 export function nodeGlows(marks, eye, nowS, state, out) {
@@ -127,7 +127,7 @@ export function nodeGlows(marks, eye, nowS, state, out) {
         (1 - smooth(NODE_GLOW_FADE_M, NODE_GLOW_M, d)) *
         (Number.isFinite(m.gain) ? Math.min(1, Math.max(0, m.gain)) : 1);
       if (!(alpha > 0.001)) continue;
-      const rgb = m.rgb ?? nodeMarkRgb(m.profession);
+      const rgb = m.rgb ?? nodeMarkRgb(nodeMarkWord(m));
       const g = (state.pool[out.length] ??= {
         at: m.at,
         w: 0,

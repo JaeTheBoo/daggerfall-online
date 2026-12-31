@@ -598,7 +598,7 @@
   {
     "name": "GEM-MARK-a-vein-by-its-pick",
     "file": "src/scenes/gemHost.js",
-    "old": "    overworldMark: () => GEM_MARK,\n",
+    "old": "    ownMark: () => GEM_MARK,\n",
     "new": "",
     "tests": [
       "test/scenes/gemoverworld.test.js"
@@ -608,12 +608,32 @@
   {
     "name": "GEM-MARK-an-amber-tree-by-its-pine",
     "file": "src/scenes/treeHost.js",
-    "old": "    overworldMark: (n) => (n.what === AMBER_TREE ? GEM_MARK : null),\n",
+    "old": "    ownMark: (n) => (n.what === AMBER_TREE ? GEM_MARK : null),\n",
     "new": "",
     "tests": [
       "test/scenes/gemoverworld.test.js"
     ],
     "why": "An Amber Tree is no plain tree there."
+  },
+  {
+    "name": "GEM-MARK-the-compass-by-the-pick",
+    "file": "src/scenes/gatherHost.js",
+    "old": "r.mark = k.ownMark?.(n) ?? null;",
+    "new": "r.mark = null;",
+    "tests": [
+      "test/scenes/gemoverworld.test.js"
+    ],
+    "why": "The compass and the light tell a gem node from an ore vein."
+  },
+  {
+    "name": "GEM-MARK-its-light-in-copper",
+    "file": "src/render/nodeGlow.js",
+    "old": "nodeMarkRgb(nodeMarkWord(m))",
+    "new": "nodeMarkRgb(m.profession)",
+    "tests": [
+      "test/scenes/gemoverworld.test.js"
+    ],
+    "why": "A gem node is lit in the colour its compass mark wears."
   },
   {
     "name": "GEM-MARK-every-tree-a-gem",
