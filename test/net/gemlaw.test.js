@@ -337,9 +337,9 @@ test('the qualities: Sparse, Plentiful and Bountiful by weight, each rank odds t
   assert.deepEqual(
     GEM_QUALITIES.map(({ id, weight, extras, unknown, actTier }) => [id, weight, extras, unknown, actTier]),
     [
-      ['sparse', 70, 0, 0.05, 1],
-      ['plentiful', 24, 1, 0.1, 3],
-      ['bountiful', 6, 2, 0.2, 5],
+      ['sparse', 70, 0, 0.025, 1],
+      ['plentiful', 24, 1, 0.05, 3],
+      ['bountiful', 6, 2, 0.1, 5],
     ],
   );
   for (const vein of GEM_QUALITIES) {
@@ -405,19 +405,33 @@ test("a vein's gem: its grade off one roll, its extras Chipped or Flawed off one
   for (const rank of [0, 40, 100]) assert.equal(gemXpTier(rank), topTierOf(rank));
 });
 
-test('an Unknown Gem: its quality chance and half a percent more for each vein without one, each type as likely', () => {
+test('an Unknown Gem: its quality chance and a tenth of a percent more for each vein without one, each type as likely', () => {
   const [sparse, , bountiful] = GEM_QUALITIES;
-  assert.equal(UNKNOWN_GEM_STEP, 0.005);
-  assert.equal(unknownGemChance(sparse, 0), 0.05);
-  near(unknownGemChance(sparse, 10), 0.1, 1e-12, 'ten misses');
+  assert.equal(UNKNOWN_GEM_STEP, 0.001);
+  assert.deepEqual(
+    GEM_QUALITIES.map((vein) => unknownGemChance(vein, 0)),
+    [0.025, 0.05, 0.1],
+  );
+  near(unknownGemChance(sparse, 25), 0.05, 1e-12, '25 misses');
   assert.equal(unknownGemChance(bountiful, 1000), 1);
-  assert.equal(unknownGemChance(sparse, -5), 0.05);
+  assert.equal(unknownGemChance(sparse, -5), 0.025);
   assert.deepEqual(UNKNOWN_GEM_TYPES, ['weapon', 'technique', 'armour', 'accessory']);
   UNKNOWN_GEM_TYPES.forEach((type, index) =>
-    assert.equal(unknownGemFind({ vein: sparse, misses: 0 }, diceOf(0.049, (index + 0.5) / 4)), type),
+    assert.equal(unknownGemFind({ vein: sparse, misses: 0 }, diceOf(0.0249, (index + 0.5) / 4)), type),
   );
-  assert.equal(unknownGemFind({ vein: sparse, misses: 0 }, diceOf(0.05, 0.5)), null, 'the chance itself is a miss');
-  assert.equal(unknownGemFind({ vein: sparse, misses: 1 }, diceOf(0.0549, 0)), 'weapon');
+  assert.equal(unknownGemFind({ vein: sparse, misses: 0 }, diceOf(0.025, 0.5)), null, 'the chance itself is a miss');
+  assert.equal(unknownGemFind({ vein: sparse, misses: 1 }, diceOf(0.0259, 0)), 'weapon');
+});
+
+test('about one gem vein in 20 gives an Unknown Gem', () => {
+  const weights = GEM_QUALITIES.reduce((sum, vein) => sum + vein.weight, 0);
+  let veins = 0;
+  let without = 1;
+  for (let misses = 0; without > 1e-9; misses++) {
+    veins += without;
+    without *= 1 - GEM_QUALITIES.reduce((sum, vein) => sum + (vein.weight / weights) * unknownGemChance(vein, misses), 0);
+  }
+  near(veins, 20, 0.5, 'veins for each');
 });
 
 test('the climates a gem count is kept for are the ones veins stand on', () => {

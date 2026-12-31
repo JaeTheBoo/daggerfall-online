@@ -25,7 +25,7 @@ export const GEM_QUALITIES = Object.freeze([
     id: 'sparse',
     weight: 70,
     extras: 0,
-    unknown: 0.05,
+    unknown: 0.025,
     actTier: 1,
     odds: [
       [65, 27, 7.5, 0.5, 0],
@@ -37,7 +37,7 @@ export const GEM_QUALITIES = Object.freeze([
     id: 'plentiful',
     weight: 24,
     extras: 1,
-    unknown: 0.1,
+    unknown: 0.05,
     actTier: 3,
     odds: [
       [55, 31, 12.5, 1.25, 0.25],
@@ -49,7 +49,7 @@ export const GEM_QUALITIES = Object.freeze([
     id: 'bountiful',
     weight: 6,
     extras: 2,
-    unknown: 0.2,
+    unknown: 0.1,
     actTier: 5,
     odds: [
       [45, 34, 17.5, 3, 0.5],
@@ -134,7 +134,7 @@ export const gemXpTier = (rank) => topTierOf(rank);
 /** The four types of Unknown Gem, each as likely as the next: what refining one can make. */
 export const UNKNOWN_GEM_TYPES = Object.freeze(['weapon', 'technique', 'armour', 'accessory']);
 /** What each vein with no Unknown Gem adds to the next one's chance, until one is found. */
-export const UNKNOWN_GEM_STEP = 0.005;
+export const UNKNOWN_GEM_STEP = 0.001;
 
 /** The chance that `vein` gives an Unknown Gem after `misses` veins that gave none. `findShare` is what a tool adds to the
  *  vein's own chance, beside what the misses add. @param {GemQuality} vein @param {number} misses @param {number} [findShare] */
