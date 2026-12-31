@@ -29838,7 +29838,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // port's `!gamePaused()` - a window on top DEFERS the box.
     _holidayText.update(dt, {
       currentLocation: () => _musicLoc,
-      onHUD: () => !gamePaused(),
+      onHUD: () => !gamePaused() && !travelControlUI?.isShowing && !travelView?.active,   // in DFU the travel panel is a window, so a journey defers the box, which would hold the walk at every town passed. The Overworld's view defers it too
       gameMinutes: () => Math.floor(skyMinutes()),   // ToClassicDaggerfallTime (:569); TIME1: the sky's date
       regionIndex: () => _questRegionIndex(),   // PlayerGPS.CurrentRegionIndex (:570)
       // SetTextTokens(int) with ClickAnywhereToClose (:574-575) - the

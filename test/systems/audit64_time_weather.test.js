@@ -12,11 +12,12 @@ import { windowStyleForTime, isCityLightsOn, isNight } from '../../src/world/wor
 import * as weather from '../../src/world/weather.js';
 import { WINDOW_STYLES } from '../../src/render/windowEmission.js';
 import {
-  HOLIDAYS_START_ID, holidayTextId, holidayTextPrimesFor, HolidayTextTimer,
-  HOLIDAYS, getHolidayId,
+  HOLIDAYS_START_ID, HOLIDAY_TEXT_PRIME_DELAY, HOLIDAY_TEXT_REARM, holidayTextId, holidayTextPrimesFor, HolidayTextTimer,
+  HOLIDAYS, getHolidayId, holidayDayOfYear, holidayTextHolds,
 } from '../../src/systems/holidays.js';
 import { LOCATION_TYPES } from '../../src/formats/mapsFile.js';
-import { dateToClassicMinutes } from '../../src/systems/gameDate.js';
+import { dateToClassicMinutes, MINUTES_PER_DAY } from '../../src/systems/gameDate.js';
+import { setSharedClock } from '../../src/systems/worldTick.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -140,19 +141,35 @@ function harness({ location = { name: 'Daggerfall' }, minutes = 0, region = 17 }
   const shown = [];
   let onHUD = true;
   let current = location;
+  let now = minutes;
+  let currentRegion = region;
+  const timer = new HolidayTextTimer();
   const deps = {
     currentLocation: () => current,
     onHUD: () => onHUD,
-    gameMinutes: () => minutes,
-    regionIndex: () => region,
+    gameMinutes: () => now,
+    regionIndex: () => currentRegion,
     showRecord: (id) => shown.push(id),
   };
   return {
-    timer: new HolidayTextTimer(), deps, shown,
+    timer, deps, shown,
     cover: (v) => { onHUD = !v; },
     leaveTo: (loc) => { current = loc; },
+    setMinutes: (value) => { now = value; },
+    /** Walk into a town and stand there until its text has had its chance and the timer has run out again. */
+    visit: (name, regionIndex = currentRegion) => {
+      current = { name };
+      currentRegion = regionIndex;
+      timer.enterLocationRect(current);
+      timer.update(HOLIDAY_TEXT_PRIME_DELAY, deps);
+      timer.update(HOLIDAY_TEXT_REARM, deps);
+    },
   };
 }
+
+/** Noon on the day a holiday falls, in classic minutes. */
+const noonOf = (holidayId, year = 405) =>
+  dateToClassicMinutes({ year, month: 0, day: 0, hour: 12, minute: 0 }) + (holidayDayOfYear(holidayId) - 1) * MINUTES_PER_DAY;
 
 test('audit64 F10: the prime is 2.5 s and the box fires only after it drains', () => {
   const newLife = dateToClassicMinutes({ year: 405, month: 0, day: 0, hour: 12, minute: 0 });
@@ -204,6 +221,67 @@ test('audit64 F10: the 10 s re-arm is set even on a NON-holiday, so a border-cro
   assert.equal(h.timer.primed, false);
 });
 
+test('a holiday\'s text is shown once a day, at the first town entered, in the Bay and past it', () => {
+  const provinceRegion = 65;
+  const visitor = harness({ minutes: noonOf(HOLIDAYS.New_Life) });
+  visitor.visit('Daggerfall');
+  visitor.visit('Gothway Garden');
+  visitor.visit('Daggerfall');
+  visitor.visit('a town of another province', provinceRegion);
+  assert.deepEqual(visitor.shown, [8349 + HOLIDAYS.New_Life], 'four towns, one box');
+
+  const nextYear = harness({ minutes: noonOf(HOLIDAYS.New_Life), region: provinceRegion });
+  nextYear.visit('a town of another province');
+  nextYear.setMinutes(noonOf(HOLIDAYS.New_Life, 406));
+  nextYear.visit('a town of another province');
+  assert.deepEqual(nextYear.shown, [8349 + HOLIDAYS.New_Life, 8349 + HOLIDAYS.New_Life], 'the same holiday a year on is a new day');
+});
+
+test('a journey past towns opens no box; the town it ends in does', () => {
+  const traveller = harness({ minutes: noonOf(HOLIDAYS.New_Life) });
+  traveller.cover(true);   // the travel panel is up: DFU's IsPlayerOnHUD is false for the whole journey
+  for (const town of ['Daggerfall', 'Gothway Garden', 'Aldingwall']) traveller.visit(town);
+  assert.deepEqual(traveller.shown, [], 'nothing opens on the road');
+  traveller.cover(false);  // the journey ends in the last of them
+  traveller.timer.update(0, traveller.deps);
+  assert.deepEqual(traveller.shown, [8349 + HOLIDAYS.New_Life]);
+});
+
+test('the streaming host counts a journey and the Overworld\'s view as windows over the HUD', () => {
+  const { block } = drainBlock(src('src/scenes/world.js'), 'src/scenes/world.js');
+  assert.match(block, /onHUD: \(\) => !gamePaused\(\) && !travelControlUI\?\.isShowing && !travelView\?\.active,/);
+});
+
+test('a town that keeps no holiday does not spend the day\'s one text', () => {
+  const visitor = harness({ minutes: noonOf(HOLIDAYS.Scour_Day), region: 0 });
+  visitor.visit('a town that keeps none');
+  assert.deepEqual(visitor.shown, []);
+  visitor.visit('a town that keeps Scour Day', 24);
+  assert.deepEqual(visitor.shown, [8349 + HOLIDAYS.Scour_Day]);
+});
+
+test('Sun\'s Rest says the stores are closed: shown where they close, never on the shared clock', () => {
+  const sunsRest = noonOf(HOLIDAYS.Suns_Rest);
+  assert.equal(holidayTextId(sunsRest, 17), 8380, 'the record a player quoted');
+  const offline = harness({ minutes: sunsRest });
+  offline.visit('Daggerfall');
+  assert.deepEqual(offline.shown, [8380]);
+
+  setSharedClock(() => sunsRest);
+  try {
+    const online = harness({ minutes: sunsRest });
+    online.visit('Daggerfall');
+    assert.deepEqual(online.shown, [], 'the shops are open, so the text would be false');
+    online.setMinutes(noonOf(HOLIDAYS.Warriors_Festival));
+    online.visit('Daggerfall');
+    assert.deepEqual(online.shown, [8349 + HOLIDAYS.Warriors_Festival], 'every other holiday is still told online');
+  } finally {
+    setSharedClock(null);
+  }
+  for (const holidayId of Object.values(HOLIDAYS).filter((id) => id !== HOLIDAYS.Suns_Rest)) {
+    assert.equal(holidayTextHolds(8349 + holidayId, true), true, `holiday ${holidayId}`);
+  }
+});
 
 test('audit64 F10: the region index is the box\'s SECOND argument, and a regional holiday is silent elsewhere', () => {
   // FormulaHelper.GetHolidayId (:1819-1852) matches a row when
