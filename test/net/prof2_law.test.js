@@ -9,7 +9,9 @@ import {
   METALS, ORES, INGOTS, STONES, GEMS, gemTierOfPrice, minedMaterial, MINING_TEMPLATES, TIER_VALUES, strikesFor, glintsMax, MINE_ACT,
   GEM_CHANCE, PROSPECTOR_GEM, DEEP_DELVER_MULT, CUT_RATIO, pickAxeBand, actBand, SMELT_RECIPES, smeltRecipe, SMELT_MAX, FORGE_FEE,
   smeltXp, smeltOrigin, craftXpCap, xpForRank, professionOfFamily, ICON_LODESTONE, ICON_IRON,
+  WORK_RECIPES, ZINC,
 } from '../../src/net/professionLaw.js';
+import { RECIPES_EVER } from '../../src/net/recipeLaw.js';
 import {
   VEIN_TABLES, DUNGEON_VEINS, dungeonVeinTable, drawFromTable, vein, veins, boulder, boulders, dungeonVein,
   dungeonVeins, dungeonVeinCount, DUNGEON_VEINS_MAX, dveinKey, parseNodeKey, dungeonOk, DUNGEON_ID_MAX, VEIN_GEMS, gemOf,
@@ -223,6 +225,14 @@ test('PROF2 law: the gems (PROF0 4.6) - Amber, Jade, Turquoise, Malachite, and t
   assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 1, confirmed: true }, dice(0.5, 0)), null, 'no more chances than strikes on the glint');
   assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 4, confirmed: false }, dice(0, 0, 0, 0)), null, 'never on ground nobody confirmed');
   assert.equal(veinGem({ kind: 'dvein', climate: C.Swamp, glints: 3, confirmed: true }, dice(0.01, 0.7)), 'gem:diamond');
+});
+
+test('Zinc goes into Brass and nothing else', () => {
+  const takers = [...WORK_RECIPES, ...RECIPES_EVER].filter((recipe) => recipe.inputs.some((input) => input.key === ZINC.key));
+  assert.deepEqual(
+    takers.map((recipe) => recipe.out),
+    ['metal:brass'],
+  );
 });
 
 test('PROF2 law: smelting (PROF0 4.1) - two of a raw metal an ingot, Steel and Brass of two, 10 XP a unit a tier, an ingot own only when all its units were', () => {

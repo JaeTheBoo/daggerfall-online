@@ -286,7 +286,7 @@ made keep their temper, repair and disenchant.
 
 **Brass and Zinc.** The forge makes a Brass from a Copper and a Zinc, at any rank (`SMELT_RECIPES`). Socket tries, Socket
 Kits, mail and Brigandine use it, and an Alchemist can mix it. Zinc is the game's own metal (`src/net/professionLaw.js`
-`ZINC`), since Daggerfall has none, and no potion takes it. Its veins stand in the Mountain Woods, the Haunted Woodlands
+`ZINC`), since Daggerfall has none. Only Brass takes it (the owner). Its veins stand in the Mountain Woods, the Haunted Woodlands
 and the Rainforest at tier 1, coloured rose (`src/scenes/mineHost.js` `ORE_WASH`). Vein tables that staff saved before
 there was Zinc are read with it added there (`src/net/commonNodes.js` `withZinc`). Tin is the metal of daggers and short
 blades.
