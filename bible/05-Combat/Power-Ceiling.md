@@ -126,11 +126,13 @@ No older line, band or rung moves for them, and no composite ceiling.
 
 - Regenerates Health on worn gear (`04-Characters/Class-Specials.md`; the owner approved it): 0.2% of the maximum health
   a round for each, 0.6% at most, in place of 1 point every four rounds, and never less than that.
-- Five affixes on every found Legendary (`06-Systems/Loot-Rarity.md`; the owner approved it). A record keeps its own, and
-  special ones fill the rest. An Exalted has all five at the top of the Legendary band, in place of one line more from
-  its top half. Each line stays inside the band, and each kind keeps its top for all worn gear.
-- The item maker takes an identified Legendary (`06-Systems/Gilded.md` tells how it takes a Gilded piece; the owner
-  approved both), for the points of the piece's own make. Its rows are Daggerfall's own. It takes no Aetheric piece.
+- Five affixes on every found Legendary (`06-Systems/Loot-Rarity.md`; the owner approved it, and that each piece rolls
+  its own). Three or four are numbers as a Rare has them, and special ones fill the rest. An Exalted has all five at the
+  top of the Legendary band, in place of one line more from its top half. Each line stays inside the band, and each kind
+  keeps its top for all worn gear.
+- The item maker takes an identified Legendary, and Aetheric armour and shields but no Aetheric weapon
+  (`06-Systems/Gilded.md` tells how it takes a Gilded piece; the owner approved all three), for the points of the piece's
+  own make. Its rows are Daggerfall's own.
 - Trade-offs and a chaos roll on what elites and bosses drop (`06-Systems/Loot-Rarity.md`; the owner approved the
   chances). Each result stays inside the bands. No line, band or rung moves.
 
