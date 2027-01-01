@@ -57,7 +57,8 @@ the Wardrobe hold two panes: the rows, and the card of the row picked. On a wide
 is in sight however far down the rows are. In one column (720px or less) the card opens under its row, and the row holds
 its place as the last card closes above it; only at the head of the list, with nothing left to scroll, does it rise. A
 pane that shows another page or item starts at its top (`shows`). The row pressed keeps the keyboard's focus. A window
-that draws its scrolled pane again on every press goes through `src/ui/domRepaint.js` `repaintKeepingScroll`.
+that draws its scrolled pane again on every press goes through `src/ui/domRepaint.js` `repaintKeepingScroll`. It
+skips what a closed `<details>` hides: asked for its scroll, the browser lays all of it out again.
 
 **The picked piece stands beside the Reforge.** On the Reforge, Imprint and Sockets pages the card is in a box of its
 own, to the right of the window, and follows the piece picked (`createBrokerPanes`' `shell`, `CARD_APART_PAGES` in

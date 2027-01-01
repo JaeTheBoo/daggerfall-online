@@ -257,8 +257,8 @@
   {
     "name": "REFORGE-REPLACE-the-page-flat",
     "file": "src/ui/professions/profPages.js",
-    "old": "    const n = reforgeEssence(pc.tier, reforgeCount(pc.item));",
-    "new": "    const n = reforgeEssence(pc.tier);",
+    "old": "=> reforgeEssence(pc.tier, reforgeCount(pc.item));",
+    "new": "=> reforgeEssence(pc.tier);",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]

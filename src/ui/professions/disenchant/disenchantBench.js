@@ -7,6 +7,7 @@ import { itemLookRows } from '../../../systems/item/itemLook.js';
 import { rarityAttr } from '../../../systems/loot/lootRarity.js';
 import { t } from '../../../systems/textManager.js';
 import { element } from '../../domElement.js';
+import { repaintKeepingScroll } from '../../domRepaint.js';
 import { tilesIn, WALK_KEYS, walkTiles } from '../../gridWalk.js';
 import { SLOT_BOX } from '../../iconFit.js';
 import { picOf, siftBar, siftEntries } from '../../packPicker.js';
@@ -282,11 +283,15 @@ function goWords(state, count) {
       });
 }
 
-/** Draws the list into the station's page. @param {HTMLElement} detail @param {Bench} bench */
-export function drawDisenchantBench(detail, bench) {
+/** Draws the list into its part of the station's page, in the place of the one drawn before. @param {HTMLElement} part
+ *  holds this list and nothing else @param {Bench} bench */
+export function drawDisenchantBench(part, bench) {
   const { state, pieces, fee, purse, isShut } = bench;
   state.letListGo();
-  if (!pieces.length) return;
+  if (!pieces.length) {
+    part.replaceChildren();
+    return;
+  }
   const offered = pieces.filter(givesEssence);
   const box = element('div', 'packpick dis-bench');
   const cards = cardGrid(bench, (provenance) => {
@@ -375,8 +380,9 @@ export function drawDisenchantBench(detail, bench) {
     foot.append(said, acts);
     box.append(sift, choose, cards.grid, foot);
   }
-  detail.append(box);
   state.redraw = bench.rerender;
   state.paint = paint;
+  // painted first, so the focus never goes to a button that the run hides
   paint();
+  repaintKeepingScroll(part, () => part.replaceChildren(box), { focus: true });
 }

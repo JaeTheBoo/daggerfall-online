@@ -172,6 +172,12 @@ Professions or Stores page, or straight over the game when a station is pressed 
 key opens it where exactly one craft is worked, else the Professions page (`profPages.js` `professionsKeyAt`). Escape
 sets down the work under way first, then closes the window.
 
+**A press at the Enchanting Station.** The station lists each piece of the pack that comes apart, and under them each
+that a Reforge with Essence takes. A pack of hundreds makes a long page, so a press changes only its own part and the
+rank over it (`profPages.js` `drawEnchantingStation`). The cards to take apart draw those near what is on screen. The
+Reforge draws the rows that say another thing, and every other row stays as it is (`src/ui/keptRows.js` `updateRows`).
+The page is drawn again whole only when another stands in its place, or the station is behind the player.
+
 **Refining.** Ingots, Charcoal, planks, leathers, cloth, Cut Stone, Mortar and transmuted metals are cards as a
 station's gear is: a picture, a name, whether it can be made now, and the first-time bonus where the work has one
 (`profPages.js` `drawRefinery`). The mason's works alone have one. The loom and the workbench keep theirs under
@@ -495,6 +501,8 @@ This is a departure.
   the station that makes a good and the chip that opens its page, a run of crafts
 - `src/ui/professions/refineBox.js`, `src/ui/numberBox.js`, `test/ui/professions/refining.test.js`,
   `test/ui/numberbox.test.js` - the goods a station refines, and the box that says how many
+- `src/ui/keptRows.js`, `test/ui/keptrows.test.js`, `test/ui/professions/enchantingrows.test.js` - a long list brought up
+  to date a row at a time, and the Enchanting Station's page as its presses leave it
 - `src/ui/professions/madeItems.js`, `src/ui/professions/madeShow.js`, `src/ui/professions/madeBox.js`,
   `src/ui/professions/stationPresses.js`, `test/ui/professions/madebox.test.js` - the window of finished pieces: what
   shares a card and its words, the cards, the window, the press made again

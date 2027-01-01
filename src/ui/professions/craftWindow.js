@@ -72,6 +72,8 @@ export function openCraftWindow({ craft: opened, station = null, under = null, o
    *  puts the page turned to back as it was.
    *  @type {{ craft: string, station: string | null, making: string, putBack: () => void }[]} */
   let trail = [];
+  /** The craft's rank and experience, over the page. @type {HTMLElement | null} */
+  let track = null;
   const box = element('div', 'px-home px-over craft-win');
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
@@ -112,6 +114,7 @@ export function openCraftWindow({ craft: opened, station = null, under = null, o
       door(open);
     },
     openGood,
+    changed,
   };
 
   /** Turns to the page where a good is made. @param {import('./goodsMade.js').GoodWanted} good */
@@ -144,7 +147,25 @@ export function openCraftWindow({ craft: opened, station = null, under = null, o
     if (standing !== mine) return;
     const hadFocus = card.contains(document.activeElement);
     repaintKeepingScroll(card, paint, { focus: true });
-    if (hadFocus && !card.contains(document.activeElement)) card.focus({ preventScroll: true });
+    keepFocus(hadFocus);
+  }
+
+  /** Brings what stands over a page up to date, for a page that changed a part of itself and was not drawn again.
+   *  @param {boolean} hadFocus whether the page had the focus before it changed */
+  function changed(hadFocus) {
+    const host = professionsProvider();
+    if (standing !== mine || !host) return;
+    readStale(host.book, render);
+    const trackNow = trackHeader(kit, host.book, craft);
+    track?.replaceWith(trackNow);
+    track = trackNow;
+    keepFocus(hadFocus);
+  }
+
+  /** Takes the focus back to the window where the control that had it is gone or shut. @param {boolean} hadFocus */
+  function keepFocus(hadFocus) {
+    const focused = /** @type {HTMLButtonElement | null} */ (document.activeElement);
+    if (hadFocus && (!card.contains(focused) || focused?.disabled)) card.focus({ preventScroll: true });
   }
 
   function paint() {
@@ -161,7 +182,8 @@ export function openCraftWindow({ craft: opened, station = null, under = null, o
     leave.setAttribute('data-focus', 'craft-close');
     leave.setAttribute('aria-label', t('prof.made.close', 'Close'));
     leave.onclick = () => close(true);
-    head.append(trackHeader(kit, host.book, craft), leave);
+    track = trackHeader(kit, host.book, craft);
+    head.append(track, leave);
 
     const page = element('div', 'px-qdetail prof-detail craft-body');
     page.setAttribute('data-scroll-key', chosen ?? '');

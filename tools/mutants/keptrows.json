@@ -1,0 +1,94 @@
+[
+  {
+    "name": "KEPT-ROWS-every-row-drawn-again",
+    "file": "src/ui/keptRows.js",
+    "old": "kept?.says === says ? kept : {",
+    "new": "false ? kept : {",
+    "tests": [
+      "test/ui/keptrows.test.js",
+      "test/ui/professions/enchantingrows.test.js"
+    ],
+    "why": "a press draws every row of a long list again"
+  },
+  {
+    "name": "KEPT-ROWS-a-changed-row-kept",
+    "file": "src/ui/keptRows.js",
+    "old": "kept?.says === says ? kept : {",
+    "new": "kept ? kept : {",
+    "tests": [
+      "test/ui/keptrows.test.js",
+      "test/ui/professions/enchantingrows.test.js"
+    ],
+    "why": "a row goes on saying what is no longer so"
+  },
+  {
+    "name": "KEPT-ROWS-a-gone-row-stays",
+    "file": "src/ui/keptRows.js",
+    "old": "if (now.get(key)?.row !== row) row.remove();",
+    "new": "continue;",
+    "tests": [
+      "test/ui/keptrows.test.js"
+    ],
+    "why": "the piece taken apart still stands in the list"
+  },
+  {
+    "name": "KEPT-ROWS-out-of-order",
+    "file": "src/ui/keptRows.js",
+    "old": "    if (list.children[place] !== row) list.insertBefore(row, list.children[place] ?? null);",
+    "new": "    if (row.parentNode !== list) list.append(row);",
+    "tests": [
+      "test/ui/keptrows.test.js"
+    ],
+    "why": "a row drawn again falls to the foot of the list"
+  },
+  {
+    "name": "ENCHANT-ROWS-a-press-draws-the-page",
+    "file": "src/ui/professions/profPages.js",
+    "old": "    if (!detail.isConnected || !p.enchanter()) { rerender(); return; }",
+    "new": "    rerender(); return;",
+    "tests": [
+      "test/ui/professions/enchantingrows.test.js"
+    ],
+    "why": "each press draws hundreds of rows again"
+  },
+  {
+    "name": "ENCHANT-ROWS-an-answer-with-the-page-gone",
+    "file": "src/ui/professions/profPages.js",
+    "old": "    if (!detail.isConnected || !p.enchanter()) { rerender(); return; }",
+    "new": "    if (!detail.isConnected) { rerender(); return; }",
+    "tests": [
+      "test/ui/professions/enchantingrows.test.js"
+    ],
+    "why": "the rows still stand with the station behind the player"
+  },
+  {
+    "name": "ENCHANT-ROWS-the-shortage-unsaid",
+    "file": "src/ui/professions/profPages.js",
+    "old": "have < costOf(pc) ? have : null, pc.lines,",
+    "new": "pc.lines,",
+    "tests": [
+      "test/ui/professions/enchantingrows.test.js"
+    ],
+    "why": "a row does not say that the Essence ran short"
+  },
+  {
+    "name": "ENCHANT-ROWS-the-rank-left",
+    "file": "src/ui/professions/profPages.js",
+    "old": "    kit.changed?.(hadFocus);",
+    "new": "",
+    "tests": [
+      "test/ui/professions/enchantingrows.test.js"
+    ],
+    "why": "the rank over the page is the one before the answer"
+  },
+  {
+    "name": "ENCHANT-ROWS-the-focus-on-a-shut-press",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "(!card.contains(focused) || focused?.disabled)",
+    "new": "!card.contains(focused)",
+    "tests": [
+      "test/ui/professions/enchantingrows.test.js"
+    ],
+    "why": "the focus stands on a button that hears no key"
+  }
+]
