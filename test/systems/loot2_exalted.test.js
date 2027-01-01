@@ -1,8 +1,8 @@
 // LOOT2 - THE ROLL SEEN, AND THE EXALTED (2026-10-01; bible/06-Systems/Loot-Arc.md section 4, Mac: "Do you wanna turn
 // this into an arc and do all of the above?" - "Roll quality and 'Exalted'": show where each affix rolled in its range,
 // and a rare Exalted Legendary with an extra affix at the top of its range). The laws pinned here:
-//   - THE BAND ON THE LINE: a line the ladder ROLLED reads with its band, `+18% damage [10-25]`; a Legendary's record
-//     lines and an Aetheric's carry none (fixed); an Exalted's extra line carries the Legendary band.
+//   - THE BAND ON THE LINE: a line the ladder ROLLED reads with its band, `+18% damage [10-25]`; an older Legendary's
+//     record lines and an Aetheric's carry none (fixed); an Exalted's extra line carries the Legendary band.
 //   - PERFECT: a Rare (never a Magic) whose every line stands at its band's top is a "Perfect Rare" - once its numbers
 //     are read.
 //   - THE EXALTED: a Legendary minted at a source is Exalted one time in ten - one line more, a kind its record does
@@ -49,11 +49,10 @@ test('LOOT2: the band on the line - a rolled line says its band, a record\'s lin
   r.isIdentified = true;
   assert.deepEqual(LR.rarityLines(r).slice(1, 1 + r.affixes.length), r.affixes.map((a) => banded(a, LR.AFFIX_RANGES[a.id].rare)), 'the card\'s lines, each with its band');
   const w = legendary('wyrmbane', sword());
-  const ofRecord = LR.legendaryById('wyrmbane').affixes.length;
   assert.equal(w.affixes.length, LR.LEGENDARY_AFFIXES);
   w.affixes.forEach((a, i) => {
-    const band = i < ofRecord ? null : LR.AFFIX_RANGES[a.id].legendary;
-    assert.deepEqual(LR.affixBand(w, i), band, 'a record\'s line is its signature, and the rest are rolled');
+    const band = LR.AFFIX_RANGES[a.id].legendary;
+    assert.deepEqual(LR.affixBand(w, i), band, 'a Legendary rolls every line');
     assert.equal(LR.affixLine(w, i), banded(a, band));
   });
   const regalia = mintAetheric(AETHERIC_RECORDS[0]);
@@ -86,7 +85,7 @@ test('LOOT2: Perfect - a Rare whose every line is at its band\'s top, once it is
   assert.ok(n < 40, `one Rare in a few thousand or rarer (${n} of 20,000)`);
 });
 
-test('LOOT2: a Legendary found holds five affixes, its record\'s first, and an Exalted has each at the top of the Legendary range, once', () => {
+test('LOOT2: a Legendary found holds five affixes, each rolled in the Legendary range, and an Exalted has each at the top of the Legendary range, once', () => {
   on();
   for (const rec of LR.allLegendaries().filter((r) => !r.unrolled)) {
     for (let seed = 1; seed < 12; seed++) {
@@ -95,17 +94,16 @@ test('LOOT2: a Legendary found holds five affixes, its record\'s first, and an E
       const base = group === 'Weapons' ? createWeapon(templateIndex, 1) : mintCondition({ group, templateIndex, ...(group === 'Armor' ? { material: 0x0201 } : {}), flags: 0 });
       const piece = LR.applyRarity(base, 'legendary', lcg(seed), [rec]);
       assert.equal(piece.affixes.length, LR.LEGENDARY_AFFIXES, rec.id);
-      assert.deepEqual(piece.affixes.slice(0, rec.affixes.length), rec.affixes.map((line) => ({ ...line })), `${rec.id}: its record's own first`);
-      for (const line of piece.affixes.slice(rec.affixes.length)) {
+      for (const line of piece.affixes) {
         const [low, high] = LR.AFFIX_RANGES[line.id].legendary;
-        assert.ok(LR.AFFIX_KINDS[line.id].proc && line.value >= low && line.value <= high, `${rec.id}: ${line.id} ${line.value}, a special affix in the Legendary range`);
+        assert.ok(line.value >= low && line.value <= high, `${rec.id}: ${line.id} ${line.value}, in the Legendary range`);
       }
       const before = { name: piece.name, value: piece.value, lines: piece.affixes.map((line) => ({ ...line })) };
       assert.equal(LR.exaltLegendary(piece), true);
       assert.deepEqual(piece.affixes, before.lines.map((line) => ({ ...line, value: LR.AFFIX_RANGES[line.id].legendary[1] })), `${rec.id}: every one at its top`);
       assert.equal(piece.name, before.name, 'its name is its record\'s');
       assert.equal(piece.value, before.value + LR.exaltedWorth(piece) + LR.affixesWorth(piece.affixes, piece) - LR.affixesWorth(before.lines, piece));
-      assert.deepEqual(LR.affixBand(piece, 0), LR.AFFIX_RANGES[piece.affixes[0].id].legendary, 'its record\'s lines carry the range they rose in');
+      assert.deepEqual(LR.affixBand(piece, 0), LR.AFFIX_RANGES[piece.affixes[0].id].legendary, 'its lines carry the range they rose in');
       assert.equal(LR.tierLabel(piece), 'Exalted Legendary');
       assert.equal(LR.exaltLegendary(piece), false, 'never twice');
     }

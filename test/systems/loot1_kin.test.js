@@ -132,11 +132,15 @@ test('LOOT1: one roll, as the draw it replaced took - every seeded mint draws as
   for (const s of [SKILLS.CriticalStrike, SKILLS.Backstabbing, SKILLS.Dodging]) assert.ok(Math.abs(kinCount.get(s) / 3500 - 1 / 3) < 0.01, `the kin even: ${s}`);
 });
 
-test('LOOT1: the Legendaries\' skills are their records\' - a roll moves none', () => {
+test('LOOT1: a Legendary\'s skills are rolled as a Rare\'s are - its gear\'s own kin far more often than the rest', () => {
   on();
-  for (const rec of LR.LEGENDARIES) {
+  const rolls = lcg(3);
+  let skills = 0, ofKin = 0;
+  for (const rec of LR.LEGENDARIES) for (let i = 0; i < 40; i++) {
     const base = rec.group === 'Weapons' ? createWeapon(rec.templates?.[0] ?? 120, 1) : rec.group === 'Armor' ? armour(rec.templates?.[0] ?? 102) : jewel(rec.templates?.[0] ?? 135);
-    const l = LR.applyRarity(base, 'legendary', lcg(3), [rec]);
-    assert.deepEqual(l.affixes.filter((a) => a.id === 'skill'), rec.affixes.filter((a) => a.id === 'skill'), rec.id);
+    const l = LR.applyRarity(base, 'legendary', rolls, [rec]);
+    const { own, kin } = LR.skillKin(l);
+    for (const line of l.affixes.filter((a) => a.id === 'skill')) { skills++; if (line.param === own || kin.includes(line.param)) ofKin++; }
   }
+  assert.ok(skills > 200 && ofKin / skills > 0.6, `${ofKin} of ${skills} of the kin`);
 });

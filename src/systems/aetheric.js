@@ -13,7 +13,7 @@
 // pale blue-white - a pip, a frame, a price. NOTHING ROLLS IT: the
 // ladder's roll (applyRarity) takes the rolled tiers alone, so no drop,
 // pile or shelf ever lands on it. It is the boss's (the drop, below)
-// and the Broker's (SET7). An Aetheric piece carries no DFU enchantment
+// and the Broker's (SET7). An Aetheric piece drops with no enchantment
 // - its affixes and its sigil are the port's own - so it drops KNOWN,
 // and when it breaks it stays, repairable (PCAAO's fading module takes
 // only an enchanted piece: combat/pcaao.js pcaaoFades).
@@ -445,6 +445,8 @@ registerAethericLore((item) => aethericById(item?.aetheric)?.lore ?? null);   //
 export const aethericMaterial = (r) => (r.group === 'Weapons' ? WEAPON_MATERIALS[r.make] : ARMOR_MATERIAL[r.make]);
 /** Is this an Aetheric piece (its tier's own field)? */
 export const isAetheric = (item) => item?.rarity === AETHERIC;
+/** Whether an Aetheric piece is of a kind the item maker takes: armour or a shield, never a weapon. @param {any} item */
+export const isMakerAetheric = (item) => isAetheric(item) && item.group !== 'Weapons';
 
 /**
  * Mint a record as an item: its make (the Regalia's Daedric; RAID4b a raid set's own) through the game's own minters

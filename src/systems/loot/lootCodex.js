@@ -33,7 +33,15 @@
 // `gilded` map and reads as none found.
 // ═══════════════════════════════════════════════════════════════════
 
-import { lootRarityOn, allLegendaries, legendaryById, powerOf, foundAmong } from './lootRarity.js';
+import {
+  lootRarityOn,
+  allLegendaries,
+  legendaryById,
+  powerOf,
+  foundAmong,
+  affixLine,
+  rollsItsLines,
+} from './lootRarity.js';
 import { AETHERIC_RECORDS, aethericById } from '../aetheric.js';
 import { GILDED_RECORDS, gildedById } from '../gilded.js'; // GILDED1: the top rung's records
 import { registerTakeListener } from '../inventory.js';
@@ -210,6 +218,17 @@ export function codexGilded() {
       lore: found ? r.lore : null,
     };
   });
+}
+/** The affixes every piece of a found record has, as its card says them: a Gilded record's and a Legendary tool's. None for
+ *  a Legendary with a power, which rolls its own on each piece. @param {{ id: string, kind: string }} row a codex row
+ *  @returns {string[]} */
+export function codexLines(row) {
+  const isGilded = row.kind === 'gilded';
+  const record = isGilded ? gildedById(row.id) : legendaryById(row.id);
+  if (!record || (!isGilded && rollsItsLines(record))) return [];
+  return record.affixes
+    .map((/** @type {any} */ line) => affixLine({ rarity: row.kind, affixes: [line] }, 0))
+    .filter(Boolean);
 }
 /** How many found, of how many. */
 export const codexCount = () => ({

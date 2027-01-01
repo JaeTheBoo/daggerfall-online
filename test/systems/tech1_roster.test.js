@@ -277,12 +277,12 @@ test('TECH1 THE CARD: the line with its band, then what a press does with its nu
 
 test('TECH1 THE LAW: a technique of the piece\'s family, one, last of its own lines, in its tier\'s band - every honest shape lawful, each forgery named; the law moved to 2 (mutants: the count; the place; the family; the band)', () => {
   on();
-  assert.equal(ITEM_LAW_VERSION, 18);
+  assert.equal(ITEM_LAW_VERSION, 19);
   // AUDIT TECH1: THE LAW MOVES THE SERVICE. The account Worker's judge IS this law (judge.js JUDGE_VERSION), and a site
   // deploy waits only on ACCOUNT_VERSION (.github/workflows/deploy.yml) - a law moved without it ships the site before the
   // judge that knows it, and an honest piece reads as a forgery (a hold and a strike) in the gap. Each law version names
   // the first service that carries it; a law with no entry here, or a service older than its entry, fails.
-  const LAW_SERVICE = { 1: 0, 2: 108, 3: 121, 4: 123, 5: 137, 6: 148, 7: 151, 8: 165, 9: 166, 10: 168, 11: 172, 12: 178, 13: 180, 14: 187, 15: 222, 16: 225, 17: 303, 18: 306 };
+  const LAW_SERVICE = { 1: 0, 2: 108, 3: 121, 4: 123, 5: 137, 6: 148, 7: 151, 8: 165, 9: 166, 10: 168, 11: 172, 12: 178, 13: 180, 14: 187, 15: 222, 16: 225, 17: 303, 18: 305, 19: 307 };
   assert.ok(Number.isInteger(LAW_SERVICE[ITEM_LAW_VERSION]), `item law ${ITEM_LAW_VERSION} names no account service - bump ACCOUNT_VERSION with it and record it here`);
   assert.ok(Number(/^acct(\d+)$/.exec(ACCOUNT_VERSION)?.[1]) >= LAW_SERVICE[ITEM_LAW_VERSION], `${ACCOUNT_VERSION} predates item law ${ITEM_LAW_VERSION}`);
   const lawful = [

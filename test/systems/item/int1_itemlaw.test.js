@@ -76,7 +76,7 @@ test('INT1: every item every honest producer mints carries no finding - in the s
     const bad = (wire ? honestItems({ seeds: 4, wire: true }) : SWEEP).map(({ source, item }) => ({ source, f: itemFindings(item), item })).filter((x) => x.f.length);
     assert.deepEqual(bad.slice(0, 5).map((b) => `${b.source}: ${b.f.join(',')} ${JSON.stringify(b.item).slice(0, 200)}`), [], `${wire ? 'wire' : 'save'}: ${bad.length} honest items with findings`);
   }
-  assert.equal(ITEM_LAW_VERSION, 18);
+  assert.equal(ITEM_LAW_VERSION, 19);
 });
 
 test('INT1: the forgeries the old wire validator took, each from an honest piece moved by one field - each named', () => {
@@ -102,7 +102,7 @@ test('INT1: the forgeries the old wire validator took, each from an honest piece
     ['a record on a common piece', { ...common, legendary: 'wyrmbane' }, 'rarity'],
     ['a mace record on a dagger', { ...legendary, templateIndex: 113, legendary: 'graveward' }, 'legendary'],
     ['a record on a gem', { ...gem, rarity: 'legendary', legendary: 'wyrmbane', affixes: rec.affixes }, 'rarity'],
-    ['a signature raised', { ...legendary, affixes: legendary.affixes.map((a, i) => (i === 0 ? { ...a, value: a.value + 1 } : a)) }, 'legendary'],
+    ['a Legendary\'s affix past its range', { ...legendary, affixes: legendary.affixes.map((a, i) => (i === 0 ? { ...a, value: AFFIX_RANGES[a.id].legendary[1] + 1 } : a)) }, 'affixes'],
     ['a rare arrow', { ...arrow, rarity: 'rare', affixes: [{ id: 'damage', value: 12 }, { id: 'stat', param: 'speed', value: 6 }, { id: 'skill', param: 0, value: 12 }] }, 'rarity'],
     ['Exalted on a Magic piece', { ...magicSword, exalted: true }, 'rarity'],
     ['a reforge past the lines', { ...magicSword, reforged: 9 }, 'reforged'],

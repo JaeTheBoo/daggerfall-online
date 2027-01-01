@@ -15,8 +15,10 @@ Gilded. Rolls reach Common to Legendary. Aetheric and Gilded come from their own
 
 - **Magic**: one or two affixes, or any enchanted item (a shop's magic item, a made or bound one).
 - **Rare**: three or four affixes, a name its lines give, and one DFU catalogue enchantment (`RARE_FLAVOURS`).
-- **Legendary**: a fixed record from `LEGENDARIES` with its name, affixes, enchantment and lore
-  (`bible/06-Systems/Loot-Arc.md`), and special affixes up to five in all (`LEGENDARY_AFFIXES`). No piece has more.
+- **Legendary**: a record from `LEGENDARIES` with its name, power, enchantment and lore (`bible/06-Systems/Loot-Arc.md`).
+  Each piece rolls three or four affixes as a Rare does, in the Legendary range (`rollsItsLines`), and special affixes up
+  to five in all (`LEGENDARY_AFFIXES`). No piece has more. A gathering tool's record has no power, so its pieces have the
+  record's own affixes.
 
 There is one ladder: `rarityOf` reads a rolled item's own field, an artifact as an artifact, any enchanted item as
 Magic, the rest as Common.

@@ -17,8 +17,8 @@
 //   rare       - three or four affixes, a name its lines give (a prefix,
 //                a suffix or both - AFFIX-LINES), and ONE of DFU's own
 //                catalogue enchantments as its flavour
-//   legendary  - a fixed record from LEGENDARIES: a name, a set affix
-//                signature and its own DFU enchantment
+//   legendary  - a record from LEGENDARIES: its name, its power and its
+//                DFU enchantment, over affixes rolled as a rare's are
 //   aetheric   - SET6 (Sigil Sets): the rung under Artifact, never
 //                rolled - a boss's own set (systems/aetheric.js), and
 //                the Sigil Broker's
@@ -530,8 +530,9 @@ export const AFFIX_RANGES = Object.freeze({
   ...NEWER_RANGES,
   ...TOOL_RANGES,
 });
-/** How many affixes a tier rolls: [min, max]. A Legendary's are its record's, and special ones up to {@link LEGENDARY_AFFIXES}. */
-export const AFFIX_COUNTS = Object.freeze({ magic: [1, 2], rare: [3, 4] });
+/** How many affixes a tier rolls: [min, max]. A Legendary with a power rolls as many as a Rare ({@link rollsItsLines}), any
+ *  other has its record's, and special ones fill both up to {@link LEGENDARY_AFFIXES}. */
+export const AFFIX_COUNTS = Object.freeze({ magic: [1, 2], rare: [3, 4], legendary: [3, 4] });
 /** How many affixes a found Legendary has, its record's among them. No found piece has more. */
 export const LEGENDARY_AFFIXES = 5;
 
@@ -1049,10 +1050,10 @@ export const RARE_FLAVOURS = Object.freeze({
   WomensClothing: GARMENT_FLAVOURS,
 });
 
-/** THE LEGENDARIES. A fixed pool per group: a name a player learns, a
- *  set affix signature, one DFU enchantment. `templates` narrows a
- *  record to particular items (a bow, a shield) when it should not
- *  land on any of the group. */
+/** THE LEGENDARIES. A fixed pool per group: a name a player learns and
+ *  one DFU enchantment. `affixes` are on pieces found before a record
+ *  with a power rolled its own (hasRecordLines). `templates` narrows a
+ *  record to particular items (a bow, a shield). */
 export const LEGENDARIES = Object.freeze([
   { id: 'wyrmbane', name: 'Wyrmbane', group: 'Weapons',
     affixes: [{ id: 'damage', value: 35 }, { id: 'stat', param: 'strength', value: 12 }, { id: 'skill', param: 34, value: 20 }],
@@ -1342,6 +1343,9 @@ export const powerOf = (id) => (typeof id === 'string' ? (LEGENDARY_POWERS[id] ?
 /** The power ids a piece carries: a Legendary's own, an imprint gem's (LOOT10), a Gilded's - worn (lootPowers.js wornPowers)
  *  and judged (net/kitMight.js) by one reading. AUDIT POTION-MIGHT D1: the judge had read no imprint. */
 export const powerIdsOf = (/** @type {any} */ it) => [it?.rarity === 'legendary' ? it.legendary : null, takesImprint(it) ? it.imprint : null, it?.rarity === 'gilded' ? it.gilded : null];
+/** Whether a Legendary record's pieces roll their own affixes: one with a power does, which is what its pieces share. A
+ *  gathering tool's has none, so its affixes are what makes it. @param {any} record */
+export const rollsItsLines = (record) => !!record && powerOf(record.id) !== null;
 /** The power's line on a card and a tooltip: its name and its brief. */
 export const powerLine = (p) => (p?.name && p?.brief ? `${p.name}: ${p.brief}${p.survival && !survivalOn() ? SURVIVAL_OFF_NOTE : ''}` : '');   // LOOT15: a survival power says its reader is off
 /** A piece's imprint: the power of a Legendary of its own group, out of the imprint gem set in it (lootImprint.js).
@@ -1566,7 +1570,7 @@ export function applyRarity(item, tier, rolls = Math.random, legendaryPool = nul
     const pool = legendaryPool ?? legendariesFor(item).filter((l) => !l.unrolled);   // STOREFRONT: a record its own source mints is never rolled
     if (!pool.length) return applyRarity(item, 'rare', rolls, null, { byLines, lean, fists, languages });   // no record for this item: the tier below
     const rec = pickLegendary(pool, family, rolls);   // LOOT6: a source's family weighs its own records
-    affixes = rec.affixes.map((a) => ({ ...a }));
+    affixes = rollsItsLines(rec) ? rollAffixes(item, tier, rolls, { byLines, lean, fists, flat, languages }) : rec.affixes.map((a) => ({ ...a }));
     enchantment = rec.enchantment;
     item.legendary = rec.id;
     item.name = rec.name;
@@ -1824,10 +1828,24 @@ let _exaltedPerMille = EXALTED_PER_MILLE;
 /** Tests only: the chance (null puts it back). */
 export function _setExaltedForTests(perMille) { _exaltedPerMille = perMille == null ? EXALTED_PER_MILLE : perMille; }
 
-/** How many of a Legendary's lines are its record's (the rest is an Exalted's extra); null for a piece no record holds. */
-const recordLines = (item) => (item?.legendary ? (legendaryById(item.legendary)?.affixes.length ?? null) : null);
-/** THE BAND a piece's line `i` was rolled in - `[lo, hi]` - or null for a line no roll made: a Legendary's record lines
- *  (its signature, fixed) unless it is Exalted, an Aetheric piece's, a line past a forged record's count. */
+/** Whether a Legendary's first affixes are its record's own: a gathering tool's, and those of a piece found before a record
+ *  with a power rolled them. Each is in its place, no higher than its record's, or at its top on an Exalted. @param {any} item */
+export function hasRecordLines(item) {
+  const record = legendaryById(item?.legendary);
+  if (!record || !Array.isArray(item.affixes)) return false;
+  const isRisen = standsAtTop(item);
+  return record.affixes.every((given, at) => {
+    const held = item.affixes[at];
+    return held?.id === given.id && (held.param ?? null) === (given.param ?? null) && (isRisen || held.value <= given.value);
+  });
+}
+/** How many of a Legendary's first affixes are its record's: none where it rolled them, null for a piece of no record. */
+const recordLines = (item) => {
+  const record = legendaryById(item?.legendary);
+  return record ? (hasRecordLines(item) ? record.affixes.length : 0) : null;
+};
+/** THE BAND a piece's line `i` was rolled in - `[lo, hi]` - or null for a line no roll made: a Legendary's own record's
+ *  (hasRecordLines) unless it is Exalted, an Aetheric piece's, a line of a Legendary with no record. */
 export function affixBand(item, i) {
   const a = item?.affixes?.[i];
   if (!validAffix(a)) return null;

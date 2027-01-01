@@ -51,7 +51,7 @@ import { recipeById, jewelPoints } from '../net/recipeLaw.js'; // AUDIT PROF10 J
 import { chaosPoints } from '../net/gemCraftLaw.js'; // what a craft's chaos did to a piece's points
 import { enchantmentSettings, forcedEnchantments } from './enchantmentCatalogue.js'; // AUDIT PROF10 J2: a crafted piece's own enchantments, costed as the maker costs a row
 import { ENCHANTMENT_TYPES } from '../formats/magicDef.js'; // and their classic type back to the catalogue's key
-import { isAetheric } from './aetheric.js';
+import { isAetheric, isMakerAetheric } from './aetheric.js';
 import {
   isCursed,
   legendaryById,
@@ -233,13 +233,14 @@ export function rareKeeps(item) {
   return isCurseAlone(rest, item);
 }
 /**
- * Whether the item maker takes a Legendary, by a Rare's rules: once it is identified, with the enchantments its record
- * gave it, its curse's drawback and the maker's own rows, and no other. A Master's work, a Legendary with no record, has
- * only the maker's. @param {any} item @returns {boolean}
+ * Whether the item maker takes a Legendary, or Aetheric armour or a shield, by a Rare's rules: once it is identified, with
+ * the enchantments its record gave it, its curse's drawback and the maker's own rows, and no other. An Aetheric piece and a
+ * Master's work, a Legendary with no record, have only the maker's. @param {any} item @returns {boolean}
  */
 export function recordKeeps(item) {
   if (!lootRarityOn() || item?.isIdentified !== true || item.magic === true || item.artifact === true) return false;
   const own = (item.enchantments ?? []).filter((row) => !makerLaid(row));
+  if (isAetheric(item)) return isMakerAetheric(item) && own.length === 0;
   if (item.rarity !== 'legendary') return false;
   const given = legendaryById(item.legendary)?.enchantment;
   const isGiven = !!given && own[0]?.type === given.type && own[0]?.param === given.param;
@@ -267,9 +268,9 @@ export function gildedKeeps(item) {
   if (!lootRarityOn() || item?.rarity !== 'gilded') return false;
   return (item.enchantments ?? []).every(makerLaid);
 }
-/** The item maker leaves the name of a Legendary or a Gilded piece alone: it is its record's or its Master's, and the
- *  codex row, the card and the lore are found by it. @param {any} item */
-export const makerKeepsName = (item) => ['legendary', 'gilded'].includes(item?.rarity);
+/** The item maker leaves the name of a Legendary, an Aetheric or a Gilded piece alone: it is its record's or its
+ *  Master's, and the codex row, the card and the lore are found by it. @param {any} item */
+export const makerKeepsName = (item) => ['legendary', 'aetheric', 'gilded'].includes(item?.rarity);
 /** What the maker says when a player asks to rename one of them. */
 export const keepsNameText = () => t('enchant.ownName', 'This piece keeps its own name.');
 /**
@@ -282,15 +283,14 @@ export const keepsNameText = () => t('enchant.ownName', 'This piece keeps its ow
  *   whatever the points and many would start over budget; the maker's own cost as ever. The item law counts the same way
  *   (itemLaw.js makerFindings).
  * - GILDED-MAKER: a Gilded piece (gildedKeeps), whose rows are all the maker's own, each costing as ever.
- * - An identified Legendary (recordKeeps), its record's own rows free as a Rare's are.
+ * - An identified Legendary, or Aetheric armour or shield (recordKeeps), its record's own rows free as a Rare's are.
  * A piece made with gems, an accessory too, is taken as a Rare is: the enchantments its gems gave are free.
  * Answers [] for an item with none, the rows as EnchantmentSettings for any of the doors, and null for any other
- * enchanted item (DFU's refusal), an Aetheric piece, a Legendary not yet identified, or a row the catalogue cannot cost.
+ * enchanted item (DFU's refusal), a Legendary or Aetheric piece recordKeeps refuses, or a row the catalogue cannot cost.
  */
 export function keptEnchantments(item) {
   const list = item?.enchantments ?? [];
-  if (isAetheric(item)) return null;
-  const hasRecord = item?.rarity === 'legendary';
+  const hasRecord = item?.rarity === 'legendary' || isAetheric(item);
   if (hasRecord && !recordKeeps(item)) return null;
   if (!list.length) return [];
   const jewel = !isGemCrafted(item) && craftedJewelRecipe(item) != null;

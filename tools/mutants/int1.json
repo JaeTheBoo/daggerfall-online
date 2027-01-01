@@ -90,15 +90,6 @@
     ]
   },
   {
-    "name": "INT1-the-signature-raised",
-    "file": "src/systems/item/itemLaw.js",
-    "old": " || !(a.value >= 1 && (a.value <= w.value || risen))) out.push('legendary');",
-    "new": ") out.push('legendary');",
-    "tests": [
-      "test/systems/item/int1_itemlaw.test.js"
-    ]
-  },
-  {
     "name": "INT1-any-sigil-power",
     "file": "src/systems/item/itemLaw.js",
     "old": "if (s.power !== undefined && (kind !== 'weapon' || s.power < sigilFloor(tier, s.party) || s.power > band[1])) return ['sigil'];",
