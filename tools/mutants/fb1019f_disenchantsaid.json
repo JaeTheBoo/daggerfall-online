@@ -92,8 +92,8 @@
   {
     "name": "DISENCHANT-SAID-the-greyed-row-falls-through",
     "file": "src/ui/professions/profPages.js",
-    "old": "      detail.append(row);\n      continue;\n",
-    "new": "      detail.append(row);\n",
+    "old": "ENCHANT_UNDER_LINE(pc.points)), b);\n      return row;\n",
+    "new": "ENCHANT_UNDER_LINE(pc.points)), b);\n",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"
