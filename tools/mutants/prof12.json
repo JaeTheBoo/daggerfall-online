@@ -1142,9 +1142,9 @@
   },
   {
     "name": "PROF12-pages-dis-once",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (!armed) { _enchant.armed = pc.provenance; rerender(); return; }\n",
-    "new": "",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "    if (state.armedAt === null) {\n      state.armedAt = performance.now();\n      paint();\n    } else if (performance.now() - state.armedAt >= SETTLE_MS) runDisenchant(",
+    "new": "    runDisenchant(",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1331,9 +1331,9 @@
   },
   {
     "name": "PROF12-E2-world-no-recipe",
-    "file": "src/ui/professions/profPages.js",
-    "old": ", essence: essenceOf(points, disenchanter), recipe: it.recipe, ",
-    "new": ", essence: essenceOf(points, disenchanter), ",
+    "file": "src/ui/professions/disenchant/disenchantPieces.js",
+    "old": "        recipe: item.recipe,\n",
+    "new": "",
     "tests": [
       "test/systems/prof12_client.test.js",
       "test/systems/fb1019f_disenchantsaid.test.js"
@@ -1645,9 +1645,9 @@
   },
   {
     "name": "PROF-541-B8-full",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    if (pc.essence > room) row.append(el('span', 'prof-short', ENCHANT_FULL_LINE(room)));",
-    "new": "    if (false) row.append(el('span', 'prof-short', ENCHANT_FULL_LINE(room)));",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "    ...(totals.lost ? [line(storesFullLine(room, totals.lost), ' prof-short')] : []),\n",
+    "new": "",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1730,9 +1730,9 @@
   },
   {
     "name": "PROF-541-B8-full-shuts-the-press",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    b.disabled = _enchant.busy || !!short;",
-    "new": "    b.disabled = _enchant.busy || !!short || pc.essence > room;",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "    go.disabled = isShut || !chosen.length || !isPaid;\n",
+    "new": "    go.disabled = isShut || !chosen.length || !isPaid || totalsOf(chosen, bench).lost > 0;\n",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1775,9 +1775,9 @@
   },
   {
     "name": "PROF12-E2-lost-unsaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  const lost = answer.essence - answer.kept;",
-    "new": "  const lost = 0;",
+    "file": "src/ui/professions/disenchant/disenchantRun.js",
+    "old": "  const lost = answer.essence - answer.kept;\n",
+    "new": "  const lost = 0;\n",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]

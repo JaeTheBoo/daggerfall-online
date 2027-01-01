@@ -222,6 +222,9 @@ test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the
   assert.equal((await book.refresh({ force: true })).ok, true);
   assert.deepEqual(book.store(ESS), { material: ESS, own: 0, bought: 0, loose: 19 }, 'the book\'s mirror: loose');
   const P = await import('../../src/ui/professions/profPages.js');
+  const { disenchantableOf } = await import('../../src/ui/professions/disenchant/disenchantPieces.js');
+  const { storesFullLine } = await import('../../src/ui/professions/disenchant/disenchantBench.js');
+  const { disenchantBench } = await import('../disenchantStation.mjs');
   const magic = weaponOfMaterial(120, 1);
   applyRarity(magic, 'magic', seededRng(3));
   magic.isIdentified = true;
@@ -230,7 +233,7 @@ test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the
   P.resetProfPages();
   P.setProfessionsPages({ book, name: (k) => (k === ESS ? 'Arcane Essence' : k), withdraw: async () => ({ ok: true, text: '' }), inTown: () => true,
     carriedHeld: (k) => heldOf(e, k), room: (k) => roomFor(e, k), bag: () => ({ has: true, kg: 0, max: 300, count: e.bagItems.length }),
-    enchanter: () => ({ kind: 'home', fee: 0 }), disenchant: async () => ({ ok: true, text: '' }), disenchantable: () => P.disenchantableOf(pack, { book }),
+    enchanter: () => ({ kind: 'home', fee: 0 }), disenchant: async () => ({ ok: true, text: '' }), disenchantable: () => disenchantableOf(pack, { book }),
     reforgeable: () => [{ item: magic, name: 'Magic Longsword', tier: 'magic', lines: [{ index: 0, text: 'the line' }] }],
     essenceReforge: async (offer) => { const r = await book.reforge(offer.tier); asked.push(r?.ok); return { ok: !!r?.ok, text: r?.ok ? 'Reforged.' : String(r?.error) }; },
   });
@@ -266,8 +269,10 @@ test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the
     pack.push(mintPiece({ recipe: RING, quality: 1, seed: 7, maker: 'Mac' }, 'a1b2c3d4e5f60718'));
     assert.equal((await book.refresh({ force: true })).ok, true);
     draw();
-    assert.ok(root.textContent.includes(P.ENCHANT_FULL_LINE(17)), 'the room the loose Essence leaves, said');
-    assert.equal([...root.querySelectorAll('button')].find((b) => b.textContent === 'Disenchant').disabled, false, 'pressed past the room: the rest is lost');
+    const bench = disenchantBench(() => root);
+    bench.choose('Gold Ring');
+    assert.ok(bench.said().includes(storesFullLine(17, 2)), 'the room the loose Essence leaves, said');
+    assert.equal(bench.button('go').disabled, false, 'pressed past the room: the rest is lost');
     // a material with a pack form keeps its words
     assert.deepEqual([P.storesSplit({ material: 'metal:iron', own: 0, bought: 0, loose: 3 }), P.storesSplit({ material: ESS, own: 1, bought: 0, loose: 3 })],
       ['3 from your pack', '1 own · 3 made from pack goods']);

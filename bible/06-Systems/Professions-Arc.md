@@ -247,6 +247,17 @@ has lent its lease, and the home answers no act until it has the lease back. So 
 hold (`payDisenchantFee`, `src/net/profBook.js`). The disenchant carries that voucher, and a press after a lost
 answer pays nothing again.
 
+**Many pieces at once.** The Enchanting Station lists the pack's crafted pieces as cards: picture, stats, affixes, and
+the Essence and experience each gives (`src/ui/professions/disenchant/`). Pieces under one Essence stand last, greyed
+with the reason. Worn, locked, bound and market-held pieces are left out, and so is loot. The player chooses any number
+of cards, and "Choose all shown" takes what the search leaves but Legendary pieces and pieces with a gem set in them
+(`sweepSpares`, as the pack's salvage sweeps do). Two presses start the run, the second no sooner than a double click.
+
+**The run.** Each piece is its own disenchant with its own fee, asked one after another, so a run that stops anywhere
+has lost nothing (`disenchantRun.js`). A piece refused for itself is passed over and named at the end. Any other
+refusal ends the run, and the rest stay chosen. Stop, Escape or closing the window ends it after the piece it is at. A
+guild hall's fees wait on the home's limit of acts a minute, and the page says so.
+
 **A disenchant with full Stores.** A disenchant never waits for room. The Stores keep the Arcane Essence that fits
 under the 5,000, every origin counted, and the rest is lost (`disenchantPiece`, `server-account/src/alchemy.js`; the
 row's `kept`). The Enchanting XP comes whole. Disenchanting is Enchanting's only XP, and Essence is spent only from

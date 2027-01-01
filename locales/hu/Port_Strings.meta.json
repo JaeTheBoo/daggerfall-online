@@ -18224,9 +18224,89 @@
   "tr": "86cea1c72a2f",
   "by": "claude-in-session"
  },
+ "prof.page.enchant.all": {
+  "en": "988d02d1bfe4",
+  "tr": "5ebd743c328c",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.armedMany": {
+  "en": "0cb68f0c89ae",
+  "tr": "10b3377e447d",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.chosen": {
+  "en": "84383dfa491a",
+  "tr": "7d762f4919ab",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.clear": {
+  "en": "44ca76d35e1c",
+  "tr": "8019a067d67d",
+  "by": "claude-in-session"
+ },
  "prof.page.enchant.cloth": {
   "en": "b93d723d0f31",
   "tr": "3bc1ab3a0cff",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.cost": {
+  "en": "432c6ad901ce",
+  "tr": "ef6f5711105c",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.fullMany": {
+  "en": "07e42b8bc663",
+  "tr": "7ff7c3115340",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.gems": {
+  "en": "f61fce39c7a0",
+  "tr": "5577d60a4243",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.goMany": {
+  "en": "4b59f27caf08",
+  "tr": "0dedb1976c57",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.hidden": {
+  "en": "346c7ce39b83",
+  "tr": "d643adc17fd7",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.hint": {
+  "en": "c3edf856886d",
+  "tr": "38d58bd023c6",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.made": {
+  "en": "79fcfdc95ab7",
+  "tr": "27619aff223e",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.paid": {
+  "en": "05fd2e2c334c",
+  "tr": "535bbdb739fa",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.running": {
+  "en": "4a01d68cf55f",
+  "tr": "81899646b7bd",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.spares": {
+  "en": "cdf64e3d3527",
+  "tr": "a5823906e03c",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.stop": {
+  "en": "9e253470c876",
+  "tr": "edfff66324b2",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.stopping": {
+  "en": "4b57a9bd6f66",
+  "tr": "8ff7b2db1ce0",
   "by": "claude-in-session"
  },
  "prof.page.forge.daedric": {

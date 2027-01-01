@@ -550,9 +550,9 @@
   },
   {
     "name": "IMPRINT-GEM-a-sweep-takes-a-power",
-    "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "it?.rarity === 'legendary' || lostGemLines(it).length > 0;",
-    "new": "it?.rarity === 'legendary';",
+    "file": "src/systems/loot/sweepSpares.js",
+    "old": "item?.rarity === 'legendary' || lostGemLines(item).length > 0;",
+    "new": "item?.rarity === 'legendary';",
     "tests": [
       "test/ui/pack_imprint.test.js"
     ]
@@ -586,9 +586,9 @@
   },
   {
     "name": "IMPRINT-GEM-the-disenchant-silent",
-    "file": "src/ui/professions/profPages.js",
-    "old": ", ...(loses ? { loses } : {}) };",
-    "new": " };",
+    "file": "src/ui/professions/disenchant/disenchantPieces.js",
+    "old": "        ...(loses ? { loses } : {}),\n",
+    "new": "",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js"
     ]

@@ -940,8 +940,8 @@
   {
     "name": "PROF11-pages-chisel-no-act",
     "file": "src/ui/professions/profPages.js",
-    "old": "!!(_anvil.act || _bench.act || _loom.act || _mason.act || _cook.act || _jewel.act)",
-    "new": "!!(_anvil.act || _bench.act || _loom.act || _cook.act || _jewel.act)",
+    "old": "!!(_anvil.act || _bench.act || _loom.act || _mason.act || _cook.act || _jewel.act || _enchant.run)",
+    "new": "!!(_anvil.act || _bench.act || _loom.act || _cook.act || _jewel.act || _enchant.run)",
     "tests": [
       "test/systems/prof11_client.test.js"
     ],

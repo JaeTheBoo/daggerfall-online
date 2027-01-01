@@ -33,18 +33,18 @@ import { materialLabel, materialCountLabel, mintMaterialItem } from '../../src/s
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { workStationOf } from '../../src/scenes/workStations.js';
 import { MINT_VERSION } from '../../src/net/productRecord.js';
-import { mintPiece } from '../../src/systems/smithItems.js';   // DISENCHANT-SAID: a crafted ring, as the jeweller's craft mints it
 import '../../src/systems/professions/profTemplates.js';
 import {
   setProfessionsPages, drawStoresPage, resetProfPages, enchantGoldPct, _alchemyForTests, ALCHEMY_AWAY_LINE, ENCHANT_AWAY_LINE,
   ESSENCE_STAYS_LINE,   // AUDIT PROF12 E1
   essenceSellsLine,
-  disenchantableOf,   // DISENCHANT-SAID: the station's list, made by the page's module
-  ENCHANT_FULL_LINE,   // AUDIT PROF-541 B8
-  disenchantLostText,
 } from '../../src/ui/professions/profPages.js';
+import { disenchantableOf } from '../../src/ui/professions/disenchant/disenchantPieces.js';
+import { storesFullLine } from '../../src/ui/professions/disenchant/disenchantBench.js';
+import { disenchantLostText } from '../../src/ui/professions/disenchant/disenchantRun.js';
 import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
 import { drawStationPages, refinery } from '../craftStation.mjs';
+import { craftedPiece, disenchantBench, runDone } from '../disenchantStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
@@ -88,7 +88,7 @@ test('PROF12 DONE WHEN: a crafted Gold Ring disenchanted at a Mages Guild hall -
   setProfessionsPages({
     book, name: (k) => materialLabel(k), withdraw: async () => ({ ok: true, text: '' }), purse: () => player.gold,
     enchanter: () => ({ kind: 'shop', fee: ENCHANT_FEE }),
-    disenchantable: () => player.items.filter((it) => it.provenance).map((it) => ({ provenance: it.provenance, name: itemLongName(it), points: 1980, essence: 19, recipe: it.recipe })),
+    disenchantable: () => player.items.filter((it) => it.provenance).map((it) => ({ provenance: it.provenance, name: itemLongName(it), item: it, points: 1980, essence: 19, recipe: it.recipe })),
     // PIN MOVED (INT16, Integrity-Arc section 7): a disenchant is a progression claim, asked of the account's SEATED realm
     // character - and a realm character's disenchant names where its record stands, as world.js's realmGoldAct hands it
     // (AUDIT PROF-541 B2), the piece taken out of that record in the disenchant's own batch
@@ -109,10 +109,10 @@ test('PROF12 DONE WHEN: a crafted Gold Ring disenchanted at a Mages Guild hall -
     page.draw();
     assert.match(page.text(), /The Enchanting Station[^]*?The guild's enchanter - 50 gold a piece\./);
     assert.match(page.text(), /1,980 points: 19 Arcane Essence, \+285 Enchanting experience/);   // AUDIT PROF12 E2: 5 x the Gold ring's tier 3 x 19
-    page.button('Disenchant').onclick();
-    assert.ok(page.button('Press again to destroy it'), 'pressed once: armed, nothing asked');
-    page.button('Press again to destroy it').onclick();
-    for (let i = 0; i < 40 && book.held('essence:arcane') === 0; i++) await new Promise((r) => setTimeout(r, 5));
+    const bench = disenchantBench(page.root);
+    bench.choose('Gold Ring');
+    bench.pressTwice();
+    await runDone();
     assert.deepEqual([book.held('essence:arcane'), book.track('enchanting').xp, player.items.some((it) => it.provenance)], [19, 285, false]);
   } finally { page.done(); setProfessionsPages(null); }
 });
@@ -137,7 +137,7 @@ function stubPages({ alchemy = null, enchanter = null, alchemyTrack = { rank: 0,
     book, name: (k) => k, withdraw: async () => ({ ok: true, text: '' }), purse: () => 1000,
     alchemy: () => alchemy, mix: async (k, n, name) => { calls.push(['mix', k, n, name]); return { ok: true, text: 'mixed' }; },
     smelt: async (id, n) => { calls.push(['smelt', id, n]); return { ok: true, text: 'turned' }; },
-    enchanter: () => enchanter, disenchantable: () => [{ provenance: 'aaaaaaaaaaaaaaaa', name: 'Iron Longsword', points: 600, essence: 6, recipe: 'longsword:iron' }],
+    enchanter: () => enchanter, disenchantable: () => [{ provenance: 'aaaaaaaaaaaaaaaa', name: 'Iron Longsword', item: craftedPiece('longsword:iron', 'aaaaaaaaaaaaaaaa'), points: 600, essence: 6, recipe: 'longsword:iron' }],
     disenchant: async (pv) => { calls.push(['disenchant', pv]); return { ok: true, text: 'apart' }; },
     ...over,
   });
@@ -198,7 +198,9 @@ test('PROF12 pages: The Enchanting Station - away, the word; at a Mages Guild ha
   // PIN MOVED (FIELD BUGS 2026-10-18f CRAFT-LIMIT-SAID): a Master's track takes no more XP - the service credits
   // MIN(earned, PROF_XP_MAX - held), none - so the piece says +0 and the station why (it said +7, which the Worker never
   // paid); AUDIT PROF12 E2's quarter is pinned at an Expert's 90 below, where it is paid
-  assert.match(page.text(), /No Enchanting experience: Enchanting is at Master\.Iron Longsword600 points: 6 Arcane Essence, \+0 Enchanting experience/);   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
+  assert.match(page.text(), /No Enchanting experience: Enchanting is at Master\./);
+  const bench = disenchantBench(page.root);
+  assert.equal(bench.gives('Iron Longsword'), '600 points: 6 Arcane Essence, +0 Enchanting experience');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
   assert.equal(enchantGoldPct(), 25, 'a Master\'s 20 and an Efficient\'s 5');
   // the item maker's window reads the share: its gold label and the gold it asks
   const player = { items: [], gold: 0, goldPieces: 0 };
@@ -207,10 +209,14 @@ test('PROF12 pages: The Enchanting Station - away, the word; at a Mages Guild ha
   win.powers = [{ enchantCost: 50, parentEnchantment: 0 }];
   assert.equal(win.labels().goldCost, '375', 'DFU\'s 500, a quarter off');
   assert.equal(new ItemMakerWindow({ packItems: () => [], player, entity: player, icons: null, goldDiscountPct: () => 150 }).goldDiscountPct(), 0, 'a share past the whole none');
-  page.button('Disenchant').onclick();
+  bench.choose('Iron Longsword');
+  bench.press('go');
   assert.deepEqual(calls, [], 'once: armed');
-  page.button('Press again to destroy it').onclick();
-  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(bench.button('go').textContent, 'Press again to destroy 1 piece');
+  bench.choose('Iron Longsword');
+  bench.choose('Iron Longsword');
+  bench.pressTwice();
+  await runDone();
   assert.deepEqual(calls, [['disenchant', 'aaaaaaaaaaaaaaaa']]);
   page.done();
   stubPages({ enchantingTrack: { rank: 100, specs: { 50: 'efficient', 100: null } } });
@@ -404,31 +410,32 @@ test('AUDIT PROF12 E2 client: the Enchanting Station says a piece\'s XP by its r
     { provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ring', points: 1980, essence: 19, recipe: 'ring:gold:set' },
     { provenance: 'bbbbbbbbbbbbbbbb', name: 'Linen Plain Robes', points: 700, essence: 7, recipe: 'garment-163:linen' },
     { provenance: 'cccccccccccccccc', name: 'Iron Longsword', points: 600, essence: 6, recipe: 'longsword:iron' },
-  ];
+  ].map((piece) => ({ ...piece, item: craftedPiece(piece.recipe, piece.provenance) }));
   stubPages({ enchanter: { kind: 'home', fee: 0 }, enchantingTrack: { rank: 0, specs: { 50: null, 100: null } }, over: { disenchantable: () => pieces } });
   let page = pageOf();
-  assert.match(page.text(), /Gold Ring1,980 points: 19 Arcane Essence, \+285 Enchanting experience/);
+  const bench = disenchantBench(() => page.root());
+  assert.equal(bench.gives('Gold Ring'), '1,980 points: 19 Arcane Essence, +285 Enchanting experience');
   // PIN MOVED (CLOTH-GEMS, Professions-Arc 50): a piece wholly of cloth gives its XP where its maker's own cloth made it and
   // it was never sold - the station says that figure (tier 1: 35), and the rule once
-  assert.match(page.text(), /Linen Plain Robes700 points: 7 Arcane Essence, \+35 Enchanting experience/);
+  assert.equal(bench.gives('Linen Plain Robes'), '700 points: 7 Arcane Essence, +35 Enchanting experience');
   // PIN MOVED (WOVEN-PAYS, FIELD BUGS 2026-10-26b; AUDIT WOVEN-PAYS B6): the rule as the disenchant keeps it - nothing bought
   // or looted gone into the piece (`products.bought_with` none: a loose temper walls it too), never sold (a looted Root
   // Tendril's Linen pays a first-time bonus now, never an Enchanting XP that comes again with every piece)
   assert.ok(page.text().includes('A piece made only of cloth gives Enchanting experience only if nothing bought or looted went into it and it was never sold.'));
-  assert.match(page.text(), /Iron Longsword600 points: 6 Arcane Essence, \+30 Enchanting experience/);
+  assert.equal(bench.gives('Iron Longsword'), '600 points: 6 Arcane Essence, +30 Enchanting experience');
   page.done();
   // PIN MOVED (FIELD BUGS 2026-10-18f CRAFT-LIMIT-SAID): the quarter at an Expert's 90 - the same top tier, 7, as a Master's,
   // with room left to take it (a Master's track takes none: the service credits MIN(earned, PROF_XP_MAX - held))
   stubPages({ enchanter: { kind: 'home', fee: 0 }, enchantingTrack: { rank: 90, specs: { 50: null, 100: null } }, over: { disenchantable: () => pieces } });
   page = pageOf();
-  assert.match(page.text(), /Gold Ring1,980 points: 19 Arcane Essence, \+71 Enchanting experience/, 'tier 3 at an Expert\'s 7: quartered');
-  assert.match(page.text(), /Iron Longsword600 points: 6 Arcane Essence, \+7 Enchanting experience/, 'AUDIT PROF12 E2: the Iron sword\'s tier 1, quartered at 7 - 30 / 4');   // PIN MOVED (VOICE2): no dash aside, no "XP" in a sentence (Voice.md rules 3, 5)
+  assert.equal(bench.gives('Gold Ring'), '1,980 points: 19 Arcane Essence, +71 Enchanting experience', 'tier 3 at an Expert\'s 7: quartered');
+  assert.equal(bench.gives('Iron Longsword'), '600 points: 6 Arcane Essence, +7 Enchanting experience', 'AUDIT PROF12 E2: the Iron sword\'s tier 1, quartered at 7 - 30 / 4');   // PIN MOVED (VOICE2): no dash aside, no "XP" in a sentence (Voice.md rules 3, 5)
   page.done();
   setProfessionsPages(null);
-  // PIN MOVED (FIELD BUGS 2026-10-19f DISENCHANT-SAID): the list is made by the page's module (profPages.js
-  // disenchantableOf) and the host wires it - each piece its recipe, a Disenchanter's twice, from the real producer
-  const ring = mintPiece({ recipe: 'ring:gold:set', quality: 1, seed: 1, maker: 'Mac' }, 'dddddddddddddddd');
-  assert.deepEqual(disenchantableOf([ring]), [{ provenance: 'dddddddddddddddd', name: 'Gold Ring', points: 1980, essence: 19, recipe: 'ring:gold:set' }]);
+  // PIN MOVED (FIELD BUGS 2026-10-19f DISENCHANT-SAID): the list is made by the page's module
+  // (disenchantPieces.js) and the host wires it - each piece its recipe, a Disenchanter's twice, from the real producer
+  const ring = craftedPiece('ring:gold:set', 'dddddddddddddddd');
+  assert.deepEqual(disenchantableOf([ring]), [{ provenance: 'dddddddddddddddd', name: 'Gold Ring', item: ring, points: 1980, essence: 19, recipe: 'ring:gold:set' }]);
   assert.equal(disenchantableOf([ring], { book: { track: () => ({ specs: { 50: 'disenchanter', 100: null } }) } })[0].essence, 38, 'a Disenchanter\'s twice');
   assert.match(hostText('src/scenes/world.js'), /disenchantable: \(\) => disenchantableOf\(playerEntity\.items, \{ kept: pieceKept, book: profBook \}\),/);
 });
@@ -475,9 +482,11 @@ test('AUDIT PROF12 P1: the Apothecary\'s words say each profession\'s step as th
 test('AUDIT PROF-541 B8 client: past the Stores\' room the Disenchant button stays open and says what will be lost - every origin counted, as the service counts it; the answer says what was lost (mutants: the line unsaid; the press shut; the loss unsaid)', () => {
   stubPages({ enchanter: { kind: 'home', fee: 0 }, held: { 'essence:arcane': 4996 } });
   let page = pageOf();
+  const bench = disenchantBench(() => page.root());
   try {
-    assert.equal(page.button('Disenchant').disabled, false, 'pressed: the rest is lost, the XP comes');
-    assert.ok(page.text().includes(ENCHANT_FULL_LINE(4)));
+    bench.choose('Iron Longsword');
+    assert.equal(bench.button('go').disabled, false, 'pressed: the rest is lost, the XP comes');
+    assert.ok(bench.said().includes(storesFullLine(4, 2)));
   } finally { page.done(); }
   assert.equal(disenchantLostText({ essence: 21, kept: 4 }), ' Your Stores were full, so 17 of it was lost.');
   assert.equal(disenchantLostText({ essence: 21, kept: 21 }), '', 'all of it kept');
@@ -485,7 +494,8 @@ test('AUDIT PROF-541 B8 client: past the Stores\' room the Disenchant button sta
   stubPages({ enchanter: { kind: 'home', fee: 0 }, held: { 'essence:arcane': 4994 } });
   page = pageOf();
   try {
-    assert.equal(page.button('Disenchant').disabled, false, 'room for its six');
+    bench.choose('Iron Longsword');
+    assert.equal(bench.button('go').disabled, false, 'room for its six');
     assert.equal(page.text().includes('room for'), false);
   } finally { page.done(); setProfessionsPages(null); }
 });

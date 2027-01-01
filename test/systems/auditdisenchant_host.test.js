@@ -13,7 +13,7 @@ let fn;
 function walk(n){if(!n||typeof n!=='object')return;if(n.type==='Property'&&n.key?.name==='disenchant'&&source.slice(n.value.start,n.value.end).includes('modes?.enchantHere'))fn=source.slice(n.value.start,n.value.end);for(const v of Object.values(n))if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')walk(v);}
 walk(parse(source,{ecmaVersion:'latest',sourceType:'module'}));assert.ok(fn,'production disenchant host callback found');
 const {realmGoldAct}=await import(pathToFileURL(path.join(root,'src/systems/realmSaves.js')));
-const {disenchantLostText}=await import(pathToFileURL(path.join(root,'src/ui/professions/profPages.js')));   // the success line's word on lost Essence, a module name the callback reads
+const {disenchantLostText}=await import(pathToFileURL(path.join(root,'src/ui/professions/disenchant/disenchantRun.js')));   // the success line's word on lost Essence, a module name the callback reads
 const defer=()=>{let resolve;return {promise:new Promise(r=>{resolve=r}),resolve:r=>resolve(r)}};
 test('a realm disenchant rollback restores only the initiating inventory after a character switch',async()=>{
  const pending=defer(),piece={provenance:'aaaaaaaaaaaaaaaa',name:'Gold Ruby Ring'},itemsA=[piece],itemsB=[{name:'B item'}];
@@ -81,6 +81,6 @@ for (const [where,fee] of [["a caravan, whose free station no record of the serv
 });
 test("a realm disenchant whose fee the home refuses says the fee's words, and leaves the piece, the record and the service alone",async()=>{
  const stand=realmStand({fee:50,payRefusal:'You do not have enough gold for the fee.'});const r=await stand.disenchant();
- assert.deepEqual(r,{ok:false,text:'You do not have enough gold for the fee.'});
+ assert.deepEqual([r.ok,r.text],[false,'You do not have enough gold for the fee.']);
  assert.deepEqual(stand.items,[stand.piece]);assert.equal(stand.session.transacts,0,'no hold');assert.equal(stand.checkpoints(),0);assert.deepEqual(stand.doorAsked,[]);
 });

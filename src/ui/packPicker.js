@@ -39,6 +39,7 @@ import { pictureNode } from './menu/menuGlyphs.js';
 import { SLOT_BOX } from './iconFit.js';
 import { typedField } from './workSift.js';
 import { alchemyCard } from './alchemyCard.js';
+import { tilesIn, WALK_KEYS, walkTiles } from './gridWalk.js';
 import { t } from '../systems/textManager.js';
 
 /** @param {string} tag @param {string|null} [cls] @param {string|null} [text] */
@@ -75,8 +76,8 @@ export const freshPackSift = () => ({
 const siftIsAll = (/** @type {PackSift} */ s) =>
   !storeQuery(s.query) && s.cat === 'all' && s.rarity === 'all' && s.material === 'all';
 /** The entries a sift shows, in their own order: the pack's page, tier and metal (storeFilter.js), and the search over the
- *  name the tile wears. */
-export function siftEntries(/** @type {PackEntry[]} */ entries, /** @type {PackSift} */ s) {
+ *  name the tile wears. @template {PackEntry} Entry @param {Entry[]} entries @param {PackSift} s @returns {Entry[]} */
+export function siftEntries(entries, s) {
   if (siftIsAll(s)) return entries;
   const q = storeQuery(s.query);
   return entries.filter(
@@ -111,7 +112,12 @@ const marked = (/** @type {HTMLElement} */ n, /** @type {any} */ item) => {
 /** A picture of the piece in a frame of `box` - the host's, fitted to that box (AUDIT PACK-PICK A10: the card's was the
  *  tile's stretched twice over a whole-number fit, UI1) and drawn at its own size, as the market's rows draw theirs - or
  *  the frame empty while it is made or when `ask` is false (the tiles line up meanwhile). */
-function picOf(/** @type {any} */ item, /** @type {any} */ o, /** @type {number} */ box = SLOT_BOX.row, ask = true) {
+export function picOf(
+  /** @type {any} */ item,
+  /** @type {any} */ o,
+  /** @type {number} */ box = SLOT_BOX.row,
+  ask = true,
+) {
   const frame = el('span', `packpick-pic${box === SLOT_BOX.row ? '' : ' packpick-bigpic'}`);
   const pic = ask ? safe(() => o.picture?.(item, o.wake ?? (() => {}), box) ?? null) : null;
   const img = pictureNode(pic, el, 'packpick-img');
@@ -166,32 +172,8 @@ export function packPickerNode(o) {
   const offList = el('div', 'packpick-grid packpick-offgrid');
   // AUDIT PACK-PICK B2: THE TILES ONE STOP OF THE TAB KEY - the chosen tile's, or the first's - and the arrows walk them
   // (a row across, a column down, Home and End); a hundred and forty Tabs stood between the search and List
-  const tilesShown = () => /** @type {HTMLElement[]} */ ([...grid.children].filter((n) => n.tagName === 'BUTTON'));
-  const across = () =>
-    Math.max(
-      1,
-      safe(() => globalThis.getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length, 1) || 1,
-    );
-  const walk = (/** @type {HTMLElement} */ from, /** @type {string} */ key) => {
-    const all = tilesShown(),
-      i = all.indexOf(from);
-    const to =
-      key === 'Home'
-        ? 0
-        : key === 'End'
-          ? all.length - 1
-          : Math.max(
-              0,
-              Math.min(
-                all.length - 1,
-                i + ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: across(), ArrowUp: -across() }[key] ?? 0),
-              ),
-            );
-    if (i < 0 || to === i) return;
-    from.setAttribute('tabindex', '-1');
-    all[to].setAttribute('tabindex', '0');
-    all[to].focus?.();
-  };
+  const tilesShown = () => tilesIn(grid);
+  const walk = (/** @type {HTMLElement} */ from, /** @type {string} */ key) => walkTiles(grid, from, key);
   const tile = (/** @type {PackEntry} */ e) => {
     const b = /** @type {HTMLButtonElement} */ (
       marked(el('button', `packpick-tile${e.item === o.chosen ? ' on' : ''}`), e.item)
@@ -199,7 +181,7 @@ export function packPickerNode(o) {
     b.setAttribute('type', 'button');
     b.setAttribute('tabindex', '-1');
     b.onkeydown = (ev) => {
-      if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) return;
+      if (!WALK_KEYS.includes(ev.key)) return;
       ev.preventDefault?.();
       ev.stopPropagation?.();
       walk(b, ev.key);
@@ -311,8 +293,8 @@ export function packPickerNode(o) {
 
 /** THE SIFT'S BAR: the search, then each menu that has a choice to make - the pages the pieces lie on, their tiers while
  *  the loot ladder is on, and their metals - each entry with its count over the pieces that may go. */
-function siftBar(
-  /** @type {any} */ o,
+export function siftBar(
+  /** @type {{ sift: PackSift, focus: string, words?: { find?: string, findLabel?: string } }} */ o,
   /** @type {any[]} */ items,
   /** @type {() => void} */ refill,
   /** @type {HTMLElement} */ count,

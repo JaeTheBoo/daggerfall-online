@@ -29,7 +29,9 @@ import { createProfHud } from '../ui/professions/profHud.js';
 import { currentWeather } from '../systems/weather/weatherSim.js';
 import { cursorActive, holdCursor, requestLook, setCursorActive } from '../player/pointerLock.js';
 import { deductGold, totalGoldAmount } from '../systems/court.js';
-import { disenchantableOf, disenchantLostText, setProfessionsPages } from '../ui/professions/profPages.js';
+import { setProfessionsPages } from '../ui/professions/profPages.js';
+import { disenchantableOf } from '../ui/professions/disenchant/disenchantPieces.js';
+import { disenchantLostText } from '../ui/professions/disenchant/disenchantRun.js';
 import { feetWaterCoverage, SWIM_COVERAGE } from '../player/exteriorSurface.js';
 import { fieldOfView } from '../ui/viewSettings.js';
 import { fishKind } from './fishHost.js';
@@ -304,12 +306,12 @@ export function createProfessionsHost(host) {
           return { ok: true, text: mixDoneText(r.data, fee > 0 && !r.elsewhere ? fee : 0), made: madeByMix(r.data, professionName('alchemy')) };
         },
         // PROF12: THE ENCHANTING STATION the player stands at (a Mages Guild hall, its fee a piece; a home's), the pack's crafted
-        // pieces it lists (DISENCHANT-SAID: made by the page's module - profPages.js disenchantableOf - a piece under one
+        // pieces it lists (DISENCHANT-SAID: made by the page's module - disenchantPieces.js - a piece under one
         // Essence among them, greyed with its reason) and a disenchant: the piece out of the pack on the service's answer,
         // its Essence in the Stores
         enchanter: () => host.modes?.enchantHere?.() ?? null,
         disenchantable: () => disenchantableOf(playerEntity.items, { kept: pieceKept, book: profBook }),
-        disenchant: async (provenance) => {
+        disenchant: async (provenance, told) => {
           const owner = characterIdOf(playerEntity), account = storedSession(appStorage())?.id;
           const pack = playerEntity.items;
           const here = () => owner === characterIdOf(playerEntity) && account === storedSession(appStorage())?.id && pack === playerEntity.items;
@@ -325,7 +327,7 @@ export function createProfessionsHost(host) {
             if (at >= 0) out = { piece: playerEntity.items.splice(at, 1)[0], at };
             return at >= 0;
           };
-          const press = fees.press('enchant', f.fee > 0 ? f.fee : 0);
+          const press = fees.press('enchant', f.fee > 0 ? f.fee : 0, told);
           let r;
           if (realmSession) {
             // AUDIT PROF-541 B2: a realm character's piece leaves its RECORD in the disenchant's own batch - the save
@@ -356,9 +358,9 @@ export function createProfessionsHost(host) {
               if (owed > 0) deductGold(playerEntity, owed);
               profBook.refresh({ force: true }).catch(() => {});
               saveSoon.changed();
-              return { ok: false, text: `${name} was already disenchanted. Its Essence is in your Stores, and it leaves your pack${owed > 0 ? `; you paid the enchanter ${owed} gold` : ''}.` };
+              return { ok: false, text: `${name} was already disenchanted. Its Essence is in your Stores, and it leaves your pack${owed > 0 ? `; you paid the enchanter ${owed} gold` : ''}.`, error: r.error };
             }
-            return { ok: false, text: workRefusalText(r) };
+            return { ok: false, text: workRefusalText(r), error: r?.error };
           }
           const paid = f.fee > 0 && out != null;
           if (paid && !press.home) deductGold(playerEntity, Math.min(f.fee, totalGoldAmount(playerEntity)));
@@ -367,7 +369,7 @@ export function createProfessionsHost(host) {
           if (!r.data) profBook.refresh({ force: true }).catch(() => {});
           saveSoon.changed();
           const got = Number.isSafeInteger(r.data?.essence) ? `${r.data.essence} Arcane Essence (+${r.data.xp} Enchanting experience)` : 'Arcane Essence';   // a landed realm act says no more
-          return { ok: true, text: `${name} comes apart into ${got}${paid ? `, and paid the enchanter ${f.fee} gold` : ''}.${disenchantLostText(r.data)}` };
+          return { ok: true, text: `${name} comes apart into ${got}${paid ? `, and paid the enchanter ${f.fee} gold` : ''}.${disenchantLostText(r.data)}`, gave: r.data ?? null, paid: paid ? f.fee : 0 };
         },
         // CRAFT4 (bible/06-Systems/Professions-Arc.md 41.7): THE TEMPER at the anvil (the smith's pieces) and the loom (the
         // tailor's) - the pack's pieces a temper takes (Rare or below, below Superior), not worn, no market act kept on them;
