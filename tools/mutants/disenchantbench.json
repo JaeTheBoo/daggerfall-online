@@ -1,0 +1,218 @@
+[
+  {
+    "name": "DISENCHANT-MANY-no-picture",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "  card.append(pictureBox(piece, bench), words);\n",
+    "new": "  card.append(words);\n",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-no-stats",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "[element('span', 'dis-stats', look.rows.join(' · '))]",
+    "new": "[]",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-no-tier-colour",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "  if (tier) card.setAttribute('data-rarity', tier);\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-a-double-click-destroys",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "performance.now() - state.armedAt >= SETTLE_MS",
+    "new": "performance.now() >= state.armedAt",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-a-change-keeps-the-first-press",
+    "file": "src/ui/professions/disenchant/disenchantPicks.js",
+    "old": "state.chosen.add(provenance);\n  choiceChanged(state);\n",
+    "new": "state.chosen.add(provenance);\n  state.word = null;\n",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-a-sweep-takes-a-gem",
+    "file": "src/ui/professions/disenchant/disenchantPicks.js",
+    "old": "givesEssence(piece) && !sweepSpares(piece.item)",
+    "new": "givesEssence(piece)",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-a-sweep-takes-the-hidden",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "    chooseShown(state, cards.shown());\n",
+    "new": "    chooseShown(state, pieces);\n",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-the-hidden-unsaid",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "chosen.filter((piece) => !shown.includes(piece)).length;",
+    "new": "0;",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-the-gems-unsaid",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "    ...(totals.withGems\n",
+    "new": "    ...(totals.withGems < 0\n",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-a-card-pressed-in-a-run",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "    if (state.run) return;\n    togglePiece(",
+    "new": "    togglePiece(",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-a-short-purse-pays",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "purse === null || purse >= chosen.length * fee;",
+    "new": "purse === null || purse >= fee;",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-more-asked-after-a-refused-press",
+    "file": "src/ui/professions/disenchant/disenchantRun.js",
+    "old": "    if (answer.text) break;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-a-closed-page-asks-on",
+    "file": "src/ui/professions/disenchant/disenchantRun.js",
+    "old": "    if (state.run !== run) return;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-a-closed-page-spoken-to",
+    "file": "src/ui/professions/disenchant/disenchantRun.js",
+    "old": "  if (state.run !== run) return;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-the-wait-unsaid",
+    "file": "src/ui/professions/disenchant/disenchantRun.js",
+    "old": "    Object.assign(run, { waits: text });\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-the-gold-unsaid",
+    "file": "src/ui/professions/disenchant/disenchantRun.js",
+    "old": "gold > 0 ? t(",
+    "new": "gold < 0 ? t(",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-a-lost-answer-counts-none",
+    "file": "src/ui/professions/disenchant/disenchantRun.js",
+    "old": "answer.gave?.essence ?? listed(answer, 'essence');",
+    "new": "answer.gave?.essence ?? 0;",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-the-refused-unnamed",
+    "file": "src/ui/professions/disenchant/disenchantRun.js",
+    "old": "(isOne ? text : `${namesLine(names)}: ${text}`)",
+    "new": "(isOne ? text : text)",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-a-visit-keeps-its-picks",
+    "file": "src/ui/professions/profPages.js",
+    "old": "  letPicksGo(_enchant);\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-the-walk-keys-dead",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "      walkTiles(grid, card, event.key);\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-no-tab-stop",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "tiles[0]?.setAttribute('tabindex', '0');",
+    "new": "tiles[0]?.setAttribute('tabindex', '-1');",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-the-track-room-unread",
+    "file": "src/ui/professions/disenchant/disenchantPicks.js",
+    "old": "    xp: Math.min(\n      xpRoom,\n      sum(",
+    "new": "    xp: Math.min(\n      Infinity,\n      sum(",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-the-words-outlive-the-choice",
+    "file": "src/ui/professions/disenchant/disenchantPicks.js",
+    "old": "Object.assign(state, { armedAt: null, word: null });",
+    "new": "Object.assign(state, { armedAt: null });",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-the-last-words-lost",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "    part.replaceChildren(...wordLines(state));\n",
+    "new": "    part.replaceChildren();\n",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  }
+]

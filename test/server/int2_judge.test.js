@@ -200,8 +200,9 @@ test('INT3: EVERY ROUTE THAT HANDS A REALM CHARACTER\'S VALUE ON SAYS SO - no pr
     const src = readFileSync(new URL(f, dir), 'utf8');
     let at = 0;
     for (;;) {
-      const i = src.indexOf('prepareRealmRecord(ctx', at);
-      if (i < 0) break;
+      // a call the formatter split over lines counts as well
+      const i = at + src.slice(at).search(/prepareRealmRecord\(\s*ctx/);
+      if (i < at) break;
       let depth = 0, j = src.indexOf('(', i);
       for (; j < src.length; j++) { if (src[j] === '(') depth++; else if (src[j] === ')' && --depth === 0) break; }
       const call = src.slice(i, j + 1);
@@ -213,7 +214,7 @@ test('INT3: EVERY ROUTE THAT HANDS A REALM CHARACTER\'S VALUE ON SAYS SO - no pr
   }
   // PIN MOVED (SEA-BOUNTY, 2026-10-22): a bounty's post - its gold paid to whichever hand ends the captain at sea
   // DECOR-ACCESS: a house's price paid by its buyer to its seller (homeTransfer.js)
-  assert.deepEqual(found, { 'alchemy.js': 1, 'cards.js': 1, 'guildVault.js': 1, 'guilds.js': 1, 'homeTransfer.js': 1, 'market.js': 2, 'rent.js': 1, 'seaBounty.js': 1 });
+  assert.deepEqual(found, { 'cards.js': 1, 'disenchant.js': 1, 'guildVault.js': 1, 'guilds.js': 1, 'homeTransfer.js': 1, 'market.js': 2, 'rent.js': 1, 'seaBounty.js': 1 });
   const trade = readFileSync(new URL('realmTrade.js', dir), 'utf8');
   // PIN MOVED (its audit): the hold's own word - 'record-unjudged' was told 'trade-held'
   // PIN MOVED (FIELD BUGS 2026-10-11g HELD-SIDE): and the side it held kept with the word

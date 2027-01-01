@@ -1380,6 +1380,7 @@ export async function call({ fetch, base = DEFAULT_ACCOUNT_SERVICE, secret = nul
       ...(Number.isSafeInteger(data?.cakes) ? { cakes: data.cakes } : {}), ...(Number.isSafeInteger(data?.bowls) ? { bowls: data.bowls } : {}),   // WITCH1: a festival refusal's counts, the pack's faces
       ...(typeof data?.rs === 'string' ? { rs: data.rs } : {}),   // a station's work refused: the service's signed word, which gives the fee back
       ...(Array.isArray(data?.gone) ? { gone: data.gone.filter((id) => typeof id === 'string') } : {}),   // the gems of a refused refining that a work has used up
+      ...(Array.isArray(data?.refused) ? { refused: data.refused.filter((one) => typeof one?.provenance === 'string' && typeof one.error === 'string') } : {}),   // the pieces of a refused disenchant that cannot go, each with its reason
       ...(data?.error === 'banned' ? heardBan(data) : {}),   // AUDIT SAFE CLIENT-2: a ban's end and its reason
       status: res.status };
   }
@@ -2730,7 +2731,7 @@ export function accountProf({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     temper: (character, recipe, quality, provenance, rid, st = null) => post('/v1/prof/temper', { character, recipe, quality, rid, ...(provenance ? { provenance } : {}), ...stationWord(st) }),   // CRAFT4: a piece a quality step better
     master: (character, recipe, gems, lines, name, rid, dye = null, st = null) => post('/v1/prof/master', { character, recipe, gems, lines, name, rid, ...(dye == null ? {} : { dye }), ...stationWord(st) }),   // MASTER-ART: a Master's work, its three lines chosen
     reforge: (character, tier, rid, count = 0, st = null) => post('/v1/prof/reforge', { character, tier, count, rid, ...stationWord(st) }),   // CRAFT4: an Enchanter's Reforge for Arcane Essence - the seed its line is rolled with; REFORGE-REPLACE: the piece's reforges, its price doubled for each
-    disenchant: (character, provenance, rid, realm = null, st = null) => post('/v1/prof/disenchant', { character, provenance, rid, ...(realm ? { realm } : {}), ...stationWord(st) }),   // PROF12: a crafted piece into Arcane Essence; AUDIT PROF-541 B2: a realm character's record where it stands
+    disenchant: (character, provenances, rid, realm = null, st = null) => post('/v1/prof/disenchant', { character, provenances, rid, ...(realm ? { realm } : {}), ...stationWord(st) }),   // crafted pieces into Arcane Essence, all or none; `realm` where a realm character's record stands
     writs: (character, region) => post('/v1/writs/list', { character, region }),
     deliver: (character, id, rid) => post('/v1/writs/deliver', { character, id, rid }),
     craftWrit: (character, id, rid, realm, pieces = null) => post('/v1/writs/craft', { character, id, rid, realm, ...(pieces ? { pieces } : {}) }),   // CRAFT-WRITS: a crafting writ filled - its goods out of the realm record where it stands

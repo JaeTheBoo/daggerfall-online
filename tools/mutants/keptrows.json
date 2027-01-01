@@ -62,16 +62,6 @@
     "why": "the rows still stand with the station behind the player"
   },
   {
-    "name": "ENCHANT-ROWS-the-room-unsaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "pc.essence > room ? room : null, pc.loses]),",
-    "new": "pc.loses]),",
-    "tests": [
-      "test/ui/professions/enchantingrows.test.js"
-    ],
-    "why": "a row does not say that the Stores filled up"
-  },
-  {
     "name": "ENCHANT-ROWS-the-shortage-unsaid",
     "file": "src/ui/professions/profPages.js",
     "old": "have < costOf(pc) ? have : null, pc.lines,",

@@ -328,8 +328,8 @@
   {
     "name": "AUTOHOLD-AUDIT-the-craft-hold-blind",
     "file": "server-account/src/realm.js",
-    "old": "    WHERE p.provenance = ?1 AND ${holdStandsSql('r', '?3')}`,",
-    "new": "    WHERE p.provenance = ?1 AND r.held IS NOT NULL`,",
+    "old": "    WHERE p.provenance IN (SELECT value FROM json_each(?1)) AND ${holdStandsSql('r', '?3')}`,",
+    "new": "    WHERE p.provenance IN (SELECT value FROM json_each(?1)) AND r.held IS NOT NULL AND ?3 > 0`,",
     "tests": [
       "test/server/autohold.test.js"
     ]

@@ -124,8 +124,8 @@
   {
     "name": "LOST-SPOILS-the-body-bound-dropped",
     "file": "server-account/src/index.js",
-    "old": " : path === '/v1/post/lost' ? LOST_BODY_MAX : MAX_BODY_BYTES) : {};",
-    "new": " : MAX_BODY_BYTES) : {};",
+    "old": " : path === '/v1/post/lost' ? LOST_BODY_MAX : path === '/v1/prof/disenchant'",
+    "new": " : path === '/v1/prof/disenchant'",
     "tests": [
       "test/server/lostspoils_service.test.js",
       "test/scenes/lostspoils_pool.test.js"

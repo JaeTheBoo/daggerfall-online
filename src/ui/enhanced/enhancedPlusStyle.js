@@ -22,6 +22,7 @@ import { CRAFT_WINDOW_CSS } from '../professions/craftWindowStyle.js';
 import { GATHERING_CSS } from '../gathering/gatheringStyle.js';
 import { NUMBER_BOX_CSS } from '../numberBox.js';
 import { AFFIX_LIST_CSS, GEM_CRAFT_CSS } from '../professions/gemCraft/gemCraftStyle.js';
+import { DISENCHANT_CSS } from '../professions/disenchant/disenchantStyle.js';
 import { PROF_STATION_CSS } from '../professions/profStationStyle.js';   // PROF-STATIONS: the stations' acts, dressed
 import { plusDress, GRIMOIRE_DRESS, mountGrimoireDress } from '../grimoireDress.js';   // GRIM1: the Daggerfall Online Grimoire dress over the kit
 import { mountTextFont } from '../textFont.js';   // TEXT-FONT: the words' face and the names'
@@ -2177,7 +2178,8 @@ button.packpick-tile[data-rarity]:hover { border-color: var(--rar); background-c
 @media (prefers-reduced-motion: reduce) { .prof-glint { animation: none; } .prof-toast { transition: none; } }
 ${PROF_ACT_CSS}
 ${PROF_STATION_CSS}
-${GEM_CRAFT_CSS}`;
+${GEM_CRAFT_CSS}
+${DISENCHANT_CSS}`;
 export const ITEM_FRAME_CSS = `
 /* ── RARITY-UI: THE TIER ON THE ICON'S FRAME ── */
 ${rarityVarsCss()}

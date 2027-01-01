@@ -32,7 +32,6 @@ import { xpPct } from '../../net/firmament/firmamentLaw.js';   // CRAFT-LIMIT-SA
 import { firmamentStats } from '../../systems/firmamentLive.js';   // CRAFT-LIMIT-SAID: the stars in force
 import {
   enchantDiscountPct, DISENCHANTER, disenchantXp, essenceOf,
-  piecePoints, ESSENCE_POINTS,   // DISENCHANT-SAID: the station's list made here, and a piece under one Essence said
 } from '../../net/alchemyLaw.js';   // PROF12: Enchanting's layer and Disenchanting
 import { MIX_SHOWN_FROM, mixToolsOf } from '../../net/mixLaw.js';
 import {
@@ -52,7 +51,6 @@ import {
 } from './craftHall.js';   // CRAFT-HALL
 import { temperableRecipe, temperCost, temperXp, REFORGE_RANK, REFORGE_ESSENCE, reforgeEssence } from '../../net/temperLaw.js';   // CRAFT4: the temper and the Reforge with Essence
 import { affixLine, reforgeCount } from '../../systems/loot/lootRarity.js';   // REFORGE-REPLACE: the reforges a piece has taken - its next price
-import { lostGemLines } from '../../systems/specialGems/specialGemWords.js';
 import { rerollOdds, spentAffixes } from './gemCraft/rerollOdds.js';
 import { drawMasterBox, resetMasterBoxes } from './masterBox.js';
 import { dropPresses, keepPress, pressAgain } from './stationPresses.js';
@@ -74,13 +72,12 @@ import { resetSocketPicks, socketPicksOf } from './gemCraft/socketPicks.js';
 import { createChipping } from './gemCraft/chipPanel.js';
 import { drawUnknownTab, refinePicksOf, resetRefinePicks } from './gemCraft/unknownTab.js';
 import { chooseWild } from './gemCraft/wildWindow.js';
+import { drawDisenchantBench } from './disenchant/disenchantBench.js';
+import { freshDisenchant, letPicksGo, resetDisenchant } from './disenchant/disenchantPicks.js';
 import { createStitchAct } from '../../systems/stitchAct.js';
 import { createChiselAct } from '../../systems/chiselAct.js';   // PROF11
 import { createPanAct } from '../../systems/panAct.js';   // PROF9
 import { RRI_CLASSES, customItemClass } from '../../systems/roleplayRealismItems/rriItems.js';   // SMITH-RRI: a mod's weapon, made while its class stands
-import { itemLongName } from '../../systems/item/itemInfo.js';   // DISENCHANT-SAID: a piece the station lists, named as the pack names it
-import { tradeRefusal } from '../../systems/tradePack.js';   // DISENCHANT-SAID: a piece that may not leave the pack is not the station's (PROF12)
-import { isLocked } from '../../systems/item/itemLock.js';   // DISENCHANT-SAID: nor a locked one (PROF5)
 import { DYE_NAMES } from '../../characters/dyes.js';
 import { isTextEntryTarget } from '../input.js';
 import { createHeatAct } from '../../systems/heatAct.js';
@@ -141,11 +138,12 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @property {() => number[]} [apparatus]   the templates of the apparatus the pack holds
  * @property {() => ({ intelligence: number, luck: number })} [mixer]   the mixer's Intelligence and Luck, the mix's preview
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [enchanter]   PROF12: the enchanting station the player stands at
- * @property {() => Array<{ provenance: string, name: string, points: number, essence: number, recipe?: string, loses?: string }>} [disenchantable]   PROF12: the
+ * @property {() => import('./disenchant/disenchantPieces.js').CraftedPiece[]} [disenchantable]   PROF12: the
  *   pack's crafted pieces the enchanting station lists (disenchantableOf), each its points and its Essence (AUDIT PROF12 E2:
  *   and its recipe, the XP's tier) - the pieces it may take apart, and (DISENCHANT-SAID) those whose points make no
  *   Essence, `essence` 0, which the page greys with the reason and the station never takes apart
- * @property {(provenance: string) => Promise<{ ok: boolean, text: string }>} [disenchant]   PROF12: a piece taken apart
+ * @property {import('./disenchant/disenchantRun.js').Disenchant} [disenchant]   PROF12: pieces taken apart; `told` hears that
+ *   they wait for the station's fee
  * @property {(where: 'anvil'|'loom') => Array<{ item: any, name: string, recipe: string, quality: number, provenance: string|null }>} [temperable]
  *   CRAFT4: the pack's pieces the station's craft tempers (the smith's at the anvil, the tailor's at the loom), each its
  *   recipe and its quality
@@ -313,8 +311,8 @@ const _mason = craftPage();
 const _cook = craftPage();
 /** The alchemy station keeps its transmutations. @type {any} */
 const _alchemy = craftPage();
-/** PROF12: the enchanting station - the piece pressed once (a disenchant is pressed twice), one in flight and its word. */
-const _enchant = { armed: /** @type {string|null} */ (null), busy: false, word: /** @type {string|null} */ (null) };
+/** PROF12: the enchanting station - the pieces chosen, the press under way and its words. */
+const _enchant = freshDisenchant();
 /** CRAFT4: the temper - the piece in flight, the station its word is (the anvil's or the loom's) and the word; the
  *  Reforge with Essence's piece in flight and its word. */
 const _temper = { busy: /** @type {any} */ (null), where: /** @type {string|null} */ (null), word: /** @type {string|null} */ (null) };
@@ -410,7 +408,7 @@ export function resetProfPages() {
     if (station.refining) station.refining = refinePicks();
   }
   _loom.dye = null; _cook.crafting = false; _jewel.crafting = false; _jewel.tab = 'make'; _jewel.combine = null; resetSocketPicks(_jewel); resetRefinePicks(_jewel);
-  _enchant.word = null; _enchant.armed = null;   // PROF12
+  resetDisenchant(_enchant);   // PROF12
   resetMasterBoxes();   // MASTER-ART
   for (const station of [_forge, _anvil, _bench, _loom, _mason, _cook, _jewel, _alchemy]) dropPresses(station);
   _stationsPage = null;
@@ -933,8 +931,8 @@ export function drawStoresBar(detail, rerender, kit) {
 /** Forgets what the stations last said, for a craft's window opened again: what was picked is kept. */
 export function forgetStationWords() {
   _stores.benchWord = null;
-  for (const station of [_forge, _anvil, _bench, _loom, _mason, _cook, _jewel, _alchemy, _enchant, _temper, _essReforge]) station.word = null;
-  _enchant.armed = null;
+  for (const station of [_forge, _anvil, _bench, _loom, _mason, _cook, _jewel, _alchemy, _temper, _essReforge]) station.word = null;
+  letPicksGo(_enchant);
 }
 /** The doors under the Stores to the crafts worked from here, a button each. @param {HTMLElement} detail @param {any} kit */
 function craftDoors(detail, kit) {
@@ -2751,43 +2749,6 @@ export const ENCHANT_AWAY_LINE = formatMessage(ENCHANT_AWAY, { fee: ENCHANT_FEE 
 const enchantAwayLine = () => t('prof.page.enchant.away', ENCHANT_AWAY, { fee: ENCHANT_FEE });
 /** Tests: the station's state. */
 export const _enchantForTests = () => _enchant;
-/** AUDIT PROF-541 B8: a piece whose Essence the Stores have no room for. The disenchant still goes ahead. */
-export const ENCHANT_FULL_LINE = (room) => t('prof.page.enchant.full', 'Your Stores have room for {n} more Arcane Essence. The rest of this piece\'s Essence will be lost, but you still get the experience.', { n: Math.max(0, room) });
-/** What a disenchant's answer adds when its Stores lost Essence: '' when they kept it all, or when the answer has no
- *  `kept` (a realm act that landed, or an older service). @param {any} answer the service's answer data @returns {string} */
-export function disenchantLostText(answer) {
-  if (!Number.isSafeInteger(answer?.kept) || !Number.isSafeInteger(answer?.essence)) return '';
-  const lost = answer.essence - answer.kept;
-  return lost > 0 ? ` ${t('prof.page.enchant.lost', 'Your Stores were full, so {n, number} of it was lost.', { n: lost })}` : '';
-}
-/** DISENCHANT-SAID: a piece whose points make no Essence - listed, greyed, and why (alchemyLaw ESSENCE_POINTS). */
-export const ENCHANT_UNDER_LINE = (points) => t('prof.page.enchant.under', '{points, number} points. One Arcane Essence needs {per, number}.', { points, per: ESSENCE_POINTS });
-/**
- * DISENCHANT-SAID (FIELD BUGS 2026-10-19f; the owner, 2026-10-19: "List them greyed with the reason"): THE PIECES THE
- * ENCHANTING STATION LISTS, made here and wired by the host (scenes/world.js `disenchantable`), never in it. A player's
- * private report: crafted greaves and pauldrons could not be disenchanted, and the station never said why. PROF12 (9.3,
- * 37) gives a piece its DFU template's enchantment points, one Essence a hundred - Greaves 50, either Pauldron 40, so
- * none at any metal (alchemyLaw piecePoints, essenceOf), and the service refuses them (`prof-no-essence`); the host's
- * list dropped them (`essence > 0`), and the page explained only an empty list. Now the list keeps them: the pack's
- * crafted pieces (a provenance and a recipe - loot never comes apart) that may leave the pack (tradePack tradeRefusal:
- * not worn, bound or a quest's; itemLock isLocked) and carry no market act (`kept`, the market's and the writs' hold),
- * each its points, its Essence (a Disenchanter's twice - `book`'s Enchanting at 50) and its recipe (AUDIT PROF12 E2: the
- * XP's tier). A piece whose form carries enchantment points but under a hundred stays on it with `essence` 0, and the
- * page greys it with the reason; a form with none at all (a dish, a tool, a Repair Kit, the mason's stone) is left off.
- * `loses` says what goes with the piece besides itself: the gems set in it for good.
- * @param {any[]|null|undefined} items the pack @param {{ kept?: (provenance: string) => boolean, book?: any }} [o]
- * @returns {Array<{ provenance: string, name: string, points: number, essence: number, recipe: string, loses?: string }>}
- */
-export function disenchantableOf(items, { kept = () => false, book = null } = {}) {
-  const disenchanter = book?.track?.('enchanting')?.specs?.[50] === DISENCHANTER;
-  return (items ?? []).filter((it) => it?.provenance && typeof it.recipe === 'string' && !tradeRefusal(it) && !isLocked(it) && !kept(it.provenance))
-    .map((it) => {
-      const r = recipeById(it.recipe);
-      const loses = lostGemLines(it).join(' ');
-      const points = piecePoints(r, it.hand ?? null);   // as the service counts them: a jewel's Essence did not rise with its points
-      return { provenance: it.provenance, name: itemLongName(it), points, essence: essenceOf(points, disenchanter), recipe: it.recipe, ...(loses ? { loses } : {}) };
-    }).filter((x) => x.points > 0);
-}
 /** The parts of a list that a press changes by themselves: what stands over the rows, the rows, and the last word.
  *  @typedef {{ notes: HTMLElement, rows: HTMLElement, word: HTMLElement }} ListParts */
 /** @param {HTMLElement} detail @param {Function} el @returns {ListParts} */
@@ -2799,7 +2760,8 @@ function listParts(detail, el) {
 /**
  * The Enchanting Station: the pieces to take apart, and under them the Reforge with Essence. Only at a station: a Mages
  * Guild hall's, its fee a piece, or a home's. A pack can hold hundreds of pieces and each stands in both lists, so a
- * press brings the page up to date (`updateRows`) and never draws it again whole while it stands.
+ * press brings the page up to date and never draws it again whole while it stands: the cards draw only those near what is
+ * on screen, and the Reforge only the rows that changed (`updateRows`).
  * @param {HTMLElement} detail @param {() => void} rerender
  * @param {{ el: Function, divider: (w: string) => HTMLElement, changed?: (hadFocus: boolean) => void }} kit
  */
@@ -2828,9 +2790,9 @@ function drawEnchantingStation(detail, rerender, kit) {
   paint();
 }
 /**
- * PROF12: the pack's crafted pieces (a provenance - loot is never disenchanted), each the Arcane Essence it would give (a
- * hundred of its enchantment points an Essence, a Disenchanter's twice) and the XP; Disenchant, pressed twice (the piece
- * is gone).
+ * PROF12: the pack's crafted pieces (a provenance - loot is never disenchanted) as cards, each the Arcane Essence it would
+ * give (a hundred of its enchantment points an Essence, a Disenchanter's twice) and the XP. Any number of them chosen are
+ * taken apart together (ui/professions/disenchant/disenchantBench.js).
  * @param {ListParts} parts @param {() => void} update
  * @param {{ el: Function, divider: (w: string) => HTMLElement }} kit @param {any} station @param {string | null} short
  */
@@ -2863,55 +2825,22 @@ function drawDisenchants(parts, update, { el, divider }, station, short) {
   const capped = capLine(professionName('enchanting'), pay, Math.max(0, ...pieces.map((pc) => paidXp(ownXp(pc), { pct: pay.pct }))));
   if (capped) detail.append(el('p', 'px-note', capped));
   if (pieces.some((pc) => pc.essence >= 1 && counterMade(recipeById(pc.recipe)))) detail.append(el('p', 'px-note', t('prof.page.enchant.cloth', 'A piece made only of cloth gives Enchanting experience only if nothing bought or looted went into it and it was never sold.')));
-  const givesOf = (/** @type {any} */ pc) => {
-    const base = essenceOf(pc.points);
-    return { points: pc.points, essence: pc.essence, xp: paidXp(disenchantXp(recipeById(pc.recipe), rank, base, true), pay) };   // CLOTH-GEMS: an own piece's (the rule said above)
-  };
-  const drawPiece = (/** @type {any} */ pc) => {
-    // DISENCHANT-SAID (the owner: "List them greyed with the reason"): a piece under one Essence - greyed, its reason, its
-    // Disenchant never pressed (the service would refuse it: prof-no-essence)
-    if (!(pc.essence >= 1)) {
-      const row = el('div', 'prof-smelt prof-locked');
-      const b = el('button', 'act', t('prof.page.enchant.go', 'Disenchant'));
-      b.type = 'button';
-      b.disabled = true;
-      row.append(el('b', null, pc.name), el('span', 'prof-split', ENCHANT_UNDER_LINE(pc.points)), b);
-      return row;
-    }
-    const row = el('div', 'prof-smelt');
-    const gives = givesOf(pc);
-    row.append(el('b', null, pc.name), el('span', 'prof-split', specs[50] === DISENCHANTER
-      ? t('prof.page.enchant.givesTwo', '{points, number} points: {essence} Arcane Essence, +{xp} Enchanting experience (two for a Disenchanter)', gives)
-      : t('prof.page.enchant.gives', '{points, number} points: {essence} Arcane Essence, +{xp} Enchanting experience', gives)));
-    const b = el('button', 'act');
-    b.type = 'button';
-    // the Stores keep what fits and the rest is lost, said before the press - the XP is given whole, so the press stays open
-    if (pc.essence > room) row.append(el('span', 'prof-short', ENCHANT_FULL_LINE(room)));
-    if (pc.loses) row.append(el('span', 'prof-short', pc.loses));
-    b.onclick = async () => {
-      if (_enchant.busy) return;
-      if (_enchant.armed !== pc.provenance) { _enchant.armed = pc.provenance; update(); return; }
-      _enchant.busy = true; update();
-      const res = await /** @type {any} */ (p.disenchant)(pc.provenance);
-      _enchant.busy = false; _enchant.armed = null; _enchant.word = res?.text ?? null; update();
-    };
-    row.append(b);
-    return row;
-  };
-  const rows = updateRows(parts.rows, pieces, {
-    keyOf: (pc) => pc.provenance,
-    saysOf: (pc) => JSON.stringify([pc.name, givesOf(pc), specs[50], pc.essence > room ? room : null, pc.loses]),
-    draw: drawPiece,
+  drawDisenchantBench(parts.rows, {
+    state: _enchant,
+    pieces: pieces.map((pc) => {
+      const base = essenceOf(pc.points);
+      return { ...pc, xp: paidXp(disenchantXp(recipeById(pc.recipe), rank, base, true), pay) };   // CLOTH-GEMS: an own piece's (the rule said above)
+    }),
+    picture: p.itemPicture ?? null,
+    room,
+    xpRoom: pay.limit?.room ?? Infinity,
+    fee: station.kind === 'shop' ? station.fee : 0,
+    purse: p.purse?.() ?? null,
+    isDoubled: specs[50] === DISENCHANTER,
+    isShut: !!short,
+    rerender: update,
+    disenchant: (provenances, told) => new Promise((resolve) => { pressHost(() => /** @type {any} */ (p.disenchant)(provenances, told), resolve); }),
   });
-  // a press changes the words of one button and shuts them all, so neither is a reason to draw a row again
-  for (const pc of pieces) {
-    if (!(pc.essence >= 1)) continue;
-    const b = /** @type {HTMLButtonElement} */ (rows.get(pc.provenance)?.querySelector('button'));
-    const armed = _enchant.armed === pc.provenance;
-    setWords(b, _enchant.busy && armed ? t('prof.page.enchant.busy', 'Taking it apart...') : armed ? t('prof.page.enchant.armed', 'Press again to destroy it') : t('prof.page.enchant.go', 'Disenchant'));
-    b.disabled = _enchant.busy || !!short;
-  }
-  parts.word.replaceChildren(...(_enchant.word ? [el('p', 'prof-word', _enchant.word)] : []));
 }
 /** A button's words, set only where they change. @param {HTMLElement} button @param {string} words */
 function setWords(button, words) {
@@ -3039,7 +2968,7 @@ function drawEssenceReforge(parts, update, { el, divider }, rank, short) {
     const presses = [...(rows.get(pc.item)?.querySelectorAll('button') ?? [])];
     for (const [place, b] of presses.entries()) {
       setWords(b, _essReforge.busy === pc.item ? 'Reforging...' : `Reforge: ${pc.lines[place].text}`);
-      b.disabled = !!_essReforge.busy || !!short || have < costOf(pc);
+      b.disabled = !!_essReforge.busy || !!short || have < costOf(pc) || !!_enchant.run;
     }
   }
   parts.word.replaceChildren(...(_essReforge.word ? [el('p', 'prof-word', _essReforge.word)] : []));

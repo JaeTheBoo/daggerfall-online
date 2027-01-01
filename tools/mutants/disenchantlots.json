@@ -1,0 +1,262 @@
+[
+  {
+    "name": "DISENCHANT-LOT-every-piece-at-the-first-rank",
+    "file": "server-account/src/disenchant.js",
+    "old": "trackRankOfXp(ENCHANTING, startXp + xpBefore)",
+    "new": "trackRankOfXp(ENCHANTING, startXp)",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "a lot pays its later pieces at the rank it began at"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-room-counted-once",
+    "file": "server-account/src/disenchant.js",
+    "old": "?6 - ${part('essenceBefore')} - COALESCE(",
+    "new": "?6 - COALESCE(",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "each piece finds the whole room the Stores had before the lot"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-limit-counted-once",
+    "file": "server-account/src/disenchant.js",
+    "old": "${cap} - ${part('xpBefore')} - COALESCE(",
+    "new": "${cap} - COALESCE(",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "each piece finds all that the limit had left"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-pieces-of-the-record-unnamed",
+    "file": "server-account/src/disenchant.js",
+    "old": "  if (gone.length) return refusedLot(gone);\n  const error = prep.error;",
+    "new": "  const error = prep.error;",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "a record that lacks pieces refuses the lot and never says which"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-barred-pieces-unnamed",
+    "file": "server-account/src/disenchant.js",
+    "old": "  return meant.length ? refusedLot(meant.map(({ provenance }) => ({ provenance, error }))) : prep;",
+    "new": "  return prep;",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "a known copy refuses the lot and is never named"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-busy-pieces-unnamed",
+    "file": "server-account/src/disenchant.js",
+    "old": "  if (refused.length) return refusedLot(refused);\n",
+    "new": "",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "a listed piece refuses the lot and is never named"
+  },
+  {
+    "name": "DISENCHANT-LOT-no-most",
+    "file": "server-account/src/disenchant.js",
+    "old": "  provenances.length <= DISENCHANT_MOST &&\n",
+    "new": "",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "one request takes any number of pieces"
+  },
+  {
+    "name": "DISENCHANT-LOT-a-piece-twice",
+    "file": "server-account/src/disenchant.js",
+    "old": "  new Set(provenances).size === provenances.length &&\n",
+    "new": "",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "a request names a piece twice"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-burnt-voucher-unsaid",
+    "file": "server-account/src/disenchant.js",
+    "old": "(await voucherClaimed(db, claim)) ? { error: 'voucher-used' } : null",
+    "new": "null",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "a burnt voucher is answered as a fault, and asked with for ever"
+  },
+  {
+    "name": "DISENCHANT-LOT-a-fault-called-a-refusal",
+    "file": "server-account/src/disenchant.js",
+    "old": "    throw fault; //",
+    "new": "    return { error: 'prof-piece-busy' }; //",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "a fault of the database's own burns the voucher of a lot that could still land"
+  },
+  {
+    "name": "DISENCHANT-LOT-one-fee-pays-for-many",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "p.g === stationFeeOf(p.f, feesOf(kind, b))",
+    "new": "p.g >= stationFeeOf(p.f)",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "a voucher of one fee pays for a lot"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-plain-body-limit",
+    "file": "server-account/src/index.js",
+    "old": " : path === '/v1/prof/disenchant' ? DISENCHANT_BODY_MAX : MAX_BODY_BYTES",
+    "new": " : MAX_BODY_BYTES",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "a full lot does not fit the route"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-route-names-no-piece",
+    "file": "server-account/src/index.js",
+    "old": "...(Array.isArray(r.refused) ? { refused: r.refused } : {})",
+    "new": "",
+    "tests": [
+      "test/server/disenchantlots.test.js"
+    ],
+    "why": "the service names the refused pieces and the route drops them"
+  },
+  {
+    "name": "DISENCHANT-LOT-many-fees-at-any-station",
+    "file": "src/net/stationLaw.js",
+    "old": "n === 1 || (f === 'enchant' && whole(n, 1, DISENCHANT_MOST))",
+    "new": "n === 1 || whole(n, 1, DISENCHANT_MOST)",
+    "tests": [
+      "test/net/stationlaw.test.js"
+    ],
+    "why": "a forge voucher of two fees is a voucher"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-home-takes-one-fee",
+    "file": "server/src/stationActs.js",
+    "old": "stationFeeOf(a.f, a.n)",
+    "new": "stationFeeOf(a.f)",
+    "tests": [
+      "test/server/charhome_stations.test.js"
+    ],
+    "why": "the home takes one fee for many pieces"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-page-counts-one-fee",
+    "file": "src/systems/stationFeeActs.js",
+    "old": "stationFeeOf(act.f, act.n)",
+    "new": "stationFeeOf(act.f)",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "the page asks the home for fees its purse does not hold"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-count-unsent",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "fees > 1 ? { n: fees } : {}",
+    "new": "{}",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "the home never hears how many pieces the fee is for"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-host-asks-one-fee",
+    "file": "src/scenes/disenchantHost.js",
+    "old": "fees.press('enchant', fee, told, left.length)",
+    "new": "fees.press('enchant', fee, told)",
+    "tests": [
+      "test/scenes/disenchanthost.test.js"
+    ],
+    "why": "many pieces pay one fee"
+  },
+  {
+    "name": "DISENCHANT-LOT-put-back-at-the-end",
+    "file": "src/scenes/disenchantHost.js",
+    "old": "pack.splice(Math.min(at, pack.length), 0, item);",
+    "new": "pack.push(item);",
+    "tests": [
+      "test/scenes/disenchanthost.test.js"
+    ],
+    "why": "a refused piece loses its place in the pack"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-rest-never-asked",
+    "file": "src/scenes/disenchantHost.js",
+    "old": "      left = rest;\n",
+    "new": "      left = [];\n",
+    "tests": [
+      "test/scenes/disenchanthost.test.js"
+    ],
+    "why": "one refused piece keeps the whole lot"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-fee-before-the-look",
+    "file": "src/scenes/disenchantHost.js",
+    "old": "const missing = missingFrom(pack, left);\n      const { answer",
+    "new": "const missing = null;\n      const { answer",
+    "tests": [
+      "test/scenes/disenchanthost.test.js"
+    ],
+    "why": "the fee is paid for a piece the pack no longer holds"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-next-character-settled",
+    "file": "src/scenes/disenchantHost.js",
+    "old": "const isHere = () => who === whoPlays() && pack === playerEntity.items;",
+    "new": "const isHere = () => true;",
+    "tests": [
+      "test/scenes/disenchanthost.test.js"
+    ],
+    "why": "the next character pays for the last one's pieces"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-client-names-no-piece",
+    "file": "src/net/accountClient.js",
+    "old": "{ refused: data.refused.filter(",
+    "new": "{ unsaid: data.refused.filter(",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ],
+    "why": "the page never hears which pieces stay"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-key-of-the-first-piece",
+    "file": "src/net/profBook.js",
+    "old": "disenchant|${slot()}|${provenances.join()}",
+    "new": "disenchant|${slot()}|${provenances[0]}",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ],
+    "why": "another lot that begins with the same piece is asked as the lost one"
+  },
+  {
+    "name": "DISENCHANT-LOT-a-pack-in-one-request",
+    "file": "src/ui/professions/disenchant/disenchantRun.js",
+    "old": "pieces.slice(from, from + DISENCHANT_MOST)",
+    "new": "pieces.slice(from)",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ],
+    "why": "a pack past the most asks for all of it at once"
+  },
+  {
+    "name": "DISENCHANT-LOT-the-refused-stay-chosen",
+    "file": "src/ui/professions/disenchant/disenchantRun.js",
+    "old": ", ...(answer.refused ?? []).map((one) => one.provenance)",
+    "new": "",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ],
+    "why": "a refused piece is asked for again with the next press"
+  }
+]

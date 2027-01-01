@@ -29,7 +29,8 @@ import { createProfHud } from '../ui/professions/profHud.js';
 import { currentWeather } from '../systems/weather/weatherSim.js';
 import { cursorActive, holdCursor, requestLook, setCursorActive } from '../player/pointerLock.js';
 import { deductGold, totalGoldAmount } from '../systems/court.js';
-import { disenchantableOf, disenchantLostText, setProfessionsPages } from '../ui/professions/profPages.js';
+import { setProfessionsPages } from '../ui/professions/profPages.js';
+import { disenchantableOf } from '../ui/professions/disenchant/disenchantPieces.js';
 import { feetWaterCoverage, SWIM_COVERAGE } from '../player/exteriorSurface.js';
 import { fieldOfView } from '../ui/viewSettings.js';
 import { fishKind } from './fishHost.js';
@@ -70,6 +71,7 @@ import { SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE } from '../world/terrai
 import { setFeastShare, shareFeastWith } from '../systems/cookItems.js';
 import { showHaul } from '../ui/pickupFeed.js';
 import { skyMinutes } from '../systems/worldTick.js';
+import { createDisenchant } from './disenchantHost.js';
 import { createStationFees, stationRoomOf, visitedCaravanOf, workRefusalText } from './stationFeeHost.js';
 import { createProfScrolls } from './profScrollHost.js';
 import { treeKind } from './treeHost.js';
@@ -304,71 +306,16 @@ export function createProfessionsHost(host) {
           return { ok: true, text: mixDoneText(r.data, fee > 0 && !r.elsewhere ? fee : 0), made: madeByMix(r.data, professionName('alchemy')) };
         },
         // PROF12: THE ENCHANTING STATION the player stands at (a Mages Guild hall, its fee a piece; a home's), the pack's crafted
-        // pieces it lists (DISENCHANT-SAID: made by the page's module - profPages.js disenchantableOf - a piece under one
-        // Essence among them, greyed with its reason) and a disenchant: the piece out of the pack on the service's answer,
-        // its Essence in the Stores
+        // pieces it lists (DISENCHANT-SAID: made by the page's module - disenchantPieces.js - a piece under one
+        // Essence among them, greyed with its reason) and a disenchant of any number of them (disenchantHost.js)
         enchanter: () => host.modes?.enchantHere?.() ?? null,
         disenchantable: () => disenchantableOf(playerEntity.items, { kept: pieceKept, book: profBook }),
-        disenchant: async (provenance) => {
-          const owner = characterIdOf(playerEntity), account = storedSession(appStorage())?.id;
-          const pack = playerEntity.items;
-          const here = () => owner === characterIdOf(playerEntity) && account === storedSession(appStorage())?.id && pack === playerEntity.items;
-          const f = host.modes?.enchantHere?.() ?? null;
-          if (!f) return { ok: false, text: 'You are not at an enchanting station.' };
-          if (f.fee > 0 && totalGoldAmount(playerEntity) < f.fee) return { ok: false, text: `The enchanter asks ${f.fee} gold to take a piece apart.` };
-          const it = (playerEntity.items ?? []).find((x) => x?.provenance === provenance) ?? null;
-          const name = it ? itemLongName(it) : 'the piece';
-          // the piece out of the pack - once (a `repeat` finds it gone already); `out` what this press took, and where
-          let out = null;
-          const takeOut = () => {
-            const at = (playerEntity.items ?? []).findIndex((x) => x?.provenance === provenance);
-            if (at >= 0) out = { piece: playerEntity.items.splice(at, 1)[0], at };
-            return at >= 0;
-          };
-          const press = fees.press('enchant', f.fee > 0 ? f.fee : 0);
-          let r;
-          if (realmSession) {
-            // AUDIT PROF-541 B2: a realm character's piece leaves its RECORD in the disenchant's own batch - the save
-            // checkpointed first, the piece out of the pack inside the hold as the service is first asked (marketBook
-            // postGood's order), back on a refusal; silence ends the session and a join reads the record
-            // the station's fee first: inside the hold the home answers no act, and the fee would never go
-            const fee = await profBook.payDisenchantFee(provenance, press.pay);
-            if (!fee.ok) return { ok: false, text: workRefusalText(fee) };
-            let asked = false;
-            r = await realmGoldAct({
-              session: realmSession, checkpoint: () => { if (here()) host.onlineCheckpoint(); },
-              reserve: () => () => { if (out) { pack.splice(Math.min(out.at, pack.length), 0, out.piece); out = null; } },
-              call: (at) => { if (!here()) return Promise.resolve({ ok: false, error: 'elsewhere', elsewhere: true }); if (!asked) { asked = true; takeOut(); } return out ? profBook.disenchant(provenance, at, { pay: press.pay }) : Promise.resolve({ ok: false, error: 'prof-piece-gone' }); },
-            });
-          } else {
-            r = await profBook.disenchant(provenance, null, { pay: press.pay });
-            if (r?.ok && here() && !r.elsewhere) takeOut();
-          }
-          if (!here() || r?.elsewhere) return { ok: false, text: 'Your character changed while disenchanting. Check its Stores when you return.' };
-          if (!r?.ok) {
-            // AUDIT PROF-541 B2: a disenchant of this account took the piece's record already (an answer lost, the save
-            // kept the piece) - the save's copy goes too, as the answer it missed would have taken it
-            // AUDIT PROF-541 R2-C1: the Stores and Enchanting's track read again (the answer that moved them was lost);
-            // R2-N1: and the enchanter paid the fee the lost press owed, as the answered one pays it
-            // through the home the lost press's own voucher paid it, and this press's fee comes back by its refusal
-            if (r?.error === 'prof-no-piece' && r?.why === 'disenchanted' && takeOut()) {
-              const owed = f.fee > 0 && !press.home ? Math.min(f.fee, totalGoldAmount(playerEntity)) : 0;
-              if (owed > 0) deductGold(playerEntity, owed);
-              profBook.refresh({ force: true }).catch(() => {});
-              saveSoon.changed();
-              return { ok: false, text: `${name} was already disenchanted. Its Essence is in your Stores, and it leaves your pack${owed > 0 ? `; you paid the enchanter ${owed} gold` : ''}.` };
-            }
-            return { ok: false, text: workRefusalText(r) };
-          }
-          const paid = f.fee > 0 && out != null;
-          if (paid && !press.home) deductGold(playerEntity, Math.min(f.fee, totalGoldAmount(playerEntity)));
-          // AUDIT PROF-541 R2-C1: a realm act that LANDED (its answer lost, the record one on) says no Stores and no track -
-          // the state read again, so the Essence and the XP show now, not at the next read
-          if (!r.data) profBook.refresh({ force: true }).catch(() => {});
-          saveSoon.changed();
-          const got = Number.isSafeInteger(r.data?.essence) ? `${r.data.essence} Arcane Essence (+${r.data.xp} Enchanting experience)` : 'Arcane Essence';   // a landed realm act says no more
-          return { ok: true, text: `${name} comes apart into ${got}${paid ? `, and paid the enchanter ${f.fee} gold` : ''}.${disenchantLostText(r.data)}` };
-        },
+        disenchant: createDisenchant({
+          playerEntity, book: profBook, fees, session: realmSession,
+          stationHere: () => host.modes?.enchantHere?.() ?? null,
+          whoPlays: () => `${characterIdOf(playerEntity)}|${storedSession(appStorage())?.id}`,
+          checkpoint: () => host.onlineCheckpoint(), changed: () => saveSoon.changed(),
+        }),
         // CRAFT4 (bible/06-Systems/Professions-Arc.md 41.7): THE TEMPER at the anvil (the smith's pieces) and the loom (the
         // tailor's) - the pack's pieces a temper takes (Rare or below, below Superior), not worn, no market act kept on them;
         // the step laid on the piece on the service's answer (smithItems.js temperItem), the station's fee a temper

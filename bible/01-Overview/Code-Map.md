@@ -389,6 +389,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/plus/` | Enhanced Plus: the pad, its binds, the cursor - its windows. |
 | `src/ui/poi/` | Points of interest: the editor's panels - its windows. |
 | `src/ui/professions/` | The professions on screen: the HUD, the reticle, the pages and their styles. |
+| `src/ui/professions/disenchant/` | The Enchanting Station's cards: the pieces listed, what is chosen, and the press that takes them apart. |
 | `src/ui/professions/gemCraft/` | The crafting screen's gem parts: the sockets and their picker, the grinding, the Wild choice and the Combine tab. |
 | `src/ui/quest/` | Quests - its windows. |
 | `src/ui/questlines/` | The Quests tab's questline parts: objectives, rewards waiting, a questline's and a ladder's page (`06-Systems/Questlines-Arc.md` section 6). |

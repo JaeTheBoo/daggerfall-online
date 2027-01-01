@@ -190,6 +190,7 @@ import { socketWells, socketChooser, markSocketFrame } from '../socketWells.js';
 import { GEM_SET, UNSET_ASK, GEM_SHATTERED, REFORGE_REFUSALS } from '../reforgeWindow.js';   // GEM3: the Sockets page's own words
 import { imprintPieceRefusal } from '../../systems/loot/lootImprint.js';
 import { imprintsLostLine } from '../../systems/loot/imprintGemWords.js';
+import { sweepSpares } from '../../systems/loot/sweepSpares.js';
 import { lostGemLines, specialGemsLostLines } from '../../systems/specialGems/specialGemWords.js'; import { takesSpecialGem } from '../../systems/specialGems/specialGemSet.js';
 import { gemActs, gemChooser, isSettableGem } from './packGems.js';
 import { openPackQuestion } from './packQuestion.js';
@@ -4004,7 +4005,7 @@ export const BATCH_COUNT = (n, shards) => t('inventory.batch.count', '{n} chosen
  *  label (read in the player's language) and its test. */
 /** AUDIT BATCH C2: what no sweep takes, whatever its tier's or mark's - a Legendary (an Exalted one with it) or a Rare with
  *  a Legendary's power in it, chosen by hand or not at all: the junk mark takes any gear, and "All junk" swept one in. */
-export const sweepSpares = (it) => it?.rarity === 'legendary' || lostGemLines(it).length > 0;
+export { sweepSpares };
 export const BATCH_SWEEPS = Object.freeze([
   [() => t('inventory.batch.allMagic', 'All Magic'), (it) => it.rarity === 'magic'],
   [() => t('inventory.batch.allRare', 'All Rare'), (it) => it.rarity === 'rare'],

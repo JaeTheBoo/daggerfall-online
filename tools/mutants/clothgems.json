@@ -136,18 +136,18 @@
   },
   {
     "name": "CLOTHGEMS-dis-own-unread",
-    "file": "server-account/src/alchemy.js",
-    "old": "disenchantXp(r, rank, base, p.bought_with == null)",
-    "new": "disenchantXp(r, rank, base)",
+    "file": "server-account/src/disenchant.js",
+    "old": "essenceOf(points), piece.bought_with == null),",
+    "new": "essenceOf(points)),",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
   },
   {
     "name": "CLOTHGEMS-dis-own-always",
-    "file": "server-account/src/alchemy.js",
-    "old": "disenchantXp(r, rank, base, p.bought_with == null)",
-    "new": "disenchantXp(r, rank, base, true)",
+    "file": "server-account/src/disenchant.js",
+    "old": "essenceOf(points), piece.bought_with == null),",
+    "new": "essenceOf(points), true),",
     "tests": [
       "test/net/prof12_service.test.js"
     ]

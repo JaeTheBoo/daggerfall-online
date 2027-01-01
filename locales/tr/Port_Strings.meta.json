@@ -9319,9 +9319,104 @@
   "tr": "15615c8ed496",
   "by": "claude-in-session"
  },
+ "prof.page.enchant.all": {
+  "en": "988d02d1bfe4",
+  "tr": "dcaaaeb98cb3",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.already": {
+  "en": "f278cba1f226",
+  "tr": "9753b2ad5758",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.armedMany": {
+  "en": "0cb68f0c89ae",
+  "tr": "f06a400e3b2d",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.chosen": {
+  "en": "84383dfa491a",
+  "tr": "7704a8912dda",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.clear": {
+  "en": "44ca76d35e1c",
+  "tr": "bad84e62130f",
+  "by": "claude-in-session"
+ },
  "prof.page.enchant.cloth": {
   "en": "b93d723d0f31",
   "tr": "85d2b13f3877",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.cost": {
+  "en": "432c6ad901ce",
+  "tr": "b5b67bc399a7",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.fullMany": {
+  "en": "07e42b8bc663",
+  "tr": "1690209259a8",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.gems": {
+  "en": "f61fce39c7a0",
+  "tr": "30b6da6455a5",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.goMany": {
+  "en": "4b59f27caf08",
+  "tr": "313654d1f377",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.hidden": {
+  "en": "346c7ce39b83",
+  "tr": "248a58411c72",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.hint": {
+  "en": "c3edf856886d",
+  "tr": "bb27d5bbff59",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.made": {
+  "en": "79fcfdc95ab7",
+  "tr": "18a5d06c04aa",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.madeOne": {
+  "en": "261b537aa6a7",
+  "tr": "070603651a52",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.more": {
+  "en": "a8b7592d37fb",
+  "tr": "bacf3bcd8229",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.notHere": {
+  "en": "ec2d0a9c314c",
+  "tr": "123f4df4b8c0",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.paid": {
+  "en": "05fd2e2c334c",
+  "tr": "375870098de4",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.spares": {
+  "en": "cdf64e3d3527",
+  "tr": "0c9699ba4d21",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.switched": {
+  "en": "193b6a02be2c",
+  "tr": "bcd8947acd6f",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.working": {
+  "en": "73b0ed328a10",
+  "tr": "d8c393f7dd8c",
   "by": "claude-in-session"
  },
  "prof.page.forge.daedric": {

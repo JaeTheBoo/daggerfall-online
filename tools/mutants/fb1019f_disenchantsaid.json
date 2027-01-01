@@ -1,9 +1,9 @@
 [
   {
     "name": "DISENCHANT-SAID-the-essence-filter-back",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    }).filter((x) => x.points > 0);\n",
-    "new": "    }).filter((x) => x.essence > 0);\n",
+    "file": "src/ui/professions/disenchant/disenchantPieces.js",
+    "old": "    .filter((piece) => piece.points > 0);\n",
+    "new": "    .filter((piece) => piece.essence > 0);\n",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"
@@ -11,9 +11,9 @@
   },
   {
     "name": "DISENCHANT-SAID-a-form-with-no-points-listed",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    }).filter((x) => x.points > 0);\n",
-    "new": "    }).filter((x) => x.points >= 0);\n",
+    "file": "src/ui/professions/disenchant/disenchantPieces.js",
+    "old": "    .filter((piece) => piece.points > 0);\n",
+    "new": "    .filter((piece) => piece.points >= 0);\n",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"
@@ -21,9 +21,9 @@
   },
   {
     "name": "DISENCHANT-SAID-the-disenchanter-unread",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  const disenchanter = book?.track?.('enchanting')?.specs?.[50] === DISENCHANTER;\n",
-    "new": "  const disenchanter = false;\n",
+    "file": "src/ui/professions/disenchant/disenchantPieces.js",
+    "old": "  const isDoubled = book?.track?.('enchanting')?.specs?.[50] === DISENCHANTER;\n",
+    "new": "  const isDoubled = false;\n",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"
@@ -31,9 +31,9 @@
   },
   {
     "name": "DISENCHANT-SAID-a-kept-piece-listed",
-    "file": "src/ui/professions/profPages.js",
-    "old": "&& !isLocked(it) && !kept(it.provenance))\n",
-    "new": "&& !isLocked(it))\n",
+    "file": "src/ui/professions/disenchant/disenchantPieces.js",
+    "old": "  !isLocked(item) &&\n  !kept(item.provenance);\n",
+    "new": "  !isLocked(item);\n",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"
@@ -41,9 +41,9 @@
   },
   {
     "name": "DISENCHANT-SAID-a-worn-piece-listed",
-    "file": "src/ui/professions/profPages.js",
-    "old": "typeof it.recipe === 'string' && !tradeRefusal(it) && !isLocked(it) && !kept(",
-    "new": "typeof it.recipe === 'string' && !isLocked(it) && !kept(",
+    "file": "src/ui/professions/disenchant/disenchantPieces.js",
+    "old": "  !tradeRefusal(item) &&\n",
+    "new": "",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"
@@ -51,9 +51,9 @@
   },
   {
     "name": "DISENCHANT-SAID-one-essence-greyed",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    if (!(pc.essence >= 1)) {\n",
-    "new": "    if (!(pc.essence >= 2)) {\n",
+    "file": "src/ui/professions/disenchant/disenchantPicks.js",
+    "old": "(piece) => piece.essence >= 1;\n",
+    "new": "(piece) => piece.essence >= 2;\n",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"
@@ -61,9 +61,9 @@
   },
   {
     "name": "DISENCHANT-SAID-the-greyed-row-drawn-as-any-other",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      const row = el('div', 'prof-smelt prof-locked');\n",
-    "new": "      const row = el('div', 'prof-smelt');\n",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "dis-card${isOffered ? '' : ' off'}`);\n",
+    "new": "dis-card`);\n",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"
@@ -71,9 +71,9 @@
   },
   {
     "name": "DISENCHANT-SAID-its-button-live",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      b.disabled = true;\n      row.append(",
-    "new": "      b.disabled = false;\n      row.append(",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "element(isOffered ? 'button' : 'div', ",
+    "new": "element('button', ",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"
@@ -81,9 +81,9 @@
   },
   {
     "name": "DISENCHANT-SAID-the-reason-unsaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      row.append(el('b', null, pc.name), el('span', 'prof-split', ENCHANT_UNDER_LINE(pc.points)), b);\n",
-    "new": "      row.append(el('b', null, pc.name), b);\n",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "element('span', 'packpick-why', underOneLine(piece.points)),\n",
+    "new": "element('span', 'packpick-why'),\n",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"
@@ -91,9 +91,9 @@
   },
   {
     "name": "DISENCHANT-SAID-the-greyed-row-falls-through",
-    "file": "src/ui/professions/profPages.js",
-    "old": "ENCHANT_UNDER_LINE(pc.points)), b);\n      return row;\n",
-    "new": "ENCHANT_UNDER_LINE(pc.points)), b);\n",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "    if (!givesEssence(piece)) return card;\n",
+    "new": "",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"
@@ -111,9 +111,9 @@
   },
   {
     "name": "DISENCHANT-SAID-the-reason-not-the-laws-hundred",
-    "file": "src/ui/professions/profPages.js",
-    "old": "{ points, per: ESSENCE_POINTS });",
-    "new": "{ points, per: 10 });",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "    per: ESSENCE_POINTS,\n",
+    "new": "    per: 10,\n",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js",
       "test/systems/prof12_client.test.js"

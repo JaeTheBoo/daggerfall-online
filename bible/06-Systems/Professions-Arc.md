@@ -173,9 +173,10 @@ key opens it where exactly one craft is worked, else the Professions page (`prof
 sets down the work under way first, then closes the window.
 
 **A press at the Enchanting Station.** The station lists each piece of the pack that comes apart, and under them each
-that a Reforge with Essence takes. A pack of hundreds makes a long page, so a press changes the rows it moves and the
-rank over them (`profPages.js` `drawEnchantingStation`, `src/ui/keptRows.js` `updateRows`). Every other row stays as it
-is. The page is drawn again whole only when another stands in its place, or the station is behind the player.
+that a Reforge with Essence takes. A pack of hundreds makes a long page, so a press changes only its own part and the
+rank over it (`profPages.js` `drawEnchantingStation`). The cards to take apart draw those near what is on screen. The
+Reforge draws the rows that say another thing, and every other row stays as it is (`src/ui/keptRows.js` `updateRows`).
+The page is drawn again whole only when another stands in its place, or the station is behind the player.
 
 **Refining.** Ingots, Charcoal, planks, leathers, cloth, Cut Stone, Mortar and transmuted metals are cards as a
 station's gear is: a picture, a name, whether it can be made now, and the first-time bonus where the work has one
@@ -247,13 +248,27 @@ one fee makes one work, and an ask again by its id pays nothing more. The servic
 mix, disenchant, temper, reforge, smelt and Master's work. Under claims `on` the home refuses a fee asked from a
 dungeon, or from a street at any station but the joinery's workbench (`server/src/homeStationSeat.js`).
 
-**A disenchant's fee comes first.** A realm character's disenchant takes its piece out of the record while the home
+**A disenchant's fee comes first.** A realm character's disenchant takes its pieces out of the record while the home
 has lent its lease, and the home answers no act until it has the lease back. So the page pays the fee before that
-hold (`payDisenchantFee`, `src/net/profBook.js`). The disenchant carries that voucher, and a press after a lost
-answer pays nothing again.
+hold (`payDisenchantFee`, `src/net/profBook.js`). It is one payment, a fee for each piece (`stationFee`'s `n`), and
+only a voucher of that whole sum pays for the disenchant. A press after a lost answer pays nothing again.
+
+**Many pieces at once.** The Enchanting Station lists the pack's crafted pieces as cards: picture, stats, affixes, and
+the Essence and experience each gives (`src/ui/professions/disenchant/`). Pieces under one Essence stand last, greyed
+with the reason. Worn, locked, bound and market-held pieces are left out, and so is loot. The player chooses any number
+of cards, and "Choose all shown" takes what the search leaves but Legendary pieces and pieces with a gem set in them
+(`sweepSpares`, as the pack's salvage sweeps do). Two presses start the run, the second no sooner than a double click.
+
+**One request.** The chosen pieces go to the service together, at most `DISENCHANT_MOST` in a request
+(`src/net/stationLaw.js`). All of them are taken apart in one batch or none is, and they give what they would give one
+at a time (`disenchant`, `server-account/src/disenchant.js`). Where some cannot go, the service refuses the request and
+names each of them with its reason (`refused`). The page then gets the fee back and asks again with the rest
+(`src/scenes/disenchantHost.js`), and names at the end what stayed. A refusal of the press itself leaves every piece
+chosen. A larger pack goes in several requests (`disenchantRun.js`). A page that names one `provenance` is answered as
+for that piece alone.
 
 **A disenchant with full Stores.** A disenchant never waits for room. The Stores keep the Arcane Essence that fits
-under the 5,000, every origin counted, and the rest is lost (`disenchantPiece`, `server-account/src/alchemy.js`; the
+under the 5,000, every origin counted, and the rest is lost (`lotBatch`, `server-account/src/disenchant.js`; the
 row's `kept`). The Enchanting XP comes whole. Disenchanting is Enchanting's only XP, and Essence is spent only from
 Enchanting 50, so a refusal would stop an enchanter below 50 whose Stores hold Essence no market takes. The station
 says before the press how much will be lost, and the answer says how much was. The Stores page says how much
@@ -490,7 +505,7 @@ This is a departure.
 - `src/ui/professions/refineBox.js`, `src/ui/numberBox.js`, `test/ui/professions/refining.test.js`,
   `test/ui/numberbox.test.js` - the goods a station refines, and the box that says how many
 - `src/ui/keptRows.js`, `test/ui/keptrows.test.js`, `test/ui/professions/enchantingrows.test.js` - a long list brought up
-  to date a row at a time, and the Enchanting Station's two
+  to date a row at a time, and the Enchanting Station's page as its presses leave it
 - `src/ui/professions/madeItems.js`, `src/ui/professions/madeShow.js`, `src/ui/professions/madeBox.js`,
   `src/ui/professions/stationPresses.js`, `test/ui/professions/madebox.test.js` - the window of finished pieces: what
   shares a card and its words, the cards, the window, the press made again
@@ -507,6 +522,8 @@ This is a departure.
   `test/ui/professions/craftspecializepress.test.js` - the limit's law and words, the service, the press
 - `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
   `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
+- `server-account/src/disenchant.js`, `server-account/src/heldPieces.js`, `src/scenes/disenchantHost.js` - a disenchant
+  of many pieces: the service's batch, which pieces a record may not give, and the page's side
 - `server-account/src/madeWords.js`, `src/net/realm/madeGrant.js`, `server/src/homeMade.js`,
   `src/systems/madeWords.js`, `test/server/charhome_made.test.js`, `test/server/charhome_trophies.test.js` - the
   service's word on what a work made, a harvest's trophy among it

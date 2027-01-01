@@ -352,9 +352,9 @@
   },
   {
     "name": "AUF-L5H4-disenchant-xp-plain",
-    "file": "server-account/src/alchemy.js",
-    "old": "  const xp = scaleXp(disenchantXp(r, rank, base, p.bought_with == null), xpPct(await firmStatsOf(db, player, env, character), 'enchanting'));",
-    "new": "  const xp = scaleXp(disenchantXp(r, rank, base, p.bought_with == null), 0);",
+    "file": "server-account/src/disenchant.js",
+    "old": "      percent: xpPct(await firmStatsOf(db, player, env, character), ENCHANTING),",
+    "new": "      percent: 0,",
     "tests": [
       "test/systems/audit_uicalm_firm1.test.js"
     ],

@@ -187,7 +187,7 @@
  "comments": {
   "server-account/src/accounts.js": 223,
   "server-account/src/admit.js": 13,
-  "server-account/src/alchemy.js": 33,
+  "server-account/src/alchemy.js": 16,
   "server-account/src/arena.js": 57,
   "server-account/src/board.js": 34,
   "server-account/src/boardNames.js": 11,
@@ -2310,7 +2310,7 @@
   "src/ui/potionMakerWindow.js": 56,
   "src/ui/prisonScreen.js": 64,
   "src/ui/professions/profHud.js": 23,
-  "src/ui/professions/profPages.js": 89,
+  "src/ui/professions/profPages.js": 82,
   "src/ui/professions/profReticle.js": 27,
   "src/ui/profileBadge.js": 24,
   "src/ui/profileIcons.js": 3,

@@ -381,7 +381,7 @@ test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two trac
     ['the workbench', 'building', 'provisioning', (b) => b.craft('staff:pine', { clean: false, name: 'Mac' }, (d) => mintPieces(d))],
     ['the mason\'s bench', 'building', 'provisioning', (b) => b.smelt('cut:stone', 1, { clean: true })],
     ['the alchemy station', 'alchemy', 'building', (b) => b.mix(MIX, 1, null, {}, () => {})],
-    ['the enchanting station', 'enchanting', 'building', (b, mac) => b.disenchant(ring, mac.at())],
+    ['the enchanting station', 'enchanting', 'building', (b, mac) => b.disenchant([ring], mac.at())],
     ['the loom\'s temper', 'outfitting', 'building', (b) => b.temper('leather-cuirass:cured', 1, null)],
   ];
   for (const [where, other, past, act] of races) for (const last of [false, true]) {

@@ -772,28 +772,23 @@ export const holdStandsSql = (
 ) => `(${a}.held IS NOT NULL AND NOT (${a}.dead_at IS NOT NULL
   AND ${a}.held = 'law' AND ${a}.held_until IS NOT NULL AND ${a}.held_until <= ${now} AND ${a}.law_sig IS NULL))`;
 
-/** CRAFT-HOLD (2026-10-11, the exploit audit): INT3's hold on a crafted piece follows THE PIECE - the hold of the
- *  account's realm character its maker's record names (`products.char_id` - or, for a piece made before customs, the
- *  offline character it brought in: `origin_id`), whatever character the act names. realmHoldOf asks the acting character
- *  alone and answers null for an id that is no realm id, so a held character's craft listed, auctioned, filled a
- *  commission or was disenchanted under `char-anything` (a raw request: the realm character held for copies, its piece
- *  open on the boards for Drakes). Null for a piece no realm character of this account made. AUDIT CRAFT-HOLD: a HOLD
- *  alone, never `record-unjudged` - `char_id` stays the maker's for the piece's life (a sale moves `owner` only), so a
- *  sibling that bought its own account's piece back was refused for good once its maker lay unplayed or dead. */
-export async function craftHoldOf(
-  /** @type {any} */ db,
-  /** @type {string} */ playerId,
-  /** @type {unknown} */ provenance,
-) {
-  if (typeof provenance !== 'string') return null;
-  const row = await db
+/**
+ * The holds on crafted pieces, by provenance: each the hold of the account's realm character that made the piece
+ * (`products.char_id`, or `origin_id` for an offline character it brought in), whatever character the act names, so a
+ * held character's craft goes under no other name. A piece that no held character of this account made has none. A hold
+ * alone counts, never `record-unjudged`: a sibling that bought a piece back would be refused for good once its maker
+ * lay unplayed or dead.
+ * @param {any} db @param {string} playerId @param {readonly string[]} provenances @returns {Promise<Map<string, string>>}
+ */
+export async function craftHoldsOf(db, playerId, provenances) {
+  const { results = [] } = await db
     .prepare(
-      `SELECT r.held FROM products p JOIN realm_characters r ON (r.id = p.char_id OR r.origin_id = p.char_id) AND r.player = ?2
-    WHERE p.provenance = ?1 AND ${holdStandsSql('r', '?3')}`,
+      `SELECT p.provenance, r.held FROM products p JOIN realm_characters r ON (r.id = p.char_id OR r.origin_id = p.char_id) AND r.player = ?2
+    WHERE p.provenance IN (SELECT value FROM json_each(?1)) AND ${holdStandsSql('r', '?3')}`,
     )
-    .bind(provenance, playerId, Math.floor(Date.now() / 1000))
-    .first();
-  return row?.held ? { error: 'trade-held', held: row.held } : null;
+    .bind(JSON.stringify(provenances), playerId, Math.floor(Date.now() / 1000))
+    .all();
+  return new Map(results.map((/** @type {{ provenance: string, held: string }} */ row) => [row.provenance, row.held]));
 }
 
 /**
@@ -1427,7 +1422,7 @@ export async function deleteRealm(
   if (!row) return { error: 'no-realm-character' };
   if (row.dead_at != null) return { error: 'dead' }; // AUDIT LEGACY III O7
   // AUDIT CRAFT-HOLD (the exploit audit): A HELD CHARACTER WITH CRAFTS IS NOT DELETED - its row is where its hold lives,
-  // and the hold on the pieces it made (craftHoldOf) went with it: held, deleted, and its pieces listed under any other
+  // and the hold on the pieces it made (craftHoldsOf) went with it: held, deleted, and its pieces listed under any other
   // name the next minute. Its Stores go with the row (below), so a held character with no piece of its make at the
   // account goes as any other - a finding can be the law's mistake, and the slot is the player's. The hold lifts (the
   // law's at a clean checkpoint, a timed one at the first past its end - AUTO-HOLD; staff's by review.js realm-clear);

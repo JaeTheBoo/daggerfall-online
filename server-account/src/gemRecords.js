@@ -60,12 +60,12 @@ async function overdue(db, ids, nowS) {
 const templateOfPrint = (piece) => ({ templateIndex: Number(String(piece.fp).split(':')[0]) });
 
 /**
- * Why one of `keys` may not go to another player, or null: an Unknown Gem or a special gem, loose or set, that the
- * service has no record of yet.
+ * The gems among `keys` that may not go to another player yet: an Unknown Gem or a special gem, loose or set, that the
+ * service has no record of.
  * @param {any} db @param {readonly { key: string, fp: string }[]} pieces what the character held (judge.js ledgerPieces)
- * @param {readonly string[]} keys the ones that leave it @returns {Promise<string|null>}
+ * @param {readonly string[]} keys the ones that leave it @returns {Promise<string[]>}
  */
-export async function gemRefusal(db, pieces, keys) {
+export async function gemsUnrecorded(db, pieces, keys) {
   const leaving = new Set(keys);
   const gems = pieces
     .filter((piece) => leaving.has(piece.key))
@@ -74,10 +74,15 @@ export async function gemRefusal(db, pieces, keys) {
       return unknownGemTypeOf(item) !== null || specialGemOf(item);
     })
     .map((piece) => piece.key);
-  if (!gems.length) return null;
+  if (!gems.length) return [];
   const records = await gemRecordsOf(db, gems);
-  return gems.every((id) => records.has(id)) ? null : 'prof-gem-new';
+  return gems.filter((id) => !records.has(id));
 }
+
+/** Why one of `keys` may not go to another player, or null (gemsUnrecorded). @param {any} db
+ *  @param {readonly { key: string, fp: string }[]} pieces @param {readonly string[]} keys @returns {Promise<string|null>} */
+export const gemRefusal = async (db, pieces, keys) =>
+  (await gemsUnrecorded(db, pieces, keys)).length ? 'prof-gem-new' : null;
 
 /**
  * The gems of a save that no record stands behind: an id the service never wrote, one of another gem, one already

@@ -4,12 +4,11 @@
 // essenceOf), and the service refuses them (server-account/src/alchemy.js, prof-no-essence). The Enchanting Station's
 // list dropped them in the host (scenes/world.js, `essence > 0`), and the page explained only a list with nothing on it,
 // so the greaves vanished without a word. The owner (2026-10-19): "List them greyed with the reason" - no change to the
-// law or the service. HOST-SPLIT: the list is made by the page's own module (ui/professions/profPages.js
-// disenchantableOf) and the host keeps one wiring line. Every piece the real producer's (systems/smithItems.js mintPiece).
+// law or the service. HOST-SPLIT: the list is made by the page's own module (ui/professions/disenchant/
+// disenchantPieces.js) and the host keeps one wiring line. Every piece the real producer's (systems/smithItems.js mintPiece).
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mintPiece } from '../../src/systems/smithItems.js';
 import { RECIPES } from '../../src/net/recipeLaw.js';
 import { equipItem } from '../../src/systems/equip.js';
 import { setLocked } from '../../src/systems/item/itemLock.js';
@@ -17,13 +16,16 @@ import { xpForRank, trackOf, ENCHANT_FEE } from '../../src/net/professionLaw.js'
 import { DISENCHANTER, ESSENCE_POINTS } from '../../src/net/alchemyLaw.js';
 import { LEGENDARIES } from '../../src/systems/loot/lootRarity.js';
 import { imprintLostLine } from '../../src/systems/loot/imprintGemWords.js';
-import { setProfessionsPages, resetProfPages, disenchantableOf, ENCHANT_UNDER_LINE } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages, resetProfPages } from '../../src/ui/professions/profPages.js';
+import { disenchantableOf } from '../../src/ui/professions/disenchant/disenchantPieces.js';
+import { underOneLine } from '../../src/ui/professions/disenchant/disenchantBench.js';
 import { drawStationPages } from '../craftStation.mjs';
+import { craftedPiece, disenchantBench, pressAnswer, runDone } from '../disenchantStation.mjs';
 import { hostText } from '../hostText.mjs';
 
-let n = 0;
-/** A crafted piece of `recipe`, as the anvil's craft mints it (its provenance the service's id). */
-const piece = (recipe) => mintPiece({ recipe, quality: 1, seed: ++n, maker: 'Ysolde' }, (0xa0 + n).toString(16).padStart(16, '0'));
+/** A crafted piece of `recipe` alone, as the tests' lists of recipes hand it. */
+const piece = (recipe) => craftedPiece(recipe);
+
 /** The Professions book as profBook's: its Enchanting track at `rank`, its spec at 50. */
 const bookOf = ({ rank = 0, spec50 = null } = {}) => {
   const tracks = new Map([['enchanting', { profession: 'enchanting', xp: xpForRank(rank), rank, specs: { 50: spec50, 100: null } }]]);
@@ -43,16 +45,13 @@ function station(pack, book = bookOf()) {
     book, name: (k) => k, withdraw: async () => ({ ok: true, text: '' }), purse: () => 1000,
     enchanter: () => ({ kind: 'shop', fee: ENCHANT_FEE }),
     disenchantable: () => disenchantableOf(pack, { book }),
-    disenchant: async (pv) => { calls.push(pv); return { ok: true, text: 'apart' }; },
+    disenchant: async (provenances) => { calls.push(...provenances); return pressAnswer(provenances); },
   });
   let root = null;
   const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
-  const rows = () => [...root.querySelectorAll('div')].filter((d) => /\bprof-smelt\b/.test(d.className) && d.querySelector('b'));
   return {
-    calls, text: () => root.textContent,
-    row: (name) => rows().find((d) => d.querySelector('b').textContent === name) ?? null,
-    names: () => rows().map((d) => d.querySelector('b').textContent),
+    calls, text: () => root.textContent, bench: disenchantBench(() => root),
     done() { root?.remove?.(); setProfessionsPages(null); },
   };
 }
@@ -73,7 +72,7 @@ test('DISENCHANT-SAID: the station\'s list keeps a piece under one Essence - the
     ['Iron Greaves', 50, 0, 'greaves:iron'], ['Iron Left Pauldron', 40, 0, 'lpauldron:iron'], ['Silver Right Pauldron', 40, 0, 'rpauldron:silver'],
     ['Iron Cuirass', 400, 4, 'cuirass:iron'], ['Iron Boots', 175, 1, 'boots:iron'], ['Chain Greaves', 50, 0, 'chain-greaves:steel'], ['Leather Greaves', 50, 0, 'leather-greaves:cured'],
   ]);
-  assert.deepEqual(listed[0], { provenance: greaves.provenance, name: 'Iron Greaves', points: 50, essence: 0, recipe: 'greaves:iron' }, 'its provenance, the one the service is asked by');
+  assert.deepEqual(listed[0], { provenance: greaves.provenance, name: 'Iron Greaves', item: greaves, points: 50, essence: 0, recipe: 'greaves:iron' }, 'its provenance, the one the service is asked by');
   // a Disenchanter's twice - and twice nothing is nothing
   const twice = disenchantableOf(pack, { kept: (pv) => pv === kept.provenance, book: bookOf({ rank: 50, spec50: DISENCHANTER }) });
   assert.deepEqual(twice.map((x) => x.essence), [0, 0, 0, 8, 2, 0, 0]);
@@ -85,36 +84,36 @@ test('DISENCHANT-SAID: the station\'s list keeps a piece under one Essence - the
   assert.equal(ESSENCE_POINTS, 100);
 });
 
-test('DISENCHANT-SAID: the page lists the Greaves and Pauldrons greyed with the reason, and refuses them - their Disenchant disabled and never asked; the Cuirass and the Boots listed as before and taken apart; nothing that gives Essence, the station still says so (mutants: the greyed row drawn as any other; its button live; the reason unsaid; the none line read off the length)', async () => {
+test('DISENCHANT-SAID: the page lists the Greaves and Pauldrons greyed with the reason, and refuses them - no button, so never chosen and never asked; the Cuirass and the Boots listed first and taken apart; nothing that gives Essence, the station still says so and has no Disenchant button (mutants: the greyed card drawn as any other; its card a button; the reason unsaid; the none line read off the length)', async () => {
   const [greaves, lp, cuirass, boots] = ['greaves:iron', 'lpauldron:iron', 'cuirass:iron', 'boots:iron'].map(piece);
   let page = station([greaves, lp, cuirass, boots]);
   try {
-    assert.deepEqual(page.names(), ['Iron Greaves', 'Iron Left Pauldron', 'Iron Cuirass', 'Iron Boots'], 'every crafted piece listed, in the pack\'s order');
+    const { bench } = page;
+    assert.deepEqual(bench.names(), ['Iron Cuirass', 'Iron Boots', 'Iron Greaves', 'Iron Left Pauldron'], 'every crafted piece listed, those that give Essence first');
     for (const [name, points] of [['Iron Greaves', 50], ['Iron Left Pauldron', 40]]) {
-      const r = page.row(name);
-      assert.equal(r.className, 'prof-smelt prof-locked', `${name}: greyed`);
-      assert.equal(r.textContent, `${name}${points} points. One Arcane Essence needs 100.${'Disenchant'}`, `${name}: the reason`);
-      assert.equal(ENCHANT_UNDER_LINE(points), `${points} points. One Arcane Essence needs 100.`);
-      const b = r.querySelector('button');
-      assert.deepEqual([b.textContent, b.disabled, b.onclick ?? null], ['Disenchant', true, null], `${name}: never pressed`);
+      const card = bench.card(name);
+      assert.ok(card.classList.contains('off'), `${name}: greyed`);
+      assert.deepEqual(bench.warnings(name), [`${points} points. One Arcane Essence needs 100.`], `${name}: the reason`);
+      assert.equal(underOneLine(points), `${points} points. One Arcane Essence needs 100.`);
+      assert.deepEqual([card.tagName, card.onclick ?? null], ['DIV', null], `${name}: never pressed`);
     }
-    assert.equal(page.row('Iron Cuirass').className, 'prof-smelt');
-    assert.match(page.row('Iron Cuirass').textContent, /^Iron Cuirass400 points: 4 Arcane Essence, \+\d+ Enchanting experienceDisenchant$/);
-    assert.match(page.row('Iron Boots').textContent, /^Iron Boots175 points: 1 Arcane Essence, \+\d+ Enchanting experienceDisenchant$/, 'one Essence is one: listed as before');
+    assert.deepEqual([bench.card('Iron Cuirass').tagName, bench.card('Iron Cuirass').classList.contains('off')], ['BUTTON', false]);
+    assert.match(bench.gives('Iron Cuirass'), /^400 points: 4 Arcane Essence, \+\d+ Enchanting experience$/);
+    assert.match(bench.gives('Iron Boots'), /^175 points: 1 Arcane Essence, \+\d+ Enchanting experience$/, 'one Essence is one: listed as before');
     assert.equal(page.text().includes(NONE), false, 'a piece gives Essence: no none line');
-    const go = page.row('Iron Cuirass').querySelector('button');
-    assert.equal(go.disabled, false);
-    go.onclick();
-    page.row('Iron Cuirass').querySelector('button').onclick();
-    for (let i = 0; i < 20 && !page.calls.length; i++) await new Promise((r) => setTimeout(r, 5));
+    bench.choose('Iron Cuirass');
+    assert.equal(bench.button('go').disabled, false);
+    bench.pressTwice();
+    await runDone();
     assert.deepEqual(page.calls, [cuirass.provenance], 'the cuirass, pressed twice, asked once');
   } finally { page.done(); }
-  // the Greaves and Pauldrons alone: the station says nothing gives Essence, and each row why
+  // the Greaves and Pauldrons alone: the station says nothing gives Essence, and each card why
   page = station([greaves, lp]);
   try {
     assert.ok(page.text().includes(NONE));
-    assert.deepEqual(page.names(), ['Iron Greaves', 'Iron Left Pauldron']);
-    assert.equal(page.row('Iron Greaves').className, 'prof-smelt prof-locked');
+    assert.deepEqual(page.bench.names(), ['Iron Greaves', 'Iron Left Pauldron']);
+    assert.ok(page.bench.card('Iron Greaves').classList.contains('off'));
+    assert.equal(page.bench.button('go'), null, 'nothing to choose: no button');
   } finally { page.done(); }
   // the Boots alone (one Essence): no none line
   page = station([boots]);
@@ -129,8 +128,8 @@ test('a piece with an imprint gem set in it says the gem is destroyed with it, a
   assert.deepEqual(listed.map((row) => row.loses), [imprintLostLine(), undefined]);
   const page = station([cuirass, boots]);
   try {
-    assert.ok(page.text().includes(imprintLostLine()));
-    assert.ok(!page.row('Iron Boots').textContent.includes('imprint gem'));
+    assert.deepEqual(page.bench.warnings('Iron Cuirass'), [imprintLostLine()]);
+    assert.deepEqual(page.bench.warnings('Iron Boots'), []);
   } finally { page.done(); }
 });
 

@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world460: '368af84a0f3799018a8d1746f72110db74a121d1a285e53d9229b4d5fa1f1840',   // world460: world459's relay whose home takes the station's fee for every piece of a disenchant in one act (stationFee `n`, stationLaw.js). Deploy it before the account service and the site.
   world459: 'dd652ac31db6d9c54f59061bf5456370dc4c28320fdfe23c40a96861186669bb',   // world459: world458's relay whose laws give an Overcharged piece a flat 2,700 enchantment points in place of a tenth of its base (loot/gemAffixes.js OVERCHARGED_POINTS). No message changes. Deploy it before the site.
   world458: '2bdfd22ed47a45e5d86e0695053a9343039702cf68f3be35b81248e2b6cb973c',   // world458: world457's relay whose item law takes a Legendary's rolled affixes and the item maker's rows on Aetheric armour and shields, and whose loot rooms ask for a page that reads both (LOOT_HELLO_LAW 4). Deploy it before the site.
   world457: '14267eb8f4d267680424be923796b7e03872068f9fba7326fd7575fb0444b77a',   // world457: world456's relay whose bundle holds a Master's work as a Rare craft with gems (masterLaw.js, gemCraftLaw.js), and takes an imprint gem in an older one (systems/loot/imprintHome.js). NOT YET DEPLOYED

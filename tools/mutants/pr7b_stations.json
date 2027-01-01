@@ -12,7 +12,7 @@
   {
     "name": "PR7B-STATIONS-voucher-fits-any-station",
     "file": "server-account/src/stationVouchers.js",
-    "old": "fits: workStation(kind, b) === p.f",
+    "old": "fits: voucherFits(p, kind, b)",
     "new": "fits: true",
     "tests": [
       "test/server/pr7b_stations_service.test.js"
@@ -255,11 +255,11 @@
   },
   {
     "name": "PR7B-STATIONS-disenchant-fee-inside-the-hold",
-    "file": "src/scenes/professionsHost.js",
-    "old": "            const fee = await profBook.payDisenchantFee(provenance, press.pay);\n            if (!fee.ok) return { ok: false, text: workRefusalText(fee) };\n",
+    "file": "src/scenes/disenchantHost.js",
+    "old": "    const fee = await book.payDisenchantFee(asked, press.pay);\n    if (!fee.ok) return { answer: fee, taken: [] };\n",
     "new": "",
     "tests": [
-      "test/systems/auditdisenchant_host.test.js"
+      "test/scenes/disenchanthost.test.js"
     ],
     "why": "a realm disenchant asks its fee inside the realm act's hold, where the home answers no act, so it never goes"
   },
@@ -280,7 +280,7 @@
     "new": "      return { ok: true };",
     "tests": [
       "test/systems/prof12_client.test.js",
-      "test/systems/auditdisenchant_host.test.js"
+      "test/scenes/disenchanthost.test.js"
     ],
     "why": "the fee paid before the hold is not the disenchant's, so the disenchant asks it again inside the hold"
   }

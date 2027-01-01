@@ -478,15 +478,14 @@
     "why": "a mix's cap read before the batch: the mix crosses beside the anvil"
   },
   {
-    "name": "L5-svc-dis-cap-stale",
-    "file": "server-account/src/alchemy.js",
-    "old": "  const { rank, specs } = await tracksOf(db, player.id, character, 'enchanting', nowS);\n  const base = essenceOf(points);\n  const essence = essenceOf(points, specs[50] === DISENCHANTER);\n  if (essence < 1) return { error: 'prof-no-essence' };\n  const origin = originOfPiece(p, character);\n  const cap = craftCapSql('?1', '?2', 'enchanting');",
-    "new": "  const { ranks, rank, specs } = await tracksOf(db, player.id, character, 'enchanting', nowS);\n  const base = essenceOf(points);\n  const essence = essenceOf(points, specs[50] === DISENCHANTER);\n  if (essence < 1) return { error: 'prof-no-essence' };\n  const origin = originOfPiece(p, character);\n  const cap = Object.entries(ranks).filter(([p, v]) => p !== 'enchanting' && ['smithing', 'building', 'outfitting', 'provisioning', 'enchanting'].includes(p) && v > 50).length >= 2 ? '26009' : '100000';",
+    "name": "L5-svc-dis-cap-unread",
+    "file": "server-account/src/disenchant.js",
+    "old": "  const cap = craftCapSql('?1', '?2', ENCHANTING);",
+    "new": "  const cap = '100000';",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
-    "why": "a disenchant's cap read before the batch: the Ring's Enchanting crosses beside the anvil",
-    "note": "FB1020h ESSENCE-LOOSE (RE-AIMED by content): the origin line beside it reads the goods' mark."
+    "why": "a disenchant knows no crafter's limit: the Ring's Enchanting crosses beside the anvil"
   },
   {
     "name": "L5-svc-capsql-bound",
