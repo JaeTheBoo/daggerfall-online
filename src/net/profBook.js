@@ -60,7 +60,6 @@ import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedTotal, cl
 import { recipeById, recipeInputs, recipeOpen, counterMade } from './recipeLaw.js';   // BAG1: a craft's inputs, moved in from the bag first; AUDIT CRAFT1: whether the rank opens it
 import { chainPlan, chainNeeded, storesRoom } from './chainLaw.js';   // CRAFT1: the works a craft's inputs want first
 import { socketKitById } from './socketLaw.js';
-import { REFINE_GOODS } from './specialGemLaw.js';
 import { temperableRecipe, temperCost } from './temperLaw.js';   // CRAFT4: a temper's input, moved in from the bag first
 import { MASTER_CATALYSTS, masterDayOf } from './masterLaw.js';   // MASTER-ART: a Master's work's catalysts, moved in from the bag first; its day
 import { parseNodeKey } from './nodeLaw.js';
@@ -462,9 +461,9 @@ export function createProfBook({ door, storage = null, character = () => null, n
 
   /**
    * An act asked once an id, which `name` keeps until an answer comes: `goods` put in the Stores first from what is
-   * carried, and the answer's Stores and track laid. `realm` says where a realm character's record stands, for an act
-   * that takes a piece out of it (realmSaves.js realmGoldAct). `call` asks the service. The answer carries the act's
-   * `rid`. `kept` is what the device remembers of an act whose answer may be lost, for settleWorks to ask it again.
+   * carried, and the answer's Stores and track laid. `realm` says where the record stands, for an act that takes a piece
+   * out of it (realmSaves.js realmGoldAct). It names no `goods`: no save goes during its hold, so its host puts them in
+   * first. The answer carries the act's `rid`. `kept` is what the device remembers, for settleWorks to ask again.
    * @param {string} name @param {{ goods?: readonly { key: string, n: number }[], realm?: any, kept?: object | null }} o
    * @param {(character: string, id: string, at: any) => Promise<any>} call @returns {Promise<any>}
    */
@@ -1127,9 +1126,9 @@ export function createProfBook({ door, storage = null, character = () => null, n
      */
     socket: (attempt, { on, goods = [], realm = null }) =>
       recordWork(`socket|${on}|${attempt.nth}|${attempt.fails}|${attempt.kit ?? 'hand'}`, { goods, realm }, (c, id, at) => door.socket(c, attempt, id, at)),
-    /** An Unknown Gem opened (net/specialGemLaw.js), `gem` its record's id. The answer carries the request's `rid`, which
-     *  a clean opening is claimed by. @param {string} gem @param {{ realm: any }} o */
-    refine: (gem, { realm }) => recordWork(`refine|${gem}`, { goods: REFINE_GOODS, realm, kept: { gem } }, (c, id, at) => door.refine(c, gem, id, at)),
+    /** An Unknown Gem opened (net/specialGemLaw.js), `gem` its record's id, with its goods in the Stores already. The
+     *  answer carries the request's `rid`, which a clean opening is claimed by. @param {string} gem @param {{ realm: any }} o */
+    refine: (gem, { realm }) => recordWork(`refine|${gem}`, { realm, kept: { gem } }, (c, id, at) => door.refine(c, gem, id, at)),
     /** Three special gems for one Unknown Gem of `type`. @param {string[]} gems their records' ids @param {string} type @param {{ realm: any }} o */
     swapGems: (gems, type, { realm }) =>
       recordWork(`swap|${[...gems].sort().join(',')}|${type}`, { realm, kept: { gems, type } }, (c, id, at) => door.gemSwap(c, gems, type, id, at)),

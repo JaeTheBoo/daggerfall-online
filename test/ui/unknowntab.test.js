@@ -31,6 +31,7 @@ function stand({ items = [unknownGem('weapon').item], rank = 80, isOpen = true, 
   const book = {
     regional: { unknownGemsOpen: () => isOpen, socketsOpen: () => true },
     settleWorks: async () => 0,
+    ensureInStores: async () => ({ ok: true, moved: 0 }),
     refine: async (gem) => {
       asked.push(['refine', gem]);
       return answer({ work: 'open', type: 'weapon', gem: GEM.id, record: freshRecord(), seed: 77, rank, xp: 100 });
