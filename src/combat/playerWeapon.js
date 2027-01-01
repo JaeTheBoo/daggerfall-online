@@ -112,16 +112,17 @@ export const INTERIM_WEAPON = Object.freeze({
 });
 
 /**
- * The verbatim hit rule against one foe. `inView` and `losClear` are
- * provided by the caller (projection + collider live scene-side).
+ * The hit rule against one foe. `inView` and `losClear` are provided by the caller (projection + collider live
+ * scene-side), and `more` is what the striker reaches past the weapon, in metres.
  */
 // WeaponManager.cs:343's click draw lives in characters/weaponStates.js beside the gesture's own ways (AUDIT
 // TOUCH-BUTTONS A7: the touch Attack button draws from it too, and the door's menu reads that module)
+import { giantReach } from '../systems/specialGems/giantForm.js';
 import { CLICK_ATTACK_DIRECTIONS, machineCut } from '../characters/weaponStates.js'; // TECH-CANCEL: a technique cuts the swing
 export { CLICK_ATTACK_DIRECTIONS };
 
-export function playerMeleeCanHit(dist, inView, losClear) {
-  return dist <= WEAPON_REACH && inView && losClear;
+export function playerMeleeCanHit(dist, inView, losClear, more = 0) {
+  return dist <= WEAPON_REACH + more && inView && losClear;
 }
 
 // ── THE LEFT HAND (WeaponManager.cs, verbatim) ───────────────────────
@@ -1266,6 +1267,10 @@ export class PlayerWeapon {
     // a player).
     const tb = this.techniqueBlow;
     const techOn = (foe) => !!tb && !playerBody(foe);
+    // a technique that acts by itself strikes every enemy a scene runs on its own (technique/zoneBlow.js): its swing
+    // reaches the bodies the relay runs alone, with no blade
+    const leftToZone = (foe) => !!tb?.zone && techOn(foe) && foe.entity.relayHealth !== true;
+    const bladeless = tb?.zone ? { bladeless: true, element: tb.element } : null;
     const singles = [];
     // TWO-HANDS (combat/twoHands/handsLaw.js DUAL): THE OFF HAND'S BLOW - in a pair, the hand that is not the lead strikes less
     // surely (a to-hit term by the live Agility, on the swing's own channel) and less hard (a share of the rolled damage,
@@ -1290,6 +1295,7 @@ export class PlayerWeapon {
         Object.assign(opts, OFF_HAND_BLOW);
       } // TWO-HANDS (AUDIT): the share inside the formula, ahead of every report; AUDIT 2: and the blow's weight
       if (techOn(foe) && Number.isFinite(tb.toHit)) opts.toHitMod += tb.toHit; // the technique's own term beside the swing's
+      const times = techOn(foe) ? blowMult(tb, foe) : 1; // how many times the formula's damage the technique lands with
       const rolled = calculateAttackDamage(playerCombat, foe.entity, {
         ...opts,
         say, // DISC10-E L2: the hand's item, never the claws marker
@@ -1298,18 +1304,20 @@ export class PlayerWeapon {
         // infects ITS victim - the formulas clear the weapon's poison
         // either way, so without this hook the dose vanished unspent.
         onInflictPoison: onPoison ? (att, tgt, pt) => onPoison(foe, pt) : null,
+        landing: techOn(foe) ? { times, ...bladeless } : { times },
       });
-      const blow = techOn(foe) ? scaleBlowDamage(rolled, blowMult(tb, foe)) : rolled; // TECH1: a miss stays a miss
+      const blow = techOn(foe) ? scaleBlowDamage(rolled, times) : rolled; // TECH1: a miss stays a miss
       if (techOn(foe)) tellTechniqueLanded(tb, foe, blow); // MARTIAL3: a path's rider answers its signature's blow
       const damage = blow; // TWO-HANDS (AUDIT): the off hand's share was laid inside the formula (blowShare)
       results.push({ foe, damage });
       this.onAttackResult?.({ foe, damage }); // WW1: OnAttackDamageCalculated's one consumer, the weapon widget's recoil
     };
+    const more = giantReach(playerCombat);
     for (const foe of foes) {
-      if (foe.dead || !foe.entity) continue;
+      if (foe.dead || !foe.entity || leftToZone(foe)) continue;
       const sight = canSee(foe);
       const { dist, inView, losClear } = sight;
-      if (!(techOn(foe) ? blowReaches(tb, foe, sight) : playerMeleeCanHit(dist, inView, losClear))) continue;
+      if (!(techOn(foe) ? blowReaches(tb, foe, sight) : playerMeleeCanHit(dist, inView, losClear, more))) continue;
       // AUDIT TECH1: the fallback below stands in for DFU's look ray (the first collider it meets) - a technique's
       // all-round reach never widens it, so an ally or a foe at peace is struck only where a plain swing would strike it
       if (friendlyProtected(foe, protection === undefined ? {} : { protection })) {

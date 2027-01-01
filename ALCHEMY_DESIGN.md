@@ -517,7 +517,7 @@ Morrowind gave a DFU or Daggerfall Online item effects, those are kept. A new it
 | Ichor | DFU | 64 | 2 | Resist Fire / Resist Frost / Resist Shock / Resist Poison | foe, counter, Alchemist (Flesh Atronach) | everywhere | ESO's Ichor comes from creatures | Daggerfall's own |
 | Mercury | DFU | 65 | 2 | Restore Health / Fortify Speed / Poison / Weakness to Poison | vein, Alchemist | Skyrim | quicksilver: Dawnstar, Shor's Stone | Daggerfall's own |
 | Tin | DFU | 66 | 1 | Resist Frost / Restore Endurance / Burden / Drain Luck | vein, Alchemist | everywhere | everywhere | Daggerfall's own |
-| Brass | DFU | 67 | 2 | Lightning Shield / Light / Burden / Drain Agility | vein, Alchemist | everywhere | smelted from Copper and Tin | Daggerfall's own |
+| Brass | DFU | 67 | 2 | Lightning Shield / Light / Burden / Drain Agility | vein, Alchemist | everywhere | smelted from Copper and Zinc | Daggerfall's own |
 | Lodestone | DFU | 68 | 2 | Resist Shock / Detect Key / Recall / Burden | foe, vein, Alchemist (Gargoyle, Grotesque, Stone Golem) | everywhere | the magnet that draws you home | Daggerfall's own |
 | Sulphur | DFU | 69 | 1 | Water Walking / Fire Shield / Cure Common Disease / Drain Health | vein, Alchemist | Skyrim, Morrowind | Eastmarch's sulphur pools; Red Mountain | Daggerfall's own |
 | Lead | DFU | 70 | 1 | Burden / Resist Shock / Poison / Weakness to Poison | vein, Alchemist | everywhere | everywhere | Daggerfall's own |

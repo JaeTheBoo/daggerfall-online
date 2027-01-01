@@ -155,7 +155,7 @@ export function toyboxSpecOf(raw) {
       return { error: 'toybox-enchant' };
     spec[k] = rows;
   }
-  const special = specialOf({ group, templateIndex: template }, raw);
+  const special = specialOf({ group, templateIndex: template, material }, raw);
   if ('error' in special) return special;
   Object.assign(spec, special);
   return { spec };

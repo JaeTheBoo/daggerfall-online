@@ -53,7 +53,8 @@ import { healMine, manaMine } from './playerHeal.js';
 import { playerDoor } from './playerDoor.js';
 import { isMagicallyConcealed } from './effects.js';
 import { doorRoll } from './doorRoll.js'; // a game server's roll for a served blow
-import { near, foeGroup, elementShare } from './loot/lootPowers.js'; // AUDIT SCHOOLS (L1 H1-H2, L3 F1): the one reach law, the one foe group, the one element share
+import { foeGroup } from './loot/lootPowers.js';
+import { elementShare, near } from './loot/foeReach.js';
 import { KNIGHT_CITY_WATCH } from '../characters/mobile/mobileTypes.js';
 import { healthShare } from '../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: a body's share of its health, the one law
 import { hudText } from './notify.js';

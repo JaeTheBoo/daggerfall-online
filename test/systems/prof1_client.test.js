@@ -274,7 +274,7 @@ test('PROF1 faces: a patch stands where DFU\'s nature would - on grass, not wate
   assert.equal(natureStandsAt(cliff, grass, null, 10, 10), null, 'too steep');
   const stood = standPatches({ px: 400, py: 200, day: 20000, climate: 231, samples: flat, tilemap: grass });
   const law = herbPatches({ x: 400, y: 200, day: 20000, climate: 231 });
-  assert.equal(law.length, 8, 'Woodlands: eight (PIN MOVED, MORE-NODES)');
+  assert.equal(law.length, 4, 'Woodlands: four');
   assert.equal(stood.length, law.filter((p) => !TREE_HERBS.has(p.herb)).length, 'on the ground: all but a tree\'s, which wants a tree');
   assert.equal(patchFlats(stood[0]).length, PATCH_FLATS);
   assert.deepEqual(standPatches({ px: 400, py: 200, day: 20000, climate: 223, samples: flat, tilemap: grass }), [], 'the sea stands none');

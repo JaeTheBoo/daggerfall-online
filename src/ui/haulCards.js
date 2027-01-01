@@ -28,6 +28,8 @@ import { xpForRank, rankOfXp, professionName, PROF_RANK_MAX } from '../net/profe
 import { material } from '../net/nodeLaw.js';
 import { materialCountLabel, mintMaterialItem } from '../systems/professions/profItems.js';
 import { inventoryItemImage } from '../systems/item/itemTemplates.js';
+import { mintUnknownGem } from '../systems/gems.js';
+import { unknownGemName } from '../net/unknownGemLaw.js';
 import { lootRarityOn } from '../systems/loot/lootRarity.js';
 import { MARKS_COMBAT, MARKS_FAUCETS } from '../net/marksLaw.js';
 import { extraStored } from '../net/bagLaw.js';   // BUTCHER-STORES: a body's meat into the Stores
@@ -82,6 +84,17 @@ export function storesHaul(key, qty, { held = null, name = null, sub = null, whe
   };
 }
 
+/** An Unknown Gem's card. It is one of a kind and goes in the pack, so its card counts no Stores.
+ *  @param {{ type: string, id: string }} found as a harvest's answer names it */
+function unknownGemHaul({ type, id }) {
+  const item = mintUnknownGem(type, id);
+  if (!item) return null;
+  return {
+    key: `unknown-gem\u0002${id}`, haul: 'stores', count: 1, name: unknownGemName(type), sub: null, rarity: null,
+    image: inventoryItemImage(item) ?? null, held: null, where: 'Carried', hold: HAUL_HOLD_MS, adds: ['count'], latest: [],
+  };
+}
+
 /**
  * A HARVEST'S ANSWER AS ITS CARDS (scenes/gatherHost.js, the answer's `data`): the goods' card - its XP on it, the
  * rank's progress its bar, a clean act's or the act's own words its head - then a gem's and a second find's (PROF4's
@@ -132,6 +145,8 @@ export function harvestHauls(d, { name = null, note = null } = {}) {
   if (d.gem) { const g = storesHaul(d.gem, came(d.gem, 1), { held: heldOf(carried ? d.gemCarried : d.gemStore), sub: material(d.gem)?.family === 'gems' ? 'a gem' : null, where }); if (g) out.push(g); }
   const xCarried = carried && !extraStored(d);   // BUTCHER-STORES: a body's meat is the Stores' card, carried or not
   if (d.extra) { const x = storesHaul(d.extra, came(d.extra, Number(d.extraQty) || 1), { held: heldOf(xCarried ? d.extraCarried : d.extraStore), where: xCarried ? 'Carried' : 'Stores' }); if (x) out.push(x); }
+  const unknown = d.unknownGem ? unknownGemHaul(d.unknownGem) : null;
+  if (unknown) out.push(unknown);
   return out;
 }
 

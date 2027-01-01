@@ -38,16 +38,6 @@
     ]
   },
   {
-    "name": "PROF2b-law-sense-twenty",
-    "file": "src/net/motherlodeLaw.js",
-    "old": "export const MOTHERLODE_SENSE_WARN_S = 1800;",
-    "new": "export const MOTHERLODE_SENSE_WARN_S = 1200;",
-    "tests": [
-      "test/net/prof2b_motherlode.test.js",
-      "test/net/prof2b_client.test.js"
-    ]
-  },
-  {
     "name": "PROF2b-law-watch-eleven",
     "file": "src/net/motherlodeLaw.js",
     "old": "export const MOTHERLODE_WATCH_S = 600;",
@@ -197,17 +187,8 @@
   {
     "name": "PROF2b-cli-warn-early",
     "file": "src/net/motherlodeBook.js",
-    "old": "        if (t >= l.opensAt - ahead && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
-    "new": "        if (t >= l.opensAt - ahead - 60 && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
-    "tests": [
-      "test/net/prof2b_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF2b-cli-sense-unread",
-    "file": "src/net/motherlodeBook.js",
-    "old": "      const ahead = motherlodeWarnS(sense);",
-    "new": "      const ahead = motherlodeWarnS(false);",
+    "old": "        if (t >= l.opensAt - MOTHERLODE_WARN_S && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
+    "new": "        if (t >= l.opensAt - MOTHERLODE_WARN_S - 60 && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
     "tests": [
       "test/net/prof2b_client.test.js"
     ]

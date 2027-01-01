@@ -1,12 +1,23 @@
 // @ts-check
 // A crafting station's work for a realm character (src/net/stationLaw.js). Where a home holds the character, its page
 // pays the fee through the home and the work carries the home's voucher, or names the room whose station is free. The
-// voucher is claimed in the work's own batch, so one voucher makes one work. A voucher the work did not spend is burnt
-// and answered with the service's signed refusal (`rs`), and the home gives the fee back once on it. A held character's
-// fee-bearing work that carries neither word comes from a page older than the home's law: it is answered `reload`.
+// voucher is claimed in the work's own batch, so one voucher makes one work, and its fee is that work's whole fee. A
+// voucher the work did not spend is burnt and answered with the service's signed refusal (`rs`), and the home gives the
+// fee back once on it. A held character's fee-bearing work that carries neither word comes from a page older than the
+// home's law: it is answered `reload`.
 import { REALM_ID_RE } from './realm.js';
 import { mintId } from './accounts.js';
-import { WORK_ID_RE, decorStationOf, freeRoomOk, refusalSig, voucherTrue, workStation } from '../../src/net/stationLaw.js';
+import {
+  OWN_STATION_FEE,
+  WORK_ID_RE,
+  decorStationOf,
+  feesOf,
+  freeRoomOk,
+  refusalSig,
+  stationFeeOf,
+  voucherTrue,
+  workStation,
+} from '../../src/net/stationLaw.js';
 
 /**
  * @typedef {{ ci: string, player: string, w: string, f: string, g: number }} Claim
@@ -37,6 +48,11 @@ async function freeAt(db, player, ci, [m, b], f) {
   return Number(row?.free) === 1;
 }
 
+/** Whether voucher `p` pays for work `kind` with body `b`: its station's, and its whole fee, or none at a free one.
+ *  @param {{ f: string, g: number }} p @param {string} kind @param {any} b */
+const voucherFits = (p, kind, b) =>
+  workStation(kind, b) === p.f && (p.g === OWN_STATION_FEE || p.g === stationFeeOf(p.f, feesOf(kind, b)));
+
 /**
  * The station word work `kind` with body `b` carries: `{ claim }` (null with no voucher) or `{ error }`. A voucher
  * whose signature is not the home's is refused (`voucher`). A held character's fee-bearing work is free only in a room
@@ -51,7 +67,7 @@ export async function stationAsk({ db }, player, env, kind, b) {
   if (b?.v !== undefined) {
     const p = await voucherTrue(env?.VAULT_KEY, ci, b.v);
     if (!p) return { error: 'voucher' };
-    return { claim: { ci, player: player.id, w: p.w, f: p.f, g: p.g, fits: workStation(kind, b) === p.f } };
+    return { claim: { ci, player: player.id, w: p.w, f: p.f, g: p.g, fits: voucherFits(p, kind, b) } };
   }
   const f = workStation(kind, b);
   if (!f) return { claim: null };
@@ -89,6 +105,14 @@ export function claimBatch(db, claim, { rid, n, table, at }) {
   };
 }
 
+/** Whether an ask has claimed or burnt voucher `claim` already; no with no voucher. @param {any} db @param {Claim | null} claim */
+export const voucherClaimed = async (db, claim) =>
+  !!claim &&
+  !!(await db
+    .prepare('SELECT 1 FROM station_vouchers WHERE char_id = ?1 AND w = ?2')
+    .bind(claim.ci, claim.w)
+    .first());
+
 /**
  * A voucher a work did not spend: burnt, so no later ask spends it, then answered with the service's signed refusal
  * (`rs`). One another ask claimed answers `voucher-used`, with the refusal while no work was made on it; one spent on
@@ -119,7 +143,7 @@ export async function stationWork(ctx, player, env, kind, b, work) {
   if ('error' in ask) return ask;
   const claim = ask.claim;
   const rid = String(b?.rid ?? '');
-  // a voucher for another station pays for no work here, and is given back
+  // a voucher for another station, or for another number of pieces, pays for no work here, and is given back
   if (claim && !claim.fits) return { error: 'voucher', ...(await unspent(ctx, env, claim, rid)) };
   const r = await work(claim);
   if (!claim || !(r?.error || r?.repeat)) return r;

@@ -2,8 +2,8 @@
   {
     "name": "ANY-HOUR-the-act-asks-the-daylight",
     "file": "src/systems/foraging/foragingInstall.js",
-    "old": "export const foragingActRefusal = (templateIndex, skip = null) =>\n  foragingRefusal(templateIndex, worldNow(), skip ? [...skip, ...ACT_KEEPS_NO_HOURS] : ACT_KEEPS_NO_HOURS); // PROF2: a dungeon vein skips the surface's checks",
-    "new": "export const foragingActRefusal = (templateIndex, skip = null) => foragingRefusal(templateIndex, worldNow(), skip); // PROF2: a dungeon vein skips the surface's checks",
+    "old": "const ACT_NEVER_ASKS = Object.freeze(['daylight', 'enemies']);",
+    "new": "const ACT_NEVER_ASKS = Object.freeze(['enemies']);",
     "tests": [
       "test/scenes/fb1001_anyhour.test.js"
     ]

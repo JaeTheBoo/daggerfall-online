@@ -330,6 +330,13 @@ test('TURN1 + FLIP-FIT: the compass turns over in the HUD editor (Alt+U) - the p
 
 // INK-TONES (2026-10-10, a player: "make the fonts better visible ... the blue and Mora's Mantle ones ... don't make them
 // totally different") and PACK-ROOM (the same day: the worn map's flanks broke a pair's names a letter at a time).
+test('a gem\'s name in the list under an open socket is written in the ink, and its grade\'s colour marks the edge of its row', () => {
+  const css = kitCss();
+  const rule = (/** @type {string} */ selector) => css.split(`${G} ${selector} {`)[1]?.split('}')[0] ?? '';
+  assert.match(rule('.sock-pick .sock-gem'), /color: #[0-9a-f]{6} !important; text-shadow: none !important;/);
+  assert.match(rule('.sock-pick'), /box-shadow: inset 3px 0 0 var\(--gem-ring, transparent\) !important;/);
+});
+
 test('INK-TONES: a rarity\'s, a set\'s and the sigil\'s words are their own colour deepened into the ink on the page - the tier\'s tone as the loot plaque writes it, a set\'s and the sigil\'s own colour mixed down with the ink (each set keeps its hue), a tier not yet awake in ink, never faded; every set colour then reads at 4.5:1 or better on the cream page. PACK-ROOM: the goods give 40px back and the figure stands at most 210px wide (mutants: a rarity left pale; the set\'s ink not mixed from its own colour; the faded tier back; the old columns)', async () => {
   const { RARITY_INK, SET_INK, SIGIL_INK, grimoireKitCss } = await import('../../src/ui/grimoireDress.js');
   const css = kitCss();

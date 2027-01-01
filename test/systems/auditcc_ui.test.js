@@ -37,6 +37,7 @@ import { setCursorActive } from '../../src/player/pointerLock.js';
 import { TUTORIALS } from '../../src/systems/tutorialCatalogue.js';
 import { rulesOf } from '../sheetRules.mjs';
 import { withDom } from '../invdrag.mjs';
+import { withRecordAffixes } from '../recordLegendary.mjs';
 
 // ═══ AUDIT C&C - THE SURFACES (2026-10-12) ═══════════════════════════════
 //
@@ -369,7 +370,8 @@ test('AUDIT C&C S6 (decision D4): AN UNIDENTIFIED PIECE\'S COMPARISON IS AS ITS 
   setPref(LOOT_RARITY_KEY, true);
   const e = realPlayer('casual');
   minute(e, MOUNTAIN_NIGHT, 1001); minute(e, MOUNTAIN_NIGHT, 1002);
-  const mantle = () => { const c = garment(155); applyRarity(c, 'legendary', () => 0.5, [WARDROBE_LEGENDARIES.find((l) => l.id === 'wrothgar-mantle')]); e.items.push(c); return c; };
+  const record = WARDROBE_LEGENDARIES.find((l) => l.id === 'wrothgar-mantle');
+  const mantle = () => { const c = withRecordAffixes(applyRarity(garment(155), 'legendary', () => 0.5, [record]), record); e.items.push(c); return c; };
   const hidden = mantle(), known = mantle(), plain = garment(155);
   known.isIdentified = true;
   e.items.push(plain);
@@ -381,7 +383,7 @@ test('AUDIT C&C S6 (decision D4): AN UNIDENTIFIED PIECE\'S COMPARISON IS AS ITS 
   // the one view: an unknown piece without its lines and its power ids, a known one itself
   const view = asKnown(hidden);
   assert.deepEqual([view.affixes, view.legendary, view.imprint, view.gilded, view.templateIndex, view.rarity], [[], null, null, null, 155, 'legendary']);
-  assert.deepEqual(hidden.affixes.length, 3, 'the piece itself untouched');
+  assert.equal(hidden.affixes.length, record.affixes.length, 'the piece itself untouched');
   assert.equal(asKnown(known), known);
   assert.equal(wearComparison(e, hidden).worn[wearComparison(e, hidden).slot].legendary, null, 'the comparison wears the view');
 });
@@ -511,7 +513,7 @@ test('AUDIT C&C R7 (TEMP-UI): A WEAR\'S READING TAKES THE WEAR\'S WARDROBE - a l
   setPref(LOOT_RARITY_KEY, true);
   const e = realPlayer('casual');
   minute(e, MOUNTAIN_NIGHT, 1001);
-  const lined = applyRarity(garment(155), 'magic', seq(0, 0.7, 0.96, 0.7));   // PIN MOVED (AFFIX-LINES): the pick drawn over the garment's 43 lines - warmth, one of them, at 0.96 (0.7 lands on a skill now)
+  const lined = applyRarity(garment(155), 'magic', seq(0, 0.7, 0.94, 0.7));   // PIN MOVED (AFFIX-LINES): the pick drawn over the garment's 43 lines and a half - warmth, one of them, at 0.94 (0.7 lands on a skill now)
   assert.deepEqual([lined.name, lined.affixes], ['Lined Formal Cloak', [{ id: 'warmth', value: 4 }]]);
   e.items.push(lined);
   const w = temperatureWear(e, lined, wearComparison(e, lined));

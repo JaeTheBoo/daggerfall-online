@@ -46,7 +46,7 @@
   },
   {
     "name": "FT-stands-hurt",
-    "file": "src/characters/farFoeStats.js",
+    "file": "src/systems/harderFoes.js",
     "old": "  entity.health = entity.maxHealth;\n",
     "new": "",
     "tests": [
@@ -55,8 +55,8 @@
   },
   {
     "name": "FT-poise-reads-the-raise",
-    "file": "src/characters/farFoeStats.js",
-    "old": "  entity.healthMult = (entity.healthMult ?? 1) * health;\n",
+    "file": "src/systems/harderFoes.js",
+    "old": "  entity.healthMult = (entity.healthMult ?? 1) * raise;\n",
     "new": "",
     "tests": [
       "test/characters/farfoestats.test.js"
@@ -73,8 +73,8 @@
   },
   {
     "name": "FT-teaches-more",
-    "file": "src/characters/farFoeStats.js",
-    "old": "  notePlayerScale(entity, { health, blows });\n",
+    "file": "src/systems/harderFoes.js",
+    "old": "  notePlayerScale(entity, { health: raise });\n",
     "new": "",
     "tests": [
       "test/characters/farfoestats.test.js"
@@ -173,8 +173,8 @@
   {
     "name": "FT-health-not-doubled",
     "file": "src/characters/farFoeStats.js",
-    "old": " * farHealthAt(level);",
-    "new": ";",
+    "old": "(Math.max(1, here.health / marks.health) * farHealthAt(level)) / added);",
+    "new": "Math.max(1, here.health / marks.health) / added);",
     "tests": [
       "test/characters/farfoestats.test.js"
     ]

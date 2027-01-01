@@ -14,6 +14,7 @@ import {
   affixesWorth, validAffix, AFFIX_RANGES, isProcAffix, isTechniqueAffix,   // LOOT4: a line that does something, appended in a door's last pass; TECH1: a technique, its very last
 } from '../../src/systems/loot/lootRarity.js';
 import { rollSpoils, spoilsBase, magicOrBetter, SPOILS_GOLD_PER_LEVEL, SPOILS_LEGENDARY } from '../../src/systems/gate/gateSpoils.js';
+import { _setDropChaosForTests } from '../../src/systems/loot/dropChaos.js';
 import { spoilsList } from '../../src/scenes/spoilsPool.js';
 import { SPOILS_LINE_H, tierColour } from '../../src/render/spoilsGlow.js';
 import { SIGIL_POWER_MAX, validSigil, sigilHasBlow, setSigilOnline, setSigilRenown, _resetSigilForTests } from '../../src/systems/sigil/sigil.js';
@@ -160,23 +161,21 @@ test('SET6 the drop: the spoils\' LAST roll - a Regalia piece a sixth of the tim
     const tiers = [rolls() < SPOILS_LEGENDARY ? 'legendary' : 'rare'];
     const items = [applyRarity(spoilsBase(level, rolls), tiers[0], rolls)];
     for (let i = 0; i < 2; i++) { const base = spoilsBase(level, rolls); const t = magicOrBetter(rolls); items.push(applyRarity(base, t, rolls)); }
-    return { gold, names: items.map((it) => it.name), affixes: items.map((it) => JSON.stringify(it.affixes ?? null)), next: rolls() };
+    return { gold, names: items.map((it) => it.name), items, next: rolls() };
   };
   let drops = 0;
   const seen = new Set();
+  _setDropChaosForTests(0, Infinity);   // the chaos of a boss's pieces has a test of its own
   for (let seed = 1; seed <= 3000; seed++) {
     const s = rollSpoils(seed, 12);
     const b = before(seed, 12);
     assert.equal(s.gold, b.gold, `seed ${seed}: the gold`);
     assert.deepEqual(s.pieces.slice(0, 3).map((p) => p.item.name), b.names, `seed ${seed}: the three graded pieces`);
-    // LOOT2/LOOT4 (bible/06-Systems/Loot-Arc.md sections 4 and 6): an Exalted Legendary's extra line and a Magic's or a
-    // Rare's line that does something are drawn AFTER everything and appended - the lines before them are still the
-    // seed's, exactly
-    // PIN MOVED (TECH1, bible/05-Combat/Weapon-Techniques.md): and a weapon's technique line, the door's very last draw, is
-    // set aside first - an Exalted's line is the last line before it
-    const own = (it) => it.affixes?.filter((a) => !isTechniqueAffix(a));
-    const drawn = (it) => (it.exalted ? own(it).slice(0, -1) : own(it)?.filter((a) => !isProcAffix(a)));
-    assert.deepEqual(s.pieces.slice(0, 3).map((p) => JSON.stringify(drawn(p.item) ?? null)), b.affixes);
+    // the numbers of a piece are the seed's: its special affixes and a weapon's technique are drawn after them, and an
+    // Exalted's stand at their tops
+    const numbers = (it, exalted) =>
+      (it.affixes ?? []).filter((a) => !isTechniqueAffix(a) && !isProcAffix(a)).map((a) => (exalted ? { ...a, value: null } : a));
+    s.pieces.slice(0, 3).forEach(({ item }, i) => assert.deepEqual(numbers(item, item.exalted), numbers(b.items[i], item.exalted), `seed ${seed}`));
     const has = s.pieces[3]?.tier === 'aetheric';   // GILDED2: the Dragonfire Oath, the spoils' very last draw, may follow it (or stand fourth alone)
     assert.equal(has, b.next < REGALIA_CHANCE, `seed ${seed}: the next roll decides it`);
     if (!has) continue;
@@ -189,13 +188,15 @@ test('SET6 the drop: the spoils\' LAST roll - a Regalia piece a sixth of the tim
   }
   assert.ok(Math.abs(drops / 3000 - 1 / 6) < 0.02, `a sixth of the kills (${drops} of 3000)`);
   assert.equal(seen.size, 9, 'every piece of the nine drops');
+  _setDropChaosForTests(null);
   assert.deepEqual(rollSpoils(77, 12), rollSpoils(77, 12), 'the same seed, the same spoils');
 });
 
 test('SET6 the floor and the card: a Regalia piece is laid as an item in its tier\'s line - between the Legendary\'s height and the Artifact\'s, in the rung\'s colour - before the Deadlands Ember and the gold; its card names the rung, its affixes, its sigil and its lore, and its name is its record\'s with no material before it (mutants: the line at a lower tier\'s height; the lore unsaid; the Daedric prefix)', () => {
+  const hasCard = (hoard) => hoard.some((p) => p.item?.templateIndex === 581);
   let seed = 1;
-  while (seed < 500 && rollSpoils(seed, 12).pieces.length !== 4) seed++;
-  assert.ok(seed < 500, 'a kill whose spoils carry a Regalia piece, within the first five hundred seeds');
+  while (seed < 500 && (rollSpoils(seed, 12).pieces.length !== 4 || hasCard(spoilsList(seed, 12)))) seed++;
+  assert.ok(seed < 500, 'a kill whose spoils carry a Regalia piece and no card, within the first five hundred seeds');
   const list = spoilsList(seed, 12);
   assert.equal(list.length, 7, 'three graded pieces, the Regalia piece, (GEM2, PIN MOVED) the Warden\'s gem, the stone, the gold');
   assert.equal(list[3].kind, 'item');

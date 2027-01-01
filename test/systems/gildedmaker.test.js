@@ -12,8 +12,8 @@ import { execFileSync } from 'node:child_process';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import { GILDED_RECORDS, GILDED_ERAS, HOURLOCK, mintGilded, mintHourlock, validGildedMarks } from '../../src/systems/gilded.js';
 import {
-  keptEnchantments, gildedKeeps, rareKeeps, itemMakerRefuses, makerKeepsName, gildedKeepsNameText, enchantDecision, applyEnchantments,
-  itemEnchantmentPower, openPickerDecision, AETHERIC_TAKES_NO_ENCHANTMENT, MAX_ENCHANTMENTS,
+  keptEnchantments, gildedKeeps, rareKeeps, makerKeepsName, keepsNameText, enchantDecision, applyEnchantments,
+  itemEnchantmentPower, openPickerDecision, MAX_ENCHANTMENTS,
 } from '../../src/systems/enchanting.js';
 import { enchantmentSettings } from '../../src/systems/enchantmentCatalogue.js';
 import { ENCHANTMENT_TYPES as T } from '../../src/systems/enchantments.js';
@@ -22,7 +22,6 @@ import { PORT_SPECS } from '../../src/ui/enhanced/enhancedPorts.js';
 import { itemFindings, ITEM_LAW_VERSION } from '../../src/systems/item/itemLaw.js';
 import { JUDGE_VERSION } from '../../server-account/src/judge.js';
 import { validLootItem } from '../../src/systems/loot/loot.js';
-import { mintAetheric, REGALIA } from '../../src/systems/aetheric.js';
 import { rarityLines, applyRarity, validAffix, AFFIX_RANGES, RARE_FLAVOURS } from '../../src/systems/loot/lootRarity.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { salvageRefusal, reforgeRefusal } from '../../src/systems/reforge.js';
@@ -44,20 +43,15 @@ const REGENS = enchantmentSettings('RegensHealth', 0);   // 4,000 - past every G
 /** A Gilded piece the item maker enchanted, as its window writes it. */
 const made = (r, rows = [FEATHER]) => applyEnchantments(mintGilded(r), rows);
 
-test('GILDED-MAKER THE DOOR: every Gilded record and era, as mintGilded mints it, is on the item maker\'s Weapons & armor tab with no row of its own, its own points to spend; an Aetheric piece is still refused in its own words; the ladder off, DFU\'s maker (mutants: the refusal back; the door shut; the ladder ignored)', () => {
+test('GILDED-MAKER THE DOOR: every Gilded record and era, as mintGilded mints it, is on the item maker\'s Weapons & armor tab with no row of its own, its own points to spend; the ladder off, DFU\'s maker (mutants: the door shut; the ladder ignored)', () => {
   on();
   assert.deepEqual(ALL.map((r) => itemEnchantmentPower(mintGilded(r))), [525, 2100, 1050, 600, 375, 1800, 600, 500], 'its make\'s points, as any plain piece of its make');
   for (const r of ALL) {
     const it = mintGilded(r);
-    assert.deepEqual([listedOn(it), keptEnchantments(it), itemMakerRefuses(it), gildedKeeps(it)], [['WeaponsAndArmor'], [], false, true], r.id);
+    assert.deepEqual([listedOn(it), keptEnchantments(it), gildedKeeps(it)], [['WeaponsAndArmor'], [], true], r.id);
     const d = enchantDecision(it, [FEATHER], [], { gold: 10 ** 9 });
     assert.deepEqual([d.kind, d.cost, d.goldCost], ['enchant', 100, 1000], r.id);
   }
-  // AETHERIC-MAKER stands, and speaks its own line - the one piece the maker refuses beyond DFU's own
-  const axe = mintAetheric(REGALIA.find((x) => x.group === 'Weapons'));
-  assert.deepEqual(enchantDecision(axe, [FEATHER], [], { gold: 10 ** 9 }), { kind: 'refused', text: AETHERIC_TAKES_NO_ENCHANTMENT });
-  assert.equal(AETHERIC_TAKES_NO_ENCHANTMENT, 'An Aetheric piece takes no enchantment.');
-  assert.deepEqual(listedOn(axe), []);
   // enchanted, still the maker's - its rows the maker's own
   const h = made(HOURLOCK);
   assert.deepEqual([listedOn(h), gildedKeeps(h), keptEnchantments(h).map((e) => [e.type, e.enchantCost, e.kept])], [['WeaponsAndArmor'], true, [['FeatherWeight', 100, true]]]);
@@ -84,8 +78,8 @@ test('GILDED-MAKER THROUGH THE WINDOW: the Hourlock enchanted as a player does -
   // the rename: refused in words, the classic window's box never opened; the Enhanced skin's button dead
   w._openRename();
   assert.equal(w.renameBox, null);
-  assert.deepEqual(w.box.rows.map((r) => r.text), [gildedKeepsNameText()]);
-  assert.equal(gildedKeepsNameText(), 'A Gilded piece keeps its own name.');
+  assert.deepEqual(w.box.rows.map((r) => r.text), [keepsNameText()]);
+  assert.equal(keepsNameText(), 'This piece keeps its own name.');
   const renameButton = (win) => PORT_SPECS.itemMaker.view(win).blocks[1].cols[1][0].blocks.find((b) => b.type === 'field').button;
   assert.equal(renameButton(w).disabled, true, 'the Enhanced skin: no Rename for a Gilded piece');
   w.box = null;
@@ -127,7 +121,7 @@ test('GILDED-MAKER THROUGH THE WINDOW: the Hourlock enchanted as a player does -
 
 test('GILDED-MAKER THE LAW: item law 15 - the maker\'s rows on every Gilded record and era lawful, held to the maker\'s law and the piece\'s points; a row no maker laid, a made row of no maker, a cost lied, the points passed, a kind twice, a door\'s mark or a line moved beside them - each refused by the law and the wire; the account service\'s judge, headless, agrees (mutants: the law refusing them; the wire taking any row; the wire refusing the maker\'s; a custom row let in; the law unmoved)', () => {
   on();
-  assert.equal(ITEM_LAW_VERSION, 16);   // PIN MOVED (GILDED-MAKER): law 16 - the item maker's rows on a Gilded piece lawful (15 on its branch, renumbered past DRAGON5's 15 at the merge)
+  assert.equal(ITEM_LAW_VERSION, 19);   // PIN MOVED (GILDED-MAKER): law 16 - the item maker's rows on a Gilded piece lawful (15 on its branch, renumbered past DRAGON5's 15 at the merge)
   assert.equal(JUDGE_VERSION, ITEM_LAW_VERSION, 'the account service\'s judge is this law');
   const lawful = ALL.map((r) => made(r, [FEATHER, LOW_DAMAGE]));
   for (const it of lawful) {
@@ -135,6 +129,7 @@ test('GILDED-MAKER THE LAW: item law 15 - the maker\'s rows on every Gilded reco
     assert.ok(wire(it), `${it.gilded}: the wire`);
   }
   const forge = (f) => { const it = copy(made(HOURLOCK)); f(it); return it; };
+  assert.deepEqual(itemFindings(forge((it) => { it.sockets = ['empty']; })), [], 'a socket a jeweler made beside the rows');
   const cases = [
     ['a row no maker laid', forge((it) => { it.enchantments = [{ type: T.FeatherWeight, param: -1 }]; }), 'gilded'],
     ['a found row beside the maker\'s', forge((it) => { it.enchantments.push({ type: T.FeatherWeight, param: -1 }); }), 'gilded'],
@@ -142,7 +137,7 @@ test('GILDED-MAKER THE LAW: item law 15 - the maker\'s rows on every Gilded reco
     ['a cost lied', forge((it) => { it.enchantments = [{ ...it.enchantments[0], type: T.RegensHealth, param: 0, enchantCost: 0 }]; }), 'enchantments'],
     ['past its points', copy(applyEnchantments(mintHourlock(), [REGENS])), 'enchantments'],
     ['one of a kind twice', copy(applyEnchantments(mintHourlock(), [FEATHER, FEATHER])), 'enchantments'],
-    ['a socket beside the rows', forge((it) => { it.sockets = ['empty']; }), 'gilded'],
+    ['more sockets than any piece can have', forge((it) => { it.sockets = Array(4).fill('empty'); }), 'socket'],
     ['a line moved beside the rows', forge((it) => { it.affixes[0].value = 39; }), 'gilded'],
   ];
   for (const [what, it, code] of cases) {

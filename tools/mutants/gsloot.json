@@ -66,8 +66,8 @@
   {
     "name": "GSLOOT-a-put-taken-for-a-take",
     "file": "game-server/src/loot.js",
-    "old": "      const refused = why ?? ('it' in keyed ? 'put' : null);",
-    "new": "      const refused = why;",
+    "old": "      const refused = (drawn ? null : why) ?? ('it' in keyed ? 'put' : null);",
+    "new": "      const refused = drawn ? null : why;",
     "tests": [
       "test/server/gameserver_loot.test.js"
     ]

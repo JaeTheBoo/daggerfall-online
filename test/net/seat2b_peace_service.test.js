@@ -13,6 +13,7 @@ import { gameDayAt, gateTimes } from '../../src/net/gate/gateLaw.js';
 import { xpForRank, STORES_MAX } from '../../src/net/professionLaw.js';
 import { recipeById } from '../../src/net/recipeLaw.js';
 import { fortsCapturedStatements } from '../../server-account/src/seatForts.js';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 
 const ANTICLERE = { key: 3021, name: 'Anticlere', region: 21, tier: 'palace', pixel: [402, 151] };
 const ASHFIELD = { key: 3022, name: 'Ashfield', region: 21, tier: 'palace', pixel: [470, 160] };
@@ -200,7 +201,7 @@ test('SEAT2b part two THE CRAFTING HALLS: a holder\'s member crafting in its tow
   const stranger = await s.svc.seated('Stranger');
   const craft = async (who, recipe, seat, b = 0x00) => {
     for (const inp of recipeById(recipe).inputs) s.give(who, inp.key, 'own', inp.n);
-    const res = await steered(b, () => s.svc.call('/v1/prof/craft', { character: who.character, recipe, clean: false, name: 'Hollin', rid: rid(), ...(seat == null ? {} : { seat }) }, who.secret));
+    const res = await steered(b, () => s.svc.call('/v1/prof/craft', { character: who.character, recipe, clean: false, mint: MINT_VERSION, name: 'Hollin', rid: rid(), ...(seat == null ? {} : { seat }) }, who.secret));
     assert.equal(res.status, 200, JSON.stringify(res.body));
     return res.body.quality;
   };
@@ -221,7 +222,7 @@ test('SEAT2b part two THE RAM KIT MADE: at Carpentry 60, its 40 Oak Planks, 20 I
   const mac = await s.svc.seated('Mac');
   s.setXp(mac, 'building', xpForRank(60));  // PIN MOVED (CRAFT3): Carpentry's and Masonry's are Building's track
   const inputs = (plankOrigin = 'own') => { s.give(mac, 'plank:oak', plankOrigin, 40); s.give(mac, 'ingot:iron', 'own', 20); s.give(mac, 'hide:bear', 'own', 4); };
-  const craft = async () => (await s.svc.call('/v1/prof/craft', { character: mac.character, recipe: 'ramkit:oak', clean: false, name: null, rid: rid() }, mac.secret));
+  const craft = async () => (await s.svc.call('/v1/prof/craft', { character: mac.character, recipe: 'ramkit:oak', clean: false, mint: MINT_VERSION, name: null, rid: rid() }, mac.secret));
   inputs();
   const a = await craft();
   assert.equal(a.status, 200, JSON.stringify(a.body));

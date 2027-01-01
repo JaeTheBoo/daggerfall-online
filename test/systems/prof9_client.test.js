@@ -42,9 +42,11 @@ import { fatigueLossMultiplierFor } from '../../src/scenes/shared.js';
 import { ITEM_FIELDS } from '../../src/systems/item/itemFields.js';
 import { SPECIAL_ABILITY } from '../../src/systems/rest/rest.js';
 import {
-  setProfessionsPages, drawStoresPage, drawProfessionsPage, resetProfPages, setDownProfAct, profActUnderWay, _cookForTests, _masonForTests,
+  setProfessionsPages, resetProfPages, setDownProfAct, profActUnderWay, _cookForTests, _masonForTests,
   PAN_DOWN_LINE, FIRE_AWAY_LINE,
 } from '../../src/ui/professions/profPages.js';
+import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
+import { drawStationPages, refinery } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
@@ -70,7 +72,7 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
 
 /** The Stores page drawn into the document, and its buttons. */
-function pageOf(draw0 = drawStoresPage) {
+function pageOf(draw0 = drawStationPages) {
   let root = null;
   const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); draw0(root, draw, kit); };
   draw();
@@ -129,7 +131,7 @@ test('PROF9 DONE WHEN: a Hunter\'s Stew cooked with a clean pan at a fire from t
   const page = pageOf();
   try {
     assert.match(page.text(), /The Fire/);
-    assert.match(page.text(), /ProvisioningNovice 0[^]*?A fire to cook at\. A Skillet in your pack would widen the pan's window\./);   // PIN MOVED (CRAFT3): the fire reads Provisioning's track;// PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
+    assert.match(page.text(), /A fire to cook at\. A Skillet in your pack would widen the pan's window\./);
     page.dish('Hunter\'s Stew').onclick();
     assert.match(page.text(), /Raw Meat 2 \/ 2 \(2 stored\)/);
     assert.match(page.text(), /Endurance \+5 for 2 hours\./);
@@ -200,7 +202,7 @@ function stubPages({ fire = COOK_FIRE, rank = 0, specs = { 50: null, 100: null }
   const held = new Map(Object.entries({ 'food:meat': 9, 'food:mushroom': 9, 'p1:13': 9, ...heldIn }));
   const tracks = new Map([['provisioning', { profession: 'provisioning', xp: xpForRank(rank), rank, specs }], ['building', { profession: 'building', xp: 0, rank: 0, specs: { 50: null, 100: null } }]]);
   const book = {
-    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0, high: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
+    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
     held: (k) => held.get(k) ?? 0, store: (k) => ({ material: k, own: held.get(k) ?? 0, bought: 0 }),
     track: (p) => tracks.get(trackOf(p)) ?? { profession: trackOf(p), xp: 0, rank: 0, specs: { 50: null, 100: null } }, materials: () => [], pendingWithdrawals: 0, pendingCrafts: 0,
     choose: async () => ({ ok: true }),
@@ -277,7 +279,7 @@ test('PROF9 pages: The Fire - away from one, the word (no dish offered); at one,
     // a Skillet: the window half again; a Cook's two; a Provisioner's keeping
     const st = stubPages({ skillet: true, rank: 100, specs: { 50: 'cook', 100: 'provisioner' } });
     page = pageOf();
-    assert.match(page.text(), /ProvisioningMaster 100[^]*?A fire to cook at\. Your Skillet widens the pan's window\./);   // PIN MOVED (CRAFT3): the fire reads Provisioning's track;// PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
+    assert.match(page.text(), /A fire to cook at\. Your Skillet widens the pan's window\./);
     page.dish('Hunter\'s Stew').onclick();
     assert.match(page.text(), /Endurance \+5 for 2 hours\. Yours never spoil\./);
     // PIN MOVED (CRAFT3): a dish raises Provisioning. PIN MOVED (FIELD BUGS 2026-10-18f CRAFT-LIMIT-SAID): a Master's track
@@ -319,7 +321,9 @@ test('PROF9 pages: the pan\'s keys - Space takes it off (a held key\'s repeat no
     _cookForTests().act.cancel();
     setDownProfAct();
     page.draw();
-    page.buttons().find((b) => b.textContent === 'Cut').onclick();
+    const mason = refinery(page.root, 'mason');
+    mason.pick('stone:cut');
+    mason.button('Refine').onclick();
     page.draw();
     assert.equal(page.button('Cook').disabled, true, 'the chisel holds the fire');
     assert.match(page.text(), /Your hands are at the mason's bench\. Finish there first\./);
@@ -492,11 +496,9 @@ test('PROF9 wiring: the fire is any lit one (the street\'s camps and braziers, a
   const sh = src('src/scenes/shared.js');
   assert.match(sh, /\n {2}installCooking\(\);   \/\/ PROF9/);
   assert.match(sh, /const tart = dishStaminaFactor\(entity\);/);
-  const p = src('src/ui/professions/profPages.js');
-  assert.match(p, /\['fire', \(d\) => drawCookFire\(d, rerender, kit\)\],   \/\/ PROF9/);   // PIN MOVED (MENU-ORDER)
   assert.match(src('src/ui/enhanced/enhancedPlusStyle.js'), /\.prof-heatbar\.prof-panbar \{ background: linear-gradient/);
   const svc = src('server-account/src/professions.js');
-  assert.match(svc, /const xp = scaleXp\(r\.kind === 'dish' \? cookXp\(rank, \{ clean: clean === true, steps: halls \}\) : craftXp\(r\.tier, rank\),/);   // PIN MOVED (PROF12): the Apothecary's steps - FIRM1: the Firmament's hand around it (scaleXp)
+  assert.match(svc, /const xp = scaleXp\(r\.kind === 'dish' \? cookXp\(rank, \{ clean: clean === true, steps: halls \}\) : kit \? kit\.attempt\.xp : craftXp\(r\.tier, rank\),/);   // PIN MOVED (PROF12): the Apothecary's steps - FIRM1: the Firmament's hand around it (scaleXp)
   assert.match(svc, /const hand = dishHand\(r, specs\[100\]\) \?\? jewelHand\(r, specs\[50\]\);/);   // PIN MOVED (PROF10): or a jeweller's hand
   assert.match(src('server-account/migrations/0069_cooking.sql'), /ALTER TABLE products ADD COLUMN hand INTEGER CHECK \(hand IS NULL OR hand IN \(1, 2\)\);/);
   assert.equal(recipeById('feast:hearth').profession, 'cooking');

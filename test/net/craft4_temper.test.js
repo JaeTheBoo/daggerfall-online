@@ -24,6 +24,7 @@ import {
 import { mintProductRecord, readProductRecord } from '../../src/net/productRecord.js';
 import { mintPiece, asMinted, temperItem, reforgeItem, essenceReforgeRefusal } from '../../src/systems/smithItems.js';
 import { weaponOfMaterial, armorOfMaterial } from '../../src/combat/enemyEquipment.js';
+import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
 import { applyRarity, reforgeAffix, reforgeableLines, reforgeCount, REFORGES_MAX } from '../../src/systems/loot/lootRarity.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
 import { unitWeightInKg } from '../../src/systems/inventory.js';
@@ -179,11 +180,14 @@ test('CRAFT4 the temper\'s refusals: the rank, the Stores (gold\'s units count, 
 // ─── THE LAW ─────────────────────────────────────────────────────────
 
 test('CRAFT4 law: the recipe a piece is tempered by - its own where made; a found weapon or plate in its metal, chain the Steel\'s, leather the Cured Leather\'s, a garment the Linen\'s, none for a staff; law 7 refused; half the main input rounded up; the step\'s shares', () => {
-  assert.deepEqual([...TEMPER_KINDS], ['weapon', 'plate', 'shield', 'chain', 'leather', 'garment']);
+  assert.deepEqual([...TEMPER_KINDS], ['weapon', 'plate', 'shield', 'mail', 'chain', 'leather', 'brigandine', 'garment']);
   assert.deepEqual(['longsword:steel', 'ring:silver', 'staff:pine', 'leather-cuirass:cured'].map((id) => temperableRecipe(recipeById(id))), [true, false, false, true]);
   assert.equal(temperRecipeOf(weaponOfMaterial(120, 7))?.id, 'longsword:ebony', 'Ebony\'s, never the Warforged\'s');
   assert.equal(temperRecipeOf({ recipe: 'longsword:warforged' })?.id, 'longsword:warforged', 'a made piece its own');
-  assert.equal(temperRecipeOf(armorOfMaterial(102, ARMOR_CHAIN))?.id, 'chain-cuirass:steel');
+  assert.equal(temperRecipeOf(armorOfMaterial(102, ARMOR_CHAIN))?.id, 'chain-cuirass:steel', 'plain chain by the recipe that made it');
+  assert.equal(temperRecipeOf(armorOfMaterial(515, 0x0203))?.id, 'mail-hauberk:moonstone', 'mail in its metal');
+  assert.equal(temperRecipeOf(armorOfMaterial(1942, 0x0207))?.id, 'mail-coif:ebony', 'the Coif too');
+  assert.equal(temperRecipeOf(armorOfMaterial(522, 0x0209))?.id, 'brigandine-helmet:daedric', 'Brigandine in its metal');
   assert.equal(temperRecipeOf(armorOfMaterial(102, ARMOR_PLATE + 1))?.id, 'cuirass:steel');
   assert.equal(temperRecipeOf(armorOfMaterial(102, ARMOR_LEATHER))?.id, 'leather-cuirass:cured');
   assert.equal(temperRecipeOf(armorOfMaterial(109, ARMOR_PLATE))?.id, 'buckler:iron');
@@ -284,15 +288,18 @@ test('CRAFT4 the Reforge with Essence on the piece: the Loot arc\'s own Reforge 
   assert.equal(reforgeCount(it), 1);
   for (const i of reforgeableLines(it)) assert.equal(essenceReforgeRefusal(it, i), null, 'PIN MOVED (REFORGE-REPLACE): once reforged, still every line');
   assert.deepEqual(reforgeableLines(it), lines, 'the same lines as before it');
-  // a line nothing else can take the place of is never offered: armour's thorns, the one line that does something it
-  // may carry (REFORGE-REPLACE - no proc kind but its own, and its own never comes back)
+  // a line nothing else can take the place of is never offered: armour's thorns while the newer affixes do not roll, the
+  // one line that does something it may then carry (its own kind never comes back)
   const plate = armorOfMaterial(102, 1);
   applyRarity(plate, 'magic', seededRng(5));
   plate.isIdentified = true;
   plate.affixes = [...plate.affixes, { id: 'thorns', value: 4 }];
   const thorns = plate.affixes.length - 1;
+  setNewAffixBook({ newAffixesOpen: () => false });
   assert.deepEqual([reforgeableLines(plate).includes(thorns), essenceReforgeRefusal(plate, thorns), reforgeItem(plate, thorns, 7)], [false, 'line', null]);
   assert.ok(reforgeableLines(plate).length > 0 && reforgeableLines(plate).every((i) => i !== thorns), 'its number lines are');
+  setNewAffixBook(null);
+  assert.ok(reforgeableLines(plate).includes(thorns), 'and with the newer affixes it is offered too');
   const kept = JSON.stringify(it);
   assert.equal(reforgeItem(it, lines[0], 1.5), null, 'a seed that is no integer rolls nothing');
   assert.equal(reforgeItem({ ...it, equipSlot: 2 }, lines[0], 7), null);
@@ -302,7 +309,8 @@ test('CRAFT4 the Reforge with Essence on the piece: the Loot arc\'s own Reforge 
 // ─── THE PAGES AND THE HOST ──────────────────────────────────────────
 
 test('CRAFT4 pages: the anvil\'s and the loom\'s Temper - each piece its step, its input and XP, Temper pressed or the rank said, the input short said; the enchanting station\'s Reforge with Essence its rank line below 50, each line a press from it', async () => {
-  const { setProfessionsPages, drawStoresPage, TEMPER_NONE, ESSENCE_REFORGE_RANK_LINE, ESSENCE_REFORGE_HOW, _temperForTests } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, TEMPER_NONE, ESSENCE_REFORGE_RANK_LINE, ESSENCE_REFORGE_HOW, _temperForTests } = await import('../../src/ui/professions/profPages.js');
+  const { drawStationPages } = await import('../craftStation.mjs');
   const held = new Map([[STEEL, 2], ['leather:cured', 1], [ARCANE_ESSENCE.key, 3]]);
   const ranks = { smithing: 10, outfitting: 5, enchanting: 49 };
   const book = {
@@ -328,7 +336,7 @@ test('CRAFT4 pages: the anvil\'s and the loom\'s Temper - each piece its step, i
   });
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, { el, divider: (w) => el('h3', null, w), meter: () => el('div') }); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, { el, divider: (w) => el('h3', null, w), meter: () => el('div') }); };
   try {
     draw();
     const buttons = () => [...root.querySelectorAll('button')];

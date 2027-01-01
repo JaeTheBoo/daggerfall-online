@@ -155,7 +155,7 @@
   {
     "name": "RVN11a-days-unread",
     "file": "src/systems/revenant/revenant.js",
-    "old": "      r.companion.loyalty = movedLoyalty(r.companion.loyalty, st === 'with' ? LOYALTY.DAY_WITH : rvnLoyaltyMove(r, LOYALTY.DAY_AWAY));\n",
+    "old": "      r.companion.loyalty = movedLoyalty(r.companion.loyalty, st === 'with' ? LOYALTY.DAY_WITH : rvnLoyaltyMove(r, LOYALTY.DAY_AWAY, r.companion, swornBond(player)));\n",
     "new": "",
     "tests": [
       "test/systems/revenant/rvn11a_loyalty.test.js"
@@ -218,8 +218,8 @@
   {
     "name": "RVN11a-call-reward-unread",
     "file": "src/systems/revenant/revenantCompanions.js",
-    "old": "    if (c.rested) {\n      c.rested = false;\n      c.loyalty = movedLoyalty(c.loyalty, Math.round(LOYALTY.CALLED * (1 - rvnStatsOf(r).rest)));\n    }\n  });",
-    "new": "  });",
+    "old": "      c.rested = false;\n      c.loyalty = movedLoyalty(c.loyalty, Math.round(LOYALTY.CALLED * (1 - rvnStatsOf(r).rest) * (1 - (c.bond ?? 0))));\n",
+    "new": "      c.rested = false;\n",
     "tests": [
       "test/systems/revenant/rvn11a_loyalty.test.js"
     ]
@@ -227,8 +227,8 @@
   {
     "name": "RVN11a-call-reward-twice",
     "file": "src/systems/revenant/revenantCompanions.js",
-    "old": "      c.rested = false;\n      c.loyalty = movedLoyalty(c.loyalty, Math.round(LOYALTY.CALLED * (1 - rvnStatsOf(r).rest)));",
-    "new": "      c.loyalty = movedLoyalty(c.loyalty, Math.round(LOYALTY.CALLED * (1 - rvnStatsOf(r).rest)));",
+    "old": "      c.rested = false;\n      c.loyalty = movedLoyalty(c.loyalty, Math.round(LOYALTY.CALLED * (1 - rvnStatsOf(r).rest) * (1 - (c.bond ?? 0))));\n",
+    "new": "      c.loyalty = movedLoyalty(c.loyalty, Math.round(LOYALTY.CALLED * (1 - rvnStatsOf(r).rest) * (1 - (c.bond ?? 0))));\n",
     "tests": [
       "test/systems/revenant/rvn11a_loyalty.test.js"
     ]
@@ -236,8 +236,8 @@
   {
     "name": "RVN11a-every-sending-costs",
     "file": "src/systems/revenant/revenantCompanions.js",
-    "old": "    if (c.sentDay === day) c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.SENT_TWICE, c)); // RVN-STARS: a loss as its oath bears it",
-    "new": "    c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.SENT_TWICE, c)); // RVN-STARS: a loss as its oath bears it",
+    "old": "    if (c.sentDay === day)\n      c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.SENT_TWICE, c, swornBond(_player))); // RVN-STARS: a loss as its oath bears it",
+    "new": "      c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.SENT_TWICE, c, swornBond(_player))); // RVN-STARS: a loss as its oath bears it",
     "tests": [
       "test/systems/revenant/rvn11a_loyalty.test.js"
     ]
@@ -263,8 +263,8 @@
   {
     "name": "RVN11a-devoted-blows-unread",
     "file": "src/systems/revenant/swornStrength.js",
-    "old": "  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * devotion * rvnStatScale(stars, 'blows');",
-    "new": "  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * rvnStatScale(stars, 'blows');",
+    "old": "  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * devotion * rvnStatScale(stars, 'blows') * might;",
+    "new": "  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * rvnStatScale(stars, 'blows') * might;",
     "tests": [
       "test/systems/revenant/rvn11a_loyalty.test.js"
     ]
@@ -281,8 +281,8 @@
   {
     "name": "RVN11a-fall-free",
     "file": "src/systems/revenant/revenantCompanions.js",
-    "old": "        c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.KNOCKED, c));\n      }); // RVN11: a fall -8 - RVN-STARS: its rest and its loss as its sky bears them",
-    "new": "      }); // RVN11: a fall -8 - RVN-STARS: its rest and its loss as its sky bears them",
+    "old": "        c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.KNOCKED, c, bond));\n",
+    "new": "",
     "tests": [
       "test/systems/revenant/rvn11a_loyalty.test.js"
     ]

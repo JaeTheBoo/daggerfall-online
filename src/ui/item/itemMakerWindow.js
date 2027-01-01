@@ -85,12 +85,12 @@ import {
   totalGoldCost,
   totalEnchantmentCost,
   itemEnchantmentPower,
+  enchantmentRoom,
   openPickerDecision,
   keptEnchantments,
   enchantmentListCost,
-  itemMakerRefuses,
   makerKeepsName,
-  gildedKeepsNameText,
+  keepsNameText,
 } from '../../systems/enchanting.js';
 import { enchantGold } from '../../net/alchemyLaw.js'; // PROF12: Enchanting's layer - the gold with the rank's share off
 import {
@@ -175,13 +175,12 @@ export const FORCED_TEXT_COLOR = [186 / 255, 207 / 255, 125 / 255, 1];
  *  roll); MAKER-RARE (FIELD BUGS 2026-10-26): and an identified Rare,
  *  loot's or a Masterwork's, its ladder's rows riding free
  *  (enchanting.js rareKeeps); GILDED-MAKER: and a Gilded piece with
- *  the maker's own rows (gildedKeeps); every other enchanted item is
- *  refused as DFU refuses it. AETHERIC-MAKER (FIELD BUGS 2026-10-03b): an
- *  Aetheric piece is refused all the same (itemMakerRefuses). */
+ *  the maker's own rows (gildedKeeps), and an identified Legendary,
+ *  or Aetheric armour or shield, with its record's (recordKeeps). An
+ *  Aetheric weapon and every other enchanted item are refused. */
 export function itemMakerFilter(item, tabPage, selected = null) {
   if (!item || item === selected) return false;
   if (!keptEnchantments(item) || item.group === 'UselessItems2') return false;
-  if (itemMakerRefuses(item)) return false; // AETHERIC-MAKER: an Aetheric piece is out of every tab
   if (item.potionRecipe !== undefined && item.potionRecipe !== null) return false;
   const isWeaponOrArmor =
     (item.group === 'Weapons' || item.group === 'Armor') && !(item.group === 'Weapons' && item.name === 'Arrow');
@@ -390,7 +389,7 @@ export class ItemMakerWindow {
     // name is its record's
     audio.playOneShot(SOUND.ButtonClick, 1);
     if (makerKeepsName(this.selected)) {
-      this._say(gildedKeepsNameText());
+      this._say(keepsNameText());
       return;
     }
     this.renameBox = new InputMessageBoxWindow({
@@ -486,7 +485,11 @@ export class ItemMakerWindow {
    *  window can refuse for room. */
   _pickSecondary(type, param) {
     const all = this._lists(); // AUDIT PROF10 J2: and in the room a bound soul's set needs
-    const result = pickEnchantment(type, param, { powers: all.powers, sideEffects: all.sideEffects });
+    const result = pickEnchantment(type, param, {
+      powers: all.powers,
+      sideEffects: all.sideEffects,
+      room: enchantmentRoom(this.selected),
+    });
     if (!result) return;
     if (result.kind === 'noRoom') {
       this._say(result.text);

@@ -2,8 +2,8 @@
   {
     "name": "LOOT4-the-procs-in-the-draw",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].groups.includes(item.group) && !AFFIX_KINDS[id].proc);",
-    "new": "const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].groups.includes(item.group));",
+    "old": "rollableKinds(item).filter((id) => !AFFIX_KINDS[id].proc && !(languages && isNewerKind(id)));",
+    "new": "rollableKinds(item).filter((id) => !(languages && isNewerKind(id)));",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "LOOT4-the-exalted-before-the-procs",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on);\n  for (const it of pieces ?? []) if (it?.rarity === 'legendary') rollExalted(it, rolls, on);",
-    "new": "  for (const it of pieces ?? []) if (it?.rarity === 'legendary') rollExalted(it, rolls, on);\n  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on);",
+    "old": "  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on, among);\n  for (const it of pieces ?? []) if (it?.rarity === 'legendary') rollExalted(it, rolls, on);",
+    "new": "  for (const it of pieces ?? []) if (it?.rarity === 'legendary') rollExalted(it, rolls, on);\n  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on, among);",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]
@@ -29,7 +29,7 @@
   {
     "name": "LOOT4-the-last-pass-without-procs",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on);\n",
+    "old": "  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on, among);\n",
     "new": "\n",
     "tests": [
       "test/systems/loot4_procs.test.js"
@@ -65,8 +65,8 @@
   {
     "name": "LOOT4-a-kind-of-another-group",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && AFFIX_KINDS[id].groups.includes(item.group) && !item.affixes.some((a) => a?.id === id));",
-    "new": "  const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && !item.affixes.some((a) => a?.id === id));",
+    "old": "  const kinds = rollableKinds(item).filter((id) => AFFIX_KINDS[id].proc && among",
+    "new": "  const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && among",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]
@@ -74,8 +74,8 @@
   {
     "name": "LOOT4-the-legendary-band",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const [lo, hi] = AFFIX_RANGES[id][item.rarity];\n  const value = rangeInt(lo, hi, rolls);\n  const line = k.params ? { id, param: pick(k.params, rolls), value } : { id, value };\n  item.affixes = [...item.affixes, line];\n  item.value = (Number.isFinite(item.value) ? item.value : itemBaseValue(item)) + affixesWorth([line]);\n  return line;",
-    "new": "  const [lo, hi] = AFFIX_RANGES[id].legendary;\n  const value = rangeInt(lo, hi, rolls);\n  const line = k.params ? { id, param: pick(k.params, rolls), value } : { id, value };\n  item.affixes = [...item.affixes, line];\n  item.value = (Number.isFinite(item.value) ? item.value : itemBaseValue(item)) + affixesWorth([line]);\n  return line;",
+    "old": "  const [lo, hi] = AFFIX_RANGES[id][item.rarity];\n  const value = rangeInt(lo, hi, rolls);\n  return layLine(",
+    "new": "  const [lo, hi] = AFFIX_RANGES[id].legendary;\n  const value = rangeInt(lo, hi, rolls);\n  return layLine(",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]
@@ -91,18 +91,18 @@
   },
   {
     "name": "LOOT4-the-fire-through-immunity",
-    "file": "src/systems/loot/lootPowers.js",
-    "old": "  return t === 'Immune' ? 0 : t === 'Resistant' ? 0.5 : 1;",
-    "new": "  return t === 'Resistant' ? 0.5 : 1;",
+    "file": "src/systems/loot/foeReach.js",
+    "old": "  if (tolerance === 'Immune') return 0;\n",
+    "new": "",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]
   },
   {
     "name": "LOOT4-resisting-whole",
-    "file": "src/systems/loot/lootPowers.js",
-    "old": "  return t === 'Immune' ? 0 : t === 'Resistant' ? 0.5 : 1;",
-    "new": "  return t === 'Immune' ? 0 : 1;",
+    "file": "src/systems/loot/foeReach.js",
+    "old": "return tolerance === 'Resistant' ? 0.5 : 1;",
+    "new": "return 1;",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "LOOT4-the-leech-past-the-max",
     "file": "src/systems/playerHeal.js",
-    "old": "  entity.health = Math.min(max, entity.health + whole);",
-    "new": "  entity.health = entity.health + whole;",
+    "old": "  entity.health = Math.min(most, before + points);",
+    "new": "  entity.health = before + points;",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ],

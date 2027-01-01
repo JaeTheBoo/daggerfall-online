@@ -191,7 +191,7 @@
   {
     "name": "GSVIT-potion-heals-nothing",
     "file": "game-server/src/seatVitals.js",
-    "old": "    if (u === DECLARE.hpPotion) this._credit(L, potionHealAt(L.signed), nowMs);",
+    "old": "    if (u === DECLARE.hpPotion) this._credit(L, given(potionHealAt(L.signed)), nowMs);",
     "new": "    if (u === DECLARE.hpPotion) this._credit(L, 0, nowMs);",
     "tests": [
       "test/server/gameserver_vitals.test.js"
@@ -209,7 +209,7 @@
   {
     "name": "GSVIT-regenerate-unseen",
     "file": "game-server/src/seatVitals.js",
-    "old": "        L.regenPerS = Math.max(L.regenPerS, most / (ROUND_MS / 1000));",
+    "old": "        L.regenPerS = Math.max(L.regenPerS, helpedHeal(most, help.more) / (ROUND_MS / 1000));",
     "new": "        L.regenPerS = 0;",
     "tests": [
       "test/server/gameserver_vitals.test.js"
@@ -623,8 +623,8 @@
   {
     "name": "GSVIT-loot-most-carried",
     "file": "game-server/src/seatGuards.js",
-    "old": "Math.min(x, x - Math.max(1, Math.round(left)))",
-    "new": "Math.min(x, x - Math.max(1, Math.round(left)) + GUARD_CARRY)",
+    "old": "x - Math.max(1, Math.round(left)) + carry)",
+    "new": "x - Math.max(1, Math.round(left)) + GUARD_CARRY)",
     "tests": [
       "test/server/gameserver_guards.test.js"
     ]
@@ -722,7 +722,7 @@
   {
     "name": "GSVIT-shield-cast-unseen",
     "file": "game-server/src/seatVitals.js",
-    "old": "      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs, shieldRuleFor(seat.sheet, level));",
+    "old": "      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), until, nowMs, shieldRuleFor(seat.sheet, level));",
     "new": "      if (isShieldEffect(e)) continue;",
     "tests": [
       "test/server/gameserver_guards.test.js"
@@ -769,15 +769,6 @@
     "file": "game-server/src/seatVitals.js",
     "old": "      if (!blow || blow.claimed) {",
     "new": "      if (!blow) {",
-    "tests": [
-      "test/server/gameserver_guards.test.js"
-    ]
-  },
-  {
-    "name": "GSVIT-unknown-claims-unlogged",
-    "file": "game-server/src/seatVitals.js",
-    "old": "        this._claimPast(L, seat, said.reduce((n, [code, k]) => n + (code <= GS_DOOR_STEP.shield ? k : 0), 0), false);\n",
-    "new": "",
     "tests": [
       "test/server/gameserver_guards.test.js"
     ]

@@ -198,7 +198,7 @@ test('DOOR-JAM: through the crouch the probes and aims read the foe\'s own heigh
 
 test('DOOR-JAM by source: HeightAdjust runs after every fixed step\'s moves (FixedUpdate\'s last call), and every Move in both motors writes its CollidedSides', () => {
   const m = rd('src/characters/enemy/enemyMotor.js');
-  assert.match(m, /this\._step\(FIXED_DT, playerFeet, senses, paralyzed, paused\);\n\s*this\._heightAdjust\(FIXED_DT\);/);
+  assert.match(m, /this\._step\(FIXED_DT, target, senses, paralyzed, paused\);\n\s*this\._heightAdjust\(FIXED_DT\);/);
   for (const f of ['src/characters/enemy/enemyMotor.js', 'src/ai/enhancedMotor.js']) {
     const s = rd(f);
     const moves = [...s.matchAll(/const (\w+) = this\.collider\.move\(this\.feet,[^;]*\);[^\n]*\n\s*this\.isGrounded = \1\.grounded;[^\n]*\n\s*this\.collidedSides = !!\1\.sides;/g)].length;
@@ -270,7 +270,7 @@ test('KEEP FULL HEIGHT by source: the duck is read by movement alone - every `.c
     });
   }
   assert.deepEqual(bad, [], 'a reader of the duck that is not movement - Mac\'s call keeps the full height everywhere else');
-  assert.equal(moves, 7, 'the seven Moves of both motors sweep it');
+  assert.equal(moves, 8, 'the eight Moves of both motors sweep it');
   assert.equal(pushes, 6, 'and the pushes: spaceFoes\' and spaceAcross\' overlaps, spaceFoes\' push, the nudge');
 });
 

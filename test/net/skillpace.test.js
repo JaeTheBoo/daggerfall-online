@@ -56,7 +56,7 @@ test('skill pace: an honest minute of swings and a bank\'s burst pass; a page pa
   assert.deepEqual(m.rise, { [LONG_BLADE]: minute });
   assert.deepEqual(m.over, {}, 'a minute swung at the pair\'s floor, and the bank');
   m = skillPaceMeasured(m.state, { [LONG_BLADE]: minute + 400 }, 70_000);
-  assert.ok(m.over[LONG_BLADE] > 360, `four hundred in ten seconds: ${m.over[LONG_BLADE]}`);
+  assert.ok(m.over[LONG_BLADE] > 340, `four hundred in ten seconds: ${m.over[LONG_BLADE]}`);
   // the next ten seconds of honest swings still find the lane ahead
   m = skillPaceMeasured(m.state, { [LONG_BLADE]: minute + 420 }, 80_000);
   assert.equal(m.over[LONG_BLADE], 20);

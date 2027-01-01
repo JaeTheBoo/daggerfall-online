@@ -104,8 +104,8 @@
   {
     "name": "GRANT2-ask-most-ignored",
     "file": "src/net/grantLaw.js",
-    "old": "  if (!intIn(m.n, 1, GRANT_KINDS[/** @type {keyof typeof GRANT_KINDS} */ (m.kind)].max)) return null;",
-    "new": "  if (!intIn(m.n, 1, 8)) return null;",
+    "old": "if (!intIn(m.n, 1, grantSizeMax(m.kind, m.b)) ||",
+    "new": "if (!intIn(m.n, 1, 8) ||",
     "why": "an encounter of five asked",
     "tests": [
       "test/net/grant2_relay.test.js"
@@ -124,8 +124,8 @@
   {
     "name": "GRANT2-members-unbounded",
     "file": "src/net/grantMeasure.js",
-    "old": "        r.members <= r.asks * GRANT_KINDS[/** @type {keyof typeof GRANT_KINDS} */ (r.k)].max &&\n        count(r.bucket) &&",
-    "new": "        count(r.bucket) &&",
+    "old": "        r.members <= r.asks * grantMembersMost(r.k) &&\n",
+    "new": "",
     "why": "a window claiming more members than its asks could",
     "tests": [
       "test/server/grant2_service.test.js"

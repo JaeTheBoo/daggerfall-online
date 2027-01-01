@@ -5061,7 +5061,7 @@ ${COMBAT_NUMBERS_CSS}${COMBAT_NUMBER_SETTINGS_CSS}.pack-win { position: relative
 
 .pack-shell .packcats { background: transparent; border-right: 0;
   border-bottom: 2px solid rgba(125,116,96,0.3); overflow-x: auto; padding: 0 8px; }
-.pack-shell .packtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 6px; margin: 0; }   /* PX31: nine pages, three by three */
+.pack-shell .packtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 6px; margin: 0; }
 .pack-shell .packtab { display: flex; align-items: center; gap: 6px; text-align: left; min-width: 0; overflow: hidden;
   min-height: 44px; padding: 8px 6px; border: 0; background: none; cursor: pointer;
   color: #a89f88; font-family: inherit; font-size: 12px; letter-spacing: 0.06em;
@@ -5221,10 +5221,11 @@ ${COMBAT_NUMBERS_CSS}${COMBAT_NUMBER_SETTINGS_CSS}.pack-win { position: relative
      WRAPPED - which cost the same 76px this grid costs and looked
      like an accident, the counts flung to the right of two ragged
      rows by their own margin-left:auto. TABS is imported from
-     PX31's nine pages (ui/packPages.js), always, so three by three
-     is a shape rather than a guess. */
+     the pages' own list (ui/packPages.js), ten of them in three columns.
+     The rows are lower here, so the fourth takes no room from the list. */
   .pack-shell .pack-dock .packcats .packtabs { display: grid;
     grid-template-columns: repeat(3, 1fr); gap: 0 8px; }
+  .pack-shell .pack-dock .packcats .packtab { min-height: 28px; }
   /* THE MAP FILLS THE COLUMN IT WAS GIVEN. Stacked, the region was
      its content's height and the map was flex 0 0 auto so it would
      not steal from the list below it. Beside the list it steals

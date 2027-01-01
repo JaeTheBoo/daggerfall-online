@@ -178,7 +178,7 @@ import { offerCastCost, shopSkills, shopMinutes } from '../systems/spell/spellPr
 import { SOUND, swingSoundFor } from '../systems/soundClips.js';   // AUDIT 23: the bow loose + no-enemy swing sounds
 import { fetchBytes, applyMotorEffectFlags, applyFallLanding } from './shared.js';
 import { landHarmAs } from '../systems/harmCause.js';
-import { setDeathPresenter, setAvoidDeathHook, hurtPlayer } from '../characters/playerEntity.js';   // AUDIT 21 hosts F6; AUDIT 23 C5 fatal collapse
+import { setDeathPresenter, setAvoidDeathHook, hurtPlayer, mendPlayer } from '../characters/playerEntity.js';   // AUDIT 21 hosts F6; AUDIT 23 C5 fatal collapse
 import { DeathScreen } from '../ui/deathScreen.js';   // AUDIT 21 hosts F6: dying in a building
 import { partyCompassPoints } from '../ui/partyMapMarks.js';   // COMPASS-PARTY
 import { loadHud, drawHud } from '../ui/hud/hud.js';   // AUDIT 21 hosts F7: the HUD vanished inside buildings
@@ -462,7 +462,7 @@ import { setPassiveSpecialsHost, FIGHTER_TRAINERS_FACTION } from '../systems/pas
 import { DaedraSummonedWindow, REFUSAL_FOE_COUNT, COVEN_FAIL_FOE_COUNT } from '../ui/daedraSummonedWindow.js';   // G7b: the summoning's own film window
 import { orderOf } from '../systems/guild/guildVariants.js';
 import { joinedGuildOfGroup } from '../systems/guild/guilds.js';
-import { GUILD_GROUPS } from '../formats/factionFile.js'; import { lootRarityOn } from '../systems/loot/lootRarity.js'; import { reforgePiece, salvagePiece, honePiece, setGemPiece, unsetGemPiece, extractGemPiece } from '../systems/reforge.js'; import { createShopRows } from './shopRows.js'; import { createReforgeOverlay } from '../ui/reforgeDoor.js'; import { imprintPiece, imprintGain } from '../systems/loot/lootCodex.js';   // LOOT9: the Mages Guild's Reforge; LOOT10: its imprint
+import { GUILD_GROUPS } from '../formats/factionFile.js'; import { lootRarityOn } from '../systems/loot/lootRarity.js'; import { reforgePiece, salvagePiece, honePiece, setGemPiece, unsetGemPiece, extractGemPiece } from '../systems/reforge.js'; import { createShopRows } from './shopRows.js'; import { createReforgeOverlay } from '../ui/reforgeDoor.js';   // the Mages Guild's Reforge
 import { liftCurse } from '../systems/loot/lootCurse.js';   // LOOT16: the temple's lifting
 import { setJunk } from '../systems/item/itemJunk.js';   // AUDIT LOOT II C5: a sold piece's mark ends at the shelf
 import { scryPlace } from '../systems/loot/lootScry.js';   // LOOT19: the guild's scryers
@@ -5049,7 +5049,7 @@ export function createWorldModes(host) {
     // so (AUDIT 29 B2 - it landed on the Character page without a word)
     if (PROF_STATIONS.includes(piece.station)) { if (forgeOffered()) interiorKeyCtx.togglePause({ at: stationDoorAt(piece.station) }); else say(stationColdLine(piece.station)); return; }   // PROF4: the workbench too; PROF7: the loom; PROF11: the mason's bench
     // STATION-DOOR (bible/01-Overview/bugs/Field-Bugs-2026-10-11f.md): an enchanting station is Daggerfall's maker AND its
-    // profession's act, which is the Crafting page's (Disenchanting) - online the press offers both; the maker alone where
+    // profession's act, which is in its window (Disenchanting) - online the press offers both; the maker alone where
     // the page is not. An alchemy station's maker is its act: online the Potion Maker mixes
     if (Object.hasOwn(STORES_ACT_STATIONS, piece.station) && forgeOffered()) { offerStationActs(piece); return; }
     openStationMaker(piece);
@@ -5740,7 +5740,7 @@ export function createWorldModes(host) {
         personality: playerEntity.stats?.personality == null ? 50 : liveStat(playerEntity, 'personality'),
       }),
       // SetHealth, through the entity's own ceiling.
-      heal: (n) => { playerEntity.health = Math.min(playerEntity.maxHealth, playerEntity.health + n); },
+      heal: (n) => mendPlayer(playerEntity, n),
       // SURV5: the mod's menu - the region keys it and the climate where the region names none (AUDIT C&C I8: the mod's
       // regionMenuDay, PlayerGPS.CurrentRegionIndex then CurrentClimateIndex), the tavern's quality tiers it, a meal or a
       // drink takes its minutes off this host's clock (a blackout the night to the sky's six, AUDIT C&C I4; online the
@@ -6139,7 +6139,6 @@ export function createWorldModes(host) {
       items: () => playerEntity.items ?? [], payer: () => playerEntity, gold: () => totalGoldAmount(playerEntity),
       reforge: (item, line) => reforgePiece(item, line, playerEntity),
       salvage: (item) => salvagePiece(item, { items: (playerEntity.items ??= []) }),
-      imprint: (item, id) => imprintPiece(item, id, playerEntity), imprintGain: (item) => imprintGain(item, playerEntity),   // a Rare spends an imprint; a Legendary is destroyed for one
       hone: (item, line) => honePiece(item, line, playerEntity),   // LOOT17: a line taken up its band
       scry: (family) => { const done = scryPlace(playerEntity, family, host.scryWhere?.() ?? null); if (done.ok) surfacePlayer(); return done; },   // LOOT19: the scryers
       scryWhere: () => host.scryWhere?.() ?? null,
@@ -9467,6 +9466,7 @@ export function createWorldModes(host) {
         dfLocation, hit.blocksFile ?? blocks, dfLocation.climate.climateType, {   // WB3b: the court's blocks file answers its one made block
           standingLook,   // MWNPC8b: the dungeon's people read for their bodies as the building's are (dungeonContext.js drawPeople)
           placeRecord: () => ({ ...(place?.instance ? { ins: instanceWord(place.instance) } : {}), ...(dayRollOf(dfLocation) ? { dayRoll: dayRollOf(dfLocation) } : {}) }),   // INSTANCES (the audit): the save's word for the instance this build is (a load re-enters it); a lair's or a spawn's day roll past the Bay, its layout
+          social: () => host.social?.() ?? null,   // whose party its packs are sized for
           foesRoll: () => ({ owner: place?.instance?.owner ?? null, day: host.dungeonDay?.() ?? null }),   // whose copy this is and the day, which its foes are rolled for
           automapFromLoad: fromLoad,   // MAP-KEEP: a load enters the saved record on the LOAD arm - its colour tier kept, nothing stamped or pruned
           placePlayer: placeLoadedPlayer,   // DIAL-LOAD: the host's load law, for every load the context runs - not routeKey's alone
@@ -11237,7 +11237,7 @@ export function createWorldModes(host) {
       if (ev !== 'hit') continue;
       // EVERY RANGED WEAPON, not only the bow: `isBowWeapon` is
       // "scored on Archery", which is what the Thunderlock is too.
-      if (isBowWeapon(interiorWeapon.playerWeapon.weapon)) {
+      if (isBowWeapon(interiorWeapon.playerWeapon.weapon) && !interiorWeapon.playerWeapon.techniqueBlow?.zone) {   // a technique with no shot looses none
         const shot = { summoned: false };   // STUCK-ARROWS: DFU's isArrowSummoned, carried by the shaft
         if (spendAmmoFor(playerEntity.items, interiorWeapon.playerWeapon.weapon, shot)) {
           drainInteriorFatigue(SWING_FATIGUE_COST);

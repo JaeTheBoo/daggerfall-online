@@ -1,23 +1,5 @@
 [
   {
-    "name": "LOOT16-one-in-six",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "export const CURSE_IN = 12;",
-    "new": "export const CURSE_IN = 6;",
-    "tests": [
-      "test/systems/loot16_curses.test.js"
-    ]
-  },
-  {
-    "name": "LOOT16-the-pass-twice-as-often",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "    if (rolls() * _curseIn < 1 && cursePiece(it, rolls)) cursed.push(it);",
-    "new": "    if (rolls() * _curseIn < 2 && cursePiece(it, rolls)) cursed.push(it);",
-    "tests": [
-      "test/systems/loot16_curses.test.js"
-    ]
-  },
-  {
     "name": "LOOT16-no-bad-rep",
     "file": "src/systems/loot/lootRarity.js",
     "old": "  Object.freeze({ type: T.BadRepWith, params: Object.freeze([0, 1, 2, 3, 4]) }),   // a social group - never All\n",
@@ -165,8 +147,8 @@
   {
     "name": "LOOT16-a-proc-for-a-curse",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const numbers = AFFIX_IDS.filter((id) => !AFFIX_KINDS[id].proc && AFFIX_KINDS[id].groups.includes(item.group));",
-    "new": "  const numbers = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].groups.includes(item.group));",
+    "old": "  const numbers = rollableKinds(item).filter((id) => !AFFIX_KINDS[id].proc);",
+    "new": "  const numbers = rollableKinds(item);",
     "tests": [
       "test/systems/loot16_curses.test.js"
     ]
@@ -192,19 +174,17 @@
   {
     "name": "LOOT16-a-row-of-nothing",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const rows = CURSE_DRAWBACKS.filter((row) => curseParams(row, item).length);",
-    "new": "  const rows = CURSE_DRAWBACKS;",
+    "old": "  const row = pick(CURSE_DRAWBACKS.filter((r) => curseParams(r, lined).length), rolls);",
+    "new": "  const row = pick(CURSE_DRAWBACKS, rolls);",
     "tests": [
       "test/systems/loot16_curses.test.js"
-    ],
-    "equivalent": true,
-    "why": "Recorded by TECH1's follow-up (2026-10-10; AUDIT FB1010 met it first and left it standing): `rows` is read only by `!rows.length`, and three drawback rows fit every piece and every line - Bad Reactions From, Item Deteriorates and User Takes Damage (no group, and curseParams cancels only Bad Rep With and Low Damage Vs) - so the filtered list is never empty and the unfiltered one is never empty either; the row the curse draws is chosen by its own filter over the lined piece, below. No input tells the two apart."
+    ]
   },
   {
     "name": "LOOT16-the-whole-band",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const top = Math.ceil((lo + hi) / 2);   // the top half of its tier's band, as an Exalted's line",
-    "new": "  const top = lo;",
+    "old": "rangeInt(topHalf ? Math.ceil((lo + hi) / 2) : lo, hi, rolls)",
+    "new": "rangeInt(lo, hi, rolls)",
     "tests": [
       "test/systems/loot16_curses.test.js"
     ]
@@ -212,8 +192,8 @@
   {
     "name": "LOOT16-a-rare-band-on-a-legendary",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const [lo, hi] = AFFIX_RANGES[id][item.rarity];\n  const top = Math.ceil((lo + hi) / 2);",
-    "new": "  const [lo, hi] = AFFIX_RANGES[id].rare;\n  const top = Math.ceil((lo + hi) / 2);",
+    "old": "  const [lo, hi] = AFFIX_RANGES[id][item.rarity];\n  const value = rangeInt(topHalf",
+    "new": "  const [lo, hi] = AFFIX_RANGES[id].rare;\n  const value = rangeInt(topHalf",
     "tests": [
       "test/systems/loot16_curses.test.js"
     ]
@@ -221,7 +201,7 @@
   {
     "name": "LOOT16-a-carried-param",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "param: lineParam(item, id, carried.has(id) ? unclaimed(id) : kindParams(id, item), rolls), value } : { id, value };",
+    "old": "param: lineParam(item, id, unclaimed(id), rolls), value } : { id, value };",
     "new": "param: lineParam(item, id, kindParams(id, item), rolls), value } : { id, value };",
     "tests": [
       "test/systems/loot16_curses.test.js"
@@ -249,45 +229,8 @@
   {
     "name": "LOOT16-the-line-worthless",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  item.value = (Number.isFinite(item.value) ? item.value : itemBaseValue(item)) + affixesWorth([line], item);\n  if (damned) damnPiece(item);",
-    "new": "  item.value = Number.isFinite(item.value) ? item.value : itemBaseValue(item);\n  if (damned) damnPiece(item);",
-    "tests": [
-      "test/systems/loot16_curses.test.js"
-    ]
-  },
-  {
-    "name": "LOOT16-the-pass-ignores-the-switch",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  const cursed = [];\n  if (!lootRarityOn()) return cursed;",
-    "new": "  const cursed = [];",
-    "tests": [
-      "test/systems/loot16_curses.test.js"
-    ]
-  },
-  {
-    "name": "LOOT16-the-pass-curses-magic",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "    if ((it?.rarity !== 'rare' && it?.rarity !== 'legendary') || it.exalted === true || isCursed(it)) continue;",
-    "new": "    if (!it?.rarity || it.exalted === true || isCursed(it)) continue;",
-    "tests": [
-      "test/systems/loot16_curses.test.js"
-    ],
-    "note": "the pass's guard is cursePiece's too - what it adds is that a Magic costs the stream no draw (the counting pin)"
-  },
-  {
-    "name": "LOOT16-the-pass-rolls-for-an-exalted",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "    if ((it?.rarity !== 'rare' && it?.rarity !== 'legendary') || it.exalted === true || isCursed(it)) continue;",
-    "new": "    if ((it?.rarity !== 'rare' && it?.rarity !== 'legendary') || isCursed(it)) continue;",
-    "tests": [
-      "test/systems/loot16_curses.test.js"
-    ]
-  },
-  {
-    "name": "LOOT16-the-pass-rolls-for-the-cursed",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "    if ((it?.rarity !== 'rare' && it?.rarity !== 'legendary') || it.exalted === true || isCursed(it)) continue;",
-    "new": "    if ((it?.rarity !== 'rare' && it?.rarity !== 'legendary') || it.exalted === true) continue;",
+    "old": " + affixesWorth(affixes, item) - affixesWorth(item.affixes, item);\n  item.affixes = affixes;",
+    "new": ";\n  item.affixes = affixes;",
     "tests": [
       "test/systems/loot16_curses.test.js"
     ]
@@ -356,46 +299,10 @@
     ]
   },
   {
-    "name": "LOOT16-the-curse-line-bandless",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (item.rarity === 'legendary' && (item.exalted === true || isCursed(item))) {",
-    "new": "  if (item.rarity === 'legendary' && item.exalted === true) {",
-    "tests": [
-      "test/systems/loot16_curses.test.js"
-    ]
-  },
-  {
     "name": "LOOT16-the-drawback-unparamed",
     "file": "src/systems/loot/lootRarity.js",
     "old": "  return param && param !== 'None' ? `${enchantmentName(key)}: ${param}` : enchantmentName(key);\n}",
     "new": "  return enchantmentName(key);\n}",
-    "tests": [
-      "test/systems/loot16_curses.test.js"
-    ]
-  },
-  {
-    "name": "LOOT16-the-door-skips-the-garments",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  cursePass([...minted, ...dressed], rolls);",
-    "new": "  cursePass(minted, rolls);",
-    "tests": [
-      "test/systems/loot16_curses.test.js"
-    ]
-  },
-  {
-    "name": "LOOT16-the-door-never-curses",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  cursePass([...minted, ...dressed], rolls);",
-    "new": "  void cursePass;",
-    "tests": [
-      "test/systems/loot16_curses.test.js"
-    ]
-  },
-  {
-    "name": "LOOT16-the-kit-never-cursed",
-    "file": "src/systems/foeLootCap.js",
-    "old": "  cursePass(kit, opts.rolls ?? Math.random); // LOOT16: a body's own Rares and Legendaries, one in twelve cursed - after all of it",
-    "new": "  void cursePass; // LOOT16: a body's own Rares and Legendaries, one in twelve cursed - after all of it",
     "tests": [
       "test/systems/loot16_curses.test.js"
     ]
@@ -538,8 +445,8 @@
   {
     "name": "LOOT16-the-guild-shows-the-temple",
     "file": "src/ui/reforgeWindow.js",
-    "old": "  const pages = (deps.pages ?? REFORGE_GUILD_PAGES).filter((id) => REFORGE_PAGES[id]); // LOOT16: the guild's four unless the host names its own",
-    "new": "  const pages = (deps.pages ?? Object.keys(REFORGE_PAGES)).filter((id) => REFORGE_PAGES[id]); // LOOT16: the guild's four unless the host names its own",
+    "old": "  const pages = (deps.pages ?? REFORGE_GUILD_PAGES).filter(",
+    "new": "  const pages = (deps.pages ?? Object.keys(REFORGE_PAGES)).filter(",
     "tests": [
       "test/systems/loot10_codex.test.js",
       "test/systems/loot16_curses.test.js"

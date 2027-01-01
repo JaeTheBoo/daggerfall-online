@@ -50,7 +50,7 @@ async function underground({ rank = 0, pick = true, lit = null } = {}) {
   const tracks = [{ profession: 'mining', xp: xpForRank(rank), rank, specs: { 50: null, 100: null } }];
   const door = {
     account: () => 'acct-1',
-    state: async () => ({ ok: true, data: { day, character: 'c1', tracks, today: {}, taken: [], stores: [], caps: { stores: 5000, withdraw: 200, highHides: 3 } } }),
+    state: async () => ({ ok: true, data: { day, character: 'c1', tracks, today: {}, taken: [], stores: [], caps: { stores: 5000, withdraw: 200 } } }),
     pixels: async () => ({ ok: true, data: { pixels: [], dungeons: [] } }),
     harvest: async () => ({ ok: false, error: 'offline' }),
   };

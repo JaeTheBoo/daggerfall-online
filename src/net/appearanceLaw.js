@@ -56,6 +56,9 @@ export const APPEARANCE_KINDS = Object.freeze({
   524: 'hands',
   525: 'leftArm',
   526: 'rightArm',
+  // the mail set's head and hands, the game's own
+  1942: 'head',
+  1943: 'hands',
 });
 /** The kinds in the order a page lists them: head to foot, the shield, then the weapons. */
 export const LOOK_KIND_ORDER = Object.freeze([
@@ -87,6 +90,7 @@ export const LOOK_TEMPLATES = Object.freeze(
 );
 const ARMOR_TEMPLATES = new Set([
   102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526,
+  1942, 1943,
 ]);
 /** A template's group, or null for one that is no piece of the wardrobe's. */
 export const groupOfTemplate = (t) =>

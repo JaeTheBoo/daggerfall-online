@@ -24,7 +24,8 @@
 // Not a DFU member. Ledger A (RAID1's row).
 import { seededRng } from './wind/wind.js';
 import { spoilsBase, magicOrBetter } from './gate/gateSpoils.js';
-import { applyRarity, lastPass, techniquePass } from './loot/lootRarity.js'; // TECH1: the technique pass, a door's last draw
+import { applyRarity, lastPass, techniquePass } from './loot/lootRarity.js';
+import { bossPass } from './loot/dropChaos.js';
 import { rollRaidSetPiece } from './aetheric.js';
 
 /** Gold a level of the player's, before the seed's variation (0.8 to 1.2 of it) - a third of a boss's. */
@@ -67,7 +68,7 @@ export function rollRaidSpoils(seed, level, party, held = false) {
   const set = rollRaidSetPiece(party, rolls); // LAST: every thanks before it stays what it was for its seed
   if (set) pieces.push({ item: set, tier: set.rarity });
   lastPass([item], rolls); // LOOT2: the ladder's last pass, after the set piece - its earlier draws stay its seed's
-  techniquePass([item], rolls); // TECH1: a weapon's technique - LAST of all (law 9)
+  techniquePass([item], rolls);
   if (held) {
     // RAID5: the town held - one more piece, after all of it (its own ladder's last pass and technique)
     const more = spoilsBase(lv, rolls),
@@ -78,6 +79,10 @@ export function rollRaidSpoils(seed, level, party, held = false) {
     techniquePass([more], rolls);
     pieces.push({ item: more, tier: more.rarity ?? moreTier });
   }
+  bossPass(
+    pieces.map((p) => p.item),
+    rolls,
+  );
   return { gold, pieces };
 }
 

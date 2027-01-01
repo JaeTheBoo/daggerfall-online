@@ -56,11 +56,12 @@ import { growthPageAt } from './growth/growthPages.js';   // GROWTH1: the Growth
 import { revenantStarsOver } from './firmamentOver.js';   // RVN-STARS: a sworn one's stars, over Companions
 import { levelUpScreenFor } from './charSheetDoor.js';   // GROWTH1: a level owed's rollout, drawn in the Growth tab (the view is the tab's own)
 import { playerEntity } from '../characters/playerEntity.js';   // the shared entity the Stats page already reads (enhancedMenu's sheetModel)
-import { profPagesShown, PROF_PAGE_SECTIONS, professionsKeyAt } from './professions/profPages.js';   // CLASSIC-PAGES: the professions' pages, on either skin
+import { profPagesShown, PROF_PAGE_SECTIONS, professionsKeyAt, stationOfDoor } from './professions/profPages.js';   // CLASSIC-PAGES: the professions' pages, on either skin
 import { FAMILY_PAGE_SECTIONS, familyTabShown, familyProvider, noFamilyLine } from './familyPages.js';   // LEGACY3: Project Legacy's Family tab, on either skin; FAMILY-TAB: and only where the game is played with it
 import { hudText } from '../systems/notify.js';
 import { t } from '../systems/textManager.js';   // L10N4: the professions' closed line in the player's language
-import { isTextEntryTarget } from './input.js';   // AUDIT PRIVATE-REPORT UI-10: a field's held key is the field's
+import { ignoreHeldPresses } from './heldPresses.js';
+import { craftOverlay } from './professions/craftOverlay.js';
 import {
   openClassicPauseFlow as openClassicPauseWindow,
   pauseArtLoaded,
@@ -180,11 +181,11 @@ export function pauseMenuAct(hooks, close) {
  */
 /** CLASSIC-PAGES: what a door pressed for a professions page says when the pages are not this account's (offline, the
  *  professions' switch closed, the book not read yet). */
-export const PROF_PAGES_CLOSED_LINE = 'Professions are online only. Your Professions, Crafting and Stores pages open while you play online.';   // CRAFT-HALL: three pages
+export const PROF_PAGES_CLOSED_LINE = 'Professions are online only. Your Professions and Stores pages, and the crafts, open while you play online.';
 /** L10N4: the line in the player's language (PROF_PAGES_CLOSED_LINE stays the English the pins read). */
 export const profPagesClosedLine = () => t('pause.profPagesClosed', PROF_PAGES_CLOSED_LINE);
-/** Whether a door's landing page is one of the professions' own (the Professions key's, a station's). */
-export const profPageAt = (at) => PROF_PAGE_SECTIONS.some(([id]) => id === at);
+/** Whether a door leads to the professions: one of their pages (the Professions key's), or a craft's window (a station's). */
+export const profPageAt = (at) => PROF_PAGE_SECTIONS.some(([id]) => id === at) || stationOfDoor(at) !== null;
 /** LEGACY3: whether a door's landing is the Family tab or one of its pages. */
 export const familyPageAt = (at) => at === 'family' || FAMILY_PAGE_SECTIONS.some(([id]) => id === at);
 
@@ -219,8 +220,15 @@ export function openPauseFlow(show, hooks = {}) {
 function openPauseFlowNow(show, hooks) {
   if (profPageAt(hooks.at)) {
     if (!profPagesShown()) { hudText(profPagesClosedLine()); return null; }
-    // CRAFT-HALL: at a station the Professions key opens the Crafting page on it
-    if (typeof document !== 'undefined') return enhancedPauseOverlay(show, hooks.at === 'professions' ? { ...hooks, at: professionsKeyAt() } : hooks);
+    const at = hooks.at === 'professions' ? professionsKeyAt() : hooks.at;
+    const station = stationOfDoor(at);
+    if (typeof document !== 'undefined')
+      return station
+        ? craftOverlay(show, station, {
+            actWith: (close) => pauseMenuAct(hooks, close),
+            openPage: (page) => shown(enhancedPauseOverlay(show, { ...hooks, at: page })),
+          })
+        : enhancedPauseOverlay(show, { ...hooks, at });
   }
   // LEGACY3: Project Legacy's Family tab (its key, the death's Succession) - the classic pause has no tabs, so the family's
   // pages open the enhanced pause on either skin, as the professions' do
@@ -314,14 +322,8 @@ function enhancedPauseOverlay(show, base) {
   // that clear).
   host.style.cssText = 'position:fixed;inset:0;z-index:13;background:transparent;overflow:hidden';
   document.body.append(host);
-  // AUDIT LEGACY III U1: A HELD KEY PRESSES NOTHING HERE EITHER - the Succession's own rule (ui/legacy/legacySuccession.js,
-  // AUDIT LEGACY II U1). The browser presses a focused button at every repeat of Enter or Space, and the Family tab's
-  // arm-then-confirm acts keep the focus on the armed button (AUDIT LEGACY II U6): "Play as" and "Pass the mantle"
-  // armed and fired on one held press. Every other ask-twice act of this window is covered by the same line.
-  host.addEventListener?.('keydown', (e) => {
-    // PRIVATE-REPORT (AUDIT PRIVATE-REPORT UI-10): never in a field - a held Space or Enter types, as every other key does
-    if (e.repeat && (e.key === 'Enter' || e.key === ' ') && !isTextEntryTarget(e.target)) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
+  // the Family tab's acts that ask twice keep the focus on the armed button: one held press must not arm and act
+  ignoreHeldPresses(host);
   // AUDIT LEGACY III U2: THE KEYBOARD COMES INTO THE WINDOW. Opened, the focus stood on the page's body, where every Tab
   // was the game's (AUDIT LEGACY II U3's walk asks the focus to be inside already): a Tab from outside lands on the
   // window's first control (its last, back), and the window takes the focus as it mounts (focusIn, below).

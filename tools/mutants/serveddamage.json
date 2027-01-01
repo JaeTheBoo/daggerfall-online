@@ -2,7 +2,7 @@
   {
     "name": "SERVED-the-toll-before-the-critical-strike",
     "file": "src/combat/formulas.js",
-    "old": "  if (attacker.isPlayer && damage > 0) damage = wholeBlowMods(weapon, damage, attacker, target);\n",
+    "old": "  if (attacker.isPlayer && damage > 0) damage = wholeBlowMods(weapon, damage, attacker, target, { times: beforeArmourTimes(notes), wraps, element: landing?.element ?? null });\n",
     "new": "",
     "tests": [
       "test/server/gameserver_setdamage.test.js"
@@ -11,8 +11,8 @@
   {
     "name": "SERVED-a-player-tolled",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  if (!weapon || !lootAnswersStrike(attacker, target, damage)) return damage;\n",
-    "new": "  if (!weapon) return damage;\n",
+    "old": "  if (!lootAnswersStrike(attacker, target, damage)) return damage;",
+    "new": "",
     "tests": [
       "test/systems/gilded1_gilded.test.js"
     ]
@@ -137,17 +137,17 @@
   {
     "name": "SERVED-the-sea-unread",
     "file": "game-server/src/foes.js",
-    "old": ", seatAtSea(this, seat));",
-    "new": ");",
+    "old": "rollNotedAsSeat(seat.sheet, f.entity, roll, seatAtSea(this, seat))",
+    "new": "rollNotedAsSeat(seat.sheet, f.entity, roll)",
     "tests": [
       "test/server/gameserver_setdamage.test.js"
     ]
   },
   {
     "name": "SERVED-the-moon-by-the-pages-clock",
-    "file": "src/systems/loot/lootPowers.js",
-    "old": "isNight(servedRecord(e) ? skyClassicMinutes(Date.now()) : skyMinutes())",
-    "new": "isNight(skyMinutes())",
+    "file": "src/systems/skyOver.js",
+    "old": "(servedRecord(entity) ? skyClassicMinutes(Date.now()) : skyMinutes())",
+    "new": "skyMinutes()",
     "tests": [
       "test/server/gameserver_setdamage.test.js"
     ]

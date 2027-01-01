@@ -26,9 +26,9 @@ const day0 = 20745;
 
 test('JUNGLE-WOODS law: the jungle stands four times the richest woods\' trees a day - whatever its climate\'s woods, none where no wood grows; outside it every climate keeps its own count (mutants: the count, the area unread, the woods unasked)', () => {
   const richest = Math.max(...Object.values(NODE_COUNTS).map((c) => c.tree));
-  assert.equal(richest, 12, 'the Woodlands\' and the Rainforest\'s twelve');
+  assert.equal(richest, 6, 'the Woodlands\' and the Rainforest\'s six');
   assert.equal(JUNGLE_TREE_SLOTS, 4 * richest);
-  assert.equal(JUNGLE_TREE_SLOTS, 48);
+  assert.equal(JUNGLE_TREE_SLOTS, 24);
   for (const [x, y] of [SATAKALAAM, LAINLYN, MOURNOTH]) {
     assert.ok(banthaAreaHas(x, y), `${x},${y}: the owner's area`);
     for (const climate of WOODED) assert.equal(treeSlots({ x, y, climate }), JUNGLE_TREE_SLOTS, `${x},${y} climate ${climate}`);
@@ -39,10 +39,10 @@ test('JUNGLE-WOODS law: the jungle stands four times the richest woods\' trees a
   }
   // the area's own edge, pixel for pixel: a row's first and last pixel inside, the next ones out
   const [y, x0, x1] = BANTHA_AREA_ROWS[Math.floor(BANTHA_AREA_ROWS.length / 2)];
-  assert.deepEqual([x0 - 1, x0, x1, x1 + 1].map((x) => treeSlots({ x, y, climate: C.Rainforest })), [12, 48, 48, 12], `row ${y}: ${x0}-${x1}`);
+  assert.deepEqual([x0 - 1, x0, x1, x1 + 1].map((x) => treeSlots({ x, y, climate: C.Rainforest })), [6, 24, 24, 6], `row ${y}: ${x0}-${x1}`);
 });
 
-test('JUNGLE-WOODS law: every jungle slot stands a tree - an unconfirmed Rainforest\'s 48 all Pine (tier 1: no Teak on anyone\'s word), a read one\'s Teak and Pine (Bantha is home to no rare wood); outside the area an unconfirmed Rainforest leaves its slots past tier 2 empty, as it did (mutants: the Pine fill everywhere, the fill gone, a fill past tier 1)', () => {
+test('JUNGLE-WOODS law: every jungle slot stands a tree - an unconfirmed Rainforest\'s 24 all Pine (tier 1: no Teak on anyone\'s word), a read one\'s Teak and Pine (Bantha is home to no rare wood); outside the area an unconfirmed Rainforest leaves its slots past tier 2 empty, as it did (mutants: the Pine fill everywhere, the fill gone, a fill past tier 1)', () => {
   let fresh = 0, sure = 0;
   const seen = new Set();
   for (let day = day0; day < day0 + 20; day++) {
@@ -63,13 +63,14 @@ test('JUNGLE-WOODS law: every jungle slot stands a tree - an unconfirmed Rainfor
   }
   assert.equal(fresh, sure);
   assert.deepEqual([...seen].sort(), [PINE_WOOD, 'log:teak'], 'a read jungle\'s own wood and Pine');
-  // outside: over many days an unconfirmed Rainforest stands about 2 in 5 of its twelve (PINE-SHARE)
+  // outside: over many days an unconfirmed Rainforest stands about 2 in 5 of its six (PINE-SHARE)
   let n = 0;
   for (let day = day0; day < day0 + 200; day++) n += trees({ x: OUTSIDE[0], y: OUTSIDE[1], day, climate: C.Rainforest }).length;
-  assert.ok(n / (200 * 12) > 0.3 && n / (200 * 12) < 0.5, `about 2 in 5 outside (${(n / 2400).toFixed(2)})`);
+  const share = n / (200 * NODE_COUNTS[C.Rainforest].tree);
+  assert.ok(share > 0.3 && share < 0.5, `about 2 in 5 outside (${share.toFixed(2)})`);
 });
 
-test('JUNGLE-WOODS law: one tree by its slot - the jungle\'s 48th stands and its 49th does not; outside, the climate\'s 13th does not (mutants: the slot bound the climate\'s)', () => {
+test('JUNGLE-WOODS law: one tree by its slot - the jungle\'s last stands and none past it; outside, none past the climate\'s last (mutants: the slot bound the climate\'s)', () => {
   const [x, y] = SATAKALAAM;
   assert.ok(tree({ x, y, day: day0, slot: JUNGLE_TREE_SLOTS - 1, climate: C.Rainforest }));
   assert.equal(tree({ x, y, day: day0, slot: JUNGLE_TREE_SLOTS, climate: C.Rainforest }), null);
@@ -80,7 +81,7 @@ test('JUNGLE-WOODS law: one tree by its slot - the jungle\'s 48th stands and its
 
 // ─── THE CLIENT ──────────────────────────────────────────────────────
 
-test('JUNGLE-WOODS client: a jungle pixel stands its 48 trees, each at its own tree flat, none inside a rock piece (mutants: the rock check gone, the claim unkept)', () => {
+test('JUNGLE-WOODS client: a jungle pixel stands its 24 trees, each at its own tree flat, none inside a rock piece (mutants: the rock check gone, the claim unkept)', () => {
   const [px, py] = SATAKALAAM;
   const flats = [];
   for (let i = 0; i < 400; i++) flats.push({ id: i, group: 'J0', i, x: 2 + (i % 20) * 40, y: 0, z: 2 + Math.floor(i / 20) * 40 });
@@ -99,7 +100,7 @@ test('JUNGLE-WOODS client: a jungle pixel stands its 48 trees, each at its own t
 const realNow = Date.now;
 test.after(() => { Date.now = realNow; });
 
-test('JUNGLE-WOODS service: a jungle tree past the climate\'s twelve is felled - its Pine, on ground nobody confirmed; the jungle\'s 49th and a Woodlands pixel\'s 13th are no node (mutants: the service\'s slots the climate\'s)', async () => {
+test('JUNGLE-WOODS service: a jungle tree past the climate\'s own count is felled - its Pine, on ground nobody confirmed; one past the jungle\'s last and one past a Woodlands pixel\'s are no node (mutants: the service\'s slots the climate\'s)', async () => {
   const now = utcDay(T0) * DAY + 12 * 3600;
   Date.now = () => now * 1000;
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac' });
@@ -114,11 +115,11 @@ test('JUNGLE-WOODS service: a jungle tree past the climate\'s twelve is felled -
     act: { cuts: 0, clean: false }, at: now - 2, rid: `jungle-${String(++rid).padStart(6, '0')}`,
   });
   const [x, y] = SATAKALAAM;
-  const r = await s.call('/v1/prof/harvest', chop(x, y, 40, C.Rainforest), mac.secret);
+  const r = await s.call('/v1/prof/harvest', chop(x, y, JUNGLE_TREE_SLOTS - 1, C.Rainforest), mac.secret);
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.deepEqual([r.body.material, r.body.kind], [PINE_WOOD, 'logs'], 'the jungle\'s 41st tree: its Pine');
+  assert.deepEqual([r.body.material, r.body.kind], [PINE_WOOD, 'logs'], 'the jungle\'s last tree: its Pine');
   assert.deepEqual((await s.call('/v1/prof/harvest', chop(x, y, JUNGLE_TREE_SLOTS, C.Rainforest), mac.secret)).body, { error: 'bad-node' });
-  assert.deepEqual((await s.call('/v1/prof/harvest', chop(OUTSIDE[0], OUTSIDE[1], 12, C.Woodlands), mac.secret)).body, { error: 'bad-node' });
-  const ok = await s.call('/v1/prof/harvest', chop(OUTSIDE[0], OUTSIDE[1], 11, C.Woodlands), mac.secret);
+  assert.deepEqual((await s.call('/v1/prof/harvest', chop(OUTSIDE[0], OUTSIDE[1], NODE_COUNTS[C.Woodlands].tree, C.Woodlands), mac.secret)).body, { error: 'bad-node' });
+  const ok = await s.call('/v1/prof/harvest', chop(OUTSIDE[0], OUTSIDE[1], NODE_COUNTS[C.Woodlands].tree - 1, C.Woodlands), mac.secret);
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
 });

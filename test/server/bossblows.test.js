@@ -121,9 +121,9 @@ test('the game server rolls a blow on the record: a fighter, a ranger and a mage
   const { boss, ci, sheet } = await folded('fighter', 10, { n: 3 });
   const swing = (q, at, r = BOSS_KINDS.Melee, extra = {}) => boss.answer({ f: 't', saves: [], blows: [{ q, s: 'a', ci, r, t: WARDEN, at, ...extra }], hurts: [] });
   const quick = [];
-  for (let i = 0; i < 6; i++) quick.push((await swing(i, 50_000 + i * 20)).d[0][1]);
+  for (let i = 0; i < 6; i++) quick.push((await swing(i, 50_000 + i * 5)).d[0][1]);
   const got = [];
-  for (let i = 0; i < 40; i++) got.push((await swing(100 + i, 50_000 + i * 20)).d[0][1]);
+  for (let i = 0; i < 40; i++) got.push((await swing(100 + i, 50_000 + i * 5)).d[0][1]);
   assert.equal(got.filter((d) => d > 0).length <= 2, true, `no more than the bank lands in a burst: ${got}`);
   void quick;
   const { boss: rb, ci: rci } = await folded('ranger', 10, { n: 4 });

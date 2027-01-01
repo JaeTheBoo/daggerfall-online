@@ -1,6 +1,5 @@
 // PROF7 (2026-09-29, Mac: "Do it") - HUNTING, THE SKINNING KNIFE AND OUTFITTING AS THE SERVICE KEEPS THEM: a body's
-// harvest (`body:<day>:<id>`, the foe the client names - Hunting bounded, not witnessed: no ground, no hours, the
-// account's day of 3 hides of tiers 5-6 decided in the harvest's own INSERT (CAP-OFF: its 30 of any tier gone); the knife's report bounded - a clean
+// harvest (`body:<day>:<id>`, the foe the client names: no ground, no hours and no day's limit on any tier); the knife's report bounded - a clean
 // pelt x1.5, a torn one its part lost; the DFU part one body in four; the butchery beside it, a Butcher's two); the
 // loom's cures (a Tanner's at 50) and its weave; Outfitting's crafts and a garment's dye, signed into its record and
 // carried by the market's pieces; and the day's harvests rebuilt over rows that stood before. Driven through the real
@@ -11,9 +10,9 @@ import assert from 'node:assert/strict';
 import { standService, T0 } from '../accountDb.mjs';
 import { holdPieces } from '../realmSeat.mjs';   // INT19: a crafted piece lists out of its seller's realm record
 import { bodyKey } from '../../src/net/nodeLaw.js';
-import { xpForRank, harvestXp, HIGH_HIDES_PER_DAY } from '../../src/net/professionLaw.js';
+import { xpForRank, harvestXp } from '../../src/net/professionLaw.js';
 import { craftXp } from '../../src/net/recipeLaw.js';
-import { readProductRecord, verifyProductRecord } from '../../src/net/productRecord.js';
+import { readProductRecord, verifyProductRecord, MINT_VERSION } from '../../src/net/productRecord.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 
@@ -68,7 +67,7 @@ async function stand(extra = {}) {
 const skin = (who, foe, extra = {}) => ({
   character: who.character, node: bodyOf(), kind: 'hide', foe, act: { clean: false, torn: false }, at: _now - 2, rid: rid(), ...extra,
 });
-const craft = (who, recipe, extra = {}) => ({ character: who.character, recipe, clean: false, name: 'Silverthorn', rid: rid(), ...extra });
+const craft = (who, recipe, extra = {}) => ({ character: who.character, recipe, clean: false, mint: MINT_VERSION, name: 'Silverthorn', rid: rid(), ...extra });
 
 // ─── A BODY ──────────────────────────────────────────────────────────
 
@@ -86,7 +85,7 @@ test('PROF7 service: a body skinned - the hide of the foe the client names into 
     assert.deepEqual([r.body.store, r.body.gemStore, r.body.extraStore], [
       { material: 'hide:bear', own: 1, bought: 0 }, { material: 'part:tooth', own: 1, bought: 0 }, { material: 'food:meat', own: 1, bought: 0 },
     ]);
-    assert.deepEqual([r.body.track.profession, r.body.hunt], ['hunting', { hides: 1, high: 0 }]);
+    assert.deepEqual([r.body.track.profession, r.body.hunt], ['hunting', { hides: 1 }]);
     assert.deepEqual([s.stores(mac, 'hide:bear'), s.stores(mac, 'part:tooth'), s.stores(mac, 'food:meat')], [[['own', 1]], [['own', 1]], [['own', 1]]]);
     assert.equal(s.xpOf(mac, 'hunting'), xpForRank(10) + harvestXp(2, 10, false));
     const again = await s.call('/v1/prof/harvest', body, mac.secret);
@@ -132,20 +131,19 @@ test('PROF7 service: the knife\'s report, bounded - a clean pelt x1.5, its fract
 
 // ─── HUNTING'S DAY (PROF0 6) ─────────────────────────────────────────
 
-test('PROF7 service: Hunting\'s day is the account\'s - 3 hides of tiers 5-6 across its characters, decided in the harvest\'s own INSERT (a refusal writes no row and moves nothing); CAP-OFF: the hides past thirty credited; the state says the day and its bound', async () => {
+test('PROF7 service: Hunting\'s day is the account\'s, its characters\' hides counted together and no tier limited - a fourth hide of tiers 5-6 and a thirty-first of any credited; the state says the day\'s hides and no cap of them', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(100), 'hunting');
-  // the high hides: three of tiers 5-6 taken on another character of the account
-  s.hunted(mac, HIGH_HIDES_PER_DAY, 5, 'char-mac-alt');
+  // three of tiers 5-6 taken on another character of the account: a fourth is written, stored and counted
+  s.hunted(mac, 3, 5, 'char-mac-alt');
   const before = s.rows(mac);
-  assert.deepEqual((await s.call('/v1/prof/harvest', skin(mac, MOB.Harpy), mac.secret)).body, { error: 'prof-hunt-high' });
-  assert.deepEqual([s.rows(mac), s.stores(mac, 'hide:harpy')], [before, []], 'nothing written, nothing stored');
-  const rat = await s.call('/v1/prof/harvest', skin(mac, MOB.Rat), mac.secret);
-  assert.deepEqual([rat.status, rat.body.hunt], [200, { hides: HIGH_HIDES_PER_DAY + 1, high: HIGH_HIDES_PER_DAY }], 'a low hide still');
+  const fourth = await s.call('/v1/prof/harvest', skin(mac, MOB.Harpy), mac.secret);
+  assert.deepEqual([fourth.status, fourth.body.material, fourth.body.qty, fourth.body.hunt], [200, 'hide:harpy', 1, { hides: 4 }], JSON.stringify(fourth.body));
+  assert.deepEqual([s.rows(mac), s.stores(mac, 'hide:harpy').length], [before + 1, 1], 'the fourth written and stored');
   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): the day held thirty hides - a thirty-first was
   // `prof-hunt-cap`, refused in the INSERT. Now a hide below the rare is counted, not bounded
-  s.hunted(mac, 30 - HIGH_HIDES_PER_DAY - 2, 1, 'char-mac-alt');
+  s.hunted(mac, 25, 1, 'char-mac-alt');
   const last = await s.call('/v1/prof/harvest', skin(mac, MOB.Rat), mac.secret);
   assert.deepEqual([last.status, last.body.hunt.hides], [200, 30]);
   const n = s.rows(mac);
@@ -153,15 +151,14 @@ test('PROF7 service: Hunting\'s day is the account\'s - 3 hides of tiers 5-6 acr
   assert.deepEqual([past.status, past.body.hunt.hides], [200, 31], JSON.stringify(past.body));
   assert.equal(s.rows(mac), n + 1, 'the thirty-first written');
   const st = (await s.call('/v1/prof/state', { character: mac.character }, mac.secret)).body;
-  assert.deepEqual([st.hunt, st.caps.hides, st.caps.highHides], [{ hides: 31, high: HIGH_HIDES_PER_DAY }, undefined, 3]);
-  // another account's day is its own - and its rare hides are counted as the service writes them (the tier kept)
+  assert.deepEqual([st.hunt, st.caps.hides, st.caps.highHides], [{ hides: 31 }, undefined, undefined]);
+  // another account's day is its own, and it takes a dozen rare hides in it
   const ann = await s.seated('Ann');
   s.setXp(ann, xpForRank(100), 'hunting');
-  for (let i = 0; i < HIGH_HIDES_PER_DAY; i++) assert.equal((await s.call('/v1/prof/harvest', skin(ann, i ? MOB.Harpy : MOB.Dragonling), ann.secret)).status, 200);
-  const fourth = await s.call('/v1/prof/harvest', skin(ann, MOB.Harpy), ann.secret);
-  assert.deepEqual([fourth.status, fourth.body], [409, { error: 'prof-hunt-high' }]);
-  const rat2 = await s.call('/v1/prof/harvest', skin(ann, MOB.Rat), ann.secret);
-  assert.deepEqual([rat2.status, rat2.body.hunt], [200, { hides: HIGH_HIDES_PER_DAY + 1, high: HIGH_HIDES_PER_DAY }]);
+  for (let hides = 1; hides <= 12; hides++) {
+    const rare = await s.call('/v1/prof/harvest', skin(ann, hides % 2 ? MOB.Dragonling : MOB.Harpy), ann.secret);
+    assert.deepEqual([rare.status, rare.body.hunt], [200, { hides }], JSON.stringify(rare.body));
+  }
 });
 
 // ─── THE LOOM'S WORK (PROF0 4.4, 4.5) ────────────────────────────────

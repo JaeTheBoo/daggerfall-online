@@ -132,11 +132,12 @@ test('AUDIT WB11 W3 ONE BLOW, ONE TOKEN: every frame of one blow (its `q`) on a 
   GB.applyHostHit(f, 's1', 2, 5, HIT_KINDS.Spell, pose, t, 2);
   GB.applyHostHit(f, 's1', 3, 5, HIT_KINDS.Spell, pose, t, 3);
   GB.applyHostHit(f, 's1', 4, 5, HIT_KINDS.Spell, pose, t, 4);
-  assert.deepEqual(hp().slice(0, 4), [990, 990, 990, 995], 'a body met twice is a second blow, and the hand still holds GATE_HIT_HZ_MAX blows a second');
+  GB.applyHostHit(f, 's1', 5, 5, HIT_KINDS.Spell, pose, t, 5);
+  assert.deepEqual(hp().slice(0, 5), [990, 990, 990, 990, 995], 'a body met twice is a second blow, and the hand still holds GATE_HIT_HZ_MAX blows a second');
   // ten bodies under one sequence, the hand full again: BLOW_BODIES_MAX ride on one token, the rest on a second
   const t2 = t + 2000;
   for (let i = 1; i <= 10; i++) GB.applyHostHit(f, 's1', i, 5, HIT_KINDS.Spell, pose, t2, 9);
-  assert.ok(hp().every((h, k) => h === [985, 985, 985, 990, 990, 990, 995, 995, 995, 995][k]), `all ten landed: ${hp()}`);
+  assert.ok(hp().every((h, k) => h === [985, 985, 985, 985, 990, 990, 995, 995, 995, 995][k]), `all ten landed: ${hp()}`);
   assert.ok(Math.abs(p.rate - (GB.GATE_HIT_HZ_MAX - 2)) < 1e-9, `two tokens for ten bodies (BLOW_BODIES_MAX ${GB.BLOW_BODIES_MAX})`);
   const late = t2 + GB.BLOW_GROUP_MS + 50, before = Math.min(GB.GATE_HIT_HZ_MAX, p.rate + ((late - t2) / 1000) * GB.GATE_HIT_HZ_MAX);
   f.lg.ads.push(body({ i: 11, x: C[0] + 2, z: C[1] + 6 }));
@@ -159,7 +160,7 @@ test('AUDIT WB11 W3 ONE BLOW, ONE TOKEN: every frame of one blow (its `q`) on a 
   h.c.hostHit({ i: 2, d: 10, r: HIT_KINDS.Melee });
   assert.deepEqual([h.sent.map((m) => m.q), h.hsent.map((m) => m.q)], [[1], [1, 1, 2, 3]], 'him and two of his host by one swing: one sequence');
   h.c.leave(); clean();
-  assert.ok(W.GATE_HZ_MAX >= 2 * (GB.HOST_STANDING_MAX + 1), 'two swings a second through a pack of his host and him pass the frame bucket');
+  assert.ok(W.GATE_HZ_MAX >= 4 * (GB.HOST_STANDING_MAX + 1), 'four swings a second through a pack of his host and him pass the frame bucket');
 });
 
 test('AUDIT WB11 W4 one of his host still rising out of the stone is met where it is DRAWN - its offered body sinks with its sprite and stands at its hover once risen (it was offered whole from its first moment: a shaft stopped by nothing seen) (mutant: the sink not followed)', () => {

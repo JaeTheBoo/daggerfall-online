@@ -163,11 +163,11 @@ test('OW-FORECAST over the weather map: a traveller flown at a steady pace throu
 test('OW-FORECAST a place\'s card: its own next hours first, then its town\'s card under it - the weather alone where the town has none; none said, the town\'s card as it was (mutants: the weather unsaid; the town\'s card dropped; the weather last)', () => {
   let sky = 'Rain - clearing in about 2 h';
   const host = {
-    TV_PLACE_LIFT: 12, _bandChase: new Map(), _bandSpent: new Set(), _hiddenPeers: new Set(), _lodesSensed: new Set(), _peerMapPoses: new Map(),
-    _townOfMapId: new Map(), _tvBountyHold: new Map(), _tvLodeHold: new Map(), _tvPartyHold: new Map(), _tvVendorHold: {}, _tvWaypointHold: new Map(),
+    TV_PLACE_LIFT: 12, _bandChase: new Map(), _bandSpent: new Set(), _hiddenPeers: new Set(), _peerMapPoses: new Map(),
+    _townOfMapId: new Map(), _tvBountyHold: new Map(), _tvPartyHold: new Map(), _tvVendorHold: {}, _tvWaypointHold: new Map(),
     _veils: new Set(), _wildStrangerIds: new Set(), bandMake: () => null, bandNowMs: () => 0, bandPlace: () => ({ x: 0, z: 0 }),
     cam: { pos: [0, 0, 0] }, carriageTown: () => false, csaOn: () => false, exteriorFoes: { foes: [] }, livingHideoutsHostOf: () => ({ marks: () => [] }),
-    lodeSense: () => false, lodeWords: {}, motherlodeBook: { sensedAll: () => [] }, myGuildTag: () => null, params: new URLSearchParams(),
+    myGuildTag: () => null, params: new URLSearchParams(),
     owForecast: { placeLine: () => sky },
     player: { pos: [0, 0, 0] }, playerTravelPixel: () => ({ x: 0, y: 0 }), questPixel: () => null, seaRaidPeerChase: () => null,
     townEcon: { tipFnAt: (id) => (id === 7 ? () => ({ title: 'Ripwych', lines: ['Prosperous', 'Bread 3 gp'] }) : null) },

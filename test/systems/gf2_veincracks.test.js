@@ -23,7 +23,7 @@ import { mineFlats, mineRecord, mineWash, ORE_DYE, ORE_FLAT_ARCHIVE, standDungeo
 import { MINE_ACT } from '../../src/net/professionLaw.js';
 import { utcDayOfMs } from '../../src/net/nodeLaw.js';
 import { setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
-import { PX, WOODS, GLENUMBRA, NOON, DEEP_DUNGEON, rig, arrive, lands, sfxOf, tick, dice } from '../gatherRig.mjs';
+import { LODESTONE_PX, PX, WOODS, GLENUMBRA, NOON, DEEP_DUNGEON, rig, arrive, lands, sfxOf, tick, dice } from '../gatherRig.mjs';
 
 const ROOT = join(fileURLToPath(new URL('..', import.meta.url)), '..');
 const src = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -243,8 +243,6 @@ function keepingRenderer() {
 const sameCenters = (a, b) => a.length === b.length && a.every((c, i) => c.every((v, k) => near(v, b[i][k], 1e-9)));
 /** The live batch that stands exactly a node's flats - its own (worked), or null where it shares one. */
 const ownBatch = (list, n) => list.find((b) => !b.dynamic && !b.destroyed && sameCenters(b.centers, mineFlats(n))) ?? null;
-/** A Glenumbra woodland pixel whose read veins on the rig's day hold two Lodestones: twins of one picture. */
-const TWIN_PX = 383;
 /** Press at a vein, then turn the look ten degrees off its face's points: every strike plain (no glint within reach). */
 async function workPlain(t, v) {
   await arrive(t, v);
@@ -266,8 +264,8 @@ function strike(t) {
 test('GF2-VEINCRACKS V5: through the host - a worked vein\'s flats stand apart as its act begins (its twin of the same picture keeps the shared batch), cracked to the share worked as each blow lands and never at the press; the twin stays whole; Escape closes them and the vein stands; worked again it begins whole; the breaking blow takes it down, cracks and all (mutants: the worked vein left in the shared batch, the crack at the press, the share unread, Escape leaving them open)', async () => {
   try {
     const r = keepingRenderer();
-    const t = await rig({ renderer: r, ranks: { mining: 10 }, extra: { rand: dice(0.1, 0.9, 0.5, 0.3, 0.7) }, px: TWIN_PX });   // Mining 10: a tier-2 lodestone vein's own
-    const lode = t.host.nodesOf(TWIN_PX, 150).filter((n) => n.what === 'vein' && n.material === 'metal:lodestone');
+    const t = await rig({ renderer: r, ranks: { mining: 10 }, extra: { rand: dice(0.1, 0.9, 0.5, 0.3, 0.7) }, px: LODESTONE_PX });   // Mining 10: a tier-2 lodestone vein's own
+    const lode = t.host.nodesOf(LODESTONE_PX, 150).filter((n) => n.what === 'vein' && n.material === 'metal:lodestone');
     assert.equal(lode.length, 2, 'two lodestone veins: one picture, one wash');
     const [v, twin] = lode;
     assert.equal(ownBatch(t.entry.batches, v), null, 'before its act, it shares its batch with its twin');
@@ -315,8 +313,8 @@ test('GF2-VEINCRACKS V5: through the host - a worked vein\'s flats stand apart a
 test('GF2-VEINCRACKS V6: through the host - each landed blow sheds its chunks as a batch of the vein\'s own picture (its ore, its wash and colour, no shadow) on the pixel\'s list, out of the face toward the striker, moved every frame, down to the ground, and freed once they have lain and sunk; nothing at the press or for a blow Escape took; the breaking blow sheds the most; a pixel torn down takes its chunks with it, and the host lets them go at dispose (mutants: the chunks never moved, never freed, the wash dropped, the breaking blow\'s count, a torn-down pixel\'s chunks moved on)', async () => {
   try {
     const r = keepingRenderer();
-    const t = await rig({ renderer: r, ranks: { mining: 10 }, extra: { rand: dice(0.1, 0.9, 0.5, 0.3, 0.7) } });   // Mining 10: a tier-2 lodestone vein's own
-    const v = t.host.nodesOf(PX, 150).find((n) => n.what === 'vein' && n.material === 'metal:lodestone');
+    const t = await rig({ renderer: r, ranks: { mining: 10 }, extra: { rand: dice(0.1, 0.9, 0.5, 0.3, 0.7) }, px: LODESTONE_PX });   // Mining 10: a tier-2 lodestone vein's own
+    const v = t.host.nodesOf(LODESTONE_PX, 150).find((n) => n.what === 'vein' && n.material === 'metal:lodestone');
     await workPlain(t, v);
     const chunks = () => t.entry.batches.filter((b) => b.dynamic);
     t.input.v = { held: false, attack: true, choice: false };
@@ -374,8 +372,8 @@ test('GF2-VEINCRACKS V6: through the host - each landed blow sheds its chunks as
 test('GF2-VEINCRACKS V7: a harvest refused before the breaking blow lands - the cracks close, the vein stands, and that blow sheds a blow\'s chunks, not the breaking seven; the host lets every burst go at dispose (mutants: a refusal leaving the cracks open, the breaking count on a vein that stands)', async () => {
   try {
     const r = keepingRenderer();
-    const t = await rig({ renderer: r, ranks: { mining: 10 }, extra: { rand: dice(0.1, 0.9, 0.5, 0.3, 0.7) } });   // Mining 10: a tier-2 lodestone vein's own
-    const v = t.host.nodesOf(PX, 150).find((n) => n.what === 'vein' && n.material === 'metal:lodestone');
+    const t = await rig({ renderer: r, ranks: { mining: 10 }, extra: { rand: dice(0.1, 0.9, 0.5, 0.3, 0.7) }, px: LODESTONE_PX });   // Mining 10: a tier-2 lodestone vein's own
+    const v = t.host.nodesOf(LODESTONE_PX, 150).find((n) => n.what === 'vein' && n.material === 'metal:lodestone');
     await workPlain(t, v);
     for (let i = 0; i < 3; i++) strike(t);
     assert.deepEqual(ownBatch(t.entry.batches, v).crack, [0.75, crackSeedOf(v.key)]);

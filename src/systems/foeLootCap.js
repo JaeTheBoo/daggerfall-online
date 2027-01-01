@@ -42,17 +42,20 @@ import {
   legendaryFindMult,
   isGarment,
   RARITIES,
-  cursePass, // LOOT16
-  damnPass, // TRUE-CURSE
   socketPass, // LOOT20
-  weaponSocketPass, // GEM1
+  moreSocketsPass, // GEM1
   techniquePass, // TECH1
 } from './loot/lootRarity.js';
 import { isGoldPieces, ARROW_TEMPLATE } from './inventory.js'; // STUCK-ARROWS: the quiver rides past the cap
+import { bossPass } from './loot/dropChaos.js';
+import { findRarer } from './loot/magicFind.js';
+import { entitySupport } from './entityMods.js';
+import { lootLuck } from './statMods.js';
 import { wildFoeLoot } from './wild/wildZone.js'; // WILD1: a foe of the open zone carries twice as much past its cap
 import { isPotion } from './useItem.js'; // CAP-SUPPLIES: a potion IS the glass bottle - DFU's IsPotion, its one export (AUDIT 625 L7)
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js'; // KIT-ROLL: the row every host hands its spawn
 import { renownLootQuarters, lootEased } from './renownLoot.js';
+import { packPayOf } from './packGrowth.js';
 import { isCardRecord } from '../net/card/cardWorthLaw.js'; // CARDS9: a foe's card   // RENOWN-LOOT: the plain ladder by the roller's Renown
 
 /** CARDS9 (Tavern-Cards section 32): A FOE'S CARD IS KEPT AS A MAGIC PIECE - its one rare draw is never thrown away for a
@@ -273,10 +276,38 @@ export function markSummoned(f, r) {
  *  summon's (`summoned`) nothing at all. */
 export function capFoeLoot(entity) {
   if (entity?.summoned === true && Array.isArray(entity.items)) return entity.items.splice(0); // RPT1026-PROGRESS: a summon's body (summonedBody)
+  if (entity?.packBare === true && Array.isArray(entity.items)) return bareBody(entity); // and what its death's handlers laid on it
   const cap = entity?.lootCap;
   if (!Number.isInteger(cap) || !Array.isArray(entity.items) || titledFoe(entity)) return []; // a foe promoted after its spawn (the street's elite) is titled by its death
   return capLootList(entity.items, cap);
 }
+
+/**
+ * Whether the body of a foe carries its loot, by one roll of 0 to 1: a plain foe of a grown pack does as often as its
+ * pack's share of the rewards says (packGrowth.js), so the pack leaves its share of loot, and every other always does.
+ * @param {any} entity @param {number} roll
+ */
+export const bodyCarriesLoot = (entity, roll) => titledFoe(entity) || roll < packPayOf(entity?.packPay);
+
+/** Decides, once, whether a dead foe's body is `packBare`: its pack's share leaves it no loot.
+ *  @param {any} entity @param {() => number} rolls */
+function sharePackLoot(entity, rolls) {
+  if (packPayOf(entity?.packPay) === 1) return;
+  entity.packBare ??= !bodyCarriesLoot(entity, rolls());
+  if (entity.packBare) bareBody(entity);
+}
+
+/** Empties a body but for a quest's items and the arrows in it. Answers what went. @param {any} entity @returns {any[]} */
+function bareBody(entity) {
+  const kept = entity.items.filter((/** @type {any} */ item) => item?.questItem || isQuiverArrow(item));
+  return entity.items.splice(0, entity.items.length, ...kept).filter((/** @type {any} */ item) => !kept.includes(item));
+}
+
+/**
+ * What a foe's death reads of the player it falls to: their Luck, and what their gear adds to it for the rarity rolls.
+ * @param {any} player @returns {{ luck: number, magicFind: number }}
+ */
+export const deathLuck = (player) => ({ luck: lootLuck(player), magicFind: entitySupport(player, 'magicFind') });
 
 /**
  * KIT-ROLL (LOOT-EASE, 2026-10-05, Mac: "Players are reporting only recieving steel items also"). LR4 rolls a foe's
@@ -307,18 +338,19 @@ export function capFoeLoot(entity) {
  *    their better ladders stay their carried loot's. A revenant never: its list holds a player's own pieces.
  */
 export function rollCorpseKit(entity, opts = {}) {
+  if (!opts.room && Array.isArray(entity?.items)) sharePackLoot(entity, opts.rolls ?? Math.random); // a room's body has one list on every machine, which its room shares (scenes/roomLootHost.js)
+  if (opts.magicFind > 0) findRarer(entity?.items, opts.magicFind, opts.rolls ?? Math.random);
   const kit = [...rollKitPieces(entity, opts), ...rollKitGarments(entity, opts)]; // LOOT14: the garments after every draw the kit made
-  cursePass(kit, opts.rolls ?? Math.random); // LOOT16: a body's own Rares and Legendaries, one in twelve cursed - after all of it
-  socketPass(kit, opts.rolls ?? Math.random); // LOOT20: and a socket, after the curse
-  weaponSocketPass(kit, opts.rolls ?? Math.random); // GEM1: and a weapon's own sockets, after that (law 9)
-  damnPass(kit, opts.rolls ?? Math.random); // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the kit made (law 9)
-  techniquePass(kit, opts.rolls ?? Math.random); // TECH1: and a weapon's technique, LAST of the kit's draws (law 9)
+  socketPass(kit, opts.rolls ?? Math.random); // and a socket, after all of it
+  moreSocketsPass(kit, opts.rolls ?? Math.random); // and a weapon's own sockets and every piece's second, after that (law 9)
+  techniquePass(kit, opts.rolls ?? Math.random); // and a weapon's technique, last of the kit's draws
+  if (entity?.eliteFoe || entity?.wildGiant) bossPass(entity.items, opts.rolls ?? Math.random); // all an elite carries, a raid's leader too, and a Greater Giant's elite drop
   return kit;
 }
 /** The first arc's kit roll, whole: every piece of the kit but its garments. */
 function rollKitPieces(
   entity,
-  { rolls = Math.random, luck = 50, quarters = undefined, find: findIn = undefined } = {},
+  { rolls = Math.random, luck = 50, quarters = undefined, find: findIn = undefined, magicFind = 0 } = {},
 ) {
   // PARTY-LOOT: the roll's RENOWN-LOOT share and finders when named (a room's base), else the roller's
   if (!lootRarityOn() || !entity || !Array.isArray(entity.items) || entity.revenant) return [];
@@ -334,7 +366,7 @@ function rollKitPieces(
     if (!it || it.untaken === true || !rarityEligible(it)) return; // AUDIT 625 L1: no mark - the kit the spawn's roll passed by
     const piece = { ...it, untaken: true }; // AUDIT 625 L2: a copy in the body; the table's piece stays as it was minted
     entity.items[i] = piece;
-    const tier = rollRarity({ ...source, luck, find }, rolls);
+    const tier = rollRarity({ ...source, luck: luck + magicFind, find }, rolls);
     if (tier !== 'common') {
       applyRarity(piece, tier, rolls, null, { family: source.family ?? null });
       minted.push(piece);
@@ -348,7 +380,7 @@ function rollKitPieces(
  *  every foe's, never a revenant's), each copy marked; then their own last pass. After every draw the kit made. */
 function rollKitGarments(
   entity,
-  { rolls = Math.random, luck = 50, quarters = undefined, find: findIn = undefined } = {},
+  { rolls = Math.random, luck = 50, quarters = undefined, find: findIn = undefined, magicFind = 0 } = {},
 ) {
   // PARTY-LOOT: as rollKitPieces
   if (!lootRarityOn() || entity?.revenant || !Array.isArray(entity?.items)) return [];
@@ -362,7 +394,7 @@ function rollKitGarments(
     if (!isGarment(g) || g.untaken === true || !rarityEligible(g)) return;
     const copy = { ...g, untaken: true };
     entity.items[i] = copy;
-    const rung = rollRarity({ ...kit, luck, find }, rolls);
+    const rung = rollRarity({ ...kit, luck: luck + magicFind, find }, rolls);
     if (rung !== 'common') {
       applyRarity(copy, rung, rolls, null, { family: kit.family ?? null });
       dressed.push(copy);

@@ -23,6 +23,7 @@
 import { composePaperDollPixels } from '../ui/paperDoll.js';
 import { drawnEquipTable, capeShown } from '../systems/capeShown.js';   // CAPE-TOGGLE: my cloak hidden, on everyone's screen
 import { createEquipTable } from '../characters/equipTable.js';
+import { isGatheringSlot } from '../characters/gatheringSlots.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
 import { drawText, measureText } from '../ui/text.js';
 import { titleBadge, glyphMarks, gradientAt } from '../ui/playerBadge.js';   // ACC3: what a title and a glyph LOOK like - one home, both faces (the DOM layer reads the same module)
@@ -71,6 +72,7 @@ import { raceGenderPain3Sound, CLASSIC_PLAYER_DEATH_SOUND } from '../systems/pla
 import { SEAT_HIP_DROP } from '../player/seatPose.js';   // CARDS2c: a seated sprite sinks by the seat's own drop
 import { RACES } from '../systems/races.js'; import { PeerClimbSounds, peerBodyYaw, peerMoving } from './peer/peerClimb.js';   // CLIMB5: a peer on the wall faces it, takes no stride, and is heard climbing
 import { peerHeard } from './peer/peerFx.js';   // EG-ZH: every peer sound through the place's scope (Elite-Gates.md section 26)
+import { peerGiantTimes } from './peer/peerGems.js';
 import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGather.js';   // PEER-ACTS: a peer gathering is seen at it and heard
 
 // ── PCORPSE1: THE FALLEN ──────────────────────────────────────────
@@ -109,7 +111,7 @@ export function peerDeathSound(look) {
 /** entity.career?.name for a CUSTOM class; CLASS_CAREERS[entity.careerIndex] for a STOCK one, whose loaded career
  *  object does not carry its own name (see the import comment above) - null if neither resolves, same as before
  *  this existed. Centralized so composeLook has exactly one place that knows career data can be name-less. */
-function careerName(entity) {
+export function careerName(entity) {
   return entity?.career?.name || (Number.isInteger(entity?.careerIndex) ? CLASS_CAREERS[entity.careerIndex] : null) || null;
 }
 
@@ -433,7 +435,7 @@ export function composeLook(entity, { eotbSet = ownEotbSet(), layered = ownLayer
   const table = entity ? drawnEquipTable(entity) : [];   // CAPE-TOGGLE: a hidden cloak is left out - a peer draws none
   for (let slot = 0; slot < table.length; slot++) {
     const it = table[slot];
-    if (!it) continue;
+    if (!it || isGatheringSlot(slot)) continue; // a gathering tool is never seen on a body
     const o = {};
     for (const k of LOOK_ITEM_FIELDS) if (it[k] != null) o[k] = it[k];
     if (o.equipSlot == null) o.equipSlot = slot;
@@ -939,6 +941,7 @@ export class RemotePlayers {
   sync(peers, toScene = (p) => [p.x, p.y, p.z], { bodyHeight = () => 0, dt = 0, eye = null, view = null, poseAgeMs = null, conceal = () => null, hidden = () => false, grow = null, room = null } = {}) {
     const live = this._liveIds;
     live.clear();
+    this._dt = dt;
     this._grow = grow;   // OW-PEERS (FIELD BUGS 2026-10-01 #11): under the Overworld, feet -> how many times its size a sprite is drawn
     // PCORPSE1: the fallen lie on whatever the living do - placed, aged out, drawn
     if (eye && eye.length === 3) this._lastEye = [eye[0], eye[1], eye[2]];
@@ -1236,8 +1239,8 @@ export class RemotePlayers {
     entry.batch.origin[0] = f[0]; entry.batch.origin[1] = f[1] - sink; entry.batch.origin[2] = f[2];
     entry.batch.conceal = veil;   // INVIS-LOOK: the renderer's blended phase, or plain
     entry.peer = peer;
-    const g = this._growAt(f);
-    if (entry.g !== g) { entry.g = g; this._sizeBatch(entry.batch, { w: entry.doll.w * g, h: entry.doll.h * g }, g); }   // OW-PEERS
+    const far = this._growAt(f), g = far * peerGiantTimes(entry, peer.shown, this._dt);
+    if (entry.g !== g) { entry.g = g; this._sizeBatch(entry.batch, { w: entry.doll.w * g, h: entry.doll.h * g }, far); }   // OW-PEERS
     if (!veil || veil.named) this._shown.push({ peer, height: entry.doll.h * g - sink });
   }
 
@@ -1287,7 +1290,7 @@ export class RemotePlayers {
     const textureKey = fresh ? `${bundle.archive}_${rkey}` : keys.textureKey;
     if (!this.renderer.textures?.has?.(textureKey)) this.deps.uploadRecordFrame(bundle.archive, out.record, out.frame);
     const sz = mobileBillboardSize(bundle.tex, out.record);
-    const g = this._growAt(f);   // OW-PEERS: grown under the Overworld, as the traveller is
+    const far = this._growAt(f), g = far * (entry ? peerGiantTimes(entry, shown, dt) : 1);   // OW-PEERS: grown under the Overworld, as the traveller is
     const size = { w: (out.flip ? -sz.w : sz.w) * g, h: sz.h * g };
     if (!entry) {
       const batch = this.renderer.createBillboardBatch(bundle.archive, rkey, size, [[0, 0, 0]]);
@@ -1311,7 +1314,7 @@ export class RemotePlayers {
     // decode in the collector's pauses. A sprite that has stood WARM_AFTER_FRAMES frames is the peer's picture, and its
     // archive goes up at idle as before; until then the draw path uploads the frame it shows, as it always could.
     if (++entry.drawnFrames === WARM_AFTER_FRAMES) this._warmArchive(bundle);
-    if (entry.g !== g) { entry.g = g; this._sizeBatch(entry.batch, size, g); }
+    if (entry.g !== g) { entry.g = g; this._sizeBatch(entry.batch, size, far); }
     const sink = seatedSink(shown);   // CARDS2c: seated, sunk by the seat's drop
     entry.batch.origin[0] = f[0]; entry.batch.origin[1] = f[1] - sink; entry.batch.origin[2] = f[2];
     entry.batch.conceal = veil;   // INVIS-LOOK
@@ -1323,10 +1326,10 @@ export class RemotePlayers {
 
   /** OW-PEERS: a sprite's new size through the batch standing - its reach for the cull with it, and a grown one casts no
    *  giant's shadow (AUDIT OW5 R2's law for the traveller's own). */
-  _sizeBatch(batch, size, g) {
+  _sizeBatch(batch, size, far) {
     batch.size = size;
     if (batch.bounds) batch.bounds[3] = quadHalfDiagonal(size);
-    batch.noShadow = g > 1;
+    batch.noShadow = far > 1;
   }
 
   /** The batches for the hosts' billboard pass. */

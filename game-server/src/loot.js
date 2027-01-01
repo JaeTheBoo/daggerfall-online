@@ -10,6 +10,7 @@ import {
   judgeRoomClaim,
   pieceCount,
   roomBaseLevel,
+  packLootRoll,
   roomContainerName,
   roomEmptied,
   roomState,
@@ -32,8 +33,13 @@ import { markDungeonChampions } from '../../src/systems/champions.js';
 import { pickDungeonElites } from '../../src/systems/eliteFoes.js';
 import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';
+import { entitySupport } from '../../src/systems/entityMods.js';
+import { unknownGemsFound } from '../../src/net/specialGemSwitch.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
+import { bodyCarriesLoot } from '../../src/systems/foeLootCap.js';
+import { apartOnGround } from '../../src/systems/loot/foeReach.js';
+import { GEM_EFFECTS } from '../../src/systems/specialGems/effectNumbers.js';
 import { CORPSE_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { dungeonRespawnDue } from '../../src/systems/dungeon/dungeonRespawn.js';
@@ -51,6 +57,7 @@ import { CHEST_M, bodySees, marksAcross } from './sight.js';
 import { LED_NUMBERS } from '../../src/systems/ledDoor.js';
 import { count, tell as tellStaff, tellError, tookLoot } from './measure.js';
 import { noteLooted } from './balanceLog.js';
+import { gemWorn } from './seatGems.js';
 import { LootCarry } from './lootCarry.js';
 import { LOOT_CARRY_WHY } from '../../src/systems/loot/lootCarry.js';
 
@@ -104,7 +111,7 @@ const boxIsFor = (box, seat) => box.only == null || box.only === (seat.account ?
 const ledgerWho = (seat) => `${seat.account}|${seat.ci ?? ''}`;
 /** A container with nothing rolled and nothing taken. `stock` is each stored piece's count at the body's birth, and
  *  `carriedOff` whether its body went on to another room, so nothing more is taken here (carryOut). */
-const newBox = (canon, holder, terms) => ({ canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), kept: null, takenAt: null, ledger: new Map(), alive: null, stock: new Map(), only: null, bare: false, carriedOff: false });
+const newBox = (canon, holder, terms) => ({ canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), kept: null, takenAt: null, ledger: new Map(), alive: null, stock: new Map(), finds: new Map(), only: null, bare: false, carriedOff: false });
 /** Stored pieces into a container's state, each named by its place among them, as a host's birth names them. */
 const store = (box, pieces, ids = pieces.map((_, i) => `s:${i}`)) => {
   box.state.stored = pieces;
@@ -201,6 +208,23 @@ export class RoomLoot {
     });
   }
 
+  /** Whether a layout record stands as an elite or a champion. @param {any} record */
+  isMarked(record) {
+    const marks = this.marks.get(record);
+    return !!marks?.eliteFoe || Number.isInteger(marks?.champion);
+  }
+
+  /** Stands a companion of a grown pack among the marks, with none of its own. @param {any} record */
+  standCompanion(record) {
+    this.marks.set(record, {});
+  }
+
+  /** Marks one of the layout's own foes a champion after the room's pick: a large pack's leader.
+   *  @param {any} record @param {number} champion its trait's index */
+  markChampion(record, champion) {
+    Object.assign(this.marks.get(record), { champion });
+  }
+
   /** A layout record with the room's marks on it, for its foe to wear (systems/dungeon/foeMarks.js), or null. */
   wornBy(record) {
     const marks = this.marks.get(record);
@@ -243,6 +267,8 @@ export class RoomLoot {
     const canon = bodyCanon(foe);
     this._mint(canon, { foe, pos: this._bodyPlace(foe.ai.feet) }, fightCount(foeFighters(foe, nowMs)));
     this.boxes.get(canon).alive = foe;
+    // each seat's Magic Find is what it wears now, whenever it opens the body
+    this.boxes.get(canon).finds = new Map([...this.players.values()].map((seat) => [seat.ci, entitySupport(seat.sheet, 'magicFind')]));
     // A watchman's body is his asker's alone, as his page's is, and carries his kit only for an asker who felled
     // him: a body another hand felled, or none, carries nothing.
     if (isWatchman(foe)) Object.assign(this.boxes.get(canon), { only: foe.asker, bare: (foe.killedBy?.account ?? foe.killedBy ?? null) !== foe.asker });
@@ -250,6 +276,9 @@ export class RoomLoot {
     if (foe.down) this.boxes.get(canon).bare = true;
     // A kill no player's work is proved for, past its character's allowance, pays nothing (unprovedKills.js).
     if (foe.unpaid) this.boxes.get(canon).bare = true;
+    // A plain foe of a grown pack leaves its loot as often as the pack's share of the rewards says.
+    const name = roomContainerName(this.foes.key, canon, this.boxes.get(canon).terms.g);
+    if (!bodyCarriesLoot(foe.entity, packLootRoll(name))) this.boxes.get(canon).bare = true;
     // A quest's foe is its quest's: its body is its asker's alone, as its page keeps it.
     if (foe.quest === true) this.boxes.get(canon).only = foe.asker;
   }
@@ -305,7 +334,7 @@ export class RoomLoot {
     }
     const { taken, counts, stored, ids } = box.state;
     const bonus = [...box.bonus].map(([who, own]) => [who, { pieces: copy(own.pieces), h: own.h, spent: [...own.spent], left: [...own.left] }]);
-    return { terms: { ...box.terms }, pos: [...box.holder.pos], base, taken: [...taken], counts: [...counts], stored: copy(stored), ids: [...ids], stock: ids.map((id) => box.stock.get(id) ?? 1), takenAt: box.takenAt, bonus, only: box.only, bare: box.bare };
+    return { terms: { ...box.terms }, pos: [...box.holder.pos], base, taken: [...taken], counts: [...counts], stored: copy(stored), ids: [...ids], stock: ids.map((id) => box.stock.get(id) ?? 1), takenAt: box.takenAt, bonus, only: box.only, bare: box.bare, finds: [...box.finds] };
   }
 
   /** A carried body's box lies again here, as `canon`, on its foe stood dead again (`foe`). */
@@ -319,6 +348,7 @@ export class RoomLoot {
     if (d.base) box.base = d.base;
     for (const [who, own] of d.bonus ?? []) box.bonus.set(who, { pieces: own.pieces, h: own.h, spent: new Set(own.spent), left: new Map(own.left), sentTo: new WeakSet() });
     box.only = d.only ?? null;
+    box.finds = new Map(d.finds ?? []);
     box.bare = d.bare === true;
     this.boxes.set(canon, box);
     this.pending.add(canon);
@@ -365,7 +395,8 @@ export class RoomLoot {
       holder = { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe: !!mark?.elite } };
     }
     // its herbs are the ground's it lies on, by the tables in force (lootGround.js)
-    const place = { ...this.place, ground: containerGround(this.foes.level, box.holder.pos ?? null), tablesAt: lootTablesAt };
+    // and its elites and champions may hold an Unknown Gem, while an Admin's switch lets them be found
+    const place = { ...this.place, ground: containerGround(this.foes.level, box.holder.pos ?? null), tablesAt: lootTablesAt, unknownGems: unknownGemsFound() };
     // an Ocean Hole's abyss's lists take its upgrade, as its page's do
     box.base = asOnlinePage(() => inAbyss(!!this.foes.level?.abyss, () => rollContainerBase(/** @type {any} */ (place), holder, name, box.terms)));
     this.rolled++;
@@ -403,6 +434,7 @@ export class RoomLoot {
           lootCap: base.lootCap,
           baseItems: base.items,
           fighters: base.terms.n ?? 1,
+          magicFind: box.finds.get(who) ?? 0,
         });
       const level = Math.max(1, Math.min(ROOM_LEVEL_MAX, Math.trunc(Number(seat.level)) || 1));
       const pieces = asOnlinePage(() => withRollerLevel(level, roll), seat.renown ?? null);
@@ -508,7 +540,8 @@ export class RoomLoot {
     const why = !fresh.length ? null : box.carriedOff ? 'unborn' : !sameRoomTerms(read, box.terms) ? 'stale' : read.h !== undefined && read.h !== base.h ? 'skew' : this.refusal(seat, box);
     for (const keyed of fresh) {
       const own = keyed.id.slice(who.length + 1);
-      const refused = why ?? ('it' in keyed ? 'put' : null);
+      const drawn = (why === 'far' || why === 'wall') && this._drawsCoin(seat, box, this._pieceOf(box, base, seat, keyed));
+      const refused = (drawn ? null : why) ?? ('it' in keyed ? 'put' : null);
       let g = 0;
       if (refused) {
         answerRoomClaim(box.state, keyed.id, 0);
@@ -522,6 +555,20 @@ export class RoomLoot {
     if (fresh.length) this.pending.add(box.canon);
     for (const verdict of verdicts) tell(this.told, seat, [box.canon, verdict]);
     return verdicts;
+  }
+
+  /** The piece a claim names: a place of the seat's own bonus, a stored piece by its id, or a place of the base. */
+  _pieceOf(box, base, seat, keyed) {
+    if ('bp' in keyed) return box.bonus.get(seat.ci)?.pieces[keyed.bp] ?? null;
+    if (keyed.sp !== undefined) return box.state.stored[box.state.ids.indexOf(keyed.sp)] ?? null;
+    return keyed.p !== undefined ? (base.items[keyed.p] ?? null) : null;
+  }
+
+  /** Whether the gem of Coin Draw brings a piece past the seat's own reach: the gold of an enemy it killed, near enough. */
+  _drawsCoin(seat, box, piece) {
+    const foe = box.holder.foe;
+    if (!foe || foe.killedBy !== seat || !piece || !isGoldPieces(piece) || !gemWorn(seat, 'coinDraw')) return false;
+    return apartOnGround(box.holder.pos, seat.shadow.motor.pos) <= GEM_EFFECTS.coinDraw.range + LOOT_REACH_SLACK_M;
   }
 
   /** A frame on a container the room does not hold, or holds for another: each of its claims is told why at the
@@ -927,7 +974,7 @@ export class RoomLoot {
       for (const [who, own] of box.bonus) bonus.set(who, [[...own.spent], [...own.left]]);
       const { taken, counts, stored, ids } = box.state;
       const stock = ids.map((id) => box.stock.get(id) ?? 1);
-      out.push({ canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...taken], counts: [...counts], stored: stored.map((it) => ({ ...it })), ids: [...ids], stock, takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]) });
+      out.push({ canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...taken], counts: [...counts], stored: stored.map((it) => ({ ...it })), ids: [...ids], stock, takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]), finds: [...box.finds] });
     }
     return out;
   }
@@ -942,7 +989,7 @@ export class RoomLoot {
     const stored = box.alive ? lifeAddsOf(box.alive) : box.state.stored;
     const ids = box.alive ? stored.map((_, i) => `s:${i}`) : box.state.ids;
     const stock = box.alive ? stored.map((it) => pieceCount(it)) : ids.map((id) => box.stock.get(id) ?? 1);
-    return { canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...box.state.taken], counts: [...box.state.counts], stored, ids: [...ids], stock, takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]) };
+    return { canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...box.state.taken], counts: [...box.state.counts], stored, ids: [...ids], stock, takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]), finds: [...box.finds] };
   }
 
   /** The containers a dropped room kept, back over the new build's: a pile's in its place, a body's on its foe, which
@@ -962,6 +1009,7 @@ export class RoomLoot {
       }
       box.takenAt = k.takenAt;
       box.kept = new Map(k.bonus.map(([who, spent, left]) => [who, { spent, left }]));
+      box.finds = new Map(k.finds ?? []);
       this.boxes.set(k.canon, box);
       this.pending.add(k.canon);
     }

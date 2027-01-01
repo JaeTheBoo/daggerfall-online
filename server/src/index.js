@@ -441,11 +441,13 @@ import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill u
 import { creditCast, creditDodge, creditBossBlow, BLOW_KINDS } from './refereeCredit.js';   // and a cast's, a dodge's and a backstab's, in the rooms no game server seats
 import { backTurned } from '../../src/net/refereeUses.js';
 import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck, serpentHitHeard, egBlowHeard, BOSS_REV_PATH, bossRevInternal } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server, and a home's revision told to them
+import { gsLeadDoor, partyLevels } from './gsLead.js';
 import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
 import { CARAVAN_STATION_PATH, caravanStationInternal } from './caravanStations.js';
 import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
 import { PORTAL_OPENED_PATH, PORTAL_THROUGH_PATH, portalHubInternal } from './portalRing.js';
+import { GS_LEAD_PATH } from '../../src/net/gsLeadLaw.js';
 import { GS_KIN_PATH, GS_KIN_ASKS_MAX } from '../../src/net/gsKinLaw.js';
 import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
 import { serviceMoveTaken } from './staffMove.js';   // a staff act on a character in play: its home lets it go
@@ -687,6 +689,7 @@ export default {
     if (url.pathname === SAFE_LAW_PATH) return lawDoor(request, env);   // SAFE4: a mute or ban the account service pushed, for the hub
     if (url.pathname === GS_EV_PATH) return gsEvDoor(request, env);   // the game server's events for the characters' homes
     if (url.pathname === GS_REC_PATH) return gsRecDoor(request, env);   // the game server's read of a seat's record from its home
+    if (url.pathname === GS_LEAD_PATH) return gsLeadDoor(request, env);   // and of the level a party's packs grow by
     if (url.pathname === GS_KIN_PATH) return gsKinDoor(request, env);   // the game server's ask whether its seats' partners share a party
     if (url.pathname.startsWith(CHAR_HOME_PREFIX)) return charHomeDoor(request, env);   // a realm character's home (characterHome.js)
     const key = roomOf(url.pathname);
@@ -7997,7 +8000,8 @@ export class Room {
     return m;
   }
   /** THE HUB'S HALF of the book's question: the account's party's members (PARTY_MAX at most), none for one in no party.
-   *  The game server's ask (gsKin.js) names up to GS_KIN_ASKS_MAX accounts (`as`) and is answered each one's (`ms`). */
+   *  The game server's ask (gsKin.js) names up to GS_KIN_ASKS_MAX accounts (`as`) and is answered each one's (`ms`), and
+   *  one that names a `lead` is answered its party's levels (gsLead.js). */
   async _gatePartyInternal(request) {
     let body = null;
     try { body = await request.json(); } catch { body = null; }
@@ -8012,6 +8016,7 @@ export class Room {
       for (const a of body.as) ms.push(await membersOf(a));
       return json({ ms });
     }
+    if (ok(body?.lead)) return json(await partyLevels(this, body.lead));
     if (!ok(body?.a)) return json({ error: 'bad party' }, 400);
     return json({ m: await membersOf(body.a) });
   }
@@ -12374,7 +12379,7 @@ export class Room {
     if (isWorldRoom(a.key) ? GRANT_OPEN_KINDS.includes(ask.kind) : GRANT_ROOM_KINDS.includes(ask.kind)) { this._send(ws, JSON.stringify({ t: 'grant', k: 'no', id: ask.id, r: 'kind' })); return; }   // GRANT4: the open country's kinds, never a room's; DLV3: and a room's, never the open country's
     const who = a.sub || a.id;   // the account's (a guest's token has its own - the same budget, Spawn-Grants section 10)
     const key = `${who}|${ask.kind}`;
-    const gate = grantMintGate(ask.kind, ask.n, G.buckets.get(key), G.liveN, now);
+    const gate = grantMintGate(ask.kind, ask.n, G.buckets.get(key), G.liveN, now, ask.b);
     if (gate.bucket) G.buckets.set(key, gate.bucket);
     if (gate.refusal && mode === 'enforce') {
       this._grantFold(G, who, ask, gate.refusal, now);
@@ -12396,7 +12401,7 @@ export class Room {
     const l = Number.isSafeInteger(a.cl) ? a.cl : 0, r = renownIssuable(a.lv) ? a.lv : 0;
     const s = rand32(), k = grantKindRolled(ask.kind, relayCfgValue(this._relayCfg, this.env, 'grantRoll') === 'on');   // GRANT8: an encounter's species its seed's, while `grantRoll` is on
     (G.askers ??= new Set()).add(a.id);   // GRANT9: a socket that stands on grants here - a record of its with none is stripped
-    const gr = { g: this._grantNext(G), o: a.id, q: a.key, a: a.sub ?? '', k, p: [px[0], px[1]], m: Math.floor(sharedClassicMinutes(now)), l, r, n: ask.n, s, ...grantMarksFor(k, s, ask.n, r), h: -1, x: now + GRANT_TTL_MS };
+    const gr = { g: this._grantNext(G), o: a.id, q: a.key, a: a.sub ?? '', k, p: [px[0], px[1]], m: Math.floor(sharedClassicMinutes(now)), l, r, n: ask.n, ...(ask.b === undefined ? {} : { b: ask.b }), s, ...grantMarksFor(k, s, ask.n, r, ask.b), h: -1, x: now + GRANT_TTL_MS };
     return this._grantSign(G, gr, ask.n);
   }
   /** GRANT2-GRANT3: the cell's next grant number. */

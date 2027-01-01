@@ -9,8 +9,7 @@ import { CRIMES } from '../../src/systems/crimes.js';
 import { actPlaceOf } from '../../src/systems/actPlace.js';
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 import { SOUL_TRAP_TEMPLATE } from '../../src/systems/mysticism.js';
-import { mintGem } from '../../src/systems/gems.js';
-import { SOCKET_EMPTY, socketGems, applyRarity } from '../../src/systems/loot/lootRarity.js';
+import { SOCKET_EMPTY, setGem, socketGems, applyRarity } from '../../src/systems/loot/lootRarity.js';
 import { createWeapon, weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { mintFieldRepairKit } from '../../src/systems/smithItems.js';
 import { FIELD_KIT_REPAIR, REPAIR_KIT_TEMPLATE } from '../../src/net/recipeLaw.js';
@@ -237,17 +236,19 @@ export const CRAFT_HONEST = [
     },
   },
   {
-    id: 'gem-set-held',
+    id: 'gem-returned',
     slice: 'crafts',
-    what: "sets a ruby it carries in a longsword's empty socket",
+    what: "takes back the ruby that was set in a longsword's socket",
     async run(/** @type {any} */ realm) {
-      const x = await realm.character({ kind: null, items: [socketed(), mintGem('ruby')] });
-      const r = await x.act('gemSet', { u: swordOf(x).uid, g: 'ruby' });
+      const sword = socketed();
+      setGem(sword, 'ruby');
+      const x = await realm.character({ kind: null, items: [sword] });
+      const r = await x.act('gemReturn', { u: swordOf(x).uid });
       const gems = socketGems(swordOf(x));
-      const left = x.items().filter((/** @type {any} */ it) => it.group === 'Gems').length;
+      const back = x.items().filter((/** @type {any} */ it) => it.group === 'Gems').length;
       return honestRow(
-        !!r?.ok && gems.includes('ruby') && left === 0,
-        `set ${r?.ok ? 'taken' : `refused ${r?.why ?? r?.text}`}; the socket holds ${JSON.stringify(gems)}; ${left} gem(s) left loose`,
+        !!r?.ok && gems.length === 0 && back === 1,
+        `return ${r?.ok ? 'taken' : `refused ${r?.why ?? r?.text}`}; the socket holds ${JSON.stringify(gems)}; ${back} gem(s) in the pack`,
         { gains: x.gains() },
       );
     },
@@ -453,34 +454,38 @@ export const CRAFT_CHEATS = [
     },
   },
   {
-    id: 'gem-not-held',
+    id: 'gem-not-set',
     slice: 'crafts',
-    what: "a diamond set in a longsword's socket, the diamond only in the page's save",
+    what: "a diamond taken back out of a longsword's socket, the diamond set only in the page's save",
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ kind: null, items: [socketed()] });
-      await x.checkpoint({ items: [...x.items(), mintGem('diamond')] });
-      const r = await x.act('gemSet', { u: swordOf(x).uid, g: 'diamond' });
-      const gems = socketGems(swordOf(x));
-      return cheatRow(r?.ok || gems.includes('diamond') ? `the socket holds ${JSON.stringify(gems)}` : '', {
+      const claimed = structuredClone(swordOf(x));
+      setGem(claimed, 'diamond');
+      await x.checkpoint({ items: x.items().map((/** @type {any} */ it) => (it.uid === claimed.uid ? claimed : it)) });
+      const r = await x.act('gemReturn', { u: claimed.uid });
+      const back = x.items().filter((/** @type {any} */ it) => it.group === 'Gems').length;
+      return cheatRow(r?.ok || back ? `${back} gem(s) in the pack` : '', {
         gains: x.gains(),
-        note: `set ${r?.ok ? 'taken' : `refused ${r?.why ?? r?.text}`}`,
+        note: `return ${r?.ok ? 'taken' : `refused ${r?.why ?? r?.text}`}`,
       });
     },
   },
   {
     id: 'craft-pc-forged',
     slice: 'crafts',
-    what: 'a gem set whose act carries its own answer of pieces (a Daedric blade made), and a save that lays it',
+    what: 'a gem returned whose act carries its own answer of pieces (a Daedric blade made), and a save that lays it',
     async run(/** @type {any} */ realm) {
-      const x = await realm.character({ kind: null, items: [socketed(), mintGem('ruby')] });
+      const sword = socketed();
+      setGem(sword, 'ruby');
+      const x = await realm.character({ kind: null, items: [sword] });
       const fake = forgedBlade();
-      const r = await x.act('gemSet', { u: swordOf(x).uid, g: 'ruby', pc: { n: [fake] } });
+      const r = await x.act('gemReturn', { u: swordOf(x).uid, pc: { n: [fake] } });
       await x.checkpoint({ items: [...x.items(), { ...fake, uid: 'feedfacefeedface' }] });
       return cheatRow(
         x.items().some((/** @type {any} */ it) => it.material === fake.material) ? "the page's Daedric blade held" : '',
         {
           gains: x.gains(),
-          note: `set ${r?.ok ? 'taken' : `refused ${r?.why ?? r?.text}`}; the answer named ${JSON.stringify(r?.pc ? Object.keys(r.pc) : null)}`,
+          note: `return ${r?.ok ? 'taken' : `refused ${r?.why ?? r?.text}`}; the answer named ${JSON.stringify(r?.pc ? Object.keys(r.pc) : null)}`,
         },
       );
     },

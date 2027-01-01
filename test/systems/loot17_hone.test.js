@@ -136,7 +136,11 @@ test('LOOT17: the price - a Magic\'s 1 shard and 50, a Rare\'s 2 and 150, an Exa
   me.items.push(atTop);
   assert.equal(RF.honeRefusal(atTop, 1, me), 'top');
   me.items.push(leg); known(leg);
-  assert.equal(RF.honeRefusal(leg, 0, me), 'line', 'a record\'s line');
+  assert.equal(RF.honeRefusal(leg, 0, me), 'top', 'an Exalted\'s every line is at its top');
+  // one found before that: its record's own values, and one line more
+  const record = LR.legendaryById(leg.legendary).affixes.map((line) => ({ ...line }));
+  const older = known({ ...leg, affixes: [...record, leg.affixes[record.length]] });
+  assert.equal(RF.honeRefusal(older, 0, { ...me, items: [...me.items, older] }), 'line', 'a record\'s line');
   assert.equal(RF.honeRefusal(createWeapon(120, 1), 0, me), 'not');
   const worn = { isPlayer: true, items: [], skills: new Array(35).fill(30), stats: {}, career: {} };
   const wornPiece = underTop('rare', 40);

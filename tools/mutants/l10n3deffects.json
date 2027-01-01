@@ -142,8 +142,8 @@
   {
     "name": "L10N3d2-scenes-hostMagic-724-youDontHaveTheSpellPoints",
     "file": "src/scenes/hostMagic.js",
-    "old": "      say(localizedText('youDontHaveTheSpellPoints', \"You don't have the spell points.\"));   // :339",
-    "new": "      say(\"You don't have the spell points.\");   // :339",
+    "old": "localizedText('youDontHaveTheSpellPoints', \"You don't have the spell points.\"));   // :339",
+    "new": "\"You don't have the spell points.\");   // :339",
     "tests": [
       "test/systems/l10n3d_sites.test.js",
       "test/systems/l10n3d_effects.test.js"

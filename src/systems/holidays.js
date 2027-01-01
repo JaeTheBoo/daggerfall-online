@@ -32,7 +32,8 @@
 //   Old_Life_Festival, has NO ROW - which is what DFU's own "// Not
 //   used" comment means. It is kept in the enum and unreachable here.
 
-import { dayOfYearFromMinutes } from './gameDate.js';
+import { dayOfYearFromMinutes, MINUTES_PER_DAY } from './gameDate.js';
+import { sharedClockOn } from './sharedClockOn.js';
 import { LOCATION_TYPES } from '../formats/mapsFile.js'; // AUDIT 64 F10: DFRegion.LocationTypes, for the town arm's filter
 
 import {
@@ -123,6 +124,13 @@ export function holidayTextId(gameMinutes, regionIndex) {
   return id === HOLIDAYS.None ? 0 : HOLIDAYS_START_ID + id;
 }
 
+/** Whether a holiday's text is true in the running world. Sun's Rest says that every store is closed, but on the shared
+ *  clock shops stay open through it (buildingLocks.js buildingHoursState), so its text is not shown there.
+ *  @param {number} textId a record id holidayTextId answered
+ *  @param {boolean} [online] whether the shared clock stands */
+export const holidayTextHolds = (textId, online = sharedClockOn()) =>
+  !(online && textId === HOLIDAYS_START_ID + HOLIDAYS.Suns_Rest);
+
 /** The location types whose rect entry primes NOTHING. DFU's handler
  *  splits three ways under `if (playerGPS && !isPlayerInside)`
  *  (PlayerEnterExit.cs:1362): the dungeon/graveyard arm (:1364-1367 -
@@ -162,6 +170,8 @@ export class HolidayTextTimer {
     this.location = null;
     this.primed = false;
     this.timer = 0;
+    /** The calendar day, counted from the clock's zero, whose text was last shown; null before the first. */
+    this.shownDay = null;
   }
 
   /** The town arm's prime (PlayerEnterExit.cs:1404-1409). The
@@ -197,10 +207,17 @@ export class HolidayTextTimer {
    *  DaggerfallMessageBox door - SetTextTokens(int) with
    *  ClickAnywhereToClose and no screen dim (:573-579). The re-arm at
    *  :584 sits OUTSIDE the `if (holidayId != 0)` block, so a
-   *  non-holiday entry blocks re-evaluation for the same ten seconds. */
+   *  non-holiday entry blocks re-evaluation for the same ten seconds.
+   *  A departure: DFU shows the text at every town entered that day;
+   *  here a day's text is shown once, at the first. */
   show(deps) {
-    const textId = holidayTextId(deps.gameMinutes(), deps.regionIndex());
-    if (textId !== 0) deps.showRecord(textId);
+    const gameMinutes = deps.gameMinutes();
+    const textId = holidayTextId(gameMinutes, deps.regionIndex());
+    const day = Math.floor(gameMinutes / MINUTES_PER_DAY);
+    if (textId !== 0 && day !== this.shownDay && holidayTextHolds(textId)) {
+      this.shownDay = day;
+      deps.showRecord(textId);
+    }
     this.timer = HOLIDAY_TEXT_REARM;
   }
 }

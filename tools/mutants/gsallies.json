@@ -65,7 +65,7 @@
   {
     "name": "ALLIES-a-paralysed-foe-swings",
     "file": "game-server/src/heldBlows.js",
-    "old": "  if (f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity)) return null;\n",
+    "old": "  if (entityIsParalyzed(f.entity)) return null;\n",
     "new": "",
     "tests": [
       "test/server/gameserver_heldallies.test.js"

@@ -294,7 +294,7 @@ test('RVN-STARS THE ROAD\'S OATH: a loss of loyalty less by its `loyal`, its fra
   RC.sendRevenantAway(t2.id, { now: T0 + 60 });
   assert.equal(rec(t2).companion.loyalty, 51, '-10 x 0.9');
   N.revenantCompanionUpdate(me, t2.id, (c) => { c.state = 'with'; c.loyalty = 60; });
-  RC.setRetinueBodies(() => ({ health: 10 }));
+  RC.setRetinueBodies(() => ({ entity: { health: 10 } }));
   RC.swornWitness(rec(t2).mobileType);
   assert.deepEqual([rec(t2).companion.loyalty, rec(t2).companion.lossCarry], [47, -0.5], '-15 x 0.9: -13, the half carried');
   RC.setRetinueBodies(null);
@@ -436,7 +436,7 @@ test('RVN-STARS SETTING ITS SKY: through the law and its points; never abroad (s
   const r = sworn({ rank: 3 });
   assert.deepEqual(RC.setSwornStars(r.id, ['b_bl1', 'b_bl2', 'b_relent']), ['oath', 'b_bl1', 'b_bl2'], 'two points');
   const body = { maxHealth: 77, health: 77, damageScale: 1 };
-  RC.setRetinueBodies((id) => (id === r.id ? body : null));
+  RC.setRetinueBodies((id) => (id === r.id ? { entity: body } : null));
   RC.setSwornStars(r.id, ['b_bl1']);
   assert.deepEqual([body.damageScale, body.maxHealth], [1.3 * 1.04, 77]);
   RC.setSwornStars(r.id, ['b_hp1']);

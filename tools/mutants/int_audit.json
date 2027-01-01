@@ -449,15 +449,6 @@
     ]
   },
   {
-    "name": "INTA-the-lifted-legendary",
-    "file": "src/systems/item/itemLaw.js",
-    "old": "    if (item.exalted !== true && AFFIX_KINDS[a?.id]?.proc) out.push(isCursed(item) ? 'curse' : 'affixes');",
-    "new": "    if (item.exalted !== true && !isCursed(item)) out.push('affixes');",
-    "tests": [
-      "test/systems/item/int1_itemlaw.test.js"
-    ]
-  },
-  {
     "name": "INTA-worth-unfloored",
     "file": "src/systems/item/itemLaw.js",
     "old": "  return Math.max(Math.min(value, worthCeiling(item)), floor) * stack;",

@@ -43,8 +43,8 @@
   {
     "name": "AUDIT-UPDATE-L4-rollCorpseLoot-drops-the-level",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "{ ...source, qualityMult, ...(weights ? { weights } : {}) }, { rolls, luck, find, level });",
-    "new": "{ ...source, qualityMult, ...(weights ? { weights } : {}) }, { rolls, luck, find });",
+    "old": "{ ...source, qualityMult, ...(weights ? { weights } : {}) }, { rolls, luck, find, level, magicFind, onRoll });",
+    "new": "{ ...source, qualityMult, ...(weights ? { weights } : {}) }, { rolls, luck, find, magicFind, onRoll });",
     "tests": [
       "test/systems/audit_update_loot.test.js"
     ],

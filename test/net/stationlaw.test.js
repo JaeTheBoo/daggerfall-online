@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 
 import {
-  OWN_STATION_FEE, STATION_FEES, VOUCHER_MAX, feeSplit, refusalSig, refusalTrue, stationOk, voucherParts, voucherSig, voucherText, voucherTrue, workStation,
+  DISENCHANT_MOST, OWN_STATION_FEE, STATION_FEES, VOUCHER_MAX, feeSplit, feeWorksOk, feesOf, refusalSig, refusalTrue, stationFeeOf, stationOk, voucherParts,
+  voucherSig, voucherText, voucherTrue, workStation,
 } from '../../src/net/stationLaw.js';
 import { ALCHEMY_FEE, ENCHANT_FEE, FORGE_FEE, JEWEL_FEE, LOOM_FEE, MASON_FEE, WORKBENCH_FEE } from '../../src/net/professionLaw.js';
 import { realmLetterOfCredit } from '../../src/net/realm/realmGoldLaw.js';
@@ -73,6 +74,28 @@ test('stations: a voucher is its work, its station, its station\'s own fee or an
   assert.equal(voucherParts(voucherText('A'.repeat(16), 'forge', FORGE_FEE, sig)), null);
   assert.equal(voucherParts(`${v}0`), null);
   assert.equal(voucherParts(42), null);
+});
+
+test('stations: one voucher pays a fee for each piece of a disenchant, up to the most one takes, and one fee for any other work (mutants: many fees at any station; no most)', () => {
+  const sig = 'ab'.repeat(32);
+  assert.equal(stationFeeOf('enchant'), ENCHANT_FEE);
+  assert.equal(stationFeeOf('enchant', 3), 3 * ENCHANT_FEE);
+  for (const [f, n, isAllowed] of /** @type {[string, unknown, boolean][]} */ ([
+    ['enchant', 1, true], ['enchant', DISENCHANT_MOST, true], ['enchant', DISENCHANT_MOST + 1, false],
+    ['enchant', 0, false], ['enchant', 1.5, false], ['enchant', '2', false], ['forge', 1, true], ['forge', 2, false],
+  ])) assert.equal(feeWorksOk(f, n), isAllowed, `${f} ${n}`);
+
+  const paid = (/** @type {number} */ g) => voucherText(W, 'enchant', g, sig);
+  const most = paid(DISENCHANT_MOST * ENCHANT_FEE);
+  assert.deepEqual(voucherParts(most), { w: W, f: 'enchant', g: DISENCHANT_MOST * ENCHANT_FEE, sig });
+  assert.ok(most.length <= VOUCHER_MAX);
+  assert.equal(voucherParts(paid((DISENCHANT_MOST + 1) * ENCHANT_FEE)), null, 'past the most');
+  assert.equal(voucherParts(paid(2 * ENCHANT_FEE - 1)), null, 'no whole number of fees');
+  assert.equal(voucherParts(voucherText(W, 'forge', 2 * FORGE_FEE, sig)), null, 'two fees at a station that takes one');
+
+  assert.equal(feesOf('disenchant', { provenances: ['a', 'b', 'c'] }), 3);
+  assert.equal(feesOf('disenchant', { provenance: 'a' }), 1, "an older page's one piece");
+  assert.equal(feesOf('craft', { provenances: ['a', 'b'] }), 1, 'no other work pays by the piece');
 });
 
 test('stations: both signatures use a key derived from the vault\'s key, never the vault\'s key itself (mutants: the voucher\'s key)', async () => {

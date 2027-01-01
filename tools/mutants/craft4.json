@@ -2,8 +2,8 @@
   {
     "name": "CRAFT4-law-kinds-no-garment",
     "file": "src/net/temperLaw.js",
-    "old": "export const TEMPER_KINDS = Object.freeze(['weapon', 'plate', 'shield', 'chain', 'leather', 'garment']);",
-    "new": "export const TEMPER_KINDS = Object.freeze(['weapon', 'plate', 'shield', 'chain', 'leather']);",
+    "old": "  'brigandine',\n  'garment',\n]);",
+    "new": "  'brigandine',\n]);",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -67,8 +67,8 @@
   {
     "name": "CRAFT4-law-chain-as-plate",
     "file": "src/net/temperLaw.js",
-    "old": "    if ((m & 0xff00) === ARMOR_CHAIN) return RECIPES.find((r) => r.kind === 'chain' && r.templateIndex === t) ?? null;",
-    "new": "    if (m === ARMOR_CHAIN + 1) return RECIPES.find((r) => r.kind === 'chain' && r.templateIndex === t) ?? null;",
+    "old": "    if ((m & 0xff00) === ARMOR_CHAIN) return RETIRED",
+    "new": "    if (m === ARMOR_CHAIN + 1) return RETIRED",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -76,8 +76,8 @@
   {
     "name": "CRAFT4-law-plate-any-metal",
     "file": "src/net/temperLaw.js",
-    "old": "    return (\n      RECIPES.find((r) => (r.kind === 'plate' || r.kind === 'shield') && r.templateIndex === t && r.material === m) ??\n      null\n    );",
-    "new": "    return RECIPES.find((r) => (r.kind === 'plate' || r.kind === 'shield') && r.templateIndex === t) ?? null;",
+    "old": "      RECIPES.find((r) => METAL_ARMOUR_KINDS.includes(r.kind) && r.templateIndex === t && r.material === m) ?? null",
+    "new": "      RECIPES.find((r) => METAL_ARMOUR_KINDS.includes(r.kind) && r.templateIndex === t) ?? null",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -85,8 +85,8 @@
   {
     "name": "CRAFT4-law-no-shield",
     "file": "src/net/temperLaw.js",
-    "old": "    return (\n      RECIPES.find((r) => (r.kind === 'plate' || r.kind === 'shield') && r.templateIndex === t && r.material === m) ??\n      null\n    );",
-    "new": "    return RECIPES.find((r) => r.kind === 'plate' && r.templateIndex === t && r.material === m) ?? null;",
+    "old": "const METAL_ARMOUR_KINDS = Object.freeze(['plate', 'shield', 'mail', 'brigandine']);",
+    "new": "const METAL_ARMOUR_KINDS = Object.freeze(['plate', 'mail', 'brigandine']);",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -304,15 +304,6 @@
     ]
   },
   {
-    "name": "CRAFT4-svc-record-same-q",
-    "file": "server-account/src/professions.js",
-    "old": "r: c.r, q: quality + 1, m: c.m",
-    "new": "r: c.r, q: quality, m: c.m",
-    "tests": [
-      "test/net/craft4_temper.test.js"
-    ]
-  },
-  {
     "name": "CRAFT4-svc-gold-spends",
     "file": "server-account/src/professions.js",
     "old": "      WHERE ${workableSql('?1', '?2', '?7')} >= ?8 AND ${piece}${sv.held}`)",
@@ -445,8 +436,8 @@
   {
     "name": "CRAFT4-svc-routes",
     "file": "server-account/src/service.js",
-    "old": "  '/v1/prof/temper',\n  '/v1/prof/reforge',\n  // MASTER-ART: a Master's work (masterWork.js) - the same doors",
-    "new": "  // MASTER-ART: a Master's work (masterWork.js) - the same doors",
+    "old": "  '/v1/prof/temper',\n  '/v1/prof/reforge',\n  '/v1/prof/socket', //",
+    "new": "  '/v1/prof/socket', //",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -472,8 +463,8 @@
   {
     "name": "CRAFT4-piece-no-remint",
     "file": "src/systems/smithItems.js",
-    "old": "  const c = typeof item.provenance === 'string' && asMinted(item) ? readProductRecord(record) : null;",
-    "new": "  const c = null;",
+    "old": "const c = again ? readProductRecord(record) : null;",
+    "new": "const c = null;",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -481,8 +472,8 @@
   {
     "name": "CRAFT4-piece-remint-enchanted",
     "file": "src/systems/smithItems.js",
-    "old": "  const c = typeof item.provenance === 'string' && asMinted(item) ? readProductRecord(record) : null;",
-    "new": "  const c = typeof item.provenance === 'string' ? readProductRecord(record) : null;",
+    "old": "  const again = typeof item.provenance === 'string' && !isGemCrafted(item) && asMinted(item);\n  const c = again ? readProductRecord(record) : null;",
+    "new": "  const again = typeof item.provenance === 'string' && !isGemCrafted(item) ;\n  const c = again ? readProductRecord(record) : null;",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -580,8 +571,8 @@
   {
     "name": "CRAFT4-book-reforge-no-store",
     "file": "src/net/profBook.js",
-    "old": "        if (r?.ok) { applyStore(r.data?.store); applyTrack(r.data?.track); } else shutBy(r);\n        return r;\n      })();\n      return m.promise;\n    },\n    /** The smith's stock",
-    "new": "        return r;\n      })();\n      return m.promise;\n    },\n    /** The smith's stock",
+    "old": "        const r = await ask(() => door.reforge(c, tier, m.id, count, m.st ?? null), origin);\n        m.promise = null;\n        stationBack(m.st, r);\n        if (!keptAnswer(r) && r?.error !== 'elsewhere') ids.delete(key);\n        if (origin !== slot()) return { ...r, elsewhere: true };\n        if (r?.ok) { applyStore(r.data?.store); applyTrack(r.data?.track); } else shutBy(r);\n",
+    "new": "        const r = await ask(() => door.reforge(c, tier, m.id, count, m.st ?? null), origin);\n        m.promise = null;\n        stationBack(m.st, r);\n        if (!keptAnswer(r) && r?.error !== 'elsewhere') ids.delete(key);\n        if (origin !== slot()) return { ...r, elsewhere: true };\n",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -617,8 +608,8 @@
   {
     "name": "CRAFT4-pages-reforge-short-open",
     "file": "src/ui/professions/profPages.js",
-    "old": "      b.disabled = !!_essReforge.busy || !!short || have < n;",
-    "new": "      b.disabled = !!_essReforge.busy || !!short;",
+    "old": "      b.disabled = !!_essReforge.busy || !!short || have < costOf(pc) || !!_enchant.run;",
+    "new": "      b.disabled = !!_essReforge.busy || !!short || !!_enchant.run;",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -626,8 +617,8 @@
   {
     "name": "CRAFT4-pages-no-loom",
     "file": "src/ui/professions/profPages.js",
-    "old": "    ['temper-loom', (d) => drawTemper(d, rerender, kit, 'loom')],   // CRAFT4: the tailor's\n",
-    "new": "",
+    "old": "asks: ['loom', 'temperable', 'temper']",
+    "new": "asks: ['loom', 'temperable', 'temper', 'nothing']",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -649,5 +640,15 @@
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
+  },
+  {
+    "name": "CRAFT4-law-no-brigandine",
+    "file": "src/net/temperLaw.js",
+    "old": "const METAL_ARMOUR_KINDS = Object.freeze(['plate', 'shield', 'mail', 'brigandine']);",
+    "new": "const METAL_ARMOUR_KINDS = Object.freeze(['plate', 'shield', 'mail']);",
+    "tests": [
+      "test/net/craft4_temper.test.js"
+    ],
+    "why": "A found Brigandine piece is tempered in its metal."
   }
 ]

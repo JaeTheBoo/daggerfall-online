@@ -21,12 +21,14 @@
   {
     "name": "AUDIT31-law-unyielded-commissionable",
     "file": "src/net/writLaw.js",
-    "old": "export const commissionable = (recipeId) => pieceListable(recipeId) && !commissionUnyielded(recipeId);",
-    "new": "export const commissionable = (recipeId) => pieceListable(recipeId);",
+    "old": "export const commissionable = (recipeId) =>\n  pieceListable(recipeId) && !recipeById(recipeId)?.retired && !commissionUnyielded(recipeId);",
+    "new": "export const commissionable = (recipeId) =>\n  pieceListable(recipeId) && !recipeById(recipeId)?.retired ;",
     "tests": [
       "test/net/audit31_law.test.js",
       "test/net/audit31_service.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "No recipe asks a thing that nothing yields: UNYIELDED is empty and no recipe takes a loose-only material, so the guard refuses none today. It stands for the next material that has no source yet."
   },
   {
     "name": "AUDIT31-law-writmay-proto",

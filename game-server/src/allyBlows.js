@@ -26,6 +26,7 @@ import { take } from './bucket.js';
 import { declaredMode } from './ledFoes.js';
 import { countRefusal, refusalReasons } from './refusalTally.js';
 import { standSworn, swornNamed } from './swornRecords.js';
+import { laySwornGifts, swornElementBlow } from '../../src/systems/revenant/swornGifts.js';
 
 /** How much a companion's swing may bunch on the wire: two at once, as a seat's may. */
 export const ALLY_SWING_BANK = 2;
@@ -207,6 +208,7 @@ export class AllyBlows {
   /** The stand-in's spell landed on the foe as the seat's, as a foe's spell lands on another (spells.js `_strikeFoe`). */
   _cast(seat, foe, entity, spell, source) {
     if (foe.dead) return 0;
+    this._gifted(seat, entity);
     const spells = this.foes.spells;
     const before = foe.entity.health;
     applySpell(spell, entity.level, foe.entity, spells._sinks(foe, seat, entity, spell.element ?? null, { source }), this.foes.rolls, { entity, sinks: {} });
@@ -318,12 +320,18 @@ export class AllyBlows {
     return false;
   }
 
+  /** A sworn revenant's stand-in wears what the seat's gear gives it now, by the rule its page's body wears it. */
+  _gifted(seat, entity) {
+    if (entity.revenant?.sworn) laySwornGifts(entity, seat.sheet);
+  }
+
   /** The blow rolled from the stand-in, as DFU rolls a foe's blow at another foe, and landed as the seat's own. A
    *  shaft is rolled on its bow, as a held foe's shaft at another is (heldBlows.js). */
   _strike(seat, foe, entity, nowMs, source, shaft = false) {
     if (foe.dead) return 0;
+    this._gifted(seat, entity);
     const weapon = shaft ? entity.weapon : chooseEnemyWeapon(dropWeaponIfTargetImmune(entity.weapon, foe.entity), ENEMY_BASICS[entity.mobileType]);
-    const rolled = calculateAttackDamage(entity, foe.entity, { weapon, rolls: this.foes.rolls });
+    const rolled = swornElementBlow(entity, foe.entity, calculateAttackDamage(entity, foe.entity, { weapon, rolls: this.foes.rolls }));
     return this.foes._land(foe, seat, Math.max(0, Number(rolled) || 0), nowMs, { kind: shaft ? 'arrow' : 'melee', weapon }, source);
   }
 

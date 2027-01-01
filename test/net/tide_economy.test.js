@@ -54,6 +54,8 @@ test('SEASON1 THE ECONOMY\'S TIDES, THE LAW: a Harvest a quarter more on the lan
   const prof = readFileSync(new URL('../../server-account/src/professions.js', import.meta.url), 'utf8');
   assert.match(prof, /const tide = !deep && !isBody && confirmed \? tideNow\(env, nowS, region\) : 'calm';/);
   for (const k of ['haul', 'tree', 'herb', 'boulder', 'vein']) assert.match(prof, new RegExp(`tideMult: tideYield\\(tide, '${k}'\\)`), k);
+  assert.match(prof, /treeYield\(\{[^}]*tideMult: tideYield\(tide, 'tree'\)/, 'a tree felled for its logs');
+  assert.match(prof, /gemHarvestGoods\(n, found, \{[^}]*tideMult: tideYield\(tide, 'tree'\)/, "an Amber Tree's logs");
   const mkt = readFileSync(new URL('../../server-account/src/market.js', import.meta.url), 'utf8');
   assert.equal((mkt.match(/courierSlow\(env, nowS, region\)/g) ?? []).length, 3, 'the read\'s quote, the buy and the bid');
 });

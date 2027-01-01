@@ -69,8 +69,8 @@
   {
     "name": "PROF6-law-quality-strictly-over",
     "file": "src/net/writLaw.js",
-    "old": "  (c.quality == null || (Number.isInteger(piece.quality) && piece.quality >= c.quality));",
-    "new": "  (c.quality == null || (Number.isInteger(piece.quality) && piece.quality > c.quality));",
+    "old": "  (c.quality == null || (Number.isInteger(piece.quality) && piece.quality >= c.quality)) &&",
+    "new": "  (c.quality == null || (Number.isInteger(piece.quality) && piece.quality > c.quality)) &&",
     "tests": [
       "test/net/prof6_law.test.js",
       "test/net/prof6_service.test.js"
@@ -79,8 +79,8 @@
   {
     "name": "PROF6-law-arrows-commissioned",
     "file": "src/net/writLaw.js",
-    "old": "export const commissionable = (recipeId) => pieceListable(recipeId) && !commissionUnyielded(recipeId);",
-    "new": "export const commissionable = (recipeId) => !!recipeById(recipeId) && !commissionUnyielded(recipeId);",
+    "old": "export const commissionable = (recipeId) =>\n  pieceListable(recipeId) && !recipeById(recipeId)?.retired && !commissionUnyielded(recipeId);",
+    "new": "export const commissionable = (recipeId) =>\n  !!recipeById(recipeId) && !recipeById(recipeId)?.retired && !commissionUnyielded(recipeId);",
     "tests": [
       "test/net/prof6_law.test.js",
       "test/net/prof6_service.test.js"
@@ -691,8 +691,8 @@
   {
     "name": "PROF6-host-worn-offered",
     "file": "src/scenes/marketPiecesHost.js",
-    "old": "&& commissionFilledBy(c, { recipe: pieceOfRecipe(it, c.recipe) ? c.recipe : null, quality: it.quality ?? null }) && wearOf(it) === WEAR_WHOLE;",
-    "new": "&& commissionFilledBy(c, { recipe: pieceOfRecipe(it, c.recipe) ? c.recipe : null, quality: it.quality ?? null });",
+    "old": "      && commissionFilledBy(asked, { recipe: pieceOfRecipe(it, c.recipe) ? c.recipe : null, quality: it.quality ?? null }) && wearOf(it) === WEAR_WHOLE;",
+    "new": "      && commissionFilledBy(asked, { recipe: pieceOfRecipe(it, c.recipe) ? c.recipe : null, quality: it.quality ?? null }) ;",
     "tests": [
       "test/net/prof6_client.test.js"
     ]

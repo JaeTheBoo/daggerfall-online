@@ -199,7 +199,7 @@ prompt with a staged clear on the enhanced page. The classic grid keeps DFU's ow
 | Action | Key | Pad | What it does |
 |---|---|---|---|
 | `ActChoice` | UP |  | Next action at a profession node |
-| `Professions` | DOWN |  | Open your Professions page, or the Crafting page at a station (online) |
+| `Professions` | DOWN |  | Open your Professions page, or the craft of the station you stand at (online) |
 
 ### Game
 

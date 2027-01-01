@@ -90,6 +90,7 @@ import {
   ARMOR_PLATE,
   ARMOR_CHAIN,
   PROVENANCE_RE,
+  SOCKET_KIT_KIND,
   makerMark,
   QUALITY_NAMES,
   jewelPoints,
@@ -113,6 +114,7 @@ import { mendTold } from './mendTold.js'; // the kit's mend told to the home, so
 import { creditOwnMend, scaleFoundMark } from './item/foundMark.js'; // MEND-THIRD: a kit's mend credited; AUDIT MEND-THIRD L1-6: a temper moves the mark   // AUDIT ECON R2: the card's own percentage; MEND-WORN: the mend order's one home
 import { registerTabledLootHandler, registerEnemyLootExtra } from './loot/loot.js'; // REPAIR-EASE: the field kit's two loot doors
 import { itemLongName } from './item/itemInfo.js';
+import { rriVariantWord } from './roleplayRealismItems/rriItems.js';
 import './professions/profTemplates.js'; // the Repair Kit's row (692), registered with the ores and ingots
 import {
   applyRarity,
@@ -123,18 +125,24 @@ import {
   lastPass,
   rarityName,
   affixesWorth,
+  isGemCrafted,
+  gemEnchantments,
+  enchantmentsBesideGems,
+  isCursed,
+  socketsOf,
+  SOCKET_EMPTY,
 } from './loot/lootRarity.js'; // CRAFT4: and the Reforge with Essence's roll; CRAFT-PROCS: the last pass; MASTER-ART: a Master's work's name and worth
 import { pieceQuality, temperRefusal, temperStep, reforgeEssence } from '../net/temperLaw.js'; // CRAFT4: the temper
 import {
   readProductRecord,
-  mintVersionOf,
   MINT_V_LAST_PASS,
   MINT_V_LINES,
   MINT_V_ARMOR_LEAN,
   MINT_V_JEWEL_KIN,
   MINT_V_MASTER,
-  masterLinesOf,
+  madeOfClaims,
 } from '../net/productRecord.js'; // CRAFT4: a tempered piece's record, re-signed; CRAFT-PROCS: the mint's version; AFFIX-LINES: its lines' law; MASTER-ART: a Master's lines
+import { craftedRarity, chaosPoints } from '../net/gemCraftLaw.js'; // a piece made with gems: its rarity and its points
 import { masterLinesOfRecord } from '../net/masterLaw.js'; // MASTER-ART: a Master's work's lines, as its record signs them
 import { itemIsIdentified } from './tradeModes.js'; // CRAFT4: a line the Reforge sees, known
 import { isEquipped } from './equip.js'; // CRAFT4: and never on a worn piece
@@ -142,6 +150,9 @@ import { unitWeightInKg, ARROW_TEMPLATE } from './inventory.js'; // MEND-AIM: th
 import { seededRng } from './wind/wind.js';
 import { createForagingItem } from './foraging/foragingInstall.js';
 import { mintDish, isDish } from './cookItems.js'; // PROF9: the fire's dishes
+import { mintSocketKit } from './socketKitItems.js';
+import { toolLasts } from '../net/toolGifts.js';
+import { t } from './textManager.js';
 import { wearCondition } from '../net/marketLaw.js'; // MARKET-LOOK: a market piece at its wear
 
 /** DFU's metal names by material (itemInfo.js MATERIAL_NAMES' first ten) - a kit's word and its dye. */
@@ -160,6 +171,21 @@ const METALS = Object.freeze([
 
 /** A kit's worth: 10 gold and 10 a tier of its metal. */
 const kitValue = (tier) => 10 + 10 * tier;
+
+/**
+ * The kinds a craft's own special affix was drawn from before gems. A record of that time mints its piece again, so a
+ * kind the ladder gained since is never among them: a craft with gems takes its affixes from its record.
+ */
+const CRAFT_PASS_KINDS = Object.freeze([
+  'elemental',
+  'leech',
+  'thorns',
+  'focus',
+  'slayer',
+  'castSpeed',
+  'potency',
+  'wellspring',
+]);
 
 // ─── THE PIECE ───────────────────────────────────────────────────────
 
@@ -208,7 +234,8 @@ export function jewelItem(r) {
  * PROF10: what a piece of jewellery's metal and gem make of it once its quality is laid on - its name the recipe's ("Gold
  * Ruby Ring"; a Magic or Rare roll's words kept about it, a Masterwork's mark before it - itemNameParts), its enchantment
  * points (jewelPoints: the template's, and the share the metal, the gem and the jeweller's hand add), and its worth: the
- * template's price by that share, and the set gem's own (a Ruby set is a Ruby's worth carried).
+ * template's price by that share, and the set gem's own (a Ruby set is a Ruby's worth carried). What chaos did to the
+ * piece's points is in them already.
  * @param {any} item @param {import('../net/recipeLaw.js').Recipe} r @param {number|null} hand
  */
 function setJewel(item, r, hand) {
@@ -216,7 +243,8 @@ function setJewel(item, r, hand) {
   const word = base?.name ?? '';
   item.name =
     word && typeof item.name === 'string' && item.name.includes(word) ? item.name.replace(word, r.name) : r.name;
-  item.enchantmentPoints = jewelPoints(r, base?.enchantmentPoints ?? 0, hand);
+  const basePoints = base?.enchantmentPoints ?? 0;
+  item.enchantmentPoints = chaosPoints(jewelPoints(r, basePoints, hand), item.chaos);
   if (jewelHandOk(r, hand)) item.hand = hand; // AUDIT PROF-541 J6: the jeweller's hand kept on the piece - its points' cap its own (enchanting.js craftedJewelPoints)
   const gem = r.gem ? (templateByIndex(minedMaterial(r.gem)?.templateIndex ?? -1)?.basePrice ?? 0) : 0;
   item.value = Math.max(
@@ -229,10 +257,9 @@ function setJewel(item, r, hand) {
 }
 
 /**
- * MASTER-ART (Professions-Arc 57): A MASTER'S WORK laid on its piece - Legendary, its lines at the values its record signs
- * (AUDIT HORIZONTAL B1: net/masterLaw.js masterLinesOfRecord, never rolled again), its name its lines' (a mark's name over
- * it), its worth its lines'. No record, no enchantment and no power: a drop's Legendary keeps those. Answers whether the
- * lines were a record's.
+ * An older Master's work laid on its piece - Legendary, its lines at the values its record signs (net/masterLaw.js
+ * masterLinesOfRecord, never rolled again), its name its lines' (a mark's name over it), its worth its lines'. No record,
+ * no enchantment and no power: a drop's Legendary keeps those. Answers whether the lines were a record's.
  * @param {any} item @param {unknown} lines
  */
 function applyMasterWork(item, lines) {
@@ -247,15 +274,43 @@ function applyMasterWork(item, lines) {
 }
 
 /**
- * One piece of a craft's answer - `{ recipe, quality, seed, maker, marked, dye }` and the piece's `provenance` - as the
- * pack (or, furniture, the home's things) holds it, or null for a recipe this client does not know. CRAFT-PROCS:
- * `version` the mint's version its record names (net/productRecord.js `v`, mintVersionOf) - 0 for a record made before.
- * MASTER-ART: `lines` a Master's work's lines as its record signs them (its `l`, masterLinesOf), minted at MINT_V_MASTER.
- * @param {{ recipe: string, quality: number, seed: number, maker?: string|null, marked?: boolean, dye?: number|null, hand?: number|null, version?: number, lines?: any[]|null }} made
- * @param {string} provenance
+ * A craft with gems laid on its piece, at the values its record signs: the affixes, the enchantments they stand for, a
+ * curse's drawback after them, and what chaos left on the piece.
+ * @param {any} item @param {import('../net/productRecord.js').GemCraftMade} made
  */
+function applyGemCraft(item, { affixes, marks, curse }) {
+  item.rarity = craftedRarity(affixes);
+  item.affixes = affixes.map((affix) => ({ ...affix }));
+  if (marks.length) item.chaos = [...marks];
+  const rows = [...gemEnchantments(item), ...(curse ? [{ ...curse }] : [])];
+  if (rows.length) item.enchantments = rows;
+  if (curse) item.cursed = { ...curse };
+  if (marks.includes('setting')) item.sockets = [SOCKET_EMPTY];
+  item.name = rarityName(item, item.rarity, item.affixes);
+  item.value = itemBaseValue(item) + affixesWorth(item.affixes, item);
+  item.isIdentified = true;
+}
+
+/** One piece of a craft's answer as the pack (or, furniture, the home's things) holds it, or null for a recipe this client
+ *  does not know. `version` is the mint's version its record names (net/productRecord.js mintVersionOf), 0 for a record
+ *  made before versions; `lines` a Master's work's as its record signs them (masterLinesOf); `gemCraft` what a craft with
+ *  gems left on the piece (gemCraftOf), or null for a piece made before.
+ * @param {{ recipe: string, quality: number, seed: number, maker?: string|null, marked?: boolean, dye?: number|null, hand?: number|null, version?: number, lines?: any[]|null, gemCraft?: import('../net/productRecord.js').GemCraftMade|null, gemBack?: string|null }} made
+ * @param {string} provenance */
 export function mintPiece(
-  { recipe, quality, seed, maker = null, marked = false, dye = null, hand = null, version = 0, lines = null },
+  {
+    recipe,
+    quality,
+    seed,
+    maker = null,
+    marked = false,
+    dye = null,
+    hand = null,
+    version = 0,
+    lines = null,
+    gemCraft = null,
+    gemBack = null,
+  },
   provenance,
 ) {
   const r = recipeById(recipe);
@@ -263,6 +318,7 @@ export function mintPiece(
   const mark = makerMark(maker); // TEXT-F1
   if (r.kind === 'siege') return null; // PROF4: the Ram Kit is the Stores' (and made with the sieges)
   if (r.kind === 'dish') return mintDish({ recipe, maker, hand }, provenance); // PROF9: a dish, its cook's hand the record's
+  if (r.kind === SOCKET_KIT_KIND) return mintSocketKit({ recipe, maker, gemBack }, provenance);
   if (r.kind === 'arrows') {
     // PROF4: CreateWeapon's arrow arm (combat/enemyEquipment.js), the stack the recipe's - no quality, no provenance
     const arrows = createWeapon(r.templateIndex, 0, () => 0);
@@ -320,7 +376,8 @@ export function mintPiece(
   if (r.kind === 'tool') {
     item = createForagingItem(r.templateIndex); // PROF7: the Skinning Knife too - a custom row (603) Foraging's mint hands to the port's own
     if (!item) return null;
-    item.maxCondition = item.currentCondition = TOOL_LIFE[q]; // FORAGE0 14.7: a tool's quality is its life
+    item.maxCondition = item.currentCondition = TOOL_LIFE[q]; // a tool's quality is its life
+    if (gemCraft) applyGemCraft(item, gemCraft);
   } else {
     item =
       r.kind === 'weapon' || r.kind === 'staff' || r.kind === 'bow'
@@ -345,7 +402,8 @@ export function mintPiece(
       version >= MINT_V_MASTER &&
       Array.isArray(lines) &&
       applyMasterWork(item, lines);
-    if (!master && eff.rarity && rarityEligible(item)) {
+    if (gemCraft) applyGemCraft(item, gemCraft);
+    if (!master && !gemCraft && eff.rarity && rarityEligible(item)) {
       const rolls = seededRng(seed >>> 0);
       // AFFIX-LINES: a record of MINT_V_LINES on draws its lines over the lines and names the piece by them; one made
       // before draws over the kinds, a Rare's last pick held to its empty name slot - the piece it always minted.
@@ -357,6 +415,7 @@ export function mintPiece(
         byLines: at(MINT_V_LINES),
         lean: at(MINT_V_ARMOR_LEAN),
         fists: at(MINT_V_JEWEL_KIN),
+        languages: true, // each language was a skill line of its own
       });
       // CRAFT-PROCS (FIELD BUGS 2026-10-13e): AND THE LADDER'S LAST PASS, on the same stream after the roll - a Superior's
       // (a Magic's) and a Masterwork's (a Rare's) chance at ONE line that does something, as every loot door's piece of its
@@ -364,13 +423,18 @@ export function mintPiece(
       // weapon's of five, armour's thorns. On whatever the switch - the piece is its record's on every client, and the
       // line's reader asks the switch. A record stamped before it (no `v`) mints as it always did, so no piece made
       // before changes when the market or a temper mints it again.
-      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });
+      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS)
+        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });
       item.isIdentified = true;
     }
     item.maxCondition = item.currentCondition = Math.max(1, Math.round(item.maxCondition * eff.condition));
     if (eff.weight !== 1)
       item.weightInKg = Math.round(unitWeightInKg({ ...item, weightInKg: undefined }) * eff.weight * 100) / 100;
-    if (q === MASTERWORK && mark) item.name = templateByIndex(r.templateIndex)?.name ?? item.name; // the mark is its name (itemNameParts)
+    if (q === MASTERWORK && mark) {
+      // the mark is its name (itemNameParts), before what the piece is made as: "Mail", "Brigandine"
+      const template = templateByIndex(r.templateIndex)?.name;
+      if (template) item.name = rriVariantWord(item) + template;
+    }
     if (r.kind === 'jewel') setJewel(item, r, hand); // PROF10: its metal's and its gem's name, points and worth
   }
   item.quality = q;
@@ -398,6 +462,8 @@ export function mintMarketPiece(piece) {
  * AUDIT 30 C2: whether a piece is still what its record mints - no enchantment but its quality's roll (a Rare's one
  * flavour, of its group's), none written by the item maker (DFU's own door writes over `enchantments`). What crosses the
  * market is minted again from its record at the other end, so a piece enchanted since would lose what it was paid for.
+ * A piece made with gems is one while it carries its affixes' own enchantments and its curse alone, and its socket is
+ * still open: a lifted curse or a set gem is a change its record does not know.
  * @param {any} item
  */
 export function asMinted(item) {
@@ -405,7 +471,15 @@ export function asMinted(item) {
   if (item.reforged !== undefined || item.reforges !== undefined || item.imprint !== undefined) return false; // AUDIT LOOT F3: a line the Reforge rolled again (REFORGE-REPLACE: replaced, counted), a power imprinted - the record mints neither
   if (item.honed !== undefined) return false; // AUDIT LOOT II C1: nor a line honed past its roll (LOOT17) - the market's mint would hand back the roll, the shards and the gold gone
   if ((item.foodStage ?? 0) > 0) return false; // PROF9: a dish spoiled since it was cooked - the record mints it fresh
+  // a socket made since, or a try that failed: a record knows only the socket chaos left on its piece
+  const bornWith = (item.chaos ?? []).includes('setting') ? 1 : 0;
+  if (item.socketFails !== undefined || socketsOf(item).length !== bornWith) return false;
   const e = item.enchantments ?? [];
+  if (isGemCrafted(item)) {
+    const cursed = (item.chaos ?? []).includes('cursed');
+    if (cursed !== isCursed(item) || enchantmentsBesideGems(item).length !== (cursed ? 1 : 0)) return false;
+    return socketsOf(item).every((socket) => socket === SOCKET_EMPTY);
+  }
   if (item.rarity !== 'rare') return e.length === 0;
   const roll = RARE_FLAVOURS[item.group] ?? RARE_FLAVOURS.Jewellery;
   return e.length === 1 && roll.some((f) => f.type === e[0]?.type && f.param === e[0]?.param);
@@ -415,8 +489,16 @@ export function asMinted(item) {
  *  own record names. @param {any} data */
 export const mintPieces = (data) =>
   (data?.pieces ?? [])
-    .map((p) => mintPiece({ ...data, version: mintVersionOf(p.record), lines: masterLinesOf(p.record) }, p.provenance))
-    .filter(Boolean); // MASTER-ART: a Master's lines
+    .map((p) => {
+      const { version = 0, lines = null, gemCraft = null, gemBack = null } = signedOf(p.record);
+      return mintPiece({ ...data, version, lines, gemCraft, gemBack }, p.provenance);
+    })
+    .filter(Boolean);
+/** What a record alone says of its piece - the mint's version, a Master's lines, a gem craft's affixes, a kit's gem. @param {unknown} record @returns {any} */
+const signedOf = (record) => {
+  const claims = readProductRecord(record);
+  return claims ? madeOfClaims(claims) : {};
+};
 
 /** PROF6 (Professions-Arc 28): whether a crafted piece is of a recipe - DFU's group, template and material (a kit's
  *  metal) as the recipe mints them - so the Work tab offers a commission only the pieces that answer it (the service
@@ -449,38 +531,21 @@ const TEMPER_MINTED = Object.freeze([
   'isIdentified',
   'value',
 ]);
-/**
- * A TEMPER, ON THE PIECE (temperLaw.js): the service's answer - `quality` the quality it made, a made piece's `record`
- * re-signed - laid on the pack's piece, one step from its own. A made piece still as its record mints (asMinted) is
- * what the new record mints: the quality's condition, weight and roll (a Superior's Magic, off the record's seed), its
- * wear kept as a share. Any other piece - a found one, a made one enchanted since - takes the step's condition and
- * weight alone (temperStep): its Loot Rarity and its lines are its own. Answers whether the piece took it (an answer of
- * another step, or a record of another piece, changes nothing).
- * @param {any} item @param {{ quality?: number, record?: string|null }} answer
- */
+/** A temper laid on the pack's piece (temperLaw.js): `quality` the quality the service made, one step from the piece's own,
+ *  and a made piece's `record` signed again. A made piece still as its record mints (asMinted) becomes what the new record
+ *  mints, its wear kept as a share. Any other - a found one, one enchanted since, one made with gems - takes the step's
+ *  condition and weight alone (temperStep), its rarity and its lines its own. Answers whether the piece took it: an answer
+ *  of another step, or a record of another piece, changes nothing.
+ * @param {any} item @param {{ quality?: number, record?: string|null }} answer */
 export function temperItem(item, { quality, record = null } = {}) {
   const from = pieceQuality(item);
   if (!item || temperRefusal(item) || quality !== from + 1) return false;
   const share = item.maxCondition > 0 ? conditionShare(item) : 1,
     oldMax = item.maxCondition;
-  const c = typeof item.provenance === 'string' && asMinted(item) ? readProductRecord(record) : null;
+  const again = typeof item.provenance === 'string' && !isGemCrafted(item) && asMinted(item);
+  const c = again ? readProductRecord(record) : null;
   const fresh =
-    c && c.p === item.provenance && c.r === item.recipe && c.q === quality
-      ? mintPiece(
-          {
-            recipe: c.r,
-            quality: c.q,
-            seed: c.c,
-            maker: c.m,
-            marked: c.a === 1,
-            dye: c.u ?? null,
-            hand: c.f ?? null,
-            version: c.v ?? 0,
-            lines: c.l ?? null,
-          },
-          c.p,
-        )
-      : null; // CRAFT-PROCS: at its record's mint version
+    c && c.p === item.provenance && c.r === item.recipe && c.q === quality ? mintPiece(madeOfClaims(c), c.p) : null; // CRAFT-PROCS: at its record's mint version
   if (fresh) {
     for (const k of TEMPER_MINTED) {
       if (fresh[k] === undefined) delete item[k];
@@ -530,6 +595,7 @@ export const reforgeItem = (item, index, seed) =>
  *  MEND-AIM: never an arrow - it is shot and spent, and DFU mints it at condition 0, so every kit reached for it first. */
 export function kitMends(m, item) {
   if (item?.templateIndex === ARROW_TEMPLATE) return false;
+  if (toolLasts(item)) return true; // a gathering tool with affixes: a kit of any metal
   if (m === FIELD_KIT && item?.maxCondition > 0) return item.group === 'Weapons' || item.group === 'Armor'; // REPAIR-EASE: any metal
   if (!item || !Number.isInteger(m) || !(item.maxCondition > 0)) return false;
   if (item.group === 'Weapons') return item.material === m;
@@ -538,8 +604,10 @@ export function kitMends(m, item) {
 }
 /** KIT-CEILING: the condition no kit mends a piece past - three quarters of it (recipeLaw.js KIT_CEILING), ROUNDED DOWN:
  *  an Iron Dagger's 50 stops at 37 (74%), never 38 (76% - the overhaul's sharp band, pcaao.js, the smith's to give).
- *  CRAFT5: `kit` the kit's own reach - a Superior or Masterwork kit's nine tenths (recipeLaw.js kitReach). */
-export const kitCeiling = (it, kit = null) => Math.floor(it.maxCondition * kitReach(kit));
+ *  CRAFT5: `kit` the kit's own reach - a Superior or Masterwork kit's nine tenths (recipeLaw.js kitReach). A gathering
+ *  tool with affixes is made whole. */
+export const kitCeiling = (it, kit = null) =>
+  toolLasts(it) ? it.maxCondition : Math.floor(it.maxCondition * kitReach(kit));
 /** AUDIT ECON R2: WHETHER A KIT HAS ANYTHING TO GIVE A PIECE - more than a hundredth of its condition below the ceiling.
  *  A piece a kit mended stops AT the ceiling, and a blow later stood a point or two under it: worn, it came first in
  *  the order, and the hotbar, the classic pack's no-art fallback and the chooser's focused first row spent a whole kit
@@ -548,8 +616,8 @@ export const kitGives = (it, kit = null) =>
   kitCeiling(it, kit) - it.currentCondition > Math.floor(it.maxCondition / 100);
 /**
  * MEND-AIM: THE PIECES A KIT COULD MEND in `items`, in the order it takes them unaimed - what is WORN first (the player's
- * own gear, never a piece of loot carried to sell), then the rest, each the lowest share of its condition left first.
- * Empty for anything but a kit, and for a kit with nothing of its metal wanting mending.
+ * own gear, never a piece of loot carried to sell), then the rest, each the lowest share of its condition left first,
+ * and the gathering tools after all gear. Empty for anything but a kit, and for a kit with nothing of its metal wanting mending.
  * @param {any} kit
  * @param {any[]} items
  */
@@ -558,11 +626,11 @@ export function repairKitTargets(kit, items) {
   const metal = kit.fieldKit === true ? FIELD_KIT : kit.kitMetal; // REPAIR-EASE: a field kit mends any metal, by less
   return items
     .filter((it) => it !== kit && kitMends(metal, it) && kitGives(it, kit)) // KIT-CEILING: below it, by more than a hundredth (CRAFT5: the kit's own)
-    .sort(mendOrder); // MEND-WORN: the order's one home, Repairs Objects' too (itemTemplates.js)
+    .sort((a, b) => Number(toolLasts(a)) - Number(toolLasts(b)) || mendOrder(a, b)); // MEND-WORN: the order's one home, Repairs Objects' too (itemTemplates.js)
 }
 /**
  * A KIT USED (PROF0 9.3: "repairs 25% of an item's condition, once"): the piece it is AIMED at (MEND-AIM), or unaimed the
- * first of repairKitTargets - mended by a quarter of its condition (a field kit's 15%), never past the ceiling
+ * first of repairKitTargets that is no gathering tool (a kit is spent on one only where the player names it) - mended by a quarter of its condition (a field kit's 15%), never past the ceiling
  * (KIT-CEILING); the kit spent out of `items`, the list it lives in. The pieces are `pack`'s (the list itself, unless
  * the host hands the player's own). Answers the item mended, its share before and after, and the two as the card
  * prints them (`from`, `to`), or null when nothing of the metal wants mending, or the aim is at a piece the kit cannot
@@ -574,15 +642,13 @@ export function repairKitTargets(kit, items) {
 export function useRepairKit(kit, items, { target = null, pack = items } = {}) {
   if (!Array.isArray(items)) return null;
   const want = repairKitTargets(kit, pack);
-  const it = target == null ? want[0] : want.includes(target) ? target : null;
+  const it = target == null ? want.find((piece) => !toolLasts(piece)) : want.includes(target) ? target : null;
   if (!it) return null;
   const before = conditionShare(it),
     from = conditionPercentage(it),
     was = it.currentCondition;
-  it.currentCondition = Math.min(
-    kitCeiling(it, kit),
-    it.currentCondition + Math.ceil(it.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),
-  ); // KIT-CEILING: never past three quarters - CRAFT5: nine tenths, a Superior or Masterwork kit's
+  const share = toolLasts(it) ? 1 : kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR;
+  it.currentCondition = Math.min(kitCeiling(it, kit), it.currentCondition + Math.ceil(it.maxCondition * share)); // KIT-CEILING: never past three quarters - CRAFT5: nine tenths, a Superior or Masterwork kit's
   mendTold(kit, [it]);
   creditOwnMend(it, was); // MEND-THIRD: a kit is its owner's own mend - a third of it past a found piece's mark sells
   const i = items.indexOf(kit);
@@ -613,8 +679,10 @@ export const kitMetalName = (kit) => METALS[kit?.kitMetal] ?? 'its metal';
 export const MEND_WHICH_TEXT = 'Mend which?';
 /** MEND-AIM: a piece's row in the chooser - "Iron Longsword 42% (worn)" - AUDIT ECON R2: the percentage the card prints
  *  (DFU's ConditionPercentage, truncated), never a rounding of it a point above. */
-export const mendTargetLabel = (it) =>
-  `${itemLongName(it)} ${conditionPercentage(it)}%${it.equipSlot != null ? ' (worn)' : ''}`;
+export function mendTargetLabel(it) {
+  const held = toolLasts(it) ? ` (${t('gather.tool.equipped', 'equipped')})` : ' (worn)';
+  return `${itemLongName(it)} ${conditionPercentage(it)}%${it.equipSlot != null ? held : ''}`;
+}
 
 /** A kit used from the pack (useItem.js's delegate arm): the piece it is aimed at (`target`), or the first of
  *  repairKitTargets, mended - or the kit kept and said so. MEND-AIM: a host that can ask (`chooseTarget`, both packs)
@@ -628,7 +696,7 @@ export function repairKitUse(item, collection, { target = null, chooseTarget = f
     // AUDIT ECON R1: ONE piece to mend while the ceiling holds another back still asks - one row, and Keep. The ceiling
     // took a worn cuirass at 80% out of the choices and left a flail carried to sell at 20%, and the kit went on the
     // flail unasked: MEND-AIM's own complaint, which its chooser answered while both were in it
-    if (targets.length > 1 || (targets.length === 1 && kitHeldBack(item, pack).length > 0))
+    if (targets.length > 1 || (targets.length === 1 && (toolLasts(targets[0]) || kitHeldBack(item, pack).length > 0)))
       return { kind: 'chooseTarget', item, targets, title: MEND_WHICH_TEXT, labels: targets.map(mendTargetLabel) };
   }
   const done = useRepairKit(item, collection, { target, pack });

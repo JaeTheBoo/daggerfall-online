@@ -47,10 +47,11 @@ import { isEquipped, unequipItem } from '../../src/systems/equip.js';
 import { planTake, applyTransfer } from '../../src/systems/item/itemTransfer.js';
 import { spawnEnemyLoot, wildLootAfter, rollRoomBonus } from '../../src/scenes/hostCombat.js';
 import { raiseEnemyDeath, corpseTextureOf } from '../../src/scenes/corpseMarker.js';
-import { rollCorpseKit, capFoeLoot } from '../../src/systems/foeLootCap.js';
+import { bodyCarriesLoot, deathLuck, rollCorpseKit, capFoeLoot } from '../../src/systems/foeLootCap.js';
 import { championTraitFor } from '../../src/systems/champions.js';   // PIN MOVED (CHAMP-BASE): the room block's import - a body's mark at the room's level
 import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
+import { entitySupport } from '../../src/systems/entityMods.js';   // the room block asks the player's Magic Find
 import { effectiveLevel } from '../../src/systems/mentorMode.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { setSigilOnline, setSigilRenown } from '../../src/systems/sigil/sigil.js';
@@ -209,9 +210,9 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     _wallNow: () => clock.t, performance: { now: () => clock.t }, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     isClassEnemyId, enemyEntityType,
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
-    spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus, egFindStruck, egFindKill, championTraitFor,
+    spawnEnemyLoot, wildLootAfter, grantEliteLoot, deathLuck, rollCorpseKit, raiseEnemyDeath, capFoeLoot, bodyCarriesLoot, rollRoomBonus, egFindStruck, egFindKill, championTraitFor,
     CLAIM_KEEP_MS, CLAIMS_KEPT_MAX, SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX, sharedClassicMinutes,   // OUTDOOR-LOOT: the claim ledger's and the search find's constants the room block reads
-    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, markRoomCarried, rollContainerBase, pageLootGround, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, ...RL,
+    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, entitySupport, asTheRoom, withRollerLevel, markRoomCarried, rollContainerBase, pageLootGround, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, ...RL,
     eliteLootOpts: () => ({}), searchHeard: () => {}, settleLootFlat: () => {}, _sharedFoe: () => false, fightN: () => 1,
     spawnCorpseNow: async (f) => { f.corpsePos = [...f.ai.feet]; }, renderer: { destroyBillboardBatch: () => {} }, billboardBatches: [], renownFoeRevived: () => {},
     respawnFoe: () => false, camps: { applyOwner: () => {}, activate: () => false }, roomEncounterAsked: () => false, actions: { applyRemote: () => 0, collectSaveData: () => [] },
@@ -228,7 +229,7 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     // the joiner's stream doors around the records (test/net/seatheal.test.js's, test/net/restsync.test.js's): no surplus, one species
     validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, ARENA_PUPPET_OWNER, foeSeed, applyWireLook,
     _foesSeq: 0, _foesSeqIn: -1, _foesFrom: null, _keyMismatchSaid: false, _retypeFails: new Map(), RETYPE_TRIES: 3, GENDER_BIT: ['male', 'female'], _retyping: new Set(),
-    _surplus: new Map(), _surplusPending: new Map(), hideBeyondHostLayout: () => {}, surplusRecord: () => {}, dropSurplus: () => {},
+    _surplus: new Map(), _surplusPending: new Map(), followHostLayout: () => {}, surplusRecord: () => {}, dropSurplus: () => {},
     _sharedSeq: 0, _sharedPending: new Map(), canStandFoe: () => true,
     standSharedPuppet: async () => assert.fail('the encounter stands here already'), dropSharedFoe: () => assert.fail('the room lists no encounter'),
     retypeFoe: async () => assert.fail('one species at the marker'), console,

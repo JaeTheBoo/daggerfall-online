@@ -153,13 +153,13 @@ test('QL11 THE SWEEP, both ways: every kind has a producer in src/; every produc
     'elite-foe-slain': ['src/systems/questlines/qlEliteFoe.js'],
     'fish-caught': ['src/scenes/deepWater/deepWatersFish.js', 'src/scenes/fishHost.js', 'src/systems/foraging/foragingInstall.js'],
     'gambit-won': ['src/scenes/gambitTableGame.js'],
-    'gem-socketed': ['src/systems/item/craftAsk.js', 'src/systems/reforge.js'],
+    'gem-socketed': ['src/scenes/socketBenchHost.js', 'src/systems/reforge.js', 'src/ui/enhanced/packGems.js'],
     'herb-gathered': ['src/scenes/herbHost.js', 'src/systems/foraging/foragingInstall.js'],
     'heart-star-held': ['src/net/starfall/starClaims.js'],   // T-A: the Heart-Star held, beside its `star-held` in one turn (test/net/starfall/star7_claims.test.js)
     'hour-broken': ['src/net/superDungeon/sdClaims.js'],
     'ketch-boarded': ['src/scenes/ketch/ketchClient.js'],   // KETCH: the anchor-lift ridden up (test/scenes/ketch/ketch_client.test.js drives it)
     'ketch-cell-banked': ['src/scenes/ketch/ketchClient.js'],   // KETCH: my cell set, the ship's room's word
-    'ore-mined': ['src/scenes/mineHost.js'],
+    'ore-mined': ['src/scenes/gemHost.js', 'src/scenes/mineHost.js'],
     'piece-crafted': ['src/net/profBook.js'],
     'piece-reforged': ['src/systems/item/craftAsk.js', 'src/systems/reforge.js'],
     'port-reached': ['src/scenes/harbourOffice.js'],
@@ -252,7 +252,7 @@ test('QL11 noteAct: an unknown kind is refused with a warning and never reaches 
 
 const lcg = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >>> 8) / 0x800000; };
 const known = (it) => Object.assign(it, { isIdentified: true });
-const lootOn = () => { _resetForTests(); setPref('lootRarity', true); LR._setSocketForTests(null); LR._setWeaponSocketsForTests(null); };
+const lootOn = () => { _resetForTests(); setPref('lootRarity', true); LR._setSocketForTests(null); LR._setMoreSocketsForTests(null); };
 
 test('QL11 piece-reforged (systems/reforge.js reforgePiece): heard once when the line is rolled again and paid; a refused reforge says nothing (mutants: the act before the refusals)', () => {
   lootOn();
@@ -273,7 +273,7 @@ test('QL11 gem-socketed (systems/reforge.js setGemPiece): heard once when the ge
   listen();
   try {
     const holder = known(LR.applyRarity(createWeapon(122, 1), 'rare', lcg(3)));
-    holder.sockets = Array(LR.socketMax(holder)).fill(LR.SOCKET_EMPTY);
+    holder.sockets = Array(2).fill(LR.SOCKET_EMPTY);
     const me = { isPlayer: true, items: [holder], goldPieces: 0 };
     assert.equal(setGemPiece(holder, 'ruby', me, 0).ok, false, 'no Ruby in the pack');
     assert.deepEqual(heard, []);

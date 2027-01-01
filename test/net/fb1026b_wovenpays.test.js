@@ -33,6 +33,7 @@ import { craftXpLine, craftXpText } from '../../src/ui/craftXpWords.js';
 import { utcDay, MARK_WORTH_GOLD } from '../../src/net/marksLaw.js';
 import { courierFee } from '../../src/net/marketLaw.js';
 import { craftLimit } from '../../src/net/professionLaw.js';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 
 let _now = utcDay(T0) * 86_400 + 12 * 3600;
 const realNow = Date.now;
@@ -79,7 +80,7 @@ async function stand() {
     return r.data;
   };
   const buy = async (m, qty) => assert.equal((await book.stock(m, qty)).ok, true);
-  const ask = (id, at) => s.call('/v1/prof/craft', { character: mac.character, recipe: id, clean: false, name: 'Mac', rid: at }, mac.secret);
+  const ask = (id, at) => s.call('/v1/prof/craft', { character: mac.character, recipe: id, clean: false, mint: MINT_VERSION, name: 'Mac', rid: at }, mac.secret);
   return { s, raw, mac, e, book, rows, give, silver, xpOf, craft, buy, stash, ask };
 }
 

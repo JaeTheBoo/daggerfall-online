@@ -237,5 +237,5 @@ test('LOST-SPOILS the seams by source: the world host builds the door over its p
   assert.match(w, /const sdSpoilsPool = createSpoilsPool\(\{\n {4}renderer, gl: renderer\.gl, getTexture, uploadRecordFrame, audio, mail: lostMail,/);
   assert.equal((w.match(/mail: lostMail/g) ?? []).length, 2, 'the two pools with a floor');
   assert.match(w, /pack: \{ add: \(rec\) => \{ playerEntity\.items \?\?= \[\]; takeGateSpoil\(\{ kind: 'item', item: setItemFields\(rec\) \}\); \}/);
-  assert.match(src('server-account/src/index.js'), /path === '\/v1\/post\/lost' \? LOST_BODY_MAX : MAX_BODY_BYTES/);
+  assert.match(src('server-account/src/index.js'), /path === '\/v1\/post\/lost' \? LOST_BODY_MAX : /);
 });

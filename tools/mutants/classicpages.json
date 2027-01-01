@@ -29,8 +29,8 @@
   {
     "name": "CLASSICPAGES-prof-at-any-page",
     "file": "src/ui/pauseDoor.js",
-    "old": "export const profPageAt = (at) => PROF_PAGE_SECTIONS.some(([id]) => id === at);",
-    "new": "export const profPageAt = (at) => !!at;",
+    "old": "(at) => PROF_PAGE_SECTIONS.some(([id]) => id === at) || stationOfDoor(at) !== null;",
+    "new": "(at) => !!at;",
     "tests": [
       "test/systems/classicpages.test.js"
     ]

@@ -43,7 +43,7 @@
   {
     "name": "JEWEL-KIN-craft-stamps-old",
     "file": "src/net/productRecord.js",
-    "old": "export const MINT_VERSION = MINT_V_JEWEL_KIN;",
+    "old": "export const MINT_VERSION = MINT_V_GEMCRAFT;",
     "new": "export const MINT_VERSION = MINT_V_LINES;",
     "tests": [
       "test/systems/fb1026d_jewelkin.test.js"
@@ -53,22 +53,12 @@
   {
     "name": "JEWEL-KIN-rollAffixes-drops-the-flag",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    affixes = rollAffixes(item, tier, rolls, { byLines, lean, fists, flat });",
-    "new": "    affixes = rollAffixes(item, tier, rolls, { byLines, lean, flat });",
+    "old": "    affixes = rollAffixes(item, tier, rolls, { byLines, lean, fists, flat, languages });",
+    "new": "    affixes = rollAffixes(item, tier, rolls, { byLines, lean, flat, languages });",
     "tests": [
       "test/systems/fb1026d_jewelkin.test.js"
     ],
     "note": "applyRarity forgets the record's lean"
-  },
-  {
-    "name": "JEWEL-KIN-service-stamps-its-own",
-    "file": "server-account/src/professions.js",
-    "old": "v: craftMintVersion(mint) }",
-    "new": "v: craftMintVersion(4) }",
-    "tests": [
-      "test/systems/fb1026d_jewelkin.test.js"
-    ],
-    "note": "AUDIT FB1026d C3: a stale client's ring stamped with the service's version - two sets of lines on one piece"
   },
   {
     "name": "JEWEL-KIN-client-names-none",
@@ -103,8 +93,8 @@
   {
     "name": "JEWEL-KIN-fallback-drops-the-flag",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    if (!pool.length) return applyRarity(item, 'rare', rolls, null, { byLines, lean, fists });",
-    "new": "    if (!pool.length) return applyRarity(item, 'rare', rolls, null, { byLines, lean });",
+    "old": "return applyRarity(item, 'rare', rolls, null, { byLines, lean, fists, languages });",
+    "new": "return applyRarity(item, 'rare', rolls, null, { byLines, lean, languages });",
     "tests": [
       "test/systems/fb1026d_jewelkin.test.js"
     ],

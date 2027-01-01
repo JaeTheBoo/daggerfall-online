@@ -6,7 +6,8 @@
 // Given when the account service says this claim is its (watch, place, account)'s, straight into the pack.
 import { seededRng } from '../wind/wind.js';
 import { spoilsBase, magicOrBetter } from '../gate/gateSpoils.js';
-import { applyRarity, lastPass, socketPass, weaponSocketPass, techniquePass } from '../loot/lootRarity.js';
+import { applyRarity, lastPass, socketPass, moreSocketsPass, techniquePass } from '../loot/lootRarity.js';
+import { bossPass } from '../loot/dropChaos.js';
 import { bossGems } from '../gems.js';
 import { STOOD_GOLD, SERPENT_SPOILS_SOURCE } from '../serpent/serpentSpoils.js'; // a stander's share and the boss's ladder, the serpent's own
 import { DRAGON_SPOILS_TEXT } from './dragonWords.js';
@@ -49,10 +50,11 @@ export function rollDragonSpoils(seed, level, earned = 'dealt') {
   const items = pieces.map((p) => p.item);
   lastPass(items, rolls);
   socketPass(items, rolls);
-  weaponSocketPass(items, rolls);
+  moreSocketsPass(items, rolls);
   // the dragon's gem after the sockets' passes, as the gate's is, so the pieces before it keep their seed's rolls
   const gems = bossGems('dragon', rolls);
   techniquePass(items, rolls);
+  bossPass(items, rolls);
   return { gold, pieces, gems };
 }
 

@@ -19,6 +19,10 @@ import { mentorScaled, mentorPowerScale } from '../../src/systems/mentorMode.js'
 import { activeMemberships } from '../../src/systems/guild/guilds.js';
 import { firmamentFight } from '../../src/systems/firmamentPowers.js';
 import { strongerShieldRule } from '../../src/systems/spell/shieldRule.js';
+import { entitySupport } from '../../src/systems/entityMods.js';
+import { foeHostile } from '../../src/systems/encounters.js';
+import { HOLD_FAST_M, WARD_BACK_S, bigHitLess, holdFastLess, wardPoints } from '../../src/systems/loot/supportRules.js';
+import { TRADEOFF, activeTradeoffs, heavySetLess, regeneratesHealth, tradeoffHeal, tradeoffLeech } from '../../src/systems/loot/tradeoffs.js';
 
 /** Each registry's code on the wire (gsWire.js GS_GUARD_REGISTRIES). */
 export const GUARD = Object.freeze({ loot: 1, sets: 2, martial: 3, sky: 4, arcane: 5 });
@@ -28,6 +32,8 @@ export const GUARD_CLOCK_SLACK_MS = 1000;
 export const GUARD_LINE_SLACK = 0.1;
 /** A guard keeps whole points and carries the fraction, so a blow may lose this many points more than its share. */
 export const GUARD_CARRY = 1;
+/** How much farther than an affix's reach, in metres, a foe may stand on the server and still count as near. */
+const CROWD_SLACK_M = 2;
 /** A blow the guild's mercy turns leaves this share of the maximum (playerEntity.js, DFU's SetHealth). */
 const MERCY_LEAVES = 0.1;
 /** Stendarr's mercy: a rank in this many (guildServices.js avoidDeath, DFU's Random.Range(0, 50) < rank). */
@@ -66,6 +72,7 @@ export function guardBookOf(sheet, renown = null) {
   const lighter = { vanguard: M.ironDiscipline.lighter, juggernaut: M.earthsplitter.lighter, brawler: M.knockout.lighter };
   let leech = 0;
   for (const it of wornPieces(sheet)) leech = Math.max(leech, leechOf(it));
+  leech *= tradeoffLeech(sheet);
   if (martial === 'berserker') leech += scaled(M.savageWhirl.leech);
   let kill = ['rage', 'sanctified', 'undertow'].reduce((n, k) => n + (worn(k)?.heal ?? 0), 0);
   if (martial === 'bloodletter') kill += scaled(M.bloodlust.health);
@@ -76,9 +83,10 @@ export function guardBookOf(sheet, renown = null) {
   let mercy = 0;
   for (const m of Object.values(activeMemberships(sheet) ?? {})) if (m?.guild === 'Temple:Stendarr') mercy = Math.max(mercy, m.rank ?? 0);
   const grace = worn('grace');
+  const tradeoffs = activeTradeoffs(sheet);
   return {
     evaders,
-    loot: { hex: worn('hex'), bedrock: worn('bedrock'), bulwark: worn('bulwark')?.less ?? 0, last: worn('laststand'), dawn: worn('dawnward')?.charges ?? 0, raven: worn('evade')?.chance ?? 0 },
+    loot: { ...tradeoffGuards(tradeoffs), ...supportGuards(sheet), hex: worn('hex'), bedrock: worn('bedrock'), bulwark: worn('bulwark')?.less ?? 0, last: worn('laststand'), dawn: worn('dawnward')?.charges ?? 0, raven: worn('evade')?.chance ?? 0 },
     sets: { unbroken: tier('malacath', 2), hold: tier('oath', 2)?.less ?? 0, ward: tier('orcsbane', 2), gear: tier('numidium', 1), reprieve: tier('panoply', 2) },
     martial: lighter[martial] ? scaled(lighter[martial]) : 0,
     arcane: arcane === 'warden' ? scaled(A.livingAegis.lighter) : 0,
@@ -92,18 +100,56 @@ export function guardBookOf(sheet, renown = null) {
     mercy,
     leech,
     kill,
+    recovery: entitySupport(sheet, 'recovery'), // per cent of an enemy's hit that comes back (seatRecovery.js)
+    // whether Long Fuse may hold a part of a blow back, and the share of a heal that lands (tradeoffs.js)
+    fuse: tradeoffs.includes('longFuse'),
+    heal: tradeoffHeal(sheet),
     // a share off a blow and off a spell (a negative channel is less taken; a price the page takes whole itself), and
-    // the regeneration a magic round gives, in tenths of a per cent of the maximum
-    sky: { blow: Math.max(0, -(sky.blowTaken ?? 0)), spell: Math.max(0, -(sky.spellTaken ?? 0)), regen: sky.hpRegen ?? 0 },
+    // the regeneration a magic round gives, in tenths of a per cent of the maximum, none under Blood Price
+    sky: { blow: Math.max(0, -(sky.blowTaken ?? 0)), spell: Math.max(0, -(sky.spellTaken ?? 0)), regen: regeneratesHealth(sheet) ? (sky.hpRegen ?? 0) : 0 },
   };
 }
 
+/**
+ * What the trade-offs at work keep off a blow: `heavy` the share of the count's most that Heavy Set measures a big blow
+ * by, and `oath` the Blood Oath's per cent. The page measures by its own maximum, which stands lower than the count's
+ * by a level or a broken oath, so the line comes down with them.
+ * @param {string[]} tradeoffs
+ */
+function tradeoffGuards(tradeoffs) {
+  const oath = tradeoffs.includes('bloodOath');
+  const broken = oath ? 1 - TRADEOFF.bloodOath.healthLess / 100 : 1;
+  return {
+    heavy: tradeoffs.includes('heavySet') ? (1 - GUARD_LINE_SLACK) * broken : 0,
+    oath: oath ? TRADEOFF.bloodOath.share : 0,
+  };
+}
+
+/** What the record's guarding affixes keep off a hurt, each in per cent (supportAffixes.js). @param {any} sheet */
+const supportGuards = (sheet) => ({
+  bracing: entitySupport(sheet, 'bracing'),
+  spellguard: entitySupport(sheet, 'spellguard'),
+  holdFast: entitySupport(sheet, 'holdFast'),
+  ward: entitySupport(sheet, 'ward'),
+});
+
+/**
+ * How many of the room's `foes` that fight players stand within `metres` of `at`, for Hold Fast and Outnumbered.
+ * @param {any[]} foes @param {number[]|null|undefined} at @param {number} [metres] Hold Fast's reach where none is said
+ */
+export function foesNear(foes, at, metres = HOLD_FAST_M) {
+  if (!at) return 0;
+  const near = metres + CROWD_SLACK_M;
+  return foes.filter((foe) => foeHostile(foe) && Math.hypot(foe.ai.feet[0] - at[0], foe.ai.feet[1] - at[1], foe.ai.feet[2] - at[2]) <= near).length;
+}
+
 /** A count's guard state: what each power spent and when, and the pools the server saw raised. A Shield's rule is its
- *  share of each hit (per cent, 0 for none known) and its cap per hit (points, null for none). */
+ *  share of each hit (per cent, 0 for none known) and its cap per hit (points, null for none). The worn Ward's points
+ *  are null while it stands whole. */
 export const guardState = () => ({
   dawnW: -1, gearAt: -Infinity, saved: {}, halvedUntil: -Infinity, ward: null, wardAt: -Infinity,
   reprieve: 0, reprieveUntil: -Infinity, reprieveAt: -Infinity, shield: 0, shieldTop: 0, shieldUntil: -Infinity,
-  shieldShare: 0, shieldCap: null,
+  shieldShare: 0, shieldCap: null, lootWard: null, lootHurtAt: -Infinity,
 });
 
 /** Whether the count before `blow` stood under `line` (a share of the maximum), with the line's slack. */
@@ -112,8 +158,11 @@ const below = (blow, line) => blow.hp - GUARD_LINE_SLACK * blow.max < line * blo
 /**
  * A blow the server rolled at the seat, `blow` its record ({ w, d, raw, foe, at, hp, max, ev }): Battlemage's Reprieve
  * rises when the blow takes the count across its line. A spell raises none, as on the page: it answers a foe's blow.
+ * Any hurt that comes long enough after the last finds the worn Ward whole.
  */
 export function struck(G, book, blow) {
+  if (blow.at + GUARD_CLOCK_SLACK_MS >= G.lootHurtAt + ms(WARD_BACK_S)) G.lootWard = null;
+  G.lootHurtAt = blow.at;
   if (blow.spell) return;
   const rep = book.sets.reprieve;
   const line = REPRIEVE_BELOW * blow.max;
@@ -207,27 +256,55 @@ function dawnReady(G, blows, blow, charges) {
   return true;
 }
 
-/** The loot's guards the door asks of any hurt, a spell's among them: the Last Stand's share. */
+/** The loot's guards the door asks of any hurt, a spell's among them: the Last Stand's, the worn guards' and the
+ *  trade-offs'. */
 const lootOfAnyHurt = (L) => ({ ...L, hex: null, bedrock: null, bulwark: 0, dawn: 0, raven: 0 });
 
-/** The loot's guards on `x`: Hex, Bedrock and the Last Stand's shares, Bulwark's points; Dawnward, or the Raven on its roll, for a whole blow. */
+/** What the worn guards and the trade-offs leave of `x`, as a share: the Blood Oath's with a sworn Revenant on the
+ *  record alone. */
+function wornShare(L, x, blow) {
+  let k = 1;
+  if (L.bracing) k *= 1 - bigHitLess(x, blow.max * (1 - GUARD_LINE_SLACK), L.bracing) / 100;
+  if (L.spellguard && blow.spell) k *= 1 - L.spellguard / 100;
+  if (L.holdFast) k *= 1 - holdFastLess(L.holdFast, blow.near ?? 0) / 100;
+  if (L.heavy) k *= 1 - heavySetLess(x * k, blow.max * L.heavy) / 100;
+  if (L.oath && blow.sworn) k *= 1 - L.oath / 100;
+  return k;
+}
+
+/** The loot's guards on `x`: Hex, Bedrock and the Last Stand's shares, the worn guards' and the trade-offs', and
+ *  Bulwark's points; Dawnward, or the Raven on its roll, for a whole blow; then the worn Ward's points. */
 function lootKept(G, book, x, n, blow, blows) {
   const L = blow.spell ? lootOfAnyHurt(book.loot) : book.loot;
   let k = 1;
   if (L.hex && hexed(blows, blow, L.hex)) k *= 1 - L.hex.less / 100;
   if (L.bedrock) k *= 1 - Math.min(100, L.bedrock.less * stacks(blows, blow, L.bedrock)) / 100;
   if (L.last && below(blow, L.last.below / 100)) k *= 1 - L.last.less / 100;
+  const worn = wornShare(L, x * k, blow);
+  // the door rounds twice where powers and worn guards both answer
+  const carry = k < 1 && worn < 1 ? GUARD_CARRY : 0;
+  k *= worn;
   let left = x * Math.max(k, 1 - GUARD_TOPS.loot / 100);
   if (L.bulwark) left = Math.max(1, left - L.bulwark);
   // The door rounds what it leaves to whole points, so its rounding of the least it can leave is the most it keeps.
-  const most = k < 1 || L.bulwark ? Math.min(x, x - Math.max(1, Math.round(left))) : 0;
-  if (n + GUARD_CARRY < x || most >= x) return Math.min(n, most);
+  const most = k < 1 || L.bulwark ? Math.min(x, x - Math.max(1, Math.round(left)) + carry) : 0;
+  if (n <= most) return n;
+  if (n + GUARD_CARRY < x || most >= x) return most + wardKept(G, L.ward, Math.min(n, x) - most, blow);
   if (L.dawn && dawnReady(G, blows, blow, L.dawn)) {
     G.dawnW = blow.w;
     return x;
   }
   if (L.raven > 0 && rolled(blow, GUARD.loot) * 100 < L.raven) return x;
-  return most;
+  return most + wardKept(G, L.ward, x - most, blow);
+}
+
+/** What of `points` the worn Ward, of `share` per cent of the maximum, takes off the blow. Its pool pays for it. */
+function wardKept(G, share, points, blow) {
+  if (!(share > 0)) return 0;
+  G.lootWard ??= wardPoints(share, blow.max);
+  const taken = Math.min(G.lootWard, Math.max(0, points));
+  G.lootWard -= taken;
+  return taken;
 }
 
 /** The sets' guards on `x`: Unbroken's half in its window, Hold the Line under half, Gearward when wound; Iron Hide's ward and the Reprieve's points. */
@@ -286,7 +363,7 @@ function saved(G, book, code, blow) {
  * The claims a report made of one blow, in its door's order, each held to what the record reaches on it. Answers
  * what they keep off the blow as the server rolled it (`kept`), and each claim's part of it by its code (`steps`,
  * `[code, kept]`), what a death save or the guild's mercy leaves (`to`, or null) and heals (`heal`), the points of the
- * claims refused (`refused`), and whether a save was (`denied`).
+ * claims refused (`refused`), whether a save was (`denied`), and what Long Fuse holds back for later (`fused`).
  * @param {any} G @param {any} book @param {{ w: number, d: number, raw: number, foe: string, at: number, hp: number, max: number }} blow
  * @param {number[][]} claims each `[code, n]` @param {any[]} blows the count's kept blows, oldest first
  */
@@ -294,6 +371,7 @@ export function allow(G, book, blow, claims, blows) {
   let x = blow.raw;
   let kept = 0;
   let refused = 0;
+  let fused = 0;
   let end = null;
   /** @type {number[][]} */
   const steps = [];
@@ -312,7 +390,9 @@ export function allow(G, book, blow, claims, blows) {
       else refused += x;
     } else {
       if (code === GS_DOOR_STEP.shield) a = shieldKept(G, x, n, blow);
+      else if (code === GS_DOOR_STEP.fuse) a = book.fuse ? Math.min(n, x, (x * TRADEOFF.longFuse.share) / 100 + GUARD_CARRY) : 0;
       else a = guardKept(G, book, code, x, n, blow, blows);
+      if (code === GS_DOOR_STEP.fuse) fused += a;
       if (code === GS_DOOR_STEP.shield) G.shield -= a;
       refused += n - a;
     }
@@ -327,6 +407,6 @@ export function allow(G, book, blow, claims, blows) {
     if (code === GS_DOOR_STEP.save) outcome = saved(G, book, n, blow);
     else if (Math.floor(rolled(blow, GS_DOOR_STEP.mercy) * MERCY_IN) < book.mercy) outcome = { to: Math.trunc(blow.max * MERCY_LEAVES), heal: 0 };
   }
-  return { kept, steps, to: outcome?.to ?? null, heal: outcome?.heal ?? 0, refused, denied: !!end && lethal && !outcome };
+  return { kept, steps, to: outcome?.to ?? null, heal: outcome?.heal ?? 0, refused, fused, denied: !!end && lethal && !outcome };
 }
 

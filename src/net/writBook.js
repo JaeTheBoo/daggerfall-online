@@ -244,7 +244,7 @@ export function createWritBook({
     /** The Officers' writ BUDGET, the Guildmaster's to set. */
     budget: (marks) =>
       once(`budget|${marks}`, async () => heard(await ask(() => door.budget({ character: character(), marks })))),
-    /** A COMMISSION posted - `req` `{ region, crafter, recipe, quality, pay }`. */
+    /** A COMMISSION posted - `req` `{ region, crafter, recipe, quality, gems, pay }`. */
     commission: (req) =>
       idAct(`commission|${JSON.stringify(req)}`, (rid) => door.commission({ character: character(), ...req, rid })),
     /** A commission CANCELLED by its poster, or DECLINED by its crafter. */

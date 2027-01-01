@@ -55,7 +55,7 @@ import {
   PROF_RID_RE, PROF_XP_MAX, profSwitchOf, herbKey, professionOfFamily, courtWritCount, COURT_WRITS_PER_DAY,
   glintsMax, smeltRecipe, SMELT_MAX, smeltXp, DEEP_UNCONFIRMED_PER_DAY,   // CAP-OFF: no day's cap to import
   JOURNEYMAN_RANK, CRAFTS_ABOVE_JOURNEYMAN, isCraftTrack,   // AUDIT FB1018f L5-1: the crafter's limit read in the decision (craftCapSql)
-  stockOf, STOCK_MAX, withdrawable, cutsMax, workPer, workSpecRank, hideOfFoe, HIGH_HIDES_PER_DAY, HIGH_HIDE_TIER,
+  stockOf, STOCK_MAX, withdrawable, cutsMax, workPer, workSpecRank, hideOfFoe,
   HAUL_YIELD, FISH_KEY, haulTier,   // PROF8
   herbXpTier,   // HERB-XP
   workOpen,   // PROF11: a mason's work asks its rank
@@ -63,6 +63,7 @@ import {
   workEmbers,   // DAEDRIC-SMELT: the Deadlands Embers a work spends out of the account's purse
   SCHOOL_HAULS_DAY,   // AUDIT GATHER F3: the school's fish bounded as the day's forty bound them
   WORK_RECIPES,   // CRAFT-HALL: the works whose first pays, read with the state
+  LEATHER_RECIPES,
 } from '../../src/net/professionLaw.js';
 import {
   recipeById, recipeOpen, qualityOdds, qualityMargin, rollQuality, qualitySteps, craftQuality, rollsQuality, craftXp, craftCount,
@@ -72,10 +73,14 @@ import {
   firstCraftXp, workFirstXp, FIRST_MAKE_FLOOR,   // FIRST-BUDGET: its track's first-make share (Professions-Arc 52); WOVEN-PAYS: an old row's paid first
   masonXp,   // PROF11: the mason's bench's XP
   cookXp, dishHand,   // PROF9: a dish's XP and its cook's hand
-  jewelHand, takesCracked, masterworkSpec, LAPIDARY,   // PROF10: the jeweller's hand, a Lapidary's cracked gem, the Master Jeweller's points
+  jewelHand, masterworkSpec, takesGems, LAPIDARY,   // PROF10: the jeweller's hand, the Master Jeweller's points
   PROVENANCE_RE,   // CRAFT4: a tempered piece's id
+  isChainArmour,
 } from '../../src/net/recipeLaw.js';
-import { mintProductRecord, readProductRecord, craftMintVersion } from '../../src/net/productRecord.js';   // CRAFT4: a tempered piece's record re-signed; CRAFT-PROCS: the mint's version (AUDIT FB1026d C3: the client's, at most ours)
+import { mintProductRecord, readProductRecord, craftMintVersion, claimsToMint, mintsGemCraft } from '../../src/net/productRecord.js';   // CRAFT4: a tempered piece's record re-signed; CRAFT-PROCS: the mint's version (AUDIT FB1026d C3: the client's, at most ours)
+import { craftGemsRefusal, gemIdOfKey } from '../../src/net/gemCraftLaw.js';
+import { gemCraftWord, gemKeysOf, kitPicks, pickWild, rollCraftGems, textOfPicks } from './gemCraft.js';
+import { socketKitById } from '../../src/net/socketLaw.js';
 import { temperableRecipe, temperFrom, temperCost, temperXp } from '../../src/net/temperLaw.js';   // CRAFT4: the temper
 import { signingKey } from './signing.js';
 import {
@@ -84,14 +89,18 @@ import {
   regionWritTable, courtWrits, VEIN_TABLES, vein, boulder, dungeonVein, dungeonOk, veinYield, boulderYield, VEIN_YIELD,
   BOULDER_YIELD, veinGem, nodeSlots, regionOnPixel, WOOD_TABLES, tree, TREE_YIELD, treeYield, treeFinds, hideYield, bodyFinds,   // WW-C1: one slot law, a province never claimed on the Bay's map
   jungleGroundOk,   // AUDIT TESA II J5: a jungle word only where a jungle zone may stand
-  haulYield, haulFinds, haulAtSea,   // PROF8
+  haulYield, haulFinds, haulAtSea, schoolCount,   // PROF8
 } from '../../src/net/nodeLaw.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { judgedGround, judgedDungeon } from './pixelGround.js';
 import { harvestSeed } from './harvestSpawns.js';
+import { extraFind, giftsAtNode, growsBack, harvestRowKey, nodeOfRow, regrownStatement, secondHerb, takenNodes, toolSaid } from './harvestTool.js';
+import { giftShare, spawnShareFor } from '../../src/net/toolGifts.js';
 import { regionalTablesAt, regionalVersionsAnswer } from './gatherTables.js';
 import { rollStartMs } from '../../src/net/regionalVersions.js';
 import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
+import { AMBER_TREE, DEEP_GEM_VEIN, GEM_VEIN, isGemNode } from '../../src/net/gemNodes.js';
+import { chainArmourOpen, gemCraftingOpen, gemHarvestGoods, gemHarvestReads, gemNodeOf, gemSwitches, gemWordOf, newAffixesOpenTo, socketsOpen, toolAffixesOpenTo, unknownGemOf, unknownGemRecordStep } from './gemHarvest.js';
 import { judgedLand } from './judgedLand.js';
 import { takeMeasured, takeProofOf, takeUnproved } from './takeProof.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
@@ -105,8 +114,8 @@ import { yieldPct, xpPct, scaleQty, scaleXp } from '../../src/net/firmament/firm
 import { stationSteps } from '../../src/net/fortLaw.js';   // SEAT2b part two (7.5): a seat's crafting halls
 import { fortTiersOf } from './seatForts.js';   // SEAT2b part two: the halls standing at the seat
 import { RAM_KIT } from '../../src/net/professionLaw.js';   // SEAT2b part two: a siege work's place in the Stores
-import { SIEGE_GEM } from '../../src/net/professionLaw.js';   // PROF10: a Lapidary's Siege-cracked Gem, spent for a piece's gem
-import { SURVEYOR } from '../../src/net/professionLaw.js';   // MINE-PERKS: Mining 100's Surveyor (the Stonebreaker's id)
+import { gathererChance } from '../../src/net/gathererLaw.js';
+import { minerPerks } from '../../src/net/miningPerks.js';
 import { trophyHunted } from '../../src/net/professionLaw.js';   // HUNTERS-MARK: a Trophy Hunter's clean pelt of a tier 5+ body
 import { CARRIED_MAX, DEPOSIT_MAX, CLAMP_ORDER, DEPOSIT_ORDERS, CARRIED_ROW_DAYS, heldOk, seenOk, depositOrderOk, looseOrder, LOOSE_ORIGIN, STATION_ORIGINS, WRIT_ORIGINS } from '../../src/net/bagLaw.js';   // BAG1: what a character carries, counted
 import { hallWrits, hallWritCountIn, hallWritId, hallHidden, HALL_WRIT_REP, memberWrit, memberWritId, MERIT_WRIT, chapterBandOf, chaptersSwitchOf, meritWeekOf, chapterFocusesOf, crackdownMerit, doctrineWritCount } from '../../src/net/npcChapterLaw.js';   // CHAP2a: a chapter's hall writs and what one pays its guild; CHAP3a: a member's own
@@ -144,7 +153,7 @@ export const shut = (player, env) => (profOpenFor(player, env) ? null : { error:
 // ─── WHAT A CHARACTER HAS ────────────────────────────────────────────
 
 /** A track as the tabs read it: its XP and rank, the specialisations it stands under now, a change on its way. CRAFT3: a
- *  discipline's is its craft's track (`profession` the craft's - 'jewelcrafting' answers 'smithing'), and `free` the
+ *  discipline's is its craft's track (`profession` the craft's - 'cooking' answers 'provisioning'), and `free` the
  *  ranks a change is free at, once - the merge's (0088's `free_respec`: 1 the choice at 50, 2 at 100), said only where
  *  there is one. PERK-TRIAL: `trial` each rank whose choice is still on trial and until when (`{ 50: at }`), and `lock`
  *  the second the track's next paid change opens - each said only where there is one. `respec`, a change on its way, is
@@ -320,9 +329,12 @@ const FIRST_WORKS_SQL = WORK_RECIPES.filter((w) => workFirstXp(w) > 0).map((w) =
 // WOVEN-PAYS: a judged pattern (counterMade) is made only by the craft that laid its first on - a row from before
 // `first_paid` where it was the first and its XP holds the share. craftAtAnvil's `patternMade` and the state's `made` read it
 const PAID_FIRST_SQL = `(first_paid = 1 OR (first_paid IS NULL AND first = 1 AND xp >= ${FIRST_MAKE_FLOOR}))`;
+// A piece made before its craft had this track gave its experience to another (migration 0252's `old_track`): its pattern's
+// first is still to come, so neither reader counts it as made
+const ON_TRACK_SQL = 'old_track = 0';
 const JUDGED_SQL = RECIPES.filter(counterMade).map((r) => `'${r.id}'`).join(', ') || "''";
 const madeStatement = (db, player, character) => db.prepare(`SELECT 'craft' AS kind, recipe AS key FROM prof_crafts WHERE player = ?1 AND char_id = ?2
-    AND (recipe NOT IN (${JUDGED_SQL}) OR ${PAID_FIRST_SQL}) GROUP BY recipe
+    AND ${ON_TRACK_SQL} AND (recipe NOT IN (${JUDGED_SQL}) OR ${PAID_FIRST_SQL}) GROUP BY recipe
   UNION ALL SELECT 'work', recipe FROM prof_smelts WHERE player = ?1 AND char_id = ?2 AND recipe IN (${FIRST_WORKS_SQL}) GROUP BY recipe
   UNION ALL SELECT 'brew', potion FROM prof_brews WHERE player = ?1 AND char_id = ?2 GROUP BY potion
   UNION ALL SELECT 'effect', effect FROM prof_mix_found WHERE player = ?1 AND char_id = ?2`).bind(player, character);
@@ -348,7 +360,7 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
   const [rows, stores, taken, carriedRows, today, writs, hunt, hauls, silverRows, made, master] = await readAll(db, [
     db.prepare(`SELECT ${TRACK_COLUMNS} FROM prof_tracks t WHERE t.player = ?1 AND t.char_id = ?2`).bind(player.id, character),
     db.prepare('SELECT material, origin, qty FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND qty > 0 ORDER BY material').bind(player.id, character),
-    db.prepare('SELECT node, kind FROM node_harvests WHERE player = ?1 AND char_id = ?2 AND day = ?3').bind(player.id, character, day),
+    db.prepare('SELECT node, kind, regrown FROM node_harvests WHERE player = ?1 AND char_id = ?2 AND day = ?3').bind(player.id, character, day),
     // BAG1: what the service counts the character as carrying, in the Stores' shape
     db.prepare('SELECT material, origin, qty FROM prof_carried WHERE player = ?1 AND char_id = ?2 AND qty > 0 ORDER BY material').bind(player.id, character),
     todayStatement(db, player.id, character, day),
@@ -377,13 +389,13 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
     character, day,
     tracks: PROFESSIONS.map((p) => trackView(byProf.get(p.id), p.id, nowS)),
     today: todayFrom(today),
-    taken: taken.map((t) => `${t.node}|${t.kind}`),
+    taken: takenNodes(taken),
     stores: [...held.values()].map(withGold),
     carried: [...carried.values()].map(withGold),
     writs: { today: Number(writs[0]?.n ?? 0), max: COURT_WRITS_PER_DAY },
     hunt: huntFrom(hunt[0]),   // PROF7: the account's hides today (PROF0 6)
     hauls: Number(hauls[0]?.n ?? 0),   // PROF8: the account's hauls today (PROF0 6)
-    caps: { stores: STORES_MAX, withdraw: WITHDRAW_MAX, highHides: HIGH_HIDES_PER_DAY },   // CAP-OFF: no day's harvests, hides or hauls
+    caps: { stores: STORES_MAX, withdraw: WITHDRAW_MAX },   // no day's harvests, hides or hauls
     silver: Object.fromEntries(silverRows.map((r) => [r.material, Number(r.qty)])),   // WOVEN-PAYS: the cloth's silver counts standing
     made: madeFrom(made),   // CRAFT-HALL
     master: { made: master.length > 0 },   // MASTER-ART (Professions-Arc 57): whether today's Master's work is made
@@ -398,13 +410,15 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
 // ─── THE REGIONAL TABLES ─────────────────────────────────────────────
 
 /**
- * THE REGIONAL TABLES' VERSIONS a page stands nodes by (gatherTables.js regionalVersionsAnswer): `{ versions, until }`.
+ * THE REGIONAL TABLES' VERSIONS a page stands nodes by (gatherTables.js regionalVersionsAnswer): `{ versions, until }`,
+ * with `gems`, whether gem veins stand for this player and the share of the enemies' gems (gemHarvest.js gemWordOf).
  * @param {{ db: any, primary?: any, nowS: number }} ctx @param {any} player @param {any} env @param {{ character?: string }} [body]
  */
 export async function profTables(ctx, player, env, { character } = {}) {
   const refused = asks(player, { character, needRid: false }) ?? shut(player, env);
   if (refused) return refused;
-  return regionalVersionsAnswer(ctx);
+  const [answer, gems] = await Promise.all([regionalVersionsAnswer(ctx), gemWordOf(ctx, player, env)]);
+  return { ...answer, gems };
 }
 
 // ─── THE DUNGEONS' GROUND ────────────────────────────────────────────
@@ -493,7 +507,7 @@ function answerOf(row, /** @type {Map<string, any[]>} */ r, nowS, extra, rankBef
   const t = trackView(r.get('track')?.[0] ?? null, row.profession, nowS);
   const marks = r.has('marks0') ? findLineFrom([r.get('marks0'), r.get('marks1'), r.get('marks2')]) : null;
   return {
-    ok: true, ...extra, ...(marks ? { marks } : {}), ...(rankBefore === null ? {} : { rose: t.rank > rankBefore }), node: row.node, kind: row.kind, material: row.material, qty: Number(row.qty), xp: Number(row.xp),
+    ok: true, ...extra, ...(marks ? { marks } : {}), ...(rankBefore === null ? {} : { rose: t.rank > rankBefore }), node: nodeOfRow(row.node), kind: row.kind, material: row.material, qty: Number(row.qty), xp: Number(row.xp),
     track: t, today: todayFrom(r.get('today') ?? [])[row.profession] ?? 0,
     store: countFrom(row.material, r.get('store') ?? []),
     ...(row.gem ? { gem: row.gem, gemStore: countFrom(row.gem, r.get('gemStore') ?? []) } : {}),
@@ -508,6 +522,8 @@ function answerOf(row, /** @type {Map<string, any[]>} */ r, nowS, extra, rankBef
     ...(row.profession === 'hunting' ? { hunt: huntFrom(r.get('hunt')?.[0]) } : {}),   // PROF7: the account's hides today
     ...(row.profession === 'fishing' ? { hauls: Number(r.get('hauls')?.[0]?.n ?? 0) } : {}),   // PROF8: the account's hauls today
     ...(Number(row.trophy) === 1 ? { trophy: true } : {}),   // PROF8: a trophy the client puts in the pack
+    ...(row.unknown_id ? { unknownGem: { type: row.unknown_type, id: row.unknown_id } } : {}),   // an Unknown Gem the client puts in the pack
+    ...(Number(row.regrown) === 1 ? { regrown: true } : {}),   // the node grew back, and stands for one harvest more
   };
 }
 
@@ -521,15 +537,18 @@ const NODE_HARVESTS = Object.freeze({
   boulder: Object.freeze({ kinds: Object.freeze(['stone']), profession: 'mining' }),
   dvein: Object.freeze({ kinds: Object.freeze(['ore']), profession: 'mining' }),
   haul: Object.freeze({ kinds: Object.freeze(['fish']), profession: 'fishing' }),   // PROF8: a haul's Raw Fish
+  [GEM_VEIN]: Object.freeze({ kinds: Object.freeze(['ore']), profession: 'mining' }),
+  [DEEP_GEM_VEIN]: Object.freeze({ kinds: Object.freeze(['ore']), profession: 'mining' }),
+  [AMBER_TREE]: Object.freeze({ kinds: Object.freeze(['logs']), profession: 'logging' }),
 });
 /** Whether a climate may hold the node kind: a patch where herbs grow, a vein where veins run, a boulder where the
  *  climate has boulders, a dungeon vein in any climate a location has. */
 function climateHolds(nodeKind, climate) {
   if (!Number.isSafeInteger(climate)) return false;
   if (nodeKind === 'herb') return !!HERB_TABLES[climate];
-  if (nodeKind === 'vein') return !!VEIN_TABLES[climate];
+  if (nodeKind === 'vein' || nodeKind === GEM_VEIN) return !!VEIN_TABLES[climate];
   if (nodeKind === 'boulder') return nodeCount(climate, 'boulder') > 0;
-  if (nodeKind === 'tree') return !!WOOD_TABLES[climate] && nodeCount(climate, 'tree') > 0;
+  if (nodeKind === 'tree' || nodeKind === AMBER_TREE) return !!WOOD_TABLES[climate] && nodeCount(climate, 'tree') > 0;
   return Object.values(CLIMATES).includes(climate);
 }
 /** A Pick-Axe's report, bounded (PROF0 23): the strikes on the glint, at most the finish's; a clean finish only with
@@ -546,24 +565,19 @@ function traceOf(act) {
   const clean = act?.clean === true, torn = act?.torn === true;
   return { clean: clean && !torn, torn: torn && !clean };
 }
-/** PROF7 - the account's hides today, and of them those of tiers 5-6 (PROF0 6: 3 a day - CAP-OFF: the day's thirty of any
- *  tier are said, not bounded), every character's together. AUDIT 32 L2: the hides - the rows' units, a clean pelt's
- *  second among them - where it counted the bodies. */
-async function huntToday(db, player, day) {
-  return huntFrom(await huntStatement(db, player, day).first());
-}
-const huntStatement = (db, player, day) => db.prepare(`SELECT COALESCE(SUM(qty), 0) AS n, COALESCE(SUM(CASE WHEN tier >= ?3 THEN qty ELSE 0 END), 0) AS high
-    FROM node_harvests WHERE player = ?1 AND profession = 'hunting' AND day = ?2`).bind(player, day, HIGH_HIDE_TIER);
-const huntFrom = (r) => ({ hides: Number(r?.n ?? 0), high: Number(r?.high ?? 0) });
+/** The account's hides today, every character's together: said, never bounded. A clean pelt's second hide counts. */
+const huntStatement = (db, player, day) => db.prepare(`SELECT COALESCE(SUM(qty), 0) AS n
+    FROM node_harvests WHERE player = ?1 AND profession = 'hunting' AND day = ?2`).bind(player, day);
+const huntFrom = (row) => ({ hides: Number(row?.n ?? 0) });
 /** PROF8 - the account's hauls today (CAP-OFF: said, no longer bounded), every character's together - the rows, a haul each. */
 const haulsStatement = (db, player, day) => db.prepare("SELECT COUNT(*) AS n FROM node_harvests WHERE player = ?1 AND profession = 'fishing' AND day = ?2").bind(player, day);
 /** AUDIT LOCKPICK D2: an account's hauls a day whose school counted (migration 0176's `school`). */
 const schoolsStatement = (db, player, day) => db.prepare("SELECT COUNT(*) AS n FROM node_harvests WHERE player = ?1 AND profession = 'fishing' AND day = ?2 AND school = 1").bind(player, day);
 
 /** PROF8 - a net's report, bounded (PROF0 5.1): a full net is the clean act; a school, the cast's landing within one of
- *  the day's two (nodeLaw schoolSpots) - the client's word, its one or none. */
-function netOf(act) {
-  return { clean: act?.clean === true, school: act?.school === 0 || act?.school === 1 };
+ *  the pixel's `schools` of the day (nodeLaw schoolCount) - the client's word, its one or none. */
+function netOf(act, /** @type {number} */ schools) {
+  return { clean: act?.clean === true, school: Number.isSafeInteger(act?.school) && act.school >= 0 && act.school < schools };
 }
 
 /** A Wood-Axe's report, bounded (PROF0 25): the Clean Cuts at most the finish's (every chop clean); a clean act only with
@@ -573,6 +587,9 @@ function cutsOf(act, tier, lumberjack) {
   const cuts = Number.isSafeInteger(act?.cuts) ? Math.max(0, Math.min(most, act.cuts)) : 0;
   return { cuts, clean: act?.clean === true && cuts === most };
 }
+
+/** Whether a chance comes true. A die is drawn only for a chance above nothing. */
+const chanceOf = (/** @type {number} */ chance, rand) => chance > 0 && dice(rand) < chance;
 
 /**
  * A NODE HARVESTED (PROF0 6): `{ character, node, kind, climate, region, act, at, rid }` - the node's id, what of it is
@@ -587,9 +604,8 @@ function cutsOf(act, tier, lumberjack) {
  * the Stores' room decided in the harvest's own INSERT, and no day's cap. The yield, and a gem, are the service's dice.
  *
  * PROF7: A BODY (`body:<day>:<id>`, kind `hide`, `foe` the DFU MobileTypes of the body the client says its own blow
- * felled; the act `{ clean, torn }` - the Skinning Knife's trace). Hunting is bounded (PROF0 6): a body
- * names no ground and keeps no hours, the tier is the foe's the client claims - and the account's rare
- * hides are its defence, 3 of tiers 5-6 a day, decided in the same INSERT (CAP-OFF: the day's thirty of any tier are gone).
+ * felled; the act `{ clean, torn }` - the Skinning Knife's trace). A body names no ground and keeps no hours, and its
+ * tier is that of the foe the client claims; no tier has a day's limit, so the hour's writes are Hunting's one bound.
  */
 export async function harvestNode(ctx, player, env, body = {}) {
   const { db, nowS, rand } = ctx;
@@ -621,11 +637,11 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const TX = carry && !butcheryStores ? 'prof_carried' : 'prof_stores';   // the second find's count
   const ROOMX = TX === 'prof_carried' ? CARRIED_MAX : STORES_MAX;
   if (!isBody && (!climateHolds(n.kind, climate) || !regionOk(region))) return { error: 'prof-pixel' };
-  if (n.kind !== 'dvein' && !isBody && !regionOnPixel(region, n.x, n.y)) return { error: 'prof-pixel' };   // WW-C1: a province's richness never claimed on the Bay's own ground
+  const deep = n.kind === 'dvein' || n.kind === DEEP_GEM_VEIN;   // a node of a dungeon, its id the dungeon's
+  if (!deep && !isBody && !regionOnPixel(region, n.x, n.y)) return { error: 'prof-pixel' };   // WW-C1: a province's richness never claimed on the Bay's own ground
   const day = utcDay(nowS);
   if (n.day !== day) return { error: 'prof-day' };   // PROF0 19: a node whose UTC day has ended lapses
   if (!Number.isSafeInteger(at) || at < nowS - HARVEST_LATE_S || at > nowS + HARVEST_EARLY_S || utcDay(at) !== day) return { error: 'prof-late' };
-  const deep = n.kind === 'dvein';
   // ANY-HOUR (2026-10-01, Mac: "Remove the time limit for professions. Should be available at any time"): no node keeps
   // hours - the wilderness kept Foraging's day (FORAGE0 14.3) and refused the night with `prof-night`; a dungeon vein and
   // Hunting never kept any
@@ -637,21 +653,32 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const profession = law.profession;
   // the hour's acts counted, the track and the character's Firmament read (firmament.js firmStatement), the Levy's seat
   // and the judge asked - at once, as none reads what another writes. The hour's refusal still comes first
-  const [over, [trackRows, firmRows], levyKey, pixelJudged, dungeonJudged, rolled, tables] = await Promise.all([
+  const gemNode = isGemNode(n.kind);
+  const [over, [trackRows, firmRows, regrownRows], levyKey, pixelJudged, dungeonJudged, rolled, tables, gemReads, said] = await Promise.all([
     overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),
-    readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)]),
+    readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character),
+      ...(growsBack(n.kind) ? [regrownStatement(db, { player: player.id, character, day, node, kind })] : [])]),
     // A dungeon's vein and a body name no ground of a town
     pixelGround && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,
     pixelGround ? judgedGround(env, n.x, n.y) : null,
     deep ? judgedDungeon(env, n.dungeon) : null,
     // a node on the land rolls with the seed of its home's roll, or the day's (harvestSpawns.js)
     pixelGround && !isHaul ? harvestSeed(env, player, character, n, body?.v, at) : { seed: day },
-    // and by the regional tables in force when that roll's half hour began; a dungeon's vein and a body draw none
-    pixelGround ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,
+    // and by the regional tables in force when that roll's half hour began, a dungeon's gem vein by the day's first; a
+    // dungeon's ore and a body draw none
+    pixelGround || gemNode ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,
+    gemNode ? gemHarvestReads(ctx, player, env) : null,
+    toolSaid(env, player, character, n.kind, body?.tool, at),
   ]);
   if (over) return { error: 'prof-rate' };
   if ('error' in rolled) return { error: rolled.error };
+  if (gemReads && !gemReads.open) return { error: 'prof-gems-off' };
   const { seed } = rolled;
+  // the equipped tool's affixes, as its home signed them, and what Rare spawns gave the node's own roll (harvestTool.js)
+  const tool = giftsAtNode(said, rolled.shares, n.kind);
+  const rareShare = spawnShareFor(rolled.shares, n.kind);
+  const [yieldShare, findShare] = [giftShare(tool, 'toolYield'), giftShare(tool, 'toolFinds')];
+  const rowKey = harvestRowKey(node, !!regrownRows?.length);   // a node that grew back is harvested once more, a row of its own
   const jungleSaid = deep ? false : jungle;   // a dungeon's ground names no jungle
   if (jungleSaid && (isBody || !jungleGroundOk(n.x, n.y, climate, region))) return { error: 'prof-pixel' };   // no jungle word where no jungle zone can stand
   // the judge's reading of a pixel is its ground: a claim that differs from it is refused, and with no reading the
@@ -661,13 +688,15 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const confirmed = deep ? dungeonJudged !== null && dungeonJudged.climate === climate && dungeonJudged.region === region
     : pixelJudged !== null;
   // a node's slots are its kind's count for the climate, a province's richness on read ground and the jungle's on its
-  // ground; a body has none (AUDIT 32 S2: its unchecked ground is never read). One law, the client's (nodeLaw.js nodeSlots)
-  if (!deep && !isBody && !isHaul && n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })) return { error: 'bad-node' };
+  // ground; a body has none, its unchecked ground never read. One law, the client's (nodeLaw.js nodeSlots). A vein's are
+  // counted as it is worked out below, an Ore Prospector's twice as many
+  if (!deep && !isBody && !isHaul && !gemNode && n.kind !== 'vein' && n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })) return { error: 'bad-node' };
 
   // THE TRACK it is worked under
   const row = trackRows[0] ?? null;
   const rank = rankOfXp(Number(row?.xp ?? 0));
   const specs = specsAt(row, nowS);
+  const miner = minerPerks(specs);
   const march = !deep && !isBody && confirmed && isMarch(region);
   // SEASON1 part two (9.3): the land's Tide this week, on confirmed ground alone - as the March's, so a region named
   // falsely earns no Harvest and dodges no Blight
@@ -675,14 +704,15 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const roll = (lo, hi) => lo + Math.floor(dice(rand) * (hi - lo + 1));
   let tier, key2, qty, clean, gem = null, extra = null, extraQty = 1, trophy = 0, schooled = 0;
   let xpTier = /** @type {number|null} */ (null);   // HERB-XP: the tier the XP is reckoned at, where it is not the node's
+  let unknownGem = /** @type {{ type: string, id: string } | null} */ (null);
   if (isHaul) {
     // PROF8: THE NET - a haul's Raw Fish, worked at the rank's own tier (Mac: "XP follows your rank"); a full net x1.5
     // (the act's bound); a school's fish; at sea on confirmed ground a Black Pearl and a Slaughterfish; a trophy anywhere
     tier = haulTier(rank);
-    const net = netOf(act);
+    const net = netOf(act, schoolCount(n.x, n.y, day, giftShare(tool, 'toolSpawns')));
     clean = net.clean;
     key2 = FISH_KEY;
-    const finds = haulFinds({ sea: haulAtSea(climate, region), confirmed, pearlDiver: specs[100] === 'pearl-diver', deepSea: specs[100] === 'deep-sea' }, () => dice(rand));
+    const finds = haulFinds({ sea: haulAtSea(climate, region), confirmed, pearlDiver: specs[100] === 'pearl-diver', deepSea: specs[100] === 'deep-sea', findShare }, () => dice(rand));
     gem = finds.pearl;
     extra = finds.scales;
     trophy = finds.trophy ? 1 : 0;
@@ -691,7 +721,8 @@ export async function harvestNode(ctx, player, env, body = {}) {
     // the hauls - an honest angler's first school after forty plain hauls earned nothing (migration 0176: its row says so)
     const school = net.school && Number((await schoolsStatement(db, player.id, day).first())?.n ?? 0) < SCHOOL_HAULS_DAY;
     schooled = school ? 1 : 0;
-    qty = haulYield({ roll: roll(HAUL_YIELD[0], HAUL_YIELD[1]), clean, march, school, netter: specs[50] === 'netter', slaughterfish: !!finds.scales, tideMult: tideYield(tide, 'haul') }, dice(rand));
+    const shoal = school && chanceOf(giftShare(tool, 'shoal'), rand);
+    qty = haulYield({ roll: roll(HAUL_YIELD[0], HAUL_YIELD[1]), clean, march, school, netter: specs[50] === 'netter', shoal, slaughterfish: !!finds.scales, tideMult: tideYield(tide, 'haul'), yieldShare }, dice(rand));
   } else if (isBody) {
     // PROF7: THE SKINNING KNIFE - the hide of the foe the client names; a clean pelt x1.5 (the act's bound), a torn one's
     // DFU part lost; the part one body in four; the butchery beside it, a Butcher's two (PROF0 4.4, 29)
@@ -699,31 +730,38 @@ export async function harvestNode(ctx, player, env, body = {}) {
     tier = h.tier;
     if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
     const t = traceOf(act);
-    clean = t.clean;
+    clean = t.clean || (!t.torn && extraFind(tool, () => dice(rand)));   // Rare Finds makes some plain pelts clean
     key2 = h.key;
-    qty = hideYield({ clean }, dice(rand));
-    const finds = bodyFinds({ hide: h, torn: t.torn, butcher: specs[100] === 'butcher' }, () => dice(rand));
+    qty = hideYield({ clean, yieldShare }, dice(rand));
+    const finds = bodyFinds({ hide: h, torn: t.torn, butcher: specs[100] === 'butcher', findShare, cutShare: giftShare(tool, 'butchersCut') }, () => dice(rand));
     gem = finds.part;
     extra = finds.meat;
     extraQty = finds.meatQty || 1;
-    // HUNTERS-MARK (Professions-Arc 58): a Trophy Hunter's clean pelt of a tier 5+ body mounts its beast - written on the
-    // row the rare hides' day decides, so it is bounded by their three
+    // a Trophy Hunter's clean pelt of a tier 5+ body mounts its beast
     trophy = trophyHunted({ spec100: specs[100], tier, clean }) ? 1 : 0;
+  } else if (gemNode) {
+    const found = gemNodeOf(n, { seed, climate, region, confirmed, jungle: jungleSaid, prospector: miner.moreGems, tables, rareShare });
+    if (!found) return { error: 'bad-node' };
+    const goods = gemHarvestGoods(n, found, { rank, march, tideMult: tideYield(tide, 'tree'), tool, bestGemShare: miner.bestGemShare }, () => dice(rand));
+    ({ tier, xpTier, material: key2, qty, gem, extra, extraQty } = goods);
+    if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
+    clean = n.kind === AMBER_TREE ? cutsOf(act, tier, specs[50] === 'lumberjack').clean : strikesOf(act, tier).clean;
+    unknownGem = unknownGemOf(found, /** @type {NonNullable<typeof gemReads>} */ (gemReads), { carry, tool }, () => dice(rand), () => provenanceId(rand));
   } else if (n.kind === 'tree') {
     // PROF4: THE WOOD-AXE - a tree's logs; Resin one in four, Heartwood a Clean Cut's find on confirmed ground (PROF0 25)
-    const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid, tables });
+    const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid, tables, rareShare });
     if (!found) return { error: 'bad-node' };
     tier = found.tier;
     if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
     const c = cutsOf(act, tier, specs[50] === 'lumberjack');
     clean = c.clean;
     key2 = found.material;
-    qty = treeYield({ roll: roll(TREE_YIELD[0], TREE_YIELD[1]), march, tideMult: tideYield(tide, 'tree') }, dice(rand));
-    const finds = treeFinds({ cuts: c.cuts, confirmed, forester: specs[50] === 'forester' }, () => dice(rand));
+    qty = treeYield({ roll: roll(TREE_YIELD[0], TREE_YIELD[1]), march, tideMult: tideYield(tide, 'tree'), yieldShare }, dice(rand));
+    const finds = treeFinds({ cuts: c.cuts, confirmed, forester: specs[50] === 'forester', findShare }, () => dice(rand));
     gem = finds.heartwood;
     extra = finds.resin;
   } else if (n.kind === 'herb') {
-    const patch = herbPatch({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, seasonalEye: specs[100] === 'seasonal-eye', tables });
+    const patch = herbPatch({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, seasonalEye: specs[100] === 'seasonal-eye', tables, rareShare });
     if (!patch) return { error: 'bad-node' };
     tier = patch.tier;
     if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
@@ -737,29 +775,29 @@ export async function harvestNode(ctx, player, env, body = {}) {
     if (!common && specs[100] === 'apothecarys-friend') { bruised = false; clean = true; }
     qty = herbYield({
       roll: roll(HERB_YIELD[0], HERB_YIELD[1]), common, gardener: specs[50] === 'gardener',
-      seasonMult: herbSeasonMult(patch.herb, daySeason(day)), offSeason: patch.offSeason, bruised, march, tideMult: tideYield(tide, 'herb'),
+      seasonMult: herbSeasonMult(patch.herb, daySeason(day)), offSeason: patch.offSeason, bruised, march, tideMult: tideYield(tide, 'herb'), yieldShare,
     }, dice(rand));
+    extra = secondHerb(tool, { day, climate, region, confirmed, tables, tier }, rank, () => dice(rand));
   } else {
     // PROF2: THE PICK-AXE - a vein's ore, a boulder's stone, a dungeon vein's deep ore (PROF0 23)
-    // a Surveyor's own surface veins find the regional ores twice as often (nodeLaw.js vein)
-    const surveyed = n.kind === 'vein' && specs[100] === SURVEYOR;
-    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, surveyed, tables })
+    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, prospector: miner.moreOre, surveyed: miner.rareOres, tables, rareShare })
       : n.kind === 'boulder' ? boulder({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed })
-        : dungeonVein({ dungeon: n.dungeon, day, slot: n.slot, climate, confirmed });
+        : dungeonVein({ dungeon: n.dungeon, day, slot: n.slot, climate, confirmed, prospector: miner.moreOre });
     if (!found) return { error: 'bad-node' };
     tier = found.tier;
     if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
     const s = strikesOf(act, tier);
     clean = s.clean;
+    const oreShare = giftShare(tool, 'oreYield');
     if (n.kind === 'boulder') {
-      const y = boulderYield({ roll: roll(BOULDER_YIELD[0], BOULDER_YIELD[1]), march, cut: clean || specs[100] === SURVEYOR, tideMult: tideYield(tide, 'boulder') }, dice(rand));
+      const y = boulderYield({ roll: roll(BOULDER_YIELD[0], BOULDER_YIELD[1]), march, cut: clean, tideMult: tideYield(tide, 'boulder'), yieldShare: oreShare }, dice(rand));
       key2 = y.material;
       qty = y.qty;
     } else {
       key2 = found.material;
-      qty = veinYield({ roll: roll(VEIN_YIELD[0], VEIN_YIELD[1]), deep, deepDelver: specs[50] === 'deep-delver', march, tideMult: tideYield(tide, 'vein') }, dice(rand));
-      // a gem: each strike on the glint a chance (a Prospector's x2), on read ground - one at most
-      gem = veinGem({ kind: n.kind, climate, glints: s.glints, confirmed, prospector: specs[50] === 'prospector' }, () => dice(rand));
+      qty = veinYield({ roll: roll(VEIN_YIELD[0], VEIN_YIELD[1]), deep, march, tideMult: tideYield(tide, 'vein'), yieldShare: oreShare, deepShare: giftShare(tool, 'deepVeins') }, dice(rand));
+      // a gem while gem veins are shut: each strike on the glint a chance (a Gem Prospector's x2), on read ground - one at most
+      if ((await gemSwitches(ctx)).gemVeins !== 'on') gem = veinGem({ kind: n.kind, climate, glints: s.glints, confirmed, prospector: miner.moreGems }, () => dice(rand));
     }
   }
   if (!key2) return { error: 'bad-node' };
@@ -767,8 +805,12 @@ export async function harvestNode(ctx, player, env, body = {}) {
   // yield (the service's own die for the fraction) and the XP of the profession worked; after every draw above, so each
   // of them is what it was
   const firm = firmStatsFrom(firmRows?.[0], player, env);
-  const firmYield = yieldPct(firm, profession);
+  // a gem vein holds one gem, whatever the sky: only an Amber Tree's logs follow it
+  const firmYield = gemNode && n.kind !== AMBER_TREE ? 0 : yieldPct(firm, profession);
   if (firmYield) qty = scaleQty(qty, firmYield, dice(rand));   // a die drawn only for a tree that moves the yield
+  // one more of it, by the chance the player's clothing and tool give, and never a second gem of a vein
+  const oneMore = gemNode && n.kind !== AMBER_TREE ? 0 : gathererChance(act, tool.toolGatherer);
+  if (chanceOf(oneMore, rand)) qty += 1;
   const xp = scaleXp(harvestXp(xpTier ?? tier, rank, clean), xpPct(firm, profession));
   const nonce = mintId(rand);
   // SEAT1d (SEAT0 7.6): THE LEVY - a tenth of a harvest on ground in the bailiwick of a seat whose Levy rules this week
@@ -781,13 +823,11 @@ export async function harvestNode(ctx, player, env, body = {}) {
   // a harvest is the client's word on its node, as a hide is, so the day is the bound (marksLaw.js SILVER-FINDS).
   const silver = gatherFindOf(dice(rand), dice(rand));
   const find = silver > 0 ? gatherStrikeStatement(ctx, player, env, { rid, nonce, amount: silver }) : null;
+  const regrown = growsBack(n.kind) && !regrownRows?.length && chanceOf(giftShare(tool, 'regrowth'), rand) ? 1 : 0;
   const deepUnconfirmed = deep && !confirmed ? 1 : 0;
   const mine = 'player = ?1 AND rid = ?2 AND n = ?3';
   const stored = `COALESCE((SELECT SUM(qty) FROM ${T} WHERE player = ?1 AND char_id = ?4 AND material = ?5), 0)`;   // BAG1: the count it lands in
   const storedExtra = `COALESCE((SELECT SUM(qty) FROM ${TX} WHERE player = ?1 AND char_id = ?4 AND material = ?18), 0)`;   // BUTCHER-STORES: its own count
-  // PROF7: Hunting's rare hides today, in hides (AUDIT 32 L2) - the account's, of tiers 5-6. CAP-OFF: its day of thirty
-  // hides of any tier, and Fishing's of forty hauls, are counted no more
-  const huntedHigh = "COALESCE((SELECT SUM(qty) FROM node_harvests WHERE player = ?1 AND profession = 'hunting' AND day = ?6 AND tier >= ?20), 0)";
   // GATHER-SPEED: the answer's reads (answerReads), behind the decision in its own batch - and the row read back first
   const answer = answerReads(db, player, env, { player: player.id, char_id: character, day, profession, material: key2, gem, extra, carry, extraStores: butcheryStores }, rid, nowS, { marks: !!find });
   const decided = [
@@ -796,24 +836,20 @@ export async function harvestNode(ctx, player, env, body = {}) {
     // the node's own), while the client's view is current, before a twin
     ...(heldNow != null && body?.heldKey === key2 ? clampStatements(db, { player: player.id, character, material: key2, held: heldNow, rid, seen,
       twin: 'NOT EXISTS (SELECT 1 FROM node_harvests WHERE player = ?1 AND rid = ?5)' }) : []),
-    // THE DECISION: an unconfirmed dungeon's vein within its four (AUDIT 29 A5), PROF7: Hunting's rare hides for the
-    // account - 3 of tiers 5-6 (PROF0 6), a rare hide cut to their day's room as to the Stores' (AUDIT 32 L2) - the node not
-    // yet taken (the key), room in the Stores - the yield cut to it, the XP to what the track can take (A14: the answer
-    // says what was credited); the second find kept where one of it fits, its count cut to its room (AUDIT 32 S3: a
-    // Butcher's two at 4,999 were both lost). CAP-OFF: no day's cap - a character's sixty in a profession, an account's
-    // 120 (A3), Hunting's thirty hides and Fishing's forty hauls are asked no more
-    db.prepare(`INSERT OR IGNORE INTO node_harvests (day, node, kind, player, char_id, profession, material, qty, xp, gem, at, rid, n, deep_unconfirmed, extra, tier, extra_qty, trophy, carry, school, extra_stores)
-      SELECT ?6, ?7, ?8, ?1, ?4, ?9, ?5, MIN(?10, ?11 - ${stored},
-          CASE WHEN ?9 = 'hunting' AND ?19 >= ?20 THEN ?21 - ${huntedHigh} ELSE ?10 END),
+    // THE DECISION: an unconfirmed dungeon's vein within its four, the node not yet taken (the key), room in the Stores -
+    // the yield cut to it, the XP to what the track can take (the answer says what was credited); the second find kept
+    // where one of it fits, its count cut to its room. No profession has a day's limit
+    db.prepare(`INSERT OR IGNORE INTO node_harvests (day, node, kind, player, char_id, profession, material, qty, xp, gem, at, rid, n, deep_unconfirmed, extra, tier, extra_qty, trophy, carry, school, extra_stores, unknown_type, unknown_id, regrown)
+      SELECT ?6, ?7, ?8, ?1, ?4, ?9, ?5, MIN(?10, ?11 - ${stored}),
         MAX(0, MIN(?12, ?17 - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?4 AND profession = ?9), 0))),
         CASE WHEN COALESCE((SELECT SUM(qty) FROM ${T} WHERE player = ?1 AND char_id = ?4 AND material = ?14), 0) < ?11 THEN ?14 END, ?13, ?2, ?3, ?15,
-        CASE WHEN ${storedExtra} < ?26 THEN ?18 END, ?19, CASE WHEN ${storedExtra} < ?26 THEN MIN(?22, ?26 - ${storedExtra}) ELSE 1 END, ?23, ?24, ?25, ?27
+        CASE WHEN ${storedExtra} < ?24 THEN ?18 END, ?19, CASE WHEN ${storedExtra} < ?24 THEN MIN(?20, ?24 - ${storedExtra}) ELSE 1 END, ?21, ?22, ?23, ?25, ?26, ?27, ?28
       WHERE (?15 = 0 OR (SELECT COUNT(*) FROM node_harvests WHERE player = ?1 AND day = ?6 AND deep_unconfirmed = 1) < ?16)
-        AND (?9 <> 'hunting' OR ?19 < ?20 OR ${huntedHigh} < ?21)
         AND ?11 - ${stored} >= 1`)
-      .bind(player.id, rid, nonce, character, key2, day, node, kind, profession, kept, ROOM, xp, at, gem,
+      .bind(player.id, rid, nonce, character, key2, day, rowKey, kind, profession, kept, ROOM, xp, at, gem,
         deepUnconfirmed, DEEP_UNCONFIRMED_PER_DAY, PROF_XP_MAX, extra,
-        tier, HIGH_HIDE_TIER, HIGH_HIDES_PER_DAY, extraQty, trophy, carry ? 1 : 0, schooled, ROOMX, butcheryStores ? 1 : 0),
+        tier, extraQty, trophy, carry ? 1 : 0, schooled, ROOMX, butcheryStores ? 1 : 0,
+        unknownGem?.type ?? null, unknownGem?.id ?? null, regrown),
     db.prepare(`INSERT INTO ${T} (player, char_id, material, origin, qty)
       SELECT player, char_id, material, 'own', qty FROM node_harvests WHERE ${mine}
       ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = ${T}.qty + excluded.qty`).bind(player.id, rid, nonce),
@@ -832,6 +868,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     db.prepare(`INSERT INTO ${TX} (player, char_id, material, origin, qty)
       SELECT player, char_id, extra, 'own', extra_qty FROM node_harvests WHERE ${mine} AND extra IS NOT NULL
       ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = ${TX}.qty + excluded.qty`).bind(player.id, rid, nonce),
+    ...(unknownGem ? [unknownGemRecordStep(db, { player: player.id, rid, nonce, nowS })] : []),
     // SEAT1d: the Levy's units to the seat's stockpile, beside the harvest that paid them - once (the request's own row)
     ...(levy > 0 ? [
       db.prepare(`INSERT OR IGNORE INTO town_seat_levies (player, rid, key, week, material, qty, at)
@@ -851,12 +888,8 @@ export async function harvestNode(ctx, player, env, body = {}) {
   if (made?.n === nonce) return answerOf(made, readsBy(answer, rows, decided.length), nowS, levy > 0 ? { levy: { qty: levy, key: levyKey } } : {}, rank);
   if (made) return repeatAnswer(db, player, env, made, nowS, body);   // the same request, racing itself (AUDIT FB1031 III I1)
   if (await db.prepare('SELECT 1 FROM node_harvests WHERE day = ?1 AND node = ?2 AND kind = ?3 AND player = ?4 AND char_id = ?5')
-    .bind(day, node, kind, player.id, character).first()) return { error: 'node-taken' };
+    .bind(day, rowKey, kind, player.id, character).first()) return { error: 'node-taken' };
   // CAP-OFF: no day's cap to say - `prof-cap`, `prof-account-cap`, `prof-hunt-cap` and `prof-fish-cap` are said no more
-  if (isBody) {   // PROF7: Hunting's rare hides (PROF0 6)
-    const hunt = await huntToday(db, player.id, day);
-    if (tier >= HIGH_HIDE_TIER && hunt.high >= HIGH_HIDES_PER_DAY) return { error: 'prof-hunt-high' };
-  }
   if (deepUnconfirmed) {
     const d = await db.prepare('SELECT COUNT(*) AS n FROM node_harvests WHERE player = ?1 AND day = ?2 AND deep_unconfirmed = 1').bind(player.id, day).first();
     if (Number(d?.n ?? 0) >= DEEP_UNCONFIRMED_PER_DAY) return { error: 'prof-deep-cap' };
@@ -879,7 +912,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
  */
 export async function chooseSpec(ctx, player, env, { character, profession: asked, rank, spec, from = null, rid, trial: askedTrial = false } = {}) {
   const { db, nowS, rand } = ctx;
-  const profession = trackOf(asked);   // CRAFT3: a discipline named is its craft's track (an older client's 'jewelcrafting')
+  const profession = trackOf(asked);   // CRAFT3: a discipline named is its craft's track ('cooking' Provisioning's)
   const refused = asks(player, { character, rid });
   if (refused) return refused;
   const answer = async (extra = {}, prof = profession, char = character) => ({ ok: true, ...extra, track: trackView(await trackRow(db, player.id, char, prof), prof, nowS) });
@@ -1280,12 +1313,15 @@ export async function smeltAtForge(ctx, player, env, { character, recipe: id, co
   // PROF12: a transmutation is a Transmuter's (3.3: Alchemy's choice at 100) - asked before anything moves
   if (!workSpecOk(r, r.spec ? specsAt(tracks.find((t) => t.profession === trackOf(r.spec.profession)), nowS) : null)) return { error: 'prof-transmuter' };
   if (!workOpen(r, rank)) return { error: 'prof-rank' };   // PROF11: a mason's work asks its tier's rank (Mortar's 10)
+  if (r.unitXp && !(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };   // gems combined
+  if (LEATHER_RECIPES.some((work) => work.id === r.id) && !(await chainArmourOpen(ctx, player, env))) return { error: 'prof-chain-closed' };
   // PROF11: a mason's work's XP is a craft's (recipeLaw masonXp: the rank's tier a unit, a clean chisel's half again) and
   // its first time's - Building's first-make share (?11, recipeLaw workFirstXp) laid on in the decision; every other work's the smelt's
   const act = r.act ? clean === true : false;
   // AUDIT FB1018f L5-1: the crafter's limit read in the decision itself (craftCapSql); a work that pays none, none
   const cap = r.xp ? craftCapSql('?1', '?2', r.xp) : '0';
-  const xp = scaleXp(r.act ? masonXp(count, rank, { clean: act }) : r.xp ? smeltXp(out.tier, count, rank) : 0,   // AUDIT 29 A7: the record's quarter, at the smith's rank
+  const plainXp = () => (r.unitXp ? r.unitXp * count : smeltXp(out.tier, count, rank));   // AUDIT 29 A7: the record's quarter, at the smith's rank
+  const xp = scaleXp(r.act ? masonXp(count, rank, { clean: act }) : r.xp ? plainXp() : 0,
     r.xp ? xpPct(await firmStatsOf(db, player, env, character), trackOf(r.xp)) : 0);   // FIRM1: the Firmament's hand on the craft's XP
   const nonce = mintId(rand);
   // ?1 player ?2 character ?3 rid ?4 recipe ?5 count ?6 out ?7 STORES_MAX ?8 xp ?9 now ?10 nonce ?11 the first time's XP
@@ -1383,8 +1419,7 @@ async function craftAnswer(db, player, row, nowS, extra = {}) {
   const { results = [] } = await db.prepare(`SELECT provenance, record, maker, marked, hand, bought_with FROM products WHERE provenance IN (${ids.map((_, i) => `?${i + 1}`).join(', ')})`).bind(...ids).all();
   const by = new Map(results.map((p) => [p.provenance, p]));
   const prof = r?.profession ?? 'smithing';
-  // PROF10: and a gemmed piece's Siege-cracked Gems - a Lapidary's may have stood in for its gem (the row keeps no word of it)
-  const spent = r ? [...new Set([...r.inputs.map((i) => i.key), ...recipeInputs(r, { heartwood: Number(row.heartwood) === 1 }).map((i) => i.key), ...(siege ? [RAM_KIT.key] : []), ...(takesCracked(r) ? [SIEGE_GEM.key] : [])])] : [];
+  const spent = r ? [...new Set([...r.inputs.map((i) => i.key), ...recipeInputs(r, { heartwood: Number(row.heartwood) === 1, gems: gemKeysOf(row.gem_roll) }).map((i) => i.key), ...(siege ? [RAM_KIT.key] : [])])] : [];
   return {
     ok: true, ...extra, recipe: row.recipe, quality: Number(row.quality), count: Number(row.count), seed: Number(row.seed),
     maker: by.get(row.provenance)?.maker ?? null, marked: Number(by.get(row.provenance)?.marked ?? 0) === 1, xp: Number(row.xp), first: Number(row.first) === 1,
@@ -1394,10 +1429,26 @@ async function craftAnswer(db, player, row, nowS, extra = {}) {
     firstPaid: row.first_paid == null ? Number(row.first) === 1 && (!counterMade(r) || Number(row.xp) >= FIRST_MAKE_FLOOR) : Number(row.first_paid) === 1,
     heartwood: Number(row.heartwood) === 1, dye: row.dye == null ? null : Number(row.dye),   // PROF7: a garment's dye
     ...(r?.kind === 'dish' || r?.kind === 'jewel' ? { hand: by.get(row.provenance)?.hand == null ? null : Number(by.get(row.provenance).hand) } : {}),   // PROF9: a dish's cook's hand; PROF10: a piece's jeweller's
+    gems: gemCraftWord(row, nowS),
     pieces: ids.map((p) => ({ provenance: p, record: by.get(p)?.record ?? null })),
     track: trackView(await trackRow(db, player.id, row.char_id, prof), prof, nowS),
     stores: await Promise.all(spent.map((k) => storeOf(db, player.id, row.char_id, k))),
   };
+}
+
+/**
+ * The player's pick for a craft's Wild gems: `{ rid, picks }`, `rid` the craft's own and a pick for each choice its
+ * answer offered (gemCraft.js pickWild). Answered as the craft is, with the piece's record as it now stands.
+ * @param {any} ctx @param {any} player @param {any} env @param {{ character?: string, rid?: string, picks?: unknown }} asked
+ */
+export async function wildPickAt(ctx, player, env, { character, rid, picks } = {}) {
+  const refused = asks(player, { character, rid });
+  if (refused) return refused;
+  const readCraft = () => ctx.db.prepare('SELECT * FROM prof_crafts WHERE player = ?1 AND rid = ?2 AND char_id = ?3').bind(player.id, rid, character).first();
+  const row = await readCraft();
+  if (!row) return { error: 'prof-wild' };
+  const failed = await pickWild(ctx, player, env, { row, picks });
+  return failed ?? craftAnswer(ctx.db, player, await readCraft(), ctx.nowS, { repeat: true });
 }
 
 /**
@@ -1418,16 +1469,14 @@ async function craftAnswer(db, player, row, nowS, extra = {}) {
  * Joiner's furniture); and the XP - 20 x the recipe's tier, and the character's first of its pattern at its tier its
  * track's first-make share (FIRST-BUDGET, recipeLaw firstCraftXp - none for a recipe made wholly of goods only a
  * counter sells, AUDIT 32 S1), under the crafter's limit (3.2), answered as credited.
- * PROF11: or the mason's bench's carvings - the Sculptor's stone decor (recipeLaw MASONRY_RECIPES), the chisel its act,
- * furniture among the home's things; a character not standing as a Sculptor at 100 is refused (`prof-sculptor`).
- * PROF9: or the fire's dishes (recipeLaw COOKING_RECIPES) - no quality (-1), each serving its own piece (a Cook's two:
- * craftCount), its XP the rank's tier's (cookXp - XP follows the rank), half again for a clean pan, and the cook's hand
- * at 100 (dishHand: a Chef's feast, a Provisioner's dish) signed into the record (`f`) and kept on the piece (`hand`,
- * 0069). The service cannot see the fire (as it cannot see the anvil): the inputs are the Stores' and their units the bound.
- * PROF10: or the jeweller's bench's pieces (recipeLaw JEWELCRAFTING_RECIPES) - DFU's jewellery at a quality, a Master
- * Jeweller's Masterwork points (masterworkSpec), the jeweller's hand at 50 (jewelHand: a Goldsmith's Silver, a Gemcutter's
- * gem) signed into the record (`f`) and kept on the piece (`hand`, 0069's column - no migration); `cracked` a Siege-cracked
- * Gem for the piece's gem, a Lapidary's alone (`prof-lapidary`, 403) and only in a piece that sets one.
+ * A mason's carving (recipeLaw MASONRY_RECIPES) is furniture among the home's things, and asks a Sculptor at 100
+ * (`prof-sculptor`). A dish (COOKING_RECIPES) has no quality (-1); its XP is the rank's tier's (cookXp), half again for a
+ * clean pan, and the cook's hand at 100 (dishHand) is signed into the record (`f`) and kept on the piece (`hand`).
+ * A jeweller's piece (JEWELCRAFTING_RECIPES) keeps the jeweller's hand the same way (jewelHand: a Goldsmith's Silver).
+ * A piece that takes gems (recipeLaw takesGems) has three affixes: `gems` the Stores' keys of the gems set in it, each
+ * deciding one (gemCraft.js), and a Dud's kept. A Socket Kit (SOCKET_KIT_RECIPES) names its try's gem in `gems` and a
+ * third kit's ore in `ore`, and has no quality, no first and its try's XP. Refused: a page too old to mint either
+ * (`prof-reload`), gems it does not take (`prof-gems`), and either while its switch is closed.
  */
 /**
  * SEAT2b part two (Seats-Arc 7.5: "members smithing here: quality +1 step" a tier - the Forge's, and the Workshop's and
@@ -1453,7 +1502,7 @@ async function crafterRace(db, player, character) {
   return typeof row?.race === 'string' ? row.race : null;
 }
 
-export async function craftAtAnvil(ctx, player, env, { character, recipe: id, clean, name, heartwood = false, dye = null, rid, seat = null, cracked = false, mint = null } = {}, claim = null) {
+export async function craftAtAnvil(ctx, player, env, { character, recipe: id, clean, name, heartwood = false, dye = null, rid, seat = null, gems = [], ore = null, mint = null } = {}, claim = null) {
   const { db, nowS, rand, subtle } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -1463,22 +1512,31 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   if (closed) return closed;
   const r = recipeById(id);
   if (!r) return { error: 'bad-recipe' };
+  if (r.retired) return { error: 'bad-recipe' };   // an accessory made before its metals: its record still reads, none is made
   if (r.later) return { error: 'prof-later' };   // PROF4: a recipe named before its slice (the Ram Kit until SEAT2b part two - none now)
+  const kit = socketKitById(r.id);
+  const picked = kit ? kitPicks(kit, gems, ore) : ore === null && !craftGemsRefusal(r, gems) ? gems : null;
+  if (!picked) return { error: 'prof-gems' };
+  // a tool is made plain, as it was before gems, while the tools' affixes are closed to the crafter
+  const gemmed = takesGems(r) && (r.kind !== 'tool' || (await toolAffixesOpenTo(ctx, player, env)));
+  if (gems.length && !kit && !gemmed) return { error: 'prof-gems-closed' };
+  if ((gemmed || kit) && !mintsGemCraft(mint)) return { error: 'prof-reload' };
+  if (kit && !(await socketsOpen(ctx, player, env))) return { error: 'prof-sockets-closed' };
+  if (!kit && gems.length && !(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };
+  if (isChainArmour(r) && !(await chainArmourOpen(ctx, player, env))) return { error: 'prof-chain-closed' };
   if (!dyeOk(r, dye)) return { error: 'prof-dye' };   // PROF7: a garment's dye, of its ten - nothing else is dyed
   if (await overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S)) return { error: 'prof-rate' };
   const { results: tracks = [] } = await db.prepare('SELECT * FROM prof_tracks WHERE player = ?1 AND char_id = ?2').bind(player.id, character).all();
   const ranks = Object.fromEntries(tracks.map((t) => [t.profession, trackRankOfXp(t.profession, Number(t.xp))]));
   const prof = r.profession;   // the discipline - a hall's steps are its (seatStepsFor)
-  const craft = trackOf(prof);   // CRAFT3: the track it is read and raised on - a Ring's Smithing
+  const craft = trackOf(prof);   // CRAFT3: the track it is read and raised on - a Ring's Jewelcrafting
   const rank = ranks[craft] ?? 0;
   const specs = specsAt(tracks.find((t) => t.profession === craft), nowS);
   if (r.spec && specs[100] !== r.spec) return { error: 'prof-sculptor' };   // PROF11: the stone decor is a Sculptor's (3.3)
-  const crack = cracked === true;   // PROF10: a Siege-cracked Gem set as the piece's gem - a Lapidary's (3.3), in a piece that sets one
-  if (crack && !(takesCracked(r) && specs[100] === LAPIDARY)) return { error: 'prof-lapidary' };
   if (!recipeOpen(r, rank, specs)) return { error: 'prof-rank' };
+  if (gemmed && craftGemsRefusal(r, gems, rank)) return { error: 'prof-gems' };   // a tool's places open by the crafter's rank
   const cap = craftCapSql('?1', '?2', craft);   // AUDIT FB1018f L5-1: the crafter's limit read in the decision itself
   const wood = heartwood === true && takesHeartwood(r);
-  const inputs = recipeInputs(r, { heartwood: wood, joiner: specs[50] === 'joiner', cracked: crack });
   // SEAT2b part two: the seat's crafting halls' steps, where the crafter's guild holds the town it crafts in (seatStepsFor)
   // PROF12: and a dish's - the Apothecary's step a dish's XP (recipeLaw cookXp: a clean pan's half again, a step each)
   const halls = rollsQuality(r) || r.kind === 'dish' ? await seatStepsFor(db, player.id, character, seat, prof, nowS) : 0;
@@ -1486,6 +1544,11 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   const quality = rollsQuality(r)   // CRAFT5: a Repair Kit's too - its quality its reach
     ? craftQuality(rollQuality(dice(rand), qualityOdds(qualityMargin(r, rank, race), { masterwright: masterworkSpec(specs[100], r) })), qualitySteps(r, { clean: clean === true, spec50: specs[50], heartwood: wood }) + halls)
     : -1;
+  const newAffixes = gemmed && (await newAffixesOpenTo(ctx, player, env));
+  const rolled = gemmed ? rollCraftGems({ recipe: r, gems, quality, spec50: specs[50], newAffixes }, rand) : null;
+  const goods = { heartwood: wood, joiner: specs[50] === 'joiner' };
+  const asked = recipeInputs(r, { ...goods, gems: picked });   // what the Stores must hold
+  const inputs = recipeInputs(r, { ...goods, gems: kit ? picked : rolled?.spent ?? [] });   // what goes: a Dud's gem stays
   // SEAT2b part two (PROF0 4.8: "690 | Ram Kit | Stores (a siege work)"): A SIEGE WORK goes into the crafter's Stores, never
   // the pack - of the most walled origin its inputs held (a station spends those first - the smelt's rule, professionLaw
   // smeltOrigin, read before the spend), within the Stores' room. AUDIT
@@ -1500,19 +1563,21 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   const key = await signingKey(env, subtle);
   const u = dye ?? null;
   const hand = dishHand(r, specs[100]) ?? jewelHand(r, specs[50]);   // PROF9: a Chef's feast, a Provisioner's dish - the dish's wherever it goes; PROF10: a Goldsmith's Silver, a Gemcutter's gem
-  const records = await Promise.all(provs.map((p) => mintProductRecord({ p, s: player.id, h: character, r: r.id, q: quality, m: maker, c: seed, a: marked === 1 && maker !== null, u, f: hand, v: craftMintVersion(mint) }, key, { subtle, nowS })));   // AUDIT 30 L4: the mark signed; PROF7: the dye; PROF9: the hand; CRAFT-PROCS: the law it mints under (its last pass) - AUDIT FB1026d C3: the one its client mints
+  const gemBack = kit && specs[100] === LAPIDARY ? gemIdOfKey(gems[0]) : null;   // a Lapidary's kit gives its gem back when its try fails
+  const records = await Promise.all(provs.map((p) => mintProductRecord({ p, s: player.id, h: character, r: r.id, q: quality, m: maker, c: seed, a: marked === 1 && maker !== null, u, f: hand, v: craftMintVersion(mint), gemCraft: rolled?.made ?? null, gemBack }, key, { subtle, nowS })));   // AUDIT 30 L4: the mark signed; PROF7: the dye; PROF9: the hand; CRAFT-PROCS: the law it mints under (its last pass) - AUDIT FB1026d C3: the one its client mints
   const nonce = mintId(rand);
   // ?1 player ?2 character ?3 rid ?4 recipe ?5 quality ?6 count ?7 provenance ?8 provenance2 ?9 seed ?10 the XP before the
   // first craft's ?13 (AUDIT 32 S1: CLOTH-GEMS - laid on a recipe wholly of the counter's goods only where its units are
-  // own, `p` in the decision) ?11 now ?12 nonce ?14 the profession ?15 heartwood ?16 the dye; the inputs ?17 on, two a one
+  // own, `p` in the decision) ?11 now ?12 nonce ?14 the profession ?15 heartwood ?16 the dye ?17 the gems' roll; the
+  // inputs ?18 on, two a one
   // PROF9: a dish's XP follows the rank, a clean pan's half again (cookXp); every other craft's its tier's (craftXp)
-  const xp = scaleXp(r.kind === 'dish' ? cookXp(rank, { clean: clean === true, steps: halls }) : craftXp(r.tier, rank),   // PROF12: the Apothecary's steps
+  const xp = scaleXp(r.kind === 'dish' ? cookXp(rank, { clean: clean === true, steps: halls }) : kit ? kit.attempt.xp : craftXp(r.tier, rank),   // PROF12: the Apothecary's steps; a kit pays what its try would
     xpPct(await firmStatsOf(db, player, env, character), craft));   // FIRM1: the Firmament's hand on the craft's XP
-  const binds = [player.id, character, rid, r.id, quality, count, provs[0], provs[1] ?? null, seed, xp, nowS, nonce, firstCraftXp(r, true), craft, wood ? 1 : 0, u];   // FIRST-BUDGET: ?13 its track's first-make share (recipeLaw firstCraftXp, asked as own) - CLOTH-GEMS' `p` says whether the units pay it
+  const binds = [player.id, character, rid, r.id, quality, count, provs[0], provs[1] ?? null, seed, xp, nowS, nonce, firstCraftXp(r, true), craft, wood ? 1 : 0, u, kit ? textOfPicks(picked) : rolled?.roll ?? null];   // FIRST-BUDGET: ?13 its track's first-make share (recipeLaw firstCraftXp, asked as own) - CLOTH-GEMS' `p` says whether the units pay it
   const held = [];
-  inputs.forEach((inp, i) => {
+  asked.forEach((inp, i) => {
     binds.push(inp.key, inp.n);
-    held.push(`${workableSql('?1', '?2', `?${17 + 2 * i}`)} >= ?${18 + 2 * i}`);   // a station's: every origin
+    held.push(`${workableSql('?1', '?2', `?${18 + 2 * i}`)} >= ?${19 + 2 * i}`);   // a station's: every origin
   });
   // CRAFT2 (Professions-Arc 41.2): a first craft is its PATTERN AT ITS TIER's (recipeLaw firstCraftKin) - any recipe of it
   // made before (the first Ebony Longsword's after an Adamantium one, a Gold Ruby Ring's after a Gold Ring) and this is
@@ -1521,7 +1586,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   // CLOTH-GEMS: the kin ONE bind, a JSON list json_each reads (craftWrits.js's way) - a jewel's pattern at its tier holds
   // every grade of every gem now (a Wand's at tier 6: two woods, 41 gems - 82), past D1's hundred binds one a recipe
   const kin = firstCraftKin(r);
-  const madeBefore = `recipe IN (SELECT value FROM json_each(?${binds.length + 1}))`;
+  const madeBefore = `recipe IN (SELECT value FROM json_each(?${binds.length + 1})) AND ${ON_TRACK_SQL}`;
   binds.push(JSON.stringify(kin));
   // WOVEN-PAYS (FIELD BUGS 2026-10-26b): A PATTERN S1 JUDGES IS MADE BY THE CRAFT THAT LAID ITS FIRST ON (`first_paid`,
   // migration 0177) - a craft of silver-bought cloth before it lays none on and takes nothing, so the first is still owed
@@ -1549,10 +1614,10 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   // AUDIT 32 S1 (CLOTH-GEMS, Professions-Arc 50): a recipe wholly of the goods a counter sells without end (recipeLaw
   // counterMade - Linen and Wool) lays its first's share on (FIRST-BUDGET) only where no bolt it uses counts as bought with
   // silver - WOVEN-PAYS (FIELD BUGS 2026-10-26b, the owner: "Woven cloth pays"; AUDIT WOVEN-PAYS): the cloth's silver count
-  // nought (`silverSql`, the inputs' keys at ?17 on), whatever its units' origins - the loom's own cloth of looted, shop-
+  // nought (`silverSql`, the inputs' keys at ?18 on), whatever its units' origins - the loom's own cloth of looted, shop-
   // or market-bought goods pays, a guildmate's pays, and a Weavers' bolt set down and picked up again still counts. Every
   // other recipe's first pays (firstCraftPays)
-  const silverHeld = inputs.map((_, i) => `${silverSql('?1', '?2', `?${17 + 2 * i}`)} > 0`).join(' OR ') || '0';
+  const silverHeld = asked.map((_, i) => `${silverSql('?1', '?2', `?${18 + 2 * i}`)} > 0`).join(' OR ') || '0';
   const pays = counterMade(r) ? `CASE WHEN ${silverHeld} THEN 0 ELSE 1 END` : '1';
   if (siege) held.push(`COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = '${RAM_KIT.key}'), 0) + ?6 <= ${STORES_MAX}`);   // SEAT2b part two: the kit's room
   const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_crafts', at: nowS });   // a held character's fee (stationVouchers.js)
@@ -1561,11 +1626,11 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
     // THE DECISION: every input held - and the XP what the track can take under the crafter's limit, the first craft's
     // share (FIRST-BUDGET, ?13) laid on when the character has made none of the recipe's pattern at its tier and its units pay it (`p` - AUDIT
     // 32 S1, judged by the units: CLOTH-GEMS; WOVEN-PAYS: `patternMade`, and whether it laid it on, `first_paid`)
-    db.prepare(`INSERT OR IGNORE INTO prof_crafts (player, rid, char_id, recipe, quality, count, provenance, provenance2, seed, xp, first, at, n, heartwood, dye, first_paid)
+    db.prepare(`INSERT OR IGNORE INTO prof_crafts (player, rid, char_id, recipe, quality, count, provenance, provenance2, seed, xp, first, at, n, heartwood, dye, first_paid, gem_roll)
       SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8, ?9,
         MAX(0, MIN(?10 + f * p * ?13, ${cap} - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?2 AND profession = ?14), 0))),
-        f, ?11, ?12, ?15, ?16, f * p
-      FROM (SELECT CASE WHEN EXISTS (SELECT 1 FROM prof_crafts WHERE player = ?1 AND char_id = ?2 AND ${patternMade}) THEN 0 ELSE 1 END AS f, ${pays} AS p)
+        f, ?11, ?12, ?15, ?16, f * p, ?17
+      FROM (SELECT ${kit ? 0 : 1} * CASE WHEN EXISTS (SELECT 1 FROM prof_crafts WHERE player = ?1 AND char_id = ?2 AND ${patternMade}) THEN 0 ELSE 1 END AS f, ${pays} AS p)
       WHERE ${held.join(' AND ')}${sv.held}`).bind(...binds),
     // the pieces, each its provenance id, its owner (this account), its signed record, its mark and (PROF7) its dye -
     // AUDIT PROF-541 B7: and bought where its inputs were, minted BEFORE the inputs go (their bought units read as they stand) -
@@ -1594,7 +1659,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   const made = await db.prepare('SELECT * FROM prof_crafts WHERE player = ?1 AND rid = ?2').bind(player.id, rid).first();
   if (made?.n === nonce) return craftAnswer(db, player, made, nowS);
   if (made) return craftAnswer(db, player, made, nowS, { repeat: true });
-  for (const inp of inputs) {
+  for (const inp of asked) {
     const st = await storeOf(db, player.id, character, inp.key);
     if (workHeld(st) < inp.n) return { error: 'stores-short', material: inp.key };
   }
@@ -1618,7 +1683,7 @@ async function temperAnswer(db, player, row, nowS, extra = {}) {
 
 /**
  * A TEMPER (CRAFT4, Professions-Arc 41.2 and 41.7): `{ character, recipe, quality, provenance?, rid }` - a piece of the
- * smith's (a weapon, plate, a shield, chain) or the tailor's (leather armour, a garment) made a quality step better, from
+ * smith's (a weapon, plate, a shield, mail) or the tailor's (leather armour, Brigandine, a garment) made a quality step better, from
  * `quality` (Crude, Standard or Fine - temperLaw temperFrom; a found piece is Standard) to the next, up to Superior. The
  * service cannot see the pack (as it cannot see the anvil, PROF0 23): `recipe` is the piece's, which the client reads off
  * its template and material (temperLaw temperRecipeOf), and the save's piece is the save's word, as its condition is - the
@@ -1657,7 +1722,7 @@ export async function temperPiece(ctx, player, env, { character, recipe: id, qua
     if (Number(p.quality) !== quality) return { error: 'prof-temper-stale' };
     const c = readProductRecord(p.record);
     if (!c) return { error: 'prof-temper' };
-    record = await mintProductRecord({ p: c.p, s: c.s, h: c.h, r: c.r, q: quality + 1, m: c.m, c: c.c, a: c.a === 1, u: c.u ?? null, f: c.f ?? null, v: c.v ?? null }, await signingKey(env, subtle), { subtle, nowS });   // CRAFT-PROCS: the craft's mint version kept - a piece made before mints as it was
+    record = await mintProductRecord({ ...claimsToMint(c), q: quality + 1 }, await signingKey(env, subtle), { subtle, nowS });   // CRAFT-PROCS: the craft's mint version kept - a piece made before mints as it was
   }
   const cost = temperCost(r);
   const cap = craftCapSql('?1', '?2', craft);   // AUDIT FB1018f L5-1: the crafter's limit read in the decision itself

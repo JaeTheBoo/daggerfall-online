@@ -1,0 +1,770 @@
+[
+  {
+    "name": "GEM-CRAFT-more-gems-than-places",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "  return gems.length > gemPlaces(recipe, rank) ? 'places' : null;",
+    "new": "  return null;",
+    "tests": [
+      "test/net/gemcraft_law.test.js",
+      "test/net/gemcraft_service.test.js"
+    ],
+    "why": "A piece takes no more gems than its material has places for."
+  },
+  {
+    "name": "GEM-CRAFT-a-prized-share-lost",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "strong: odds.strong + odds.prized + odds.chaos - chaos, prized: 0, chaos }",
+    "new": "prized: 0, chaos }",
+    "tests": [
+      "test/net/gemcraft_law.test.js"
+    ],
+    "why": "A gem with no Prized affix on a kind of gear gives a Strong one in its place."
+  },
+  {
+    "name": "GEM-CRAFT-an-affix-twice",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "  state.taken.add(gemPlaceKey(affix));\n",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_law.test.js"
+    ],
+    "why": "A piece never has one affix twice."
+  },
+  {
+    "name": "GEM-CRAFT-two-spell-affixes",
+    "file": "src/net/gemCraftLaw.js",
+    "old": " && !(state.spellTaken && isSpellAffix(entry)));",
+    "new": ");",
+    "tests": [
+      "test/net/gemcraft_law.test.js"
+    ],
+    "why": "A crafted piece holds one spell affix."
+  },
+  {
+    "name": "GEM-CRAFT-two-curses",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "  if (ONCE_A_PIECE.includes(result)) state.chaosDone.add(result);\n",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_law.test.js"
+    ],
+    "why": "Twinned, Open Setting and Cursed come once a piece."
+  },
+  {
+    "name": "GEM-CRAFT-clothing-with-a-socket",
+    "file": "src/net/gemCraftLaw.js",
+    "old": " && !(result.id === 'setting' && !holdsSocket(state.shape)),",
+    "new": ",",
+    "tests": [
+      "test/net/gemcraft_law.test.js"
+    ],
+    "why": "Clothing never starts with an open socket."
+  },
+  {
+    "name": "GEM-CRAFT-blessed-by-chance",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "value: highest ? range[1] : valueIn(range, rolls),",
+    "new": "value: valueIn(range, rolls),",
+    "tests": [
+      "test/net/gemcraft_law.test.js"
+    ],
+    "why": "Blessed gives a Prized affix at its best value."
+  },
+  {
+    "name": "GEM-CRAFT-fewer-than-three-affixes",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "  for (let place = ids.length; place < AFFIXES_A_PIECE; place += 1)",
+    "new": "  for (let place = AFFIXES_A_PIECE; place < AFFIXES_A_PIECE; place += 1)",
+    "tests": [
+      "test/net/gemcraft_law.test.js",
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "Every crafted piece has three affixes, with gems or without."
+  },
+  {
+    "name": "GEM-CRAFT-a-masterwork-unraised",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "  if (quality === MASTERWORK) affixes = raiseWeakest(affixes, rolls);\n",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_law.test.js"
+    ],
+    "why": "A Masterwork's weakest affix is one strength better."
+  },
+  {
+    "name": "GEM-CRAFT-a-dud-spent",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "    kept: results.filter((entry) => entry.result === 'dud').map((entry) => `gem:${entry.gem}`),",
+    "new": "    kept: [],",
+    "tests": [
+      "test/net/gemcraft_law.test.js",
+      "test/net/gemcraft_service.test.js"
+    ],
+    "why": "A Dud's gem stays with the crafter."
+  },
+  {
+    "name": "GEM-CRAFT-a-gemcutter-of-everything",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "rollsMinorAgain: recipe.kind === 'jewel' && spec50 === GEMCUTTER,",
+    "new": "rollsMinorAgain: spec50 === GEMCUTTER,",
+    "tests": [
+      "test/net/gemcraft_law.test.js"
+    ],
+    "why": "A Gemcutter's second roll is an accessory's."
+  },
+  {
+    "name": "GEM-CRAFT-overcharged-of-no-worth",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "  let left = points + OVERCHARGED_POINTS * count('overcharged');",
+    "new": "  let left = points;",
+    "tests": [
+      "test/net/gemcraft_law.test.js",
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "An Overcharged gem adds its flat points."
+  },
+  {
+    "name": "GEM-CRAFT-overcharged-by-its-stored-points",
+    "file": "src/systems/enchanting.js",
+    "old": "  return isOvercharged(item) ? most : Math.min(item.enchantmentPoints, most);",
+    "new": "  return Math.min(item.enchantmentPoints, most);",
+    "tests": [
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "An Overcharged accessory made before the bonus grew has the new one too."
+  },
+  {
+    "name": "GEM-CRAFT-cracked-of-no-cost",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "  for (let crack = 0; crack < count('cracked'); crack += 1) left = Math.floor(left * CRACKED_SHARE);\n",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_law.test.js",
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "A Cracked gem takes a quarter of the points."
+  },
+  {
+    "name": "GEM-CRAFT-two-curses-in-a-record",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "  ['cursed', 'setting'].every((once) => marks.filter((mark) => mark === once).length <= 1);",
+    "new": "  true;",
+    "tests": [
+      "test/net/gemcraft_law.test.js",
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "No record names a second curse or open socket."
+  },
+  {
+    "name": "GEM-CRAFT-a-signature-without-the-strength",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "      .map((affix) => `${affix.gemTable}:${affix.strength}`)",
+    "new": "      .map((affix) => `${affix.gemTable}`)",
+    "tests": [
+      "test/net/gemcraft_piece.test.js",
+      "test/net/gemcraft_law.test.js"
+    ],
+    "why": "The judge holds a piece to the strength of each affix its record signs."
+  },
+  {
+    "name": "GEM-CRAFT-an-old-page-served",
+    "file": "server-account/src/professions.js",
+    "old": "  if ((gemmed || kit) && !mintsGemCraft(mint)) return { error: 'prof-reload' };\n",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_service.test.js"
+    ],
+    "why": "A page that cannot mint the piece is asked to reload."
+  },
+  {
+    "name": "GEM-CRAFT-gems-while-shut",
+    "file": "server-account/src/professions.js",
+    "old": "  if (!kit && gems.length && !(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };\n",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_service.test.js"
+    ],
+    "why": "A closed switch takes no gem."
+  },
+  {
+    "name": "GEM-CRAFT-combined-while-shut",
+    "file": "server-account/src/professions.js",
+    "old": "  if (r.unitXp && !(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_service.test.js"
+    ],
+    "why": "A closed switch combines no gem."
+  },
+  {
+    "name": "GEM-CRAFT-wild-picked-late",
+    "file": "server-account/src/gemCraft.js",
+    "old": "  if (nowS - Number(row.at) > WILD_WINDOW_S) return { error: 'prof-wild-late' };\n",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_service.test.js"
+    ],
+    "why": "A Wild gem's choice closes."
+  },
+  {
+    "name": "GEM-CRAFT-wild-picked-twice",
+    "file": "server-account/src/gemCraft.js",
+    "old": "  if (roll.picks) return null;\n",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_service.test.js"
+    ],
+    "why": "A Wild gem's choice is made once."
+  },
+  {
+    "name": "GEM-CRAFT-wild-picked-after-the-pack",
+    "file": "server-account/src/gemCraft.js",
+    "old": " AND quality = prof_crafts.quality AND listed = 0 AND credited = 0)`,",
+    "new": " AND quality = prof_crafts.quality AND listed = 0)`,",
+    "tests": [
+      "test/net/gemcraft_service.test.js"
+    ],
+    "why": "A piece that a save holds is past choosing."
+  },
+  {
+    "name": "GEM-CRAFT-a-wild-pick-past-three",
+    "file": "server-account/src/gemCraft.js",
+    "old": "  picks.every((pick) => Number.isInteger(pick) && pick >= 0 && pick < WILD_CHOICES);",
+    "new": "  picks.every((pick) => Number.isInteger(pick) && pick >= 0);",
+    "tests": [
+      "test/net/gemcraft_service.test.js"
+    ],
+    "why": "A pick is one of the three shown."
+  },
+  {
+    "name": "GEM-CRAFT-a-commission-without-its-gems",
+    "file": "server-account/src/writs.js",
+    "old": "    if (!commissionGemsMet(gemsAsked(r), used.get(r.provenance) ?? [])) continue;\n",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_service.test.js",
+      "test/net/prof6_service.test.js"
+    ],
+    "why": "A piece fills a commission only with the gems it asks."
+  },
+  {
+    "name": "GEM-CRAFT-a-writ-takes-gems",
+    "file": "server-account/src/craftWrits.js",
+    "old": "    AND pk.provenance NOT IN (SELECT provenance FROM prof_crafts WHERE player = ${p} AND gem_roll IS NOT NULL)\n",
+    "new": "",
+    "tests": [
+      "test/net/craftwrits_jewel.test.js"
+    ],
+    "why": "A craft writ never takes a piece made with gems."
+  },
+  {
+    "name": "GEM-CRAFT-jewels-asked-of-no-jeweler",
+    "file": "src/net/craftWritLaw.js",
+    "old": "  const asksJewel = jeweled && (!smithed || roll(CRAFT_WRIT_SLOTS) < 0.5);",
+    "new": "  const asksJewel = !smithed || roll(CRAFT_WRIT_SLOTS) < 0.5;",
+    "tests": [
+      "test/net/craftwrits_jewel.test.js",
+      "test/net/craftwrits_law.test.js"
+    ],
+    "why": "An accessory is asked only of an account that makes them."
+  },
+  {
+    "name": "GEM-CRAFT-jewels-every-day",
+    "file": "src/net/craftWritLaw.js",
+    "old": "(!smithed || roll(CRAFT_WRIT_SLOTS) < 0.5)",
+    "new": "true",
+    "tests": [
+      "test/net/craftwrits_jewel.test.js"
+    ],
+    "why": "An account with both crafts is asked for each on about half the days."
+  },
+  {
+    "name": "GEM-CRAFT-a-reroll-of-another-table",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "  const list = openGemLists(item, newAffixesOpen())?.[old.gemTable];",
+    "new": "  const list = openGemLists(item, newAffixesOpen())?.ruby;",
+    "tests": [
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "A reroll stays in the table of the gem that gave the affix."
+  },
+  {
+    "name": "GEM-CRAFT-a-reroll-stronger",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "  const [low, high] = strengthRange(entry.id, AFFIX_RANGES[entry.id], old.strength);",
+    "new": "  const [low, high] = strengthRange(entry.id, AFFIX_RANGES[entry.id], 'prized');",
+    "tests": [
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "A reroll keeps the affix's strength."
+  },
+  {
+    "name": "GEM-CRAFT-a-hone-past-its-strength",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "  if (a.strength !== undefined) return strengthRange(a.id, AFFIX_RANGES[a.id], a.strength);",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "A hone stops at the affix's own strength."
+  },
+  {
+    "name": "GEM-CRAFT-an-overcharged-limit",
+    "file": "src/systems/enchanting.js",
+    "old": "export const enchantmentRoom = (item) => (isOvercharged(item) ? OVERCHARGED_ENCHANTMENTS_MAX : MAX_ENCHANTMENTS);",
+    "new": "export const enchantmentRoom = () => MAX_ENCHANTMENTS;",
+    "tests": [
+      "test/net/gemcraft_piece.test.js",
+      "test/systems/enchanting.test.js"
+    ],
+    "why": "An Overcharged piece has no limit of ten enchantments."
+  },
+  {
+    "name": "GEM-CRAFT-drawbacks-without-end",
+    "file": "src/systems/enchanting.js",
+    "old": "  (pointGivers(rows) > 1 || rows.length > OVERCHARGED_ENCHANTMENTS_MAX);",
+    "new": "  rows.length > OVERCHARGED_ENCHANTMENTS_MAX;",
+    "tests": [
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "Past ten enchantments, one drawback or soul may give points."
+  },
+  {
+    "name": "GEM-CRAFT-three-tradeoffs-at-once",
+    "file": "src/systems/loot/tradeoffs.js",
+    "old": "  if (worn.length <= TRADEOFFS_AT_ONCE) return worn;",
+    "new": "  if (worn.length) return worn;",
+    "tests": [
+      "test/systems/loot/tradeoff_powers.test.js"
+    ],
+    "why": "Two trade-offs work at once."
+  },
+  {
+    "name": "GEM-CRAFT-tradeoffs-in-a-duel",
+    "file": "src/systems/loot/tradeoffs.js",
+    "old": "(ownPowers(entity) && !setsDueling() ? pickedTradeoffs(entity) : [])",
+    "new": "(ownPowers(entity) ? pickedTradeoffs(entity) : [])",
+    "tests": [
+      "test/systems/loot/tradeoff_powers.test.js"
+    ],
+    "why": "No trade-off works in a duel."
+  },
+  {
+    "name": "GEM-CRAFT-a-fuse-that-forgives",
+    "file": "src/systems/loot/tradeoffs.js",
+    "old": "  return Array.from({ length: seconds }, (_, index) => paidBy(index + 1) - paidBy(index));",
+    "new": "  return Array.from({ length: seconds }, () => Math.floor(held / seconds));",
+    "tests": [
+      "test/systems/loot/tradeoff_powers.test.js",
+      "test/server/gameserver_tradeoffs.test.js"
+    ],
+    "why": "Long Fuse pays every point it holds back."
+  },
+  {
+    "name": "GEM-CRAFT-heavy-set-of-every-hit",
+    "file": "src/systems/loot/supportRules.js",
+    "old": "  const over = damage - (maxHealth * BIG_HIT_ABOVE) / 100;",
+    "new": "  const over = damage;",
+    "tests": [
+      "test/systems/loot/tradeoff_powers.test.js"
+    ],
+    "why": "Heavy Set cuts only the part of a hit past its bound."
+  },
+  {
+    "name": "GEM-CRAFT-an-oath-for-any-hurt",
+    "file": "src/systems/loot/tradeoffPowers.js",
+    "old": "  if (active.includes('bloodOath') && enemyHitLanding()) {",
+    "new": "  if (active.includes('bloodOath')) {",
+    "tests": [
+      "test/systems/loot/tradeoff_powers.test.js"
+    ],
+    "why": "The sworn Revenant shares an enemy's hit alone."
+  },
+  {
+    "name": "GEM-CRAFT-glass-edge-for-free",
+    "file": "src/systems/loot/tradeoffPowers.js",
+    "old": "  if (active.includes('glassEdge')) left *= 1 - guardRoom(-TRADEOFF.glassEdge.taken, 'loot') / 100;\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/tradeoff_powers.test.js"
+    ],
+    "why": "Glass Edge has its price."
+  },
+  {
+    "name": "GEM-CRAFT-blood-for-blood",
+    "file": "src/systems/spell/bloodCasting.js",
+    "old": "!(entity.maxMagicka > 0) || givesBack(spell)) return null;",
+    "new": "!(entity.maxMagicka > 0)) return null;",
+    "tests": [
+      "test/systems/loot/tradeoff_powers.test.js",
+      "test/server/gameserver_tradeoffs.test.js"
+    ],
+    "why": "Health never pays for a spell that gives health or magicka back."
+  },
+  {
+    "name": "GEM-CRAFT-a-cast-to-the-death",
+    "file": "src/systems/spell/bloodCasting.js",
+    "old": "  return price > 0 && price >= (entity.health ?? 0) ? 'health' : null;",
+    "new": "  return null;",
+    "tests": [
+      "test/systems/loot/tradeoff_powers.test.js"
+    ],
+    "why": "No cast costs the last of a player's health."
+  },
+  {
+    "name": "GEM-CRAFT-a-seat-casts-for-free",
+    "file": "game-server/src/castPayment.js",
+    "old": "  return health != null && health < vitals.healthHeld(seat, nowMs) ? { magicka, health } : null;",
+    "new": "  return { magicka, health: 0 };",
+    "tests": [
+      "test/server/gameserver_tradeoffs.test.js"
+    ],
+    "why": "The server's count takes what Blood Casting pays."
+  },
+  {
+    "name": "GEM-CRAFT-a-debt-forgotten",
+    "file": "game-server/src/seatDues.js",
+    "old": "      const late = debts.filter((debt) => nowMs - debt.at > HEALTH_DUE_MS);",
+    "new": "      const late = [];",
+    "tests": [
+      "test/server/gameserver_tradeoffs.test.js"
+    ],
+    "why": "A debt no page paid is cut from it."
+  },
+  {
+    "name": "GEM-CRAFT-a-debt-paid-twice",
+    "file": "game-server/src/seatDues.js",
+    "old": "    return takeOldest(state.falls, points);",
+    "new": "    return 0;",
+    "tests": [
+      "test/server/gameserver_tradeoffs.test.js"
+    ],
+    "why": "A fall told before its cast pays for it."
+  },
+  {
+    "name": "GEM-CRAFT-credit-never-given-back",
+    "file": "game-server/src/seatDues.js",
+    "old": "      ledger.credit += back;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_tradeoffs.test.js"
+    ],
+    "why": "A fall that comes late gives back the credit that paid for it."
+  },
+  {
+    "name": "GEM-CRAFT-a-facet-judged-off-the-light",
+    "file": "src/systems/grindAct.js",
+    "old": "Math.abs(above) <= stone.light / 2 ? 'clean'",
+    "new": "Math.abs(above) <= stone.light ? 'clean'",
+    "tests": [
+      "test/systems/grindact.test.js"
+    ],
+    "why": "A facet is clean only where its edge stops in the light."
+  },
+  {
+    "name": "GEM-CRAFT-a-stalled-page-grinds",
+    "file": "src/systems/grindAct.js",
+    "old": "      const step = Math.min(LONGEST_STEP_S, seconds);",
+    "new": "      const step = seconds;",
+    "tests": [
+      "test/systems/grindact.test.js"
+    ],
+    "why": "A page that stalls grinds no stone away."
+  },
+  {
+    "name": "GEM-CRAFT-a-touch-is-a-facet",
+    "file": "src/systems/grindAct.js",
+    "old": "      if (touches()) endFacet();\n      else Object.assign(state, { phase: 'ready', sunk: 0 });",
+    "new": "      endFacet();",
+    "tests": [
+      "test/systems/grindact.test.js"
+    ],
+    "why": "A press that never reached the wheel is no facet."
+  },
+  {
+    "name": "GEM-CRAFT-the-press-a-frame-late",
+    "file": "src/systems/grindAct.js",
+    "old": "      state.sunk += state.stone.speed * Math.max(0, Math.min(LONGEST_STEP_S, Number(lead) || 0));\n",
+    "new": "",
+    "tests": [
+      "test/systems/grindact.test.js"
+    ],
+    "why": "A release counts from when it came, not from the last frame."
+  },
+  {
+    "name": "GEM-CRAFT-an-act-of-a-lost-page",
+    "file": "src/ui/professions/stationActs.js",
+    "old": "        running.cancel();\n        onGone();",
+    "new": "        onGone();",
+    "tests": [
+      "test/ui/professions/stationacts.test.js"
+    ],
+    "why": "An act whose page is gone is cancelled."
+  },
+  {
+    "name": "GEM-CRAFT-a-field-loses-its-key",
+    "file": "src/ui/professions/stationActs.js",
+    "old": "  if (!PRESS_KEYS.includes(event.code) || isTextEntryTarget(event.target)) return false;",
+    "new": "  if (!PRESS_KEYS.includes(event.code)) return false;",
+    "tests": [
+      "test/ui/professions/stationacts.test.js"
+    ],
+    "why": "A field keeps its own keys."
+  },
+  {
+    "name": "GEM-CRAFT-a-held-key-strikes-again",
+    "file": "src/ui/professions/stationActs.js",
+    "old": "  if (!event.repeat) press(event);",
+    "new": "  press(event);",
+    "tests": [
+      "test/ui/professions/stationacts.test.js"
+    ],
+    "why": "A held key presses once."
+  },
+  {
+    "name": "GEM-CRAFT-a-click-strikes-twice",
+    "file": "src/ui/professions/stationActs.js",
+    "old": "    if (!isPointed) press(event);",
+    "new": "    press(event);",
+    "tests": [
+      "test/ui/professions/stationacts.test.js"
+    ],
+    "why": "One press of the button is one strike."
+  },
+  {
+    "name": "GEM-CRAFT-keys-kept-after-the-act",
+    "file": "src/ui/professions/stationActs.js",
+    "old": "      for (const [name, hear] of Object.entries(keys)) page?.removeEventListener?.(name, hear, true);\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/stationacts.test.js"
+    ],
+    "why": "An act gives its keys back."
+  },
+  {
+    "name": "GEM-CRAFT-a-wild-window-escaped",
+    "file": "src/ui/professions/gemCraft/wildWindow.js",
+    "old": "      canLeave: false,\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/wildwindow.test.js"
+    ],
+    "why": "A Wild gem's window closes by a choice."
+  },
+  {
+    "name": "GEM-CRAFT-a-wild-window-too-late",
+    "file": "src/ui/professions/gemCraft/wildWindow.js",
+    "old": "Math.max(0, leftS - EARLY_S) * 1000",
+    "new": "Math.max(0, leftS + EARLY_S) * 1000",
+    "tests": [
+      "test/ui/professions/wildwindow.test.js"
+    ],
+    "why": "The window closes before the service would refuse the choice."
+  },
+  {
+    "name": "GEM-CRAFT-the-last-strike-chooses",
+    "file": "src/ui/professions/gemCraft/wildWindow.js",
+    "old": "        if (!shown.isSettled()) return;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/wildwindow.test.js"
+    ],
+    "why": "The last strike of a small game chooses nothing."
+  },
+  {
+    "name": "GEM-CRAFT-one-gem-set-twice",
+    "file": "src/ui/professions/gemCraft/gemPicks.js",
+    "old": "  return Math.max(0, held(key) - others.length);",
+    "new": "  return held(key);",
+    "tests": [
+      "test/ui/professions/gemcraftwords.test.js"
+    ],
+    "why": "A gem set in one place is not left for another."
+  },
+  {
+    "name": "GEM-CRAFT-gems-set-while-shut",
+    "file": "src/ui/professions/gemCraft/gemPicks.js",
+    "old": "  if (!isOpen || !takesGems(recipe)) return [];",
+    "new": "  if (!takesGems(recipe)) return [];",
+    "tests": [
+      "test/ui/professions/gemcraftwords.test.js"
+    ],
+    "why": "No gem is set before gem crafting opens."
+  },
+  {
+    "name": "GEM-CRAFT-odds-past-masterwork",
+    "file": "src/ui/professions/qualityBoxes.js",
+    "old": "    made[craftQuality(rolled, steps)] += share;",
+    "new": "    made[rolled] += share;",
+    "tests": [
+      "test/ui/professions/gemcraftwords.test.js"
+    ],
+    "why": "The quality boxes show the odds after the steps a craft is sure of."
+  },
+  {
+    "name": "GEM-CRAFT-a-commission-drops-its-gems",
+    "file": "src/ui/workTab.js",
+    "old": "      ...(askedGems().length ? { gems: askedGems() } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/ui/gemcommission.test.js"
+    ],
+    "why": "A commission sends the gems it asks."
+  },
+  {
+    "name": "GEM-CRAFT-a-commission-card-silent",
+    "file": "src/ui/workTab.js",
+    "old": "    if (gems) li.append(gems);\n    li.append(el('p', 'writ-pay'",
+    "new": "    li.append(el('p', 'writ-pay'",
+    "tests": [
+      "test/ui/gemcommission.test.js"
+    ],
+    "why": "The board's card names the gems asked."
+  },
+  {
+    "name": "GEM-CRAFT-a-work-at-the-forge",
+    "file": "src/scenes/workStations.js",
+    "old": "WORK_STATIONS[work?.station ?? 'forge'] ?? WORK_STATIONS.forge;",
+    "new": "WORK_STATIONS.forge;",
+    "tests": [
+      "test/scenes/gembench.test.js"
+    ],
+    "why": "A work is done at its own station."
+  },
+  {
+    "name": "GEM-CRAFT-the-page-unwoken",
+    "file": "src/net/regionalBook.js",
+    "old": "        wake?.();\n",
+    "new": "",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "A page that asked early is told when the answer comes."
+  },
+  {
+    "name": "GEM-CRAFT-the-crafting-switch-unheard",
+    "file": "src/net/regionalBook.js",
+    "old": "    gemCrafting = answer.data.gems?.crafting === true;\n",
+    "new": "",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "A page learns whether the stations take gems."
+  },
+  {
+    "name": "GEM-CRAFT-every-ring-whole",
+    "file": "src/characters/pieceFinish.js",
+    "old": "  if (target === null || accessoryOf(target) !== 'ring') return bitmap;",
+    "new": "  return bitmap;",
+    "tests": [
+      "test/characters/piecefinish.test.js"
+    ],
+    "why": "A Ring's picture is its band."
+  },
+  {
+    "name": "GEM-CRAFT-gold-in-silver",
+    "file": "src/characters/pieceFinish.js",
+    "old": "  return (metal && tables?.[metal].get(index)) ?? index;",
+    "new": "  return (metal && tables?.silver.get(index)) ?? index;",
+    "tests": [
+      "test/characters/piecefinish.test.js"
+    ],
+    "why": "An accessory shows its own metal."
+  },
+  {
+    "name": "GEM-CRAFT-a-string-of-wood",
+    "file": "src/characters/pieceFinish.js",
+    "old": "  if (isWoodTarget(target)) return WOOD_PLACES[target - WOOD_TARGETS_AT]?.get(index) ?? null;",
+    "new": "  if (isWoodTarget(target)) return WOOD_PLACES[target - WOOD_TARGETS_AT]?.get(index) ?? index;",
+    "tests": [
+      "test/characters/piecefinish.test.js"
+    ],
+    "why": "A bow's string and a Staff's tips keep their metal's dye."
+  },
+  {
+    "name": "GEM-CRAFT-a-pack-s-picture-changed",
+    "file": "src/characters/pieceFinish.js",
+    "old": "  const colors = new Uint8ClampedArray(picture.colors);",
+    "new": "  const colors = picture.colors;",
+    "tests": [
+      "test/characters/piecefinish.test.js"
+    ],
+    "why": "A tint never changes the picture it was handed."
+  },
+  {
+    "name": "GEM-CRAFT-a-prospector-as-any-miner",
+    "file": "src/net/gemNodes.js",
+    "old": "richness(region, 'vein') * (prospector ? PROSPECTOR_VEINS : 1);",
+    "new": "richness(region, 'vein');",
+    "tests": [
+      "test/net/gemlaw.test.js",
+      "test/scenes/gemhost.test.js",
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "A Prospector finds twice as many veins."
+  },
+  {
+    "name": "GEM-CRAFT-a-prospector-no-deeper",
+    "file": "src/net/gemNodes.js",
+    "old": "tableOf(tables).dungeon * (prospector ? PROSPECTOR_VEINS : 1)",
+    "new": "tableOf(tables).dungeon",
+    "tests": [
+      "test/net/gemlaw.test.js",
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "A Prospector finds twice as many dungeon veins."
+  },
+  {
+    "name": "GEM-CRAFT-a-prospector-unknown-to-the-page",
+    "file": "src/scenes/gemHost.js",
+    "old": "        prospector: isProspector(specs),\n        rareShare,",
+    "new": "        rareShare,",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "The page stands the veins a Prospector alone finds."
+  },
+  {
+    "name": "GEM-CRAFT-a-prospector-refused",
+    "file": "server-account/src/professions.js",
+    "old": "prospector: miner.moreGems, tables, rareShare });",
+    "new": "prospector: false, tables, rareShare });",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "The service knows a Prospector's veins."
+  },
+  {
+    "name": "GEM-CRAFT-a-master-with-gems-shut",
+    "file": "server-account/src/masterWork.js",
+    "old": "  if (!(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };\n",
+    "new": "",
+    "tests": [
+      "test/net/masterart_service.test.js",
+      "test/net/gemcraft_service.test.js"
+    ],
+    "why": "No Master's work is made while gem crafting is shut."
+  },
+  {
+    "name": "GEM-CRAFT-two-spell-lines",
+    "file": "src/net/masterLaw.js",
+    "old": "  return lines.filter((line) => line?.spell).length > 1 ? 'spell' : null;",
+    "new": "  return null;",
+    "tests": [
+      "test/net/masterart_law.test.js",
+      "test/ui/professions/masterart_ui.test.js"
+    ],
+    "why": "A Master's work holds one spell affix."
+  },
+  {
+    "name": "GEM-CRAFT-an-enchantment-as-a-line",
+    "file": "src/net/masterLaw.js",
+    "old": "    .filter((entry) => !AFFIX_KINDS[entry.id].crafted)\n",
+    "new": "",
+    "tests": [
+      "test/net/masterart_law.test.js",
+      "test/ui/professions/masterart_ui.test.js"
+    ],
+    "why": "A Master chooses no enchantment: it has no number to roll."
+  }
+]

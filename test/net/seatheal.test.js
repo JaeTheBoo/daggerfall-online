@@ -54,7 +54,7 @@ function joiner() {
     const _layoutFoes = foes.length, _locationKey = 'dungeon:7';
     const _retypeFails = new Map(), _retyping = new Set(), RETYPE_TRIES = 3, GENDER_BIT = ['male', 'female'];
     const setFoeDead = (f, d) => { f.dead = !!d; };
-    const _surplus = new Map(), _surplusPending = new Map(), clearSurplus = () => {}, hideBeyondHostLayout = () => {}, surplusRecord = () => {}, dropSurplus = () => {};   // DESYNC-ZERO: a host's layout foes past mine - none in this room (test/scenes/desynczero.test.js)
+    const _surplus = new Map(), _surplusPending = new Map(), clearSurplus = () => {}, followHostLayout = () => {}, surplusRecord = () => {}, dropSurplus = () => {};   // DESYNC-ZERO: a host's layout foes past mine - none in this room (test/scenes/desynczero.test.js)
     const roomLootOn = () => false, roomCanonOfFoe = () => null, roomTakeSeat = () => {};   // PIN MOVED (PARTY-LOOT): no room's loot in this seat's subject (test/roomLootOff.mjs's answers) - no claim for the seat to judge either
     const _sharedById = new Map(), applySharedRecords = () => {};   // REST-SYNC: the room's shared encounters - none stand in this room (test/net/restsync.test.js)
     ${fnSrc(D, 'applyFoeRecord')}
@@ -65,7 +65,7 @@ function joiner() {
   `;
   // CORPSE-FOOD (2026-09-23): the stream's first word of a death rolls this joiner's copy of the body its food - stood
   // down here, where the seat is the subject (survtiers3.test.js mounts that arm)
-  const ctx = new Function('__s', `with (__s) { ${ctxBody} }`)(scoped({ ...TRAIT_DOORS, ...CALM_DOORS, foes, validFoeRecord, appliedOwnerTm, retypeFoe: (...a) => hooks.retype(...a), console, rollCorpseKit: () => [], addCorpseFood: () => 0, dropFoeCard: () => null, capFoeLoot: () => [], stampWonWeapons: () => 0, lootLuck: () => 50, liveStat: () => 50, playerEntity: null, renownFoeStruck, ...KILL_DOORS }));   // PIN MOVED (AUDIT CARDS-6 A3): the copy door's card stood down too
+  const ctx = new Function('__s', `with (__s) { ${ctxBody} }`)(scoped({ ...TRAIT_DOORS, ...CALM_DOORS, foes, validFoeRecord, appliedOwnerTm, retypeFoe: (...a) => hooks.retype(...a), console, deathLuck: () => ({}), rollCorpseKit: () => [], addCorpseFood: () => 0, dropFoeCard: () => null, capFoeLoot: () => [], stampWonWeapons: () => 0, lootLuck: () => 50, liveStat: () => 50, playerEntity: null, renownFoeStruck, ...KILL_DOORS }));   // PIN MOVED (AUDIT CARDS-6 A3): the copy door's card stood down too
 
   const applyDungeonFoesLine = mustMatch(M, /applyDungeonFoes\(id, data[^)]*\) \{[^\n]*\},/, 'worldModes.applyDungeonFoes');
   const setDungeonAuthorityLine = mustMatch(M, /setDungeonAuthority\(on\) \{[^\n]*\},/, 'worldModes.setDungeonAuthority');

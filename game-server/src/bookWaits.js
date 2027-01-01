@@ -7,7 +7,7 @@ import { madeByMaker } from '../../src/systems/spell/madeSpell.js';
 import { castingLevel } from '../../src/systems/mentorMode.js';
 import { bookKey, wellFormed } from './spellBook.js';
 import { WEAR_REREAD_MS } from './seatWear.js';
-import { CAST_PREPAID_MS } from './seatVitals.js';
+import { CAST_PREPAID_MS } from './castPayment.js';
 
 /**
  * How long a cast waits for its spell to reach the book: past a home's slowest answer (character.js

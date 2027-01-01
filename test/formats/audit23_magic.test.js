@@ -74,8 +74,10 @@ test('AUDIT 23 magic-4: every spending cast arm tallies the effect schools', () 
   // line at the cast and the four tallies sit in the release handler.
   // AUDIT 58: the spend is DecreaseMagicka -> SetMagicka, which CLAMPS
   // at 0 (DaggerfallEntity.cs:374-381) rather than refusing the cast.
-  assert.equal((src.match(/playerEntity\.magicka = Math\.max\(0, \(playerEntity\.magicka \?\? 0\) - cost\);/g) ?? []).length, 1,
+  assert.equal((src.match(/payForCast\(playerEntity, sp, cost\);/g) ?? []).length, 1,
     'the spend is CastReadySpell\'s single DecreaseMagicka, five frames before the release');
+  const payment = readFileSync(join(root, 'src/systems/spell/bloodCasting.js'), 'utf8');
+  assert.equal((payment.match(/entity\.magicka = Math\.max\(0, \(entity\.magicka \?\? 0\) - cost\);/g) ?? []).length, 1, 'and it clamps at 0');
   // ALLY-CAST (2026-09-23): a fifth arm before the four - the cast on a party mate - spends, tallies and records alike
   // RESURRECT1: and a sixth, the Resurrect at a fallen party member's body, spends, tallies and records alike
   // PIN MOVED (COMPANION-KIT): and a seventh, the gift to my companion under the crosshair, spends, tallies and records alike
@@ -106,7 +108,7 @@ test('AUDIT 23 magic-14: readying enforces the cost and CasterOnly casts instant
   // the needle pins the prefix.
   const i = src.indexOf('function readySpell(sp');
   const arm = src.slice(i, src.indexOf('\n  }\n', i));
-  assert.ok(arm.includes("say(localizedText('youDontHaveTheSpellPoints', \"You don't have the spell points.\"))"), 'the classic refusal line at ready');
+  assert.ok(arm.includes("localizedText('youDontHaveTheSpellPoints', \"You don't have the spell points.\"));"), 'the classic refusal line at ready');
   // AUDIT ALLY-CAST A1: the instant arm ARMS instead when a party mate is in touch reach (the port's own targeting,
   // a recorded departure); with nobody there it fires on the ready as :350-351 does, and a free ready always does.
   // RESURRECT1: and a Resurrect ARMS too - its target is a fallen party member's body, which the instant arm would

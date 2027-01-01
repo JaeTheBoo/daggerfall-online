@@ -60,8 +60,8 @@ import { MARKS_MAX, MARKS_BANK, MARKS_MOVE_MAX, MARKS_FAUCETS } from './marksLaw
 import { NOTES_LIVE_MAX, NOTE_DAYS, NOTICE_DAYS_MAX } from './boardLaw.js';   // NOTICE1: the bounds its refusals name
 import { SIGN_WHY, SIEGE_WHY, ROYAL_WHY, FEALTY_WHY, SELLSWORD_FEE_MAX } from './townSeatLaw.js';   // SEAT2a: the rosters' refusals in the board's own words; the fee's bound
 import {
-  DEEP_UNCONFIRMED_PER_DAY, STORES_MAX, WITHDRAW_MAX, COURT_WRITS_PER_DAY, RESPEC, HIGH_HIDES_PER_DAY,
-} from './professionLaw.js';   // PROF1: the bounds its refusals name; PROF7: Hunting's rare hides (CAP-OFF: no day's cap)
+  DEEP_UNCONFIRMED_PER_DAY, STORES_MAX, WITHDRAW_MAX, COURT_WRITS_PER_DAY, RESPEC,
+} from './professionLaw.js';   // PROF1: the bounds its refusals name
 import {
   GUILD_FOUND_RENOWN, GUILD_MEMBERS_MAX, GUILD_NAME_MIN, GUILD_NAME_MAX, GUILD_RANK_NAME_MAX, GUILD_MOVE_MAX, GUILD_REQUESTS_MAX,
 
@@ -578,6 +578,7 @@ const REFUSAL_WORDS = {
   'prof-day': () => t('account.refusal.profDay', 'The day that gathering belonged to has ended.'),
   'prof-late': () => t('account.refusal.profLate', 'That gathering arrived too late to count.'),
   'prof-night': () => t('account.refusal.profNight', 'You need daylight to gather.'),   // ANY-HOUR: the service says it no more - kept for one not yet redeployed
+  'prof-gems-off': () => t('account.refusal.profGemsOff', 'Gem veins and Amber Trees are closed for now.'),
   'prof-rank': () => t('account.refusal.profRank', 'Your craft is not yet skilled enough for that.'),
   'prof-scroll-voucher': () => t('account.refusal.profScrollVoucher', 'The realm could not confirm your Profession Scroll. Try again.'),
   'prof-scroll-used': () => t('account.refusal.profScrollUsed', 'That Profession Scroll was already read.'),
@@ -622,11 +623,26 @@ const REFUSAL_WORDS = {
   // PROF7: Hunting's day - the account's, every character's together (PROF0 6)
   'prof-hunt-cap': () => t('account.refusal.profHuntCap', 'Your account has taken all the hides a day allows, across your characters.'),   // CAP-OFF: kept for one not yet redeployed
   'prof-fish-cap': () => t('account.refusal.profFishCap', 'Your account has hauled all the nets a day allows, across your characters. The water rests until midnight UTC.'),   // PROF8; CAP-OFF: kept, as above
-  'prof-hunt-high': () => t('account.refusal.profHuntHigh', 'Your account has taken all the rare hides a day allows ({max}, across your characters).', { max: HIGH_HIDES_PER_DAY }),
   'prof-foe': () => t('account.refusal.profFoe', 'That body cannot be skinned.'),
   'prof-dye': () => t('account.refusal.profDye', 'That cannot be dyed that way.'),
   'prof-sculptor': () => t('account.refusal.profSculptor', 'Only a Sculptor can carve stone decor. Choose it at Masonry 100, under Building.'),   // PROF11; CRAFT3: the craft's
-  'prof-lapidary': () => t('account.refusal.profLapidary', 'Only a Lapidary can set a Siege-cracked Gem in a piece. Choose it at Jewelcrafting 100, under Smithing.'),   // PROF10; CRAFT3
+  // a craft with gems (server-account/src/gemCraft.js)
+  'prof-gems': () => t('account.refusal.profGems', 'That piece cannot take those gems.'),
+  'prof-gems-closed': () => t('account.refusal.profGemsClosed', 'Gems cannot be set or combined right now. You can still make the piece without them.'),
+  'prof-chain-closed': () => t('account.refusal.profChainClosed', 'Nobody can make mail, Brigandine or their leathers right now.'),
+  // a try for a socket (server-account/src/sockets.js)
+  'prof-sockets-closed': () => t('account.refusal.profSocketsClosed', 'Nobody can try for a socket or make a Socket Kit right now.'),
+  'prof-socket': () => t('account.refusal.profSocket', 'That piece cannot take another socket.'),
+  'prof-socket-kit': () => t('account.refusal.profSocketKit', 'That Socket Kit is for another kind of gear or another socket.'),
+  // refining (server-account/src/gemRefine.js)
+  'prof-refining-closed': () => t('account.refusal.profRefiningClosed', 'Nobody can open Unknown Gems or trade gems in right now.'),
+  'prof-gem-new': () => t('account.refusal.profGemNew', 'That gem was found a moment ago. Try again in a minute.'),
+  'prof-gem-gone': () => t('account.refusal.profGemGone', 'That gem is not loose in your pack any more.'),
+  'prof-gem-type': () => t('account.refusal.profGemType', 'Choose one of the four types of Unknown Gem.'),
+  'prof-not-clean': () => t('account.refusal.profNotClean', 'That stone was not opened clean, so its Arcane Essence is not given back.'),
+  'prof-reload': () => t('account.refusal.profReload', 'The game has been updated. Reload it to craft this piece.'),
+  'prof-wild': () => t('account.refusal.profWild', 'That is not one of the affixes the Wild gem offered.'),
+  'prof-wild-late': () => t('account.refusal.profWildLate', 'It is too late to choose. The piece keeps the first affix the Wild gem offered.'),
   // PROF12: the alchemy station's and the enchanter's refusals
   'prof-transmuter': () => t('account.refusal.profTransmuter', 'Only a Transmuter can turn one metal into the next. Choose it at Alchemy rank 100.'),   // CRAFT3
   // DAEDRIC-SMELT (Professions-Arc.md section 53): the Daedric smelt's embers - the account's purse short (the service's
@@ -658,7 +674,8 @@ const REFUSAL_WORDS = {
   'prof-no-essence': () => t('account.refusal.profNoEssence', 'That piece carries too little enchantment to give any Arcane Essence.'),
   // MASTER-ART: a Master's work's refusals (server-account/src/masterWork.js)
   'prof-master': () => t('account.refusal.profMaster', 'A Master\'s work is a weapon, armor, clothing or jewelry piece that can wear a tier.'),
-  'prof-master-lines': () => t('account.refusal.profMasterLines', 'Choose three different lines this piece can carry, with at most one effect.'),
+  'prof-master-gems': () => t('account.refusal.profMasterGems', 'A Master\'s work takes three Perfect gems.'),
+  'prof-master-lines': () => t('account.refusal.profMasterLines', 'Choose one affix from each gem. All three must differ, and only one can change your spells.'),
   'prof-master-day': () => t('account.refusal.profMasterDay', 'You have made today\'s Master\'s work. The next can be made after midnight UTC.'),
   'bad-qty': () => t('account.refusal.badQty', 'Take 1 to {max} at a time.', { max: WITHDRAW_MAX }),
   'bad-pixels': () => t('account.refusal.badPixels', 'That land could not be read.'),
@@ -1361,6 +1378,8 @@ export async function call({ fetch, base = DEFAULT_ACCOUNT_SERVICE, secret = nul
       ...(Array.isArray(data?.keeps) ? { keeps: data.keeps.filter((k) => typeof k === 'string').slice(0, 16) } : {}),   // GUILD3c: and everything that holds a guild that would go
       ...(Number.isSafeInteger(data?.cakes) ? { cakes: data.cakes } : {}), ...(Number.isSafeInteger(data?.bowls) ? { bowls: data.bowls } : {}),   // WITCH1: a festival refusal's counts, the pack's faces
       ...(typeof data?.rs === 'string' ? { rs: data.rs } : {}),   // a station's work refused: the service's signed word, which gives the fee back
+      ...(Array.isArray(data?.gone) ? { gone: data.gone.filter((id) => typeof id === 'string') } : {}),   // the gems of a refused refining that a work has used up
+      ...(Array.isArray(data?.refused) ? { refused: data.refused.filter((one) => typeof one?.provenance === 'string' && typeof one.error === 'string') } : {}),   // the pieces of a refused disenchant that cannot go, each with its reason
       ...(data?.error === 'banned' ? heardBan(data) : {}),   // AUDIT SAFE CLIENT-2: a ban's end and its reason
       status: res.status };
   }
@@ -2694,14 +2713,24 @@ export function accountProf({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     deposit: (character, material, qty, held, order, rid, seen = null, v = '') => post('/v1/stores/deposit', { character, material, qty, held, order, rid, ...(seen == null ? {} : { seen }), v }),
     // a station's work carries the station's word last (`st`): a held character's voucher, or that the station is free
     smelt: (character, recipe, count, rid, clean = false, st = null) => post('/v1/prof/smelt', { character, recipe, count, rid, ...(clean === true ? { clean: true } : {}), ...stationWord(st) }),   // PROF2: the forge; PROF11: the mason's bench, `clean` the chisel's report
-    craft: (character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, cracked = false, st = null) => post('/v1/prof/craft', { character, recipe, clean, name, rid, heartwood, ...(dye == null ? {} : { dye }), ...(seat == null ? {} : { seat }), ...(cracked === true ? { cracked: true } : {}), mint: MINT_VERSION, ...stationWord(st) }),   // AUDIT FB1026d C3: `mint` the version this build mints at - its record is stamped with it   // SEAT2b part two: `seat` the held town the station stands in   // PROF3: the anvil - `clean` the act's report, `name` the maker's mark; PROF4: the workbench, `heartwood` for a plank; PROF7: the loom, a garment's `dye`; PROF10: the jeweller's bench, `cracked` a Lapidary's Siege-cracked Gem for the gem
+    craft: (character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, gems = [], st = null, ore = null) => post('/v1/prof/craft', { character, recipe, clean, name, rid, heartwood, ...(dye == null ? {} : { dye }), ...(seat == null ? {} : { seat }), ...(gems.length ? { gems } : {}), ...(ore == null ? {} : { ore }), mint: MINT_VERSION, ...stationWord(st) }),   // `ore` a third Socket Kit's   // AUDIT FB1026d C3: `mint` the version this build mints at - its record is stamped with it   // SEAT2b part two: `seat` the held town the station stands in   // PROF3: the anvil - `clean` the act's report, `name` the maker's mark; PROF4: the workbench, `heartwood` for a plank; PROF7: the loom, a garment's `dye`; PROF10: the jeweller's bench, `cracked` a Lapidary's Siege-cracked Gem for the gem
+    // a try for a socket: `attempt` names the gear, the socket, the failed tries on it, whether it is hard to work, and the
+    // gem and the ore it uses or the kit it is made with; `realm` where a realm character's record stands, for a kit's
+    socket: (character, attempt, rid, realm = null) => post('/v1/prof/socket', { character, ...attempt, rid, ...(realm ? { realm } : {}) }),
+    // an Unknown Gem opened, a clean opening's Essence claimed by the blows of the opening `rid`, and three special gems
+    // for an Unknown Gem: `gem` and `gems` are records' ids, `realm` where the character's record stands. With no `realm`
+    // the two that take a gem only answer what `rid` came to
+    refine: (character, gem, rid, realm = null) => post('/v1/prof/refine', { character, gem, rid, ...(realm ? { realm } : {}) }),
+    refineClean: (character, rid, blows) => post('/v1/prof/refine-clean', { character, rid, blows }),
+    gemSwap: (character, gems, type, rid, realm = null) => post('/v1/prof/gem-swap', { character, gems, type, rid, ...(realm ? { realm } : {}) }),
+    wild: (character, rid, picks) => post('/v1/prof/wild', { character, rid, picks }),   // a craft's Wild gems, an affix picked for each
     stock: (character, material, qty, rid) => post('/v1/prof/stock', { character, material, qty, rid }),   // PROF3: the smith's stock
     brew: (character, potion, keys, rid, seat = null, st = null) => post('/v1/prof/brew', { character, potion, keys, rid, ...(seat == null ? {} : { seat }), ...stationWord(st) }),   // PROF12: the alchemy station's brew - `keys` the cauldron as the Stores hold it, `seat` the held town it stands in
     mix: (character, keys, tries, name, rid, st = null, away = false, use = null) => post('/v1/prof/mix', { character, keys, tries, rid, ...(name ? { name } : {}), ...(away ? { away: true } : {}), ...(use ? { use } : {}), ...stationWord(st) }),   // a mix: `keys` its ingredients as the Stores hold them, `tries` the potions tried, `name` its maker's, `away` at no station, `use` the apparatus chosen
     temper: (character, recipe, quality, provenance, rid, st = null) => post('/v1/prof/temper', { character, recipe, quality, rid, ...(provenance ? { provenance } : {}), ...stationWord(st) }),   // CRAFT4: a piece a quality step better
-    master: (character, recipe, lines, name, rid, dye = null, st = null) => post('/v1/prof/master', { character, recipe, lines, name, rid, ...(dye == null ? {} : { dye }), ...stationWord(st) }),   // MASTER-ART: a Master's work, its three lines chosen
+    master: (character, recipe, gems, lines, name, rid, dye = null, st = null) => post('/v1/prof/master', { character, recipe, gems, lines, name, rid, ...(dye == null ? {} : { dye }), ...stationWord(st) }),   // MASTER-ART: a Master's work, its three lines chosen
     reforge: (character, tier, rid, count = 0, st = null) => post('/v1/prof/reforge', { character, tier, count, rid, ...stationWord(st) }),   // CRAFT4: an Enchanter's Reforge for Arcane Essence - the seed its line is rolled with; REFORGE-REPLACE: the piece's reforges, its price doubled for each
-    disenchant: (character, provenance, rid, realm = null, st = null) => post('/v1/prof/disenchant', { character, provenance, rid, ...(realm ? { realm } : {}), ...stationWord(st) }),   // PROF12: a crafted piece into Arcane Essence; AUDIT PROF-541 B2: a realm character's record where it stands
+    disenchant: (character, provenances, rid, realm = null, st = null) => post('/v1/prof/disenchant', { character, provenances, rid, ...(realm ? { realm } : {}), ...stationWord(st) }),   // crafted pieces into Arcane Essence, all or none; `realm` where a realm character's record stands
     writs: (character, region) => post('/v1/writs/list', { character, region }),
     deliver: (character, id, rid) => post('/v1/writs/deliver', { character, id, rid }),
     craftWrit: (character, id, rid, realm, pieces = null) => post('/v1/writs/craft', { character, id, rid, realm, ...(pieces ? { pieces } : {}) }),   // CRAFT-WRITS: a crafting writ filled - its goods out of the realm record where it stands

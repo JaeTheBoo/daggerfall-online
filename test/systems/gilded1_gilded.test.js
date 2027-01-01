@@ -23,6 +23,8 @@ import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as LP from '../../src/systems/loot/lootPowers.js';
 import * as CX from '../../src/systems/loot/lootCodex.js';
+import { imprintSetRefusal } from '../../src/systems/loot/lootImprint.js';
+import { mintImprintGem } from '../../src/systems/gems.js';
 import {
   GILDED, GILDED_WORTH, GILDED_CHANCE, HOUR_TOLLS, HOURLOCK, HOURLOCK_GUN_ERA, GILDED_RECORDS, gildedById, isGilded,
   mintGilded, mintHourlock, rollHourlock, validGildedMarks, gildedRecordOf,
@@ -35,7 +37,7 @@ import { itemBaseValue, inventoryItemImage, ownItemImage } from '../../src/syste
 import { stampedTier } from '../../src/systems/rarityTier.js';
 import { validLootItem } from '../../src/systems/loot/loot.js';
 import { salvageRefusal, reforgeRefusal, honeRefusal } from '../../src/systems/reforge.js';
-import { itemMakerRefuses } from '../../src/systems/enchanting.js';
+import { keptEnchantments } from '../../src/systems/enchanting.js';
 import { heirloomEligible } from '../../src/systems/legacy/heirloom.js';
 import { temperRefusal } from '../../src/net/temperLaw.js';   // CRAFT4's temper, law 7
 import { itemLongName } from '../../src/systems/item/itemInfo.js';
@@ -172,8 +174,8 @@ test('GILDED1 NO DOOR ALTERS IT: the salvage, the Reforge, the hone, the exalt, 
   on();
   const h = mintHourlock();
   assert.equal(salvageRefusal(h), 'gilded', 'never broken down');
-  assert.equal(itemMakerRefuses(h), false, 'PIN MOVED (GILDED-MAKER): the item maker\'s, as a Rare is - its rows beside its lines (gildedmaker.test.js)');
-  assert.equal(itemMakerRefuses(createThunderlock()), false, 'a plain gun is the item maker\'s');
+  assert.deepEqual(keptEnchantments(h), [], 'the item maker\'s, as a Rare is - its rows beside its lines (gildedmaker.test.js)');
+  assert.deepEqual(keptEnchantments(createThunderlock()), [], 'a plain gun is the item maker\'s');
   assert.deepEqual(LR.reforgeableLines(h), [], 'no line the Reforge turns');
   assert.equal(reforgeRefusal(h, 0, { items: [] }), 'not');
   assert.deepEqual(LR.honeableLines(h), [], 'no line the hone raises');
@@ -182,7 +184,7 @@ test('GILDED1 NO DOOR ALTERS IT: the salvage, the Reforge, the hone, the exalt, 
   assert.equal(LR.cursePiece(h, () => 0), false, 'never cursed');
   assert.equal(h.cursed, undefined);
   assert.equal(heirloomEligible({ ...h, equipSlot: 1 }), false, 'never an heirloom - it is its record\'s');
-  assert.equal(CX.imprintRefusal(h, 'nightwhisper', { items: [] }), 'not', 'the imprint is a Rare\'s');
+  assert.equal(imprintSetRefusal(h, mintImprintGem('nightwhisper')), 'not', 'the imprint is a Rare\'s');
   assert.equal(temperRefusal({ ...createWeapon(120, 1), rarity: GILDED }), 'rarity', 'CRAFT4\'s temper: law 7 shuts the rung - on any base a smith could temper');
   assert.equal(temperRefusal(h), 'not', 'and the gun itself is no recipe\'s');
   assert.equal(JSON.stringify(h), JSON.stringify(mintHourlock()).replace(/"currentCondition":\d+/, `"currentCondition":${h.currentCondition}`), 'and nothing laid on it');
@@ -203,7 +205,7 @@ test('GILDED1 THE DROP: ONE draw, always - under GILDED_CHANCE the Hourlock, els
   for (let i = 0; i < 20000; i++) if (rollHourlock(lcg)) n++;
   assert.ok(Math.abs(n / 20000 - GILDED_CHANCE) < 0.004, `${n} of 20000`);
   // the Brass Remnant's spoils are where it falls - its last piece's roll, the Remnant's card after it (sd9e_spoils.test.js pins the order)
-  assert.match(strip(read('src/systems/superDungeon/sdSpoils.js')), /const brass = rollNumidiumPiece\(rolls\);\s*if \(brass\) pieces\.push\(\{ item: brass, tier: brass\.rarity \}\);\s*const hourlock = rollHourlock\(rolls\);\s*if \(hourlock\) pieces\.push\(\{ item: hourlock, tier: hourlock\.rarity \}\);\s*const card = bossCardRoll\('abyss', rolls\);\s*socketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*weaponSocketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*const gems = bossGems\('abyss', rolls\);\s*techniquePass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*return \{ gold, pieces, card, gems \};/);   // PIN MOVED (CARDS9): the Brass Remnant's own card one draw after the Hourlock's; PIN MOVED (GEM1/GEM2, bible/06-Systems/Gem-Sockets.md): then the sockets' passes and its gems; PIN MOVED (TECH1): and a weapon's technique, the door's last draw (Loot-II law 9)
+  assert.match(strip(read('src/systems/superDungeon/sdSpoils.js')), /const brass = rollNumidiumPiece\(rolls\);\s*if \(brass\) pieces\.push\(\{ item: brass, tier: brass\.rarity \}\);\s*const hourlock = rollHourlock\(rolls\);\s*if \(hourlock\) pieces\.push\(\{ item: hourlock, tier: hourlock\.rarity \}\);\s*const card = bossCardRoll\('abyss', rolls\);\s*socketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*moreSocketsPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*const gems = bossGems\('abyss', rolls\);\s*techniquePass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*bossPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*return \{ gold, pieces, card, gems \};/);   // PIN MOVED (CARDS9): the Brass Remnant's own card one draw after the Hourlock's; PIN MOVED (GEM1/GEM2, bible/06-Systems/Gem-Sockets.md): then the sockets' passes and its gems; PIN MOVED (TECH1): and a weapon's technique, the door's last draw (Loot-II law 9)
 });
 
 // ── the power ─────────────────────────────────────────────────────────

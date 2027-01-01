@@ -18,11 +18,12 @@ import { MINE_ACT, strikesFor, glintsMax, SMELT_RECIPES, smeltRecipe } from '../
 import { createMineAct, MINE_POINTS, aimOff } from '../../src/systems/mineAct.js';
 import {
   standMineNodes, rockFoot, mineFlats, mineRecord, minePlan, pickHandFrame, standDungeonVeins, ROCK_OFFSET, NODE_SPACING_M, VEIN_FLATS, LODESTONE_RECORD,
-  PICK_HAND, PROSPECT_M, DUNGEON_SKIP, mineKind,
+  PICK_HAND, DUNGEON_SKIP, mineKind,
 } from '../../src/scenes/mineHost.js';
 import { createGatherHost, aimAt, wrapDeg } from '../../src/scenes/gatherHost.js';
 import { herbKind, SICKLE_HAND } from '../../src/scenes/herbHost.js';
 import { mintMaterialItem, materialLabel, materialCountLabel, withdrawIntoPack } from '../../src/systems/professions/profItems.js';
+import { GOODS_PICTURE_ARCHIVE } from '../../src/systems/professions/goodsArt.js';
 import { templateByIndex, inventoryItemImage } from '../../src/systems/item/itemTemplates.js';
 import { MINING_TEMPLATE_ROWS, PROF_ITEM_GROUP } from '../../src/systems/professions/profTemplates.js';
 import { DYE_COLORS, DYE_TARGETS } from '../../src/characters/dyes.js';
@@ -115,7 +116,7 @@ test('PROF2 stand: a vein stands at the foot of the rock piece nearest its law p
   // one rock piece close by every vein's point, and one about every boulder's (ROCK-FOOT: the boulders claim first)
   const rocks = law.map((v) => [v.u * TERRAIN_SIZE - 2, 0, v.v * TERRAIN_SIZE + 4, v.u * TERRAIN_SIZE + 2, 6, v.v * TERRAIN_SIZE + 8]);
   const quarry = boulders({ x: 400, y: 150, day, climate: MOUNTAIN }).map((b) => [b.u * TERRAIN_SIZE - 2, 0, b.v * TERRAIN_SIZE - 2, b.u * TERRAIN_SIZE + 2, 5, b.v * TERRAIN_SIZE + 2]);
-  assert.equal(quarry.length, 5, 'the Mountain\'s five (BOULDERS)');
+  assert.equal(quarry.length, 3, 'the Mountain\'s three');
   const nodes = standMineNodes({ px: 400, py: 150, day, climate: MOUNTAIN, region: WAYREST, samples, tilemap, rocks: [...quarry, ...rocks] });
   const vs = nodes.filter((n) => n.what === 'vein');
   assert.equal(vs.length, law.length);
@@ -198,7 +199,6 @@ test('PROF2 plan: what E does at a vein or a boulder, and what it needs - worked
   assert.deepEqual([pickHandFrame(1).frame, pickHandFrame(0.5).frame, pickHandFrame(0.01).frame], [0, 2, 4], 'StrikeDown\'s frames over the swing');
   assert.deepEqual({ ...PICK_HAND }, { group: 'Weapons', templateIndex: 126, material: 0 });
   assert.equal(templateByIndex(126).name, 'Warhammer', 'the Pick-Axe in the hand is DFU\'s Warhammer (PROF0 5.1)');
-  assert.equal(PROSPECT_M, 500);   // PIN MOVED (MINE-PERKS, Professions-Arc 43): 200 beside everyone's 150 was "only a 50m difference"
 });
 
 // ─── THE ONE HOST ────────────────────────────────────────────────────
@@ -328,7 +328,7 @@ test('PROF2 host: the gathering shell keeps Herbalism a kind in it - the Sickle 
 
 // ─── THE MATERIALS AS ITEMS ──────────────────────────────────────────
 
-test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own group; an ore, ingot or stone its registered template, stacking, on DFU\'s picture dyed by its metal', () => {
+test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own group; an ore, ingot or stone its registered template, stacking, an ore on DFU\'s picture dyed by its metal and an ingot on its own', () => {
   const iron = mintMaterialItem('metal:iron', false);
   assert.deepEqual([iron.group, iron.templateIndex], ['MetalIngredients', 71]);
   const ruby = mintMaterialItem('gem:ruby', false);
@@ -336,10 +336,13 @@ test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own grou
   const ingot = mintMaterialItem('ingot:ebony', false);
   assert.deepEqual([ingot.group, ingot.templateIndex], [PROF_ITEM_GROUP, 627]);
   assert.equal(templateByIndex(627).name, 'Ebony Ingot');
-  assert.deepEqual(inventoryItemImage(ingot), { archive: 254, record: 63, dye: DYE_COLORS.Ebony, dyeTarget: DYE_TARGETS.WeaponsAndArmor }, 'Iron\'s bar, dyed Ebony by DFU\'s own ChangeDye');
+  assert.equal(inventoryItemImage(ingot).archive, GOODS_PICTURE_ARCHIVE, 'its own picture');
+  assert.deepEqual(inventoryItemImage(mintMaterialItem('ore:ebony', false)), { archive: 254, record: 66, dye: DYE_COLORS.Ebony, dyeTarget: DYE_TARGETS.WeaponsAndArmor }, 'Lodestone\'s lump, dyed Ebony by DFU\'s own ChangeDye');
   assert.equal(inventoryItemImage(mintMaterialItem('ore:mithril', false)).dye, DYE_COLORS.Mithril);
-  assert.deepEqual(inventoryItemImage(mintMaterialItem('stone:rough', false)).dyeTarget, null, 'stone is Lodestone\'s lump as it is');
-  assert.equal(MINING_TEMPLATE_ROWS.length, 19);
+  assert.deepEqual(inventoryItemImage(mintMaterialItem('stone:rough', false)).dyeTarget, null, 'stone takes no dye');
+  assert.equal(MINING_TEMPLATE_ROWS.length, 20);
+  const zinc = mintMaterialItem('metal:zinc', false);
+  assert.deepEqual([zinc.group, zinc.templateIndex, templateByIndex(616).name, materialCountLabel('metal:zinc', 2, false)], [PROF_ITEM_GROUP, 616, 'Zinc', 'Zinc']);
   assert.ok(MINING_TEMPLATE_ROWS.every((r) => r.stackable === true && r.rarity === 10 && r.isIngredient === false), 'never shelved, never an ingredient');
   assert.equal(mintMaterialItem('wood:charcoal', false)?.templateIndex, 652, 'PROF4: Charcoal is Logging\'s, registered with it');
   const pack = { items: [] };
@@ -350,7 +353,7 @@ test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own grou
 });
 
 test('PROF2 forge: what the Stores can smelt of a recipe - every input\'s units over its need, to a smelt\'s most; the home forge a fourth station at the alchemy station\'s licence', () => {
-  const held = (m) => ({ 'metal:iron': 9, 'metal:copper': 3, 'metal:tin': 5, 'ingot:iron': 400 }[m] ?? 0);
+  const held = (m) => ({ 'metal:iron': 9, 'metal:copper': 3, 'metal:zinc': 5, 'ingot:iron': 400 }[m] ?? 0);
   assert.equal(smeltable(smeltRecipe('ingot:iron'), held), 4);
   assert.equal(smeltable(smeltRecipe('metal:brass'), held), 3);
   assert.equal(smeltable(smeltRecipe('ingot:steel'), held), 0, 'no Charcoal');
@@ -365,7 +368,7 @@ test('PROF2 forge: what the Stores can smelt of a recipe - every input\'s units 
 
 // ─── THE DONE-WHEN ───────────────────────────────────────────────────
 
-test('PROF2 DONE WHEN: veins placed on rock fields; rare ores by their lands - a Wayrest Mountain pixel the judge read stands a Mithril vein among its twelve, at its rock piece; mined through the real Worker, withdrawn, smelted', async (t) => {
+test('PROF2 DONE WHEN: veins placed on rock fields; rare ores by their lands - a Wayrest Mountain pixel the judge read stands a Mithril vein among its six, at its rock piece; mined through the real Worker, withdrawn, smelted', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   // the judge reads every pixel as Wayrest's Mountain
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', ...judgeBound(fakeJudge({ climate: MOUNTAIN, region: WAYREST, jungle: false })) });
@@ -383,9 +386,9 @@ test('PROF2 DONE WHEN: veins placed on rock fields; rare ores by their lands - a
   const rocks = law.map((v) => [v.u * TERRAIN_SIZE + 3, 0, v.v * TERRAIN_SIZE - 2, v.u * TERRAIN_SIZE + 9, 7, v.v * TERRAIN_SIZE + 2]);
   const quarry = boulders({ x: px, y: py, day, climate: MOUNTAIN }).map((b) => [b.u * TERRAIN_SIZE - 2, 0, b.v * TERRAIN_SIZE - 2, b.u * TERRAIN_SIZE + 2, 5, b.v * TERRAIN_SIZE + 2]);   // ROCK-FOOT: the boulders' own, claimed first
   const stood = standMineNodes({ px, py, day, climate: MOUNTAIN, region: WAYREST, confirmed: true, samples, tilemap, rocks: [...quarry, ...rocks] });
-  assert.equal(stood.filter((n) => n.what === 'vein').length, 12, 'the Mountain\'s twelve');
+  assert.equal(stood.filter((n) => n.what === 'vein').length, 6, 'the Mountain\'s six');
   const first = stood.find((n) => n.material === 'ore:mithril');
-  assert.deepEqual([first.slot, first.regional, first.rock], [0, true, rocks[0]], 'a rare ore in one of the twelve, at its rock piece');
+  assert.deepEqual([first.slot, first.regional, first.rock], [0, true, rocks[0]], 'a rare ore in one of the six, at its rock piece');
   const r = await book.harvest({ node: first.key, kind: 'ore', climate: MOUNTAIN, region: WAYREST, act: { strikes: 4, glints: 4, clean: true }, at: NOON - 1 });
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.equal(r.data.material, 'ore:mithril');
@@ -403,18 +406,17 @@ test('PROF2 DONE WHEN: veins placed on rock fields; rare ores by their lands - a
 
 // ─── THE HOSTS ───────────────────────────────────────────────────────
 
-test('PROF2 hosts: the streaming world stands every kind through the one host, its rock pieces carried on the pixel; the dungeon\'s veins through its own doors; the forge at a smith\'s or a home; the Prospector\'s compass on both skins', () => {
+test('PROF2 hosts: the streaming world stands every kind through the one host, its rock pieces carried on the pixel; the dungeon\'s veins through its own doors; the forge at a smith\'s or a home; every node on both skins\' compass', () => {
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /gatherHost = createGatherHost\(\{\n\s*book: profBook, hud, kinds: \[herbKind\(\{ book: profBook \}\), mineKind\(\{ book: profBook, lodes: motherlodeBook, marks: marksBook \}\),[^\n]*\n\s*treeKind\(\{ book: profBook, renderer, flatBatchAabb, getTexture, billboardSize, uploadRecord \}\),[^\n]*\n\s*huntKind\(\{ book: profBook, bodies: \(\) => host\.huntBodies\(\), openLoot: openHuntLoot, trophy: trophyDoor\(saveSoon, madeGiven\) \}\),/);   // PROF4: Logging's trees, the third; PROF7: Hunting's bodies, the fourth; PROF8's casts after them; PIN MOVED (PROF2b): Mining's with the Motherlodes; PIN MOVED (HUNTERS-MARK): and a Trophy Hunter's trophy door
+  assert.match(w, /gatherHost = createGatherHost\(\{\n\s*book: profBook, hud, kinds: \[herbKind\(\{ book: profBook \}\), mineKind\(\{ book: profBook, lodes: motherlodeBook, marks: marksBook \}\),[^\n]*\n\s*treeKind\(\{ book: profBook, renderer, flatBatchAabb, getTexture, billboardSize, uploadRecord \}\),[^\n]*\n\s*gemVeinKind\(\{ book: profBook, rockMesh: getGpuMesh \}\),[^\n]*\n\s*huntKind\(\{ book: profBook, bodies: \(\) => host\.huntBodies\(\), openLoot: openHuntLoot, trophy: trophyDoor\(saveSoon, madeGiven\) \}\),/);   // PROF4: Logging's trees, the third; PROF7: Hunting's bodies, the fourth; PROF8's casts after them; PIN MOVED (PROF2b): Mining's with the Motherlodes; PIN MOVED (HUNTERS-MARK): and a Trophy Hunter's trophy door
   assert.match(w, /if \(rockPick\(m\.pick\)\) \{ const foot = rockFootprint\(cpu\.positions, cpu\.indices, m\.matrix, samples\); if \(foot\) pixelRocks\.push\(foot\); \}/, 'a rock piece that stood - after the road\'s clearance; ROCK-FOOT: as it stands out of the ground');
   assert.match(w, /rocks: pixelRocks,/);
   assert.match(w, /const rockPick = \(i\) => WOD_ROCK_SITES\.includes\(stood\[i\]\?\.name\);/);   // PIN MOVED (GATE-AGREE): the standing picks' list   // ROCK-SUNK: the rock sites one list, the shrub's exemption's too
   assert.match(src('src/world/worldOfDaggerfall/wodLocationObjects.js'), /export const WOD_ROCK_SITES = Object\.freeze\(\['Rocks', 'Mountains'\]\);/, 'the Rocks and Mountains layouts');
   assert.match(w, /if \(!townTalk\.overlayActive && act === 'Escape' && gatherHost\?\.cancel\(\)\) \{ e\.preventDefault\(\); e\.profActEnded = true; return true; \}/, 'Escape above the mode gate');
   assert.ok(w.indexOf("act === 'Escape' && gatherHost?.cancel()") < w.indexOf("if (!townTalk.overlayActive && (modes?.mode ?? 'exterior') === 'exterior') {"), 'before the exterior gate');
-  assert.match(w, /nodes: professionMarks\(\),/);   // PROF7 moved it: a Tracker's animals beside a Prospector's veins; NODE-MARKS: every node beside them
+  assert.match(w, /nodes: professionMarks\(\),/);   // PROF7 moved it: a Tracker's animals beside every node
   assert.match(w, /const near = nodeMarksAt\(feet\), far = motherlodeMarks\(\);\n\s*return nodeCompassPoints\(far\.length \? \[\.\.\.far, \.\.\.\(near \?\? \[\]\)\] : near, trackerAnimals\(\)\);/);   // PIN MOVED (PROF2b): and the far Motherlodes; LODE-MARK (FIELD BUGS 2026-10-12g, PIN MOVED): the far marks first, drawn over the near
-  assert.match(src('src/scenes/mineHost.js'), /return \(specs\('mining'\)\[50\] === 'prospector' && PROSPECTOR_MARKS\[n\.what\]\) \|\| MINE_MARKS\[n\.what\] \|\| MINE_MARKS\.vein;/, 'NODE-MARKS: the Prospector\'s veins marked from PROSPECT_M off, in the mine kind\'s own mark');
   assert.match(w, /onDungeonLeave: \(\) => \{ if \(_wdunInside\) wdunLeft\(false\); const n = handOverRoomFoes\(\);[^\n]*gatherHost\?\.leaveDungeon\(\); worldPublish\(performance\.now\(\), true\); \},/, 'the veins dropped while the dungeon still stands');   // PVPDUNGEONS: a zone hall's leaving said first (wdunLeft)
   assert.match(w, /profPress: \(\) => gatherHost\?\.press\(\) \?\? false,/);
   assert.match(src('src/world/worldOfDaggerfall/worldOfDaggerfall.js'), /name: session\.name\[pick\.index\],\n\s*prefabName: session\.prefab\[pick\.index\],\n\s*\}\)\);/);   // FOREST1: and the prefab's name - a site or a rock field

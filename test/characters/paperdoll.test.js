@@ -9,7 +9,7 @@ test('paperdoll: equip slots verbatim', () => {
   assert.equal(EQUIP_SLOTS.ChestArmor, 18);
   assert.equal(EQUIP_SLOTS.LegsArmor, 23);
   assert.equal(EQUIP_SLOTS.Feet, 26);
-  assert.equal(Object.keys(EQUIP_SLOTS).length, 28); // 27 slots + None
+  assert.equal(Object.keys(EQUIP_SLOTS).length, 33); // the body's 27 slots, the five of the Gathering group, and None
 });
 
 test('paperdoll: template DB committed whole', () => {

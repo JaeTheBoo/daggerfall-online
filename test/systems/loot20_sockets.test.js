@@ -38,8 +38,8 @@ import { rollGemFind } from '../../src/systems/gems.js';   // GEM2: the gem find
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 // PIN MOVED (PELLETS-SCARCE, 2026-10-24): the Dwemer Pellet's final find is the door's draw after every pass these laws
 // read - held off here (test/systems/pelletsscarce.test.js holds it the door's very last)
-const on = () => { _resetForTests(); setPref('lootRarity', true); LR._setSocketForTests(null); LR._setCurseForTests(Infinity); LR._holdFinalFindsForTests(true); };
-const off = () => { _resetForTests(); setPref('lootRarity', false); LR._setSocketForTests(null); LR._setCurseForTests(null); LR._holdFinalFindsForTests(false); };
+const on = () => { _resetForTests(); setPref('lootRarity', true); LR._setSocketForTests(null); LR._holdFinalFindsForTests(true); };
+const off = () => { _resetForTests(); setPref('lootRarity', false); LR._setSocketForTests(null); LR._holdFinalFindsForTests(false); };
 const lcg = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >>> 8) / 0x800000; };
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const known = (it) => Object.assign(it, { isIdentified: true });
@@ -149,7 +149,7 @@ test('LOOT20: a set gem\'s line through every reader - the fold, LOOT12\'s cap, 
 
 test('LOOT20: the door\'s pass - a Rare 150 in a thousand, a Legendary 300, never a garment; after every draw the door made; a body\'s kit too; off nothing', () => {
   on();
-  LR._setWeaponSocketsForTests({ first: 0, more: 0 });   // GEM1: the weapons' own pass held off - LOOT20's alone is measured here
+  LR._setMoreSocketsForTests({ first: 0, more: 0 });   // GEM1: the weapons' own pass held off - LOOT20's alone is measured here
   LR.registerGemFind(null);   // GEM2: and the gem find, the door's last draw since, which a socket's draw moves
   try {
     const n = { rare: 0, legendary: 0 }, s = { rare: 0, legendary: 0 };
@@ -207,7 +207,7 @@ test('LOOT20: the door\'s pass - a Rare 150 in a thousand, a Legendary 300, neve
     assert.deepEqual(LR.socketPass([known(LR.applyRarity(sword(), 'rare', lcg(2)))], () => 0), [], 'off: nothing');
     LR._setSocketForTests(null);
   } finally {
-    LR._setWeaponSocketsForTests(null);
+    LR._setMoreSocketsForTests(null);
     LR.registerGemFind(rollGemFind);
   }
 });
@@ -283,7 +283,7 @@ test('LOOT20: the Reforge\'s presses - a gem from the pack, every refusal taking
   assert.equal(wire({ ...set, affixes: set.affixes.map((a) => (a.gem ? { ...a, value: 40 } : a)) }), null, 'a forged value');
   assert.equal(wire({ ...set, sockets: undefined }), null, 'a gem\'s line with no socket');
   assert.equal(wire({ ...socketed(ring, 'rare', 16), sockets: ['opal'] }), null);
-  assert.equal(wire({ ...known(LR.applyRarity(ring(), 'magic', lcg(2))), sockets: [LR.SOCKET_EMPTY] }), null, 'never a Magic jewel');
+  assert.equal(wire({ ...known(LR.applyRarity(ring(), 'magic', lcg(2))), sockets: [LR.SOCKET_EMPTY, LR.SOCKET_EMPTY] }), null, 'a jewel\'s one, whatever its rarity');
   assert.equal(wire({ ...known(LR.applyRarity(mintCondition({ group: 'MensClothing', templateIndex: 155, name: 'c', flags: 0, variant: 0 }), 'rare', lcg(2))), sockets: [LR.SOCKET_EMPTY] }), null, 'never a garment');
   // GEM1: LOOT20's string, as a save or a room's memory carries it, is read - and never beside a list
   const old = { ...JSON.parse(JSON.stringify(set)), sockets: undefined, socket: 'ruby' };

@@ -32,6 +32,9 @@ export const SPEW_SPREAD = 1.6;
 export const SPEW_SLOT_MARGIN = 0.15;
 export const SPEW_RISE = Object.freeze({ min: 0.9, max: 1.5 });
 export const SPEW_BOUNCE = 0.5;
+/** How far past its own step a piece looks for a face, in metres. A step that ended a hair above a floor left the next
+ *  one starting inside the collider's nearest distance, which a ray does not see, and the piece fell through. */
+const SPEW_REACH = 0.002;
 /** The torch's gravity drag at the Handheld Torches mod's default strength (Throwing.GravityStrength 1.0 - the thrown
  *  torch's `0.05 * throwGravity`), and its bounce is the mod's default Bounciness above: the torch's own flight. */
 export const SPEW_GRAVITY_DRAG = 0.05;
@@ -101,7 +104,7 @@ export function stepSpew(p, ray) {
   const len = Math.hypot(step[0], step[1], step[2]);
   if (!(len > 0)) return 'fly';
   const dir = [step[0] / len, step[1] / len, step[2] / len];
-  const hit = ray(p.pos, dir, len);
+  const hit = ray(p.pos, dir, len + SPEW_REACH);
   if (hit && Number.isFinite(hit.dist)) {
     const point = [p.pos[0] + dir[0] * hit.dist, p.pos[1] + dir[1] * hit.dist, p.pos[2] + dir[2] * hit.dist];
     if (p.speedCurrent < p.speedStart * PROJECTILE.restFraction) {

@@ -85,7 +85,7 @@ import { landHarmAs } from '../systems/harmCause.js';
 import { runSurvivalMinutes, markOutCold } from '../systems/survival/needs.js';   // AUDIT SURV B: the dungeon's rest pays its night asleep; AUDIT C&C N2: the collapse's hour a night on the ground
 import { addCorpseFood } from '../systems/survival/loot.js';   // CORPSE-FOOD: a joiner's copy of a body rolls its own food
 import { dateFromClassicMinutes } from '../systems/gameDate.js';   // SURV7: the env's month
-import { playerEntity, surfacePlayer, hurtPlayer as hurtEntity, damageShieldPool, setDeathPresenter, setAvoidDeathHook, staffFly, levitateWarded } from '../characters/playerEntity.js';   // AUDIT 58: DecreaseHealth's shield hook is the BASE class's, so every entity's door owes it
+import { playerEntity, surfacePlayer, hurtPlayer as hurtEntity, mendPlayer, damageShieldPool, setDeathPresenter, setAvoidDeathHook, staffFly, levitateWarded } from '../characters/playerEntity.js';   // AUDIT 58: DecreaseHealth's shield hook is the BASE class's, so every entity's door owes it
 import { withoutCarried } from '../world/interior/interiorShared.js';   // AUDIT AUTO-HOLD: the room's word never lands a piece I carry
 import { carriedPieces } from '../systems/item/itemIds.js';   // AUDIT AUTO-HOLD: what I carry, keyed as the ledger keys it
 import { addItem, spendAmmoFor, isEnchanted } from '../systems/inventory.js';   // PARTY-LOOT: a claim's piece out of the pack and back on its grant
@@ -345,7 +345,7 @@ import { createPopulationLane } from '../characters/npcBodies.js'; import { pers
 import { raiseEnemyDeath, playRareDrop, pileBody, sayEnemyDied, corpseEntityName, mintCorpseMarker, corpseTextureOf } from './corpseMarker.js';
 import { createDungeonCorpsePrefabs } from './corpsePrefabHost.js';   // DEX5 / AUDIT DEX D11: a mod's corpse prefab - the dungeon's reach   // UL1: OnEnemyDeath; LR3: the drop chime; LOOT-STACK: a body as the loot window's tab; LOOT7-CHECK DUNGEON-DIED: the kill notice; L10N3e: a body's name as shown
 import { egFindStruck, egFindKill } from '../systems/eliteGates/egFind.js';   // EG-E3: the dungeon's find - a joiner's kill, asked by the joiner; PARTY-LOOT: a room's body's kill
-import { rollCorpseKit, capFoeLoot, summonedWord, summonedRecord, markSummoned } from '../systems/foeLootCap.js';   // KIT-ROLL: a foe's kit, laddered at its death by every body door; AUDIT 625 L5: a copy's cap; RPT1026-PROGRESS: and a summon's puppet bare on every machine
+import { deathLuck, rollCorpseKit, capFoeLoot, summonedWord, summonedRecord, markSummoned } from '../systems/foeLootCap.js';   // KIT-ROLL: a foe's kit, laddered at its death by every body door; AUDIT 625 L5: a copy's cap; RPT1026-PROGRESS: and a summon's puppet bare on every machine
 import { dropFoeCard } from '../systems/card/cardSources.js';   // AUDIT CARDS-6 A3: a joiner's copy of a body draws for its own card
 import { FOE_LEVEL_MAX, CELL_LOOSE_PUPPETS, sharedClassicMinutes, hitClassField, hitClassOf } from '../net/wire.js';   // TELL8: a blow's class on a hit   // SEARCH1: a room's search stamp, read as the world minute it was searched at   // AUDIT RENOWN1 GAME-3: the stream's bound on a class foe's level; SUMMON-SYNC: an owner's loose stands a reader stands, the cell's allowance
 import { grantKindOf } from '../net/grantLaw.js';   // GRANT4: the own lane's stands on their grants (bible/11-Multiplayer/Spawn-Grants.md section 14)
@@ -361,6 +361,7 @@ import { foeFelled, foeSlainByMe } from './foeKill.js';
 import { reportPlayerKill, killFxOf } from '../systems/playerKills.js';   // SET2: my own kills, told
 import { hearEliteFoesIn } from '../systems/questlines/qlEliteFoe.js';   // QL11: an elite foe of an Elite dungeon, slain - the act's own module (AUDIT QUESTLINES ACTS-8)
 import { sparedByPlayer } from '../combat/friendlyFire.js';   // AUDIT CC-B6: the thrown torch's pass
+import { tellEnemyAttack } from '../combat/enemyAttackNotice.js';
 /** AUDIT SET P-M3: a kill the host's record names me for - its kind, as the exterior owner's `slain` word says it. */
 const REMOTE_KILL = Object.freeze({ kind: 'remote' });
 /** WB8b: a gate Warden's frost, lightning and venom, heard as they land on me - each element's own cast
@@ -386,6 +387,9 @@ import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first tou
 import { isStartDungeon } from '../systems/startDungeon.js';   // TUT1: the starting cave is the welcome tour's
 import { takeOwed } from '../systems/playerDoor.js';   // FIELD BUGS 2026-10-12g OPEN-HAND: a follow-up blow owed a body the relay runs, sent in its blow's one claim
 import { createRoomLoot } from './roomLootHost.js';   // HOST-SPLIT
+import { createHostLayout } from './hostLayout.js';
+import { standDungeonPacks } from './dungeonPacks.js';
+import { ownPackLevel } from '../systems/packLevel.js';
 import { createSearchRoom } from './searchRoom.js';   // GRAVE-PARTY: whose a searched object's word is - the searcher's party's, never a stranger's
 import { monsterVolume } from '../systems/monsterVolume.js';   // MONSTER-VOL: a monster's pain cry rides the Audio tab's Monster Volume
 import { isAbyssMapId, boundsTopY } from '../world/oceanHoles.js';   // PITS-WORLD: an Ocean Hole's abyss, the Bay's or one past it - never a hall's or an Abyss Dungeon's id
@@ -1199,6 +1203,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // (ARENA-FIX 4: the undercroft's chained beasts stand passive, which the pick never takes)
   // AUDIT BAL (Balance-Arc.md section 10): offline, ELITE-FLOOR reads the level this dungeon's class foes are built at
   if (elitesAllowed({ onlinePage: isOnlinePage(), inRoom: opts.selfId?.() != null })) pickDungeonElites(enemies, _foesSeed, { elite: !!dfLocation?.elite, count: _superTier ? SUPER_ELITE_FOES : null, classLevel: _eliteOnline ? Infinity : (_superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity)), extra: _farTerms.elites });   // SD4a: a Super dungeon's six
+  // the companions its packs grow by stand after the layout's own foes, whose marks are picked by now
+  const _packs = standDungeonPacks(enemies, { location: dfLocation, seed: _foesSeed, level: effectiveLevel(playerEntity), packLevel: ownPackLevel(playerEntity, opts.social?.()), collider, allows: wildHallAllows(dfLocation.wildRing) });
   hearEliteFoesIn(dfLocation);   // QL11: an elite foe slain by my blow in an ELITE-tier dungeon - the condition the act's own module's (systems/questlines/qlEliteFoe.js; AUDIT QUESTLINES ACTS-8: HOST-SPLIT)
   // C8 E1 (?foes): CLASS enemies (mobileType > 43, human morphology)
   // spawn as canonical rigs instead of their C3 billboards - one rig
@@ -1717,7 +1723,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // SUMMON-SYNC (2026-09-27, Mac: "Finish the 2 gaps") paid the last, a summon's foe - a loose stand, its spawner's, on
   // the same lane, to the whole room. RETIRED there: every foe past the run the room should see, it sees, and hunts it.
   // A PRIVATE quest's foe stays its player's own - the party's law, Mac's ("Party shares them"), not a hole.
-  const _layoutFoes = foes.length;   // AUDIT WORLD B2: the layout's run - every foe past it (an encounter's, a summon's, a quest's) is this player's own
+  let _layoutFoes = foes.length;   // AUDIT WORLD B2: the layout's run - every foe past it (an encounter's, a summon's, a quest's) is this player's own
   // ARENA-FIX 4: a chained beast - the bout team's tag nobody else carries, always held (it targets nobody and nobody
   // it), held at the yield floor if struck, no loot; the keepers' warning when it is
   for (const f of foes) {
@@ -3173,11 +3179,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   });
   // U4: the ONE player-damage door - every source (traps, melee,
   // arrows, spell missiles) lands here; death opens the overlay.
-  function healPlayer(n) {
-    if (n <= 0) return;
-    playerEntity.health = Math.min(playerEntity.maxHealth, playerEntity.health + n);
-    surfacePlayer();
-  }
+  const healPlayer = (n) => mendPlayer(playerEntity, n);
   // AUDIT 21 (hosts lane, F6): this host's arm is now the PRESENTER on the one
   // shared damage door, not a second door of its own. It was the only one of
   // the four writers that checked for death, which is exactly why the other
@@ -5150,7 +5152,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (from !== _foesFrom) { clearSurplus(); _foesFrom = from; _foesSeqIn = -1; for (let i = 0; i < _layoutFoes; i++) { const f = foes[i]; if (f) { f._pup = null; f._pupMismatch = false; } } for (const f of _sharedById.values()) f._pup = null; }   // REST-SYNC: the room's encounters re-latch too
     if (Number.isFinite(data.n)) { if (data.n <= _foesSeqIn) return false; _foesSeqIn = data.n; }
     if (data.k != null && data.k !== _locationKey) { if (!_keyMismatchSaid) { _keyMismatchSaid = true; console.warn(`[online] the host streams ${data.k}, this dungeon is ${_locationKey} - the stream is refused`); } return false; }   // C8: another dungeon's stream; AUDIT WORLD34 B2: said once
-    if (Number.isInteger(data.lc) && data.lc >= 0) hideBeyondHostLayout(data.lc);   // DESYNC-ZERO: my layout foes the host has none of
+    if (Number.isInteger(data.lc) && data.lc >= 0) followHostLayout(data.lc);   // DESYNC-ZERO: my layout foes the host has none of
     const listed = data.full === 1 || Number.isInteger(data.lc) ? new Set() : null;
     for (const r of data.f) {
       if (!r || typeof r !== 'object') continue;
@@ -5190,77 +5192,16 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     return true;
   }
 
-  // DESYNC-ZERO (2026-10-09, the owner: "monster desyncs should never happen in dungeons and outside"): TWO LAYOUTS OF
-  // ONE ROOM. The host's index names the same marker on every client while every client builds the same run - and a
-  // client on another build, or with a mod or setting that stands foes differently, builds another: the host's foes past
-  // my run were DROPPED (a foe hunting me that I could not see), and my foes past the host's stood here for me alone (I
-  // struck the air the host had nothing at). Now the host's full frame says its count (`lc`): mine past it go, and every
-  // host record past mine stands as a puppet of the room (`_surI`, its index on the host), struck through the host by
-  // that index. A seat that changes hands takes them down - they were the old host's layout.
-  const FOE_SEQ_MAX_SURPLUS = 4096;   // a layout index past this is no layout's
-  const _surplus = new Map();   // host index -> its puppet here
-  const _surplusPending = new Map();   // host index -> the newest record while it builds
-  let _hiddenFrom = Infinity;   // my layout foes from this index on are hidden (the host has none of them)
-  let _layoutMismatchSaid = false;
-  /** DESYNC-ZERO: said to the PLAYER once a dungeon - the console line alone reached nobody who could act on it. The
-   *  usual cause is one of the two on an older build (BUILD_TAG); the room still plays as the host has it. */
-  function sayLayoutMismatch() {
-    if (_layoutMismatchSaid) return;
-    _layoutMismatchSaid = true;
-    hudText.add(LAYOUT_MISMATCH_TEXT);
-  }
-  function hideBeyondHostLayout(lc) {
-    if (lc >= _layoutFoes || lc >= _hiddenFrom) return;
-    for (let i = lc; i < Math.min(_hiddenFrom, _layoutFoes); i++) {
-      const f = foes[i];
-      if (!f || f.dead) continue;
-      if (f.batch) { renderer.destroyBillboardBatch(f.batch); f.batch = null; }
-      freeCorpse(f);
-      f.dead = true; f._gone = true; f._absentHere = true;
-      dropCandidate(f);
-    }
-    _hiddenFrom = lc;
-    sayLayoutMismatch();
-    console.warn(`[online] this dungeon's host builds ${lc} foes, this client ${_layoutFoes} - the ${_layoutFoes - lc} past the host's are not the room's and are hidden (a different game build or foe setting?)`);
-  }
-  function surplusRecord(i, raw) {
-    const r = validFoeRecord(raw);   // the wire's one door, as every streamed record
-    if (!r || i < 0 || i > FOE_SEQ_MAX_SURPLUS) return;
-    const f = _surplus.get(i);
-    if (f) {
-      if (r.t == null || r.t === f.mobileType) { applyFoeRecord(f, r); return; }
-      dropSurplus(i, f);
-    }
-    if (_surplusPending.has(i)) { _surplusPending.set(i, r); return; }
-    if (r.d === 1 || r.t == null || !Array.isArray(r.f) || !canStandFoe(r.t)) return;
-    if (_surplus.size + _surplusPending.size >= CELL_FRAME_RECORDS_MAX) return;   // a bound on a forged stream: a frame's records
-    _surplusPending.set(i, r);
-    sayLayoutMismatch();
-    (async () => {
-      const nf = await buildFoeAt({ mobileType: r.t, gender: GENDER_BIT[r.x === 1 ? 1 : 0], x: r.f[0], y: r.f[1], z: r.f[2], spawnDistanceType: 0 }, false, { puppet: true, feetGiven: true });
-      const newest = _surplusPending.get(i) ?? r;
-      _surplusPending.delete(i);
-      if (!nf) return;
-      if (_ctxDead || _authority || _surplus.has(i)) { dropSurplus(null, nf); return; }
-      nf._surI = i;
-      _surplus.set(i, nf);
-      applyFoeRecord(nf, newest);
-    })().catch((e) => { _surplusPending.delete(i); console.error('[online] a host foe past this layout could not stand here:', e); });
-  }
-  function dropSurplus(i, f) {
-    if (i != null) _surplus.delete(i);
-    if (!f) return;
-    if (f.batch) { renderer.destroyBillboardBatch(f.batch); f.batch = null; }
-    freeCorpse(f);
-    f.dead = true; f._gone = true;
-    dropCandidate(f);
-    const at = foes.indexOf(f);
-    if (at >= _layoutFoes) foes.splice(at, 1);
-  }
-  function clearSurplus() {
-    for (const [i, f] of [..._surplus]) dropSurplus(i, f);
-    _surplusPending.clear();
-  }
+  // two layouts of one room (scenes/hostLayout.js): my packs follow the room's, and a foe past my run is its puppet here
+  const _hostLayout = createHostLayout({
+    foes, packs: _packs, buildFoeAt, applyFoeRecord, canStandFoe, freeCorpse, dropCandidate,
+    get layoutRun() { return _layoutFoes; }, set layoutRun(count) { _layoutFoes = count; },
+    get authority() { return _authority; },
+    destroyBatch: (batch) => renderer.destroyBillboardBatch(batch),
+    dead: () => _ctxDead,
+    sayMismatch: () => hudText.add(LAYOUT_MISMATCH_TEXT),
+  });
+  const { clearSurplus, dropSurplus, followHostLayout, followSave, surplusRecord, surplus: _surplus, surplusPending: _surplusPending } = _hostLayout;
 
   /** REST-SYNC: the host's word on the room's encounters - each record onto its puppet (the layout's door), a new id
    *  stood as a puppet from its first record (the newest record landing on it when the build does), and on a FULL
@@ -5760,7 +5701,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // raises (raiseEnemyDeath is the kill's), so a joiner who opened the body first handed the room a list with no card
     // in it and the host's drop was gone; the copy draws its own, before the cap, as the host's death does.
     // PARTY-LOOT: never a room's body - its kit, food, card, sigils and cap are its base's, rolled on the room's dice when it falls
-    if (r.d === 1 && !f.dead && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, { luck: lootLuck(playerEntity) }); addCorpseFood(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(f.entity.items, f._fightN ?? 1); dropFoeCard(f.entity); capFoeLoot(f.entity); }   // KIT-ROLL: this copy's kit on its ladder, before its sigils read it; AUDIT 625 L5: and its cap last, as the host's death caps its own; SIGIL1: and its own roll of the sigils, at the host's count - the room adopts the first opener's list
+    if (r.d === 1 && !f.dead && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, deathLuck(playerEntity)); addCorpseFood(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(f.entity.items, f._fightN ?? 1); dropFoeCard(f.entity); capFoeLoot(f.entity); }   // KIT-ROLL: this copy's kit on its ladder, before its sigils read it; AUDIT 625 L5: and its cap last, as the host's death caps its own; SIGIL1: and its own roll of the sigils, at the host's count - the room adopts the first opener's list
     if (r.d === 1) { if (!f.dead) { f.ai.feet[0] = p.feet[0]; f.ai.feet[1] = p.feet[1]; f.ai.feet[2] = p.feet[2]; foeFelled(f, null, corpsePrefabs.rises(f)); } setFoeDead(f, true); }   // B10: the corpse where the host's foe fell, not where the ease had got to   // RENOWN1: the host's frame says it fell - it pays me if I fought it
     else if (r.d === 0 && f.dead) {   // AUDIT WORLD7/8 B3: the stream's un-death is a REBUILD - the host minted a fresh entity (the hour's respawn), and the old body stood up looted, still cursed (a frozen drain killed it again at once and sent the host the blow) and with the dead foe's counts (phantom edges); WORLD3 E2's own arm
       const idx = foes.indexOf(f);
@@ -6423,7 +6364,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // WORLD4 D4) is this copy's own roll too - food and all, as the stream's death above. A save off disk carries its
     // own list, and a room's list is the room's. AUDIT CARDS-6 A3: its card too, as the stream's death above.
     // PARTY-LOOT: never a room's body - its kit, food, card, sigils and cap are its base's, rolled on the room's dice when it falls
-    if (wire && sf.dead && !f.dead && sf.items == null && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, { luck: lootLuck(playerEntity) }); addCorpseFood(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(f.entity.items, 1); dropFoeCard(f.entity); capFoeLoot(f.entity); }   // KIT-ROLL: its kit too; AUDIT 625 L5: its cap last; SIGIL1: the sigils too, a fight nobody here saw
+    if (wire && sf.dead && !f.dead && sf.items == null && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, deathLuck(playerEntity)); addCorpseFood(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(f.entity.items, 1); dropFoeCard(f.entity); capFoeLoot(f.entity); }   // KIT-ROLL: its kit too; AUDIT 625 L5: its cap last; SIGIL1: the sigils too, a fight nobody here saw
     if (sf.dead && Number.isFinite(sf.died)) { const _n = _wallNow(); f._diedAt = _n == null ? sf.died : Math.min(sf.died, _n); }   // WORLD8: the room's stamp, not this client's arrival; AUDIT WORLD7/8 B4: never AHEAD of now (a far-future stamp revoked the hour for thirty days)
     if (sf.dead && !f.dead) setFoeDead(f, true);
     // SL2 (AUDIT 23 save-load-2): the BACKWARD rewind. DFU's load
@@ -6452,6 +6393,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // A PRE-PASS over the WHOLE live pool, not a line in the loop
     // below: that loop visits only the indices the record carries.
     for (const f of foes) if (f?.entity) f.entity.pickpocketAttempted = false;
+    if (!wire) followSave(w.layout);   // the save's foes are known by their place, so its dungeon stands the packs it had
     // REVENANT-FATE (the 2026-10-02 audit): a judgement in flight is the replaced game's - a same-dungeon load patched the
     // foe whole and left it kneeling, or burning (its pile dropped after the load)
     for (const f of foes) { if (!f) continue; f.yielded = null; f.executing = null; f.sparing = null; f.trophy = null; f.yieldEvent = null; }
@@ -6882,7 +6824,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // PARTY-LOOT: a room's body is the room's base - its kit's ladder, its sigils and its death's subscribers are
       // rolled inside it, on the room's dice (roomBodyBase, from spawnCorpse); this copy rolls none of them on its own
       const _roomBody = roomLootOn() && roomCanonOfFoe(foe) != null;
-      if (!_roomBody) rollCorpseKit(foe.entity, { luck: lootLuck(playerEntity) });   // KIT-ROLL: a plain foe's kit, worn by nobody now, on its ladder - before the chime and the sigils read the body (Math.random, as its spawn loot's)
+      if (!_roomBody) rollCorpseKit(foe.entity, deathLuck(playerEntity));   // KIT-ROLL: a plain foe's kit, worn by nobody now, on its ladder - before the chime and the sigils read the body (Math.random, as its spawn loot's)
       spawnCorpse(foe);
       playRareDrop(audio, foe.ai.feet, foe.entity.items);   // LR3: the chime for a Rare or better on the body
       if (!_roomBody) stampWonWeapons(foe.entity.items, _sharedFoe(foe) ? fightN(foe) : 1);   // SIGIL1: the body's Magic+ weapons won online may carry a sigil; a bigger fight, better odds
@@ -6993,6 +6935,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // The game server rolls the blows of the foes it streams: its `harm` frame lands each one here, as `served`.
     if (vsPlayer && !served && f._ownFrom == null && _foesFrom === GS_FOE_OWNER) return;
     if (!served && _dled?.swing(f)) return;   // a foe of the dungeon's own that the server holds: its blow at me is asked of the server, and lands as `served`
+    tellEnemyAttack();
     // E4b: weapon vs weaponless per the DFU rule (EnemyAttack also
     // drops the weapon if the target is metal-immune to it - the
     // player has no minMetalToHit, so that gate is inert)
@@ -7574,7 +7517,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // (the ?. is load-bearing). AUDIT 18: the test now reads the
         // TEMPLATE, not the display name - an enchanted Long Bow is
         // renamed by createRegularMagicItem and stopped being a bow.
-        if (isBowWeapon(playerWeapon.weapon)) {
+        if (isBowWeapon(playerWeapon.weapon) && !playerWeapon.techniqueBlow?.zone) {   // a technique with no shot looses none
           // Combat bows: the strike frame LOOSES an arrow along the
           // look instead of the melee arc (WeaponManager verbatim
           // shape).
@@ -9226,6 +9169,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
      *  database's. */
     automapCommand(name) { return executeConsoleCommand(name, []); },
     enemies,
+    get _layoutFoes() { return _layoutFoes; },
     foes,
     rebuildFoe: (i, how) => retypeFoe(i, foes[i]?.mobileType, foes[i]?.gender ?? null, how),   // a layout foe stood again from its record: the game server's marks (gsFoeMarks.js), with its `keep`
     corpseAt: (f) => corpseAt(f),   // AUDIT 32 H3: where a body lies (Hunting's bodies)
@@ -9545,7 +9489,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // no longer exist. FT1: the size BUILT, not the raw setting - the
         // departure and its reason are on the export.
         smallerDungeonsState: smallerDungeonsStamp(dfLocation),
-        world: { ...collectWorld(), outerCamps: opts.outerCampsSave?.() ?? null, delve: delve.snapshot() },   // AUDIT REST II H6: and my camps outside, the world host's; DELVE II: the won sites' vaults, in the dungeon's own record (the envelope keeps only what it names)
+        world: { ...collectWorld(), layout: _layoutFoes, outerCamps: opts.outerCampsSave?.() ?? null, delve: delve.snapshot() },   // AUDIT REST II H6: and my camps outside, the world host's; DELVE II: the won sites' vaults, in the dungeon's own record (the envelope keeps only what it names)
         // AUDIT HCC H3: DFU's per-mod save data rides a dungeon save too - Horse Cart and Cargo's record (the horse,
         // its name, the parked wagon, the entrance it waits at) from the world host that runs the mod
         // WA1: DFU's per-mod slot - HCC's record through its own seam (AUDIT HCC H3), every mod after it through the
@@ -9819,6 +9763,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
      *  (systems/enemySpells.js SPELL_CAST_SOUND, by id). WB13d: and shaken as his physical blows are (his heaviest -
      *  the Hellfire, the Nova, the Meteor, the Spokes - landed with no camera's answer at all). */
     strikePlayer(dmg, { fire = false, el = fire ? 'fire' : null } = {}) {
+      tellEnemyAttack();
       if (!(dmg > 0)) return;
       const cast = GATE_STRIKE_CAST[el];
       if (cast != null) audio.playOneShotId?.(cast, PLAYER_HIT_VOLUME);

@@ -16,8 +16,8 @@
 // WHEN: each in its own third of the UTC day (so every part of the world's
 // day sees one), rising within its third's first six hours, standing two
 // hours or until its strikers are spent. THE WARNING is every client's own,
-// from the shared clock and the day's list - 10 minutes ahead, a Motherlode
-// Sense's 30 - as the gate's omen is (systems/gate/gateOmen.js): no hub push.
+// from the shared clock and the day's list - 10 minutes ahead - as the gate's
+// omen is (systems/gate/gateOmen.js): no hub push.
 //
 // WHO: a strike counts only from an account the relay saw on the
 // Motherlode's pixel - its Watch receipt (net/watchReceipt.js, `k1`: the
@@ -50,9 +50,8 @@ export const MOTHERLODE_THIRD_S = 8 * 3600;
 export const MOTHERLODE_RISE_SPREAD_S = 6 * 3600;
 /** A Motherlode stands this long once risen - or until its strikers are spent. */
 export const MOTHERLODE_OPEN_S = 2 * 3600;
-/** The warning ahead of its rising (PROF0 6), and a Motherlode Sense's (Mining 100, PROF0 3.3). */
+/** The warning ahead of its rising (PROF0 6). */
 export const MOTHERLODE_WARN_S = 600;
-export const MOTHERLODE_SENSE_WARN_S = 1800;
 /** A strike's Watch receipt: issued for the Motherlode's pixel in this many seconds before the act's end. */
 export const MOTHERLODE_WATCH_S = 600;
 /** AUDIT SILVER-WAYS C1: and no later than the act's end, give the clocks' skew (identityToken.js SKEW_S - pinned equal;
@@ -149,5 +148,3 @@ export const motherlodeYield = (roll, clean) => {
   const base = MOTHERLODE_YIELD[0] + Math.max(0, Math.min(MOTHERLODE_YIELD[1] - MOTHERLODE_YIELD[0], Math.floor(roll)));
   return clean ? Math.floor(base * 1.5) : base;
 };
-/** How far ahead a Motherlode is warned of - a Motherlode Sense's half hour, else ten minutes. */
-export const motherlodeWarnS = (sense) => (sense ? MOTHERLODE_SENSE_WARN_S : MOTHERLODE_WARN_S);

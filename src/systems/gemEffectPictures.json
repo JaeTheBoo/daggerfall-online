@@ -1,0 +1,20 @@
+{
+  "Title": "The gem effects' found picture",
+  "Source": "Wikimedia Commons",
+  "Note": "The head that breathes for Dragon's Breath: a photograph from Wikimedia Commons cut out, scaled to 64 pixels wide and recoloured. No picture file ships: src/render/gemFx/dragonHead.json holds its pixels, and src/render/gemFx/gemSprites.js draws them. It keeps its licence. The game credits its author on the About screen.",
+  "Licenses": {
+    "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "Files": [],
+  "Pictures": [
+    {
+      "name": "Dragon's Breath",
+      "files": [],
+      "title": "Drachenkopf als Regentraufe.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Drachenkopf_als_Regentraufe.jpg",
+      "author": "Torsten Kaiser 111",
+      "license": "CC BY-SA 4.0",
+      "edits": ["background", "head", "recoloured"]
+    }
+  ]
+}

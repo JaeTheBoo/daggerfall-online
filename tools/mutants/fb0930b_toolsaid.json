@@ -300,9 +300,9 @@
   },
   {
     "name": "TOOL-SAID-the-page-keeps-its-silence",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    if (GATHER_HOW[_sel]) pane.append(el('p', 'px-note', gatherHow(_sel)));   // TOOL-SAID",
-    "new": "",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "? [gatherHow(selected)]",
+    "new": "? []",
     "tests": [
       "test/systems/fb0930b_toolsaid.test.js"
     ]
@@ -328,8 +328,8 @@
   {
     "name": "AUDIT-hunting-act-choice-again",
     "file": "src/ui/professions/profPages.js",
-    "old": "The carcass\\'s list also lets you search it.')));",
-    "new": "The act choice key searches the carcass instead.')));",
+    "old": "The carcass\\'s list also lets you search it.');",
+    "new": "The act choice key searches the carcass instead.');",
     "tests": [
       "test/systems/fb0930b_toolsaid.test.js"
     ]
@@ -337,8 +337,8 @@
   {
     "name": "TOOL-USE-the-basket-unworn",
     "file": "src/scenes/herbHost.js",
-    "old": "        wears: [basket, sickle].filter(Boolean),",
-    "new": "        wears: [sickle].filter(Boolean),",
+    "old": "        wears: [...new Set([basket, sickle, giving])].filter(Boolean),",
+    "new": "        wears: [...new Set([sickle, giving])].filter(Boolean),",
     "tests": [
       "test/systems/fb0930b_toolsaid.test.js"
     ]

@@ -163,9 +163,9 @@
   },
   {
     "name": "AUDIT-BOUNTY1-B2-the-camp-stand-ignores-fixed",
-    "file": "src/scenes/world.js",
-    "old": "for (const mobileType of (hit.fixed ? hit.mobileTypes : campMembers(hit.mobileTypes))) {",
-    "new": "for (const mobileType of campMembers(hit.mobileTypes)) {",
+    "file": "src/scenes/wildPacks.js",
+    "old": "      if (fixed) return { members:",
+    "new": "      if (false) return { members:",
     "tests": [
       "test/systems/auditbounty1.test.js"
     ]
@@ -173,8 +173,8 @@
   {
     "name": "AUDIT-BOUNTY1-B2-the-pack-is-saved-and-capped",
     "file": "src/scenes/world.js",
-    "old": "...(hit.spawnOpts ?? {}), grantKind:",
-    "new": "grantKind:",
+    "old": "...(hit.spawnOpts ?? {}), inPack: place, grantKind:",
+    "new": "inPack: place, grantKind:",
     "tests": [
       "test/systems/auditbounty1.test.js"
     ]

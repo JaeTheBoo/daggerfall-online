@@ -26,6 +26,7 @@ import { promoteRaidLeader, promoteStaffBoss } from '../../src/systems/eliteFoes
 import { giveBossTraits, bossTraitMask } from '../../src/systems/bossTraits.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { setTacticsClock } from '../../src/ai/tactics.js';
+import { hearEnemyAttacks } from '../enemyAttacks.mjs';
 
 function craftCfg({ hpPerLevel = 4, speed = 90, str = 40, agi = 85, luck = 55, atkFlags = 0x08 } = {}) {
   const b = new Uint8Array(74);
@@ -241,6 +242,7 @@ test('gs led: a held foe\'s blow at me is asked of the server and lands as the s
   const S = served(pool, t, pe);
   S.host.welcome(true, ROOM);
   S.step(0);
+  const attacks = hearEnemyAttacks(t);
   const rat = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
   S.host.stood({ t: 'stood', n: S.last('stand').n, i: 1 });
   S.host.foes({ x: [{ i: 1, ld: 1, an: ledNumberOf(rat), ao: ME, h: 30, k: 30, d: 0 }] });
@@ -264,6 +266,7 @@ test('gs led: a held foe\'s blow at me is asked of the server and lands as the s
   assert.equal(pe.skillUses[SKILLS.Dodging], 1, 'a blow in reach tallies Dodging, as a dungeon\'s served blow does');
   assert.equal(S.host.harm({ t: 'harm', i: 1, xs: 1, dmg: 0, far: 1 }), true);
   assert.deepEqual([hurt, pe.skillUses[SKILLS.Dodging]], [[7], 1], 'a blow the server found out of reach lands nothing and tallies nothing');
+  assert.equal(attacks.count, 2, 'the hit and the miss are each told as an attack on me, and the ask is not');
   assert.equal(S.host.harm({ t: 'harm', i: 44, xs: 1, dmg: 9 }), false, 'a foe this page does not hold');
   // my swing reaches it: nothing is rolled here, and the blow goes up with a number
   const weapon = weaponOver([rat], 5);
@@ -297,7 +300,8 @@ test('gs led: a held foe\'s blow at me is asked of the server and lands as the s
   toldPower(rat);
   pool.damageFoe(rat, 3, null, null, { fromPlayer: true, kind: 'spell' });
   assert.deepEqual(S.sent.slice(powered), [{ t: 'hit', i: 1, xs: 1, kind: 'spell', dmg: 3, wy: 4 }]);
-  assert.equal(rat.entity.health, 24);
+  assert.equal(S.host.blow({ t: 'blow', i: 1, xs: 1, d: 3 }), true, 'the server\'s answer to a told number is taken');
+  assert.equal(rat.entity.health, 24, 'and lands nothing: the record brings that health');
   // the server's health is never raised by the stream, and a death it calls is a death here
   S.host.foes({ x: [{ i: 1, h: 26, d: 0 }] });
   assert.equal(rat.entity.health, 24, 'a record from before raises nothing');
@@ -409,6 +413,7 @@ function armBlow(g) {
 test('gs led: a watchman is held as an encounter\'s foe is: asked in the watch\'s own numbers, his blow rolled by the server, my swing sent up unrolled', async (t) => {
   const hurt = [];
   const pe = { ...playerEntity(), crimeCommitted: 4 };
+  const attacks = hearEnemyAttacks(t);
   const guards = createCityGuards(watchRig(pe, { onPlayerHurt: (d) => hurt.push(d) }));
   const S = served(guards, t, pe);
   const me = [110, 0, 210];
@@ -433,6 +438,7 @@ test('gs led: a watchman is held as an encounter\'s foe is: asked in the watch\'
   assert.deepEqual([hurt, pe.skillUses[SKILLS.Dodging]], [[8], 1], 'his blow in reach tallies Dodging, as his own blow does');
   assert.equal(S.host.harm({ t: 'harm', i: 4, xs: 1, dmg: 0, far: 1 }), true);
   assert.deepEqual([hurt, pe.skillUses[SKILLS.Dodging]], [[8], 1], 'out of the server\'s reach: nothing lands, nothing is tallied');
+  assert.equal(attacks.count, 2, 'his hit and his miss are each told as an attack on me');
   // my swing: unrolled, sent with a number, landed by the verdict through his one damage door
   guards.resolvePlayerHit(weaponOver([g], 5), eye, [0, 0, 1], me, () => true, () => {});
   const hit = S.last('hit');

@@ -56,8 +56,24 @@ export const BOW_KINDS = Object.freeze({
   130: Object.freeze({ within: 1.25, settle: 3, pull: 1.5 }),
 });
 const BOW_PLAIN = Object.freeze({ within: BOW_FAST.within, settle: BOW_BLOOM.settle, pull: 1 });
-/** The kind of bow `weapon` is. */
-export const bowKindOf = (weapon) => BOW_KINDS[weapon?.templateIndex] ?? BOW_PLAIN;
+/**
+ * The kind of bow `weapon` is, in the hands of an archer whose attacks come `quickerPct` per cent faster: whole again and
+ * steady that much sooner.
+ * @param {any} weapon @param {number} [quickerPct]
+ */
+export function bowKindOf(weapon, quickerPct = 0) {
+  const kind = BOW_KINDS[weapon?.templateIndex] ?? BOW_PLAIN;
+  if (!(quickerPct > 0)) return kind;
+  const times = 1 + quickerPct / 100;
+  return { within: kind.within / times, settle: kind.settle * times, pull: kind.pull };
+}
+let _quicker = () => 0;
+/** Who says how much faster the player's own shots come, in per cent (systems/loot/attackSpeed.js). @param {(() => number) | null} fn */
+export function registerBowQuickness(fn) {
+  _quicker = typeof fn === 'function' ? fn : () => 0;
+}
+/** The kind of the bow `weapon` in the player's own hands. @param {any} weapon */
+export const ownBowKind = (weapon) => bowKindOf(weapon, _quicker());
 
 /** The stacks of a shot loosed `since` s after the last one, which carried `stacks`, from a bow of `kind`. */
 export const bowFastStacks = (stacks, since, kind = null) =>
@@ -96,18 +112,23 @@ export function bowFastHeard(clock, nowMs, kind, slackMs) {
   if (nowMs >= dueMs - slackMs) return { stacks: 0, lastMs: nowMs, earlyMs: Math.max(0, dueMs - nowMs) };
   return { stacks: Math.min(BOW_FAST.most, clock.stacks + 1), lastMs: nowMs, earlyMs };
 }
-/** What a player's shot from `weapon` carries, loosed now: its stacks and its bow's pull. */
+/** What a player's shot from `weapon` carries, loosed now: its stacks, its bow's pull, and the speed its arrow gains from
+ *  a quicker archer. */
 export function bowShotStamp(weapon, now = bloomClock()) {
-  const kind = bowKindOf(weapon);
-  return { fast: bowFastShot(now, kind), pull: kind.pull };
+  const kind = ownBowKind(weapon);
+  const quicker = _quicker();
+  return { fast: bowFastShot(now, kind), pull: kind.pull, ...(quicker > 0 ? { speedScale: 1 + quicker / 100 } : {}) };
+}
+/** How many times its damage shaft `m` lands with, by its bow's pull and its stacks. @param {any} m @returns {number} */
+export function bowFastTimes(m) {
+  const k = Math.max(0, Math.min(BOW_FAST.most, Math.trunc(Number(m?.fast) || 0)));
+  const pull = Number(m?.pull) > 0 ? Number(m.pull) : 1;
+  return (pull * (100 - BOW_FAST.cut * k)) / 100;
 }
 /** `dmg` after the stacks and the pull shaft `m` carries - at least 1 where it was over 0. */
 export function bowFastDamage(m, dmg) {
-  const k = Math.max(0, Math.min(BOW_FAST.most, Math.trunc(Number(m?.fast) || 0)));
-  const pull = Number(m?.pull) > 0 ? Number(m.pull) : 1;
-  return (k > 0 || pull !== 1) && dmg > 0
-    ? Math.max(1, Math.round((dmg * pull * (100 - BOW_FAST.cut * k)) / 100))
-    : dmg;
+  const times = bowFastTimes(m);
+  return times !== 1 && dmg > 0 ? Math.max(1, Math.round(dmg * times)) : dmg;
 }
 /** Run `fn` while shaft `m` lands, so a door that rolls the blow itself (combat/duelCombat.js) reads its stacks. */
 export function whileShaftLands(m, fn) {

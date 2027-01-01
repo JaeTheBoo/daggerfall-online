@@ -36,7 +36,12 @@ import {
 import { dice100 } from './formulas.js';
 import { mintCondition, setItemFields, templateByIndex, itemBaseValue } from '../systems/item/itemTemplates.js';
 import { markFound } from '../systems/item/foundMark.js'; // AUDIT MEND-THIRD L3-2: a worn kit's piece handed over marked
-import { rriModule, customItemClass } from '../systems/roleplayRealismItems/rriItems.js';
+import {
+  COIF_TEMPLATE,
+  MAIL_GLOVES_TEMPLATE,
+  rriModule,
+  customItemClass,
+} from '../systems/roleplayRealismItems/rriItems.js';
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
 import { DYE_COLORS } from '../characters/dyes.js';
 import { WEAPON_MATERIALS } from '../characters/weapons.js';
@@ -49,7 +54,7 @@ const M = MOBILE_TYPES;
 const W = WEAPONS_ENUM;
 const A = ARMOR_ENUM;
 
-/** The mod's custom template indices (ItemXxx.cs `templateIndex`). */
+/** The mod's custom template indices (ItemXxx.cs `templateIndex`), and the mail set's head and hands. */
 export const RRI_ITEM = Object.freeze({
   ArchersAxe: 513,
   LightFlail: 514,
@@ -65,6 +70,8 @@ export const RRI_ITEM = Object.freeze({
   Gloves: 524,
   LeftVambrace: 525,
   RightVambrace: 526,
+  Coif: COIF_TEMPLATE,
+  MailGloves: MAIL_GLOVES_TEMPLATE,
 });
 
 // ---- the roll helpers (:411-499), verbatim ------------------------------
@@ -121,7 +128,9 @@ const isFighter = (mob) => mob === M.Knight || mob === M.Warrior;
 
 /** GetArmorTemplateIndex (:735-757): the classic piece, or - under
  *  newArmor and a class preference - a coin flip between it and the
- *  chain or leather piece for the slot. */
+ *  chain or leather piece for the slot. A departure: a foe that prefers
+ *  chain wears it on its head and hands too, where the mod, with no
+ *  mail for either, gives the leather set's. */
 export function getArmorTemplateIndex(slot, prefChain = false, prefLeather = false, rolls = Math.random) {
   const rand = (prefChain || prefLeather) && newArmor();
   switch (slot) {
@@ -148,9 +157,9 @@ export function getArmorTemplateIndex(slot, prefChain = false, prefLeather = fal
     case 'Feet':
       return rand ? (coinFlip(rolls) ? A.Boots : prefChain ? RRI_ITEM.Sollerets : RRI_ITEM.Boots) : A.Boots;
     case 'Gloves':
-      return rand ? (coinFlip(rolls) ? A.Gauntlets : RRI_ITEM.Gloves) : A.Gauntlets;
+      return rand ? (coinFlip(rolls) ? A.Gauntlets : prefChain ? RRI_ITEM.MailGloves : RRI_ITEM.Gloves) : A.Gauntlets;
     case 'Head':
-      return rand ? (coinFlip(rolls) ? A.Helm : RRI_ITEM.Helmet) : A.Helm;
+      return rand ? (coinFlip(rolls) ? A.Helm : prefChain ? RRI_ITEM.Coif : RRI_ITEM.Helmet) : A.Helm;
     default:
       return -1;
   }

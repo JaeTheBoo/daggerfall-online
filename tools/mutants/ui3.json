@@ -275,8 +275,8 @@
   {
     "name": "UI3-a-spell-without-its-icon",
     "file": "src/ui/enhanced/enhancedHud.js",
-    "old": "    const fit = spellIconPicture(tile.spell, { box, dpr, onReady: () => { last.stat = null; } });",
-    "new": "    const fit = null;",
+    "old": "const fit = tile.gem ? gemTilePicture(tile.gem, how) : spellIconPicture(tile.spell, how);",
+    "new": "const fit = tile.gem ? gemTilePicture(tile.gem, how) : null;",
     "tests": [
       "test/ui/enhanced/ui3_status.test.js"
     ]

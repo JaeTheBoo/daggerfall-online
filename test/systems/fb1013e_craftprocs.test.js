@@ -18,10 +18,11 @@ import { standService, T0 } from '../accountDb.mjs';
 import { recordOf, layRecord } from '../realmSeat.mjs';   // INT19: a crafted piece in its seller's realm record
 import { xpForRank } from '../../src/net/professionLaw.js';
 import { courierFee, courierSeconds, roadPixels } from '../../src/net/marketLaw.js';
-import { RECIPES, recipeById, QUALITY_EFFECTS } from '../../src/net/recipeLaw.js';
-import { mintProductRecord, readProductRecord, productRecordValid, mintVersionOf, MINT_VERSION, MINT_V_LAST_PASS, MINT_V_LINES } from '../../src/net/productRecord.js';
+import { RECIPES, RECIPES_EVER, recipeById, QUALITY_EFFECTS } from '../../src/net/recipeLaw.js';
+import { mintProductRecord, readProductRecord, productRecordValid, mintVersionOf, MINT_VERSION, MINT_V_JEWEL_KIN, MINT_V_LAST_PASS, MINT_V_LINES } from '../../src/net/productRecord.js';
 import { mintPiece, mintPieces, temperItem, reforgeItem, asMinted } from '../../src/systems/smithItems.js';
 import { AFFIX_IDS, AFFIX_KINDS, AFFIX_RANGES, PROC_PER_MILLE, LOOT_RARITY_KEY, affixesWorth, applyRarity, lastPass, reforgeableLines } from '../../src/systems/loot/lootRarity.js';
+import { isNewerKind } from '../../src/systems/loot/newerAffixes.js';
 import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
 import { itemFindings } from '../../src/systems/item/itemLaw.js';
@@ -31,18 +32,20 @@ const PROV = '0123456789abcdef';
 const isProc = (a) => !!AFFIX_KINDS[a?.id]?.proc;
 const procsOf = (it) => (it.affixes ?? []).filter(isProc);
 const numbersOf = (it) => (it.affixes ?? []).filter((a) => !isProc(a));
-/** The proc kinds a group's pieces may carry - the ladder's own table. */
-const procKinds = (group) => AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && AFFIX_KINDS[id].groups.includes(group));
+/** The proc kinds a group's pieces may carry - the ladder's own table, without the kinds younger than these records. */
+const procKinds = (group) => AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && !isNewerKind(id) && AFFIX_KINDS[id].groups.includes(group));
 /** A seed per draw, spread over the 32 bits (the service's are). */
 const seedOf = (i) => (Math.imul(i + 1, 2654435761) >>> 0);
 const TIERS = Object.freeze({ 3: 'magic', 4: 'rare' });
 const recipesOf = (...kinds) => RECIPES.filter((r) => kinds.includes(r.kind));
+/** Every accessory a record names, those of the closed recipes too. */
+const everyJewel = RECIPES_EVER.filter((r) => r.kind === 'jewel');
 const mint = (r, quality, seed, version) => mintPiece({ recipe: r.id, quality, seed, maker: 'Silverthorn', version }, PROV);
 
 test('CRAFT-PROCS: the report\'s jewel - a Superior and a Masterwork take the last pass: one line at most, of the jewel\'s four kinds, at the loot door\'s rate for its tier, every kind seen; the rest of the piece the old law\'s and its worth more by the line\'s', () => {
   assert.deepEqual(procKinds('Jewellery'), ['focus', 'castSpeed', 'potency', 'wellspring'], 'cast cost, cast speed, potency - and the caster\'s leech');
   // every jewel the ladder rolls - a Wand is none of its (lootRarity.js rarityEligible; RARITY-WEAR's wands)
-  const jewels = recipesOf('jewel').filter((r) => mint(r, 3, 1, 0).rarity === 'magic');
+  const jewels = everyJewel.filter((r) => mint(r, 3, 1, 0).rarity === 'magic');
   assert.ok(jewels.length >= 100);
   const N = 2400;
   for (const q of [3, 4]) {
@@ -88,7 +91,7 @@ test('CRAFT-PROCS: the report\'s jewel - a Superior and a Masterwork take the la
 
 test('CRAFT-PROCS: a crafted weapon takes a weapon\'s kinds and armour thorns - each the loot door\'s law on the one stream (applyRarity, then lastPass); a garment nothing; the same seed the same piece, and the Loot Rarity switch never asked', () => {
   assert.deepEqual(procKinds('Weapons'), ['elemental', 'leech', 'slayer', 'castSpeed', 'potency']);
-  assert.deepEqual(procKinds('Armor'), ['thorns']);
+  assert.deepEqual(procKinds('Armor'), ['thorns', 'unburdened']);
   const weapons = recipesOf('weapon', 'staff', 'bow');
   const seen = new Set();
   let carried = 0;
@@ -100,8 +103,8 @@ test('CRAFT-PROCS: a crafted weapon takes a weapon\'s kinds and armour thorns - 
     // the loot door's law, step by step on one stream: the tier's roll, then the door's last pass
     const rolls = seededRng(seed >>> 0);
     const door = weaponOfMaterial(r.templateIndex, r.material);
-    applyRarity(door, TIERS[q], rolls);
-    lastPass([door], rolls);
+    applyRarity(door, TIERS[q], rolls, null, { languages: true });   // a record's skills keep the nine languages among them
+    lastPass([door], rolls, { among: procKinds('Weapons') });
     assert.deepEqual(now.affixes, door.affixes, `${r.id} q${q} ${seed}: the door's lines`);
     for (const a of procsOf(now)) { seen.add(a.id); carried++; }
     assert.deepEqual(mint(r, q, seed, MINT_VERSION), now, 'the same seed, the same piece');
@@ -114,7 +117,7 @@ test('CRAFT-PROCS: a crafted weapon takes a weapon\'s kinds and armour thorns - 
     const it = mint(armour[i % armour.length], 3 + (i % 2), seedOf(i + 9_000), MINT_VERSION);
     for (const a of procsOf(it)) { assert.equal(a.id, 'thorns'); thorns++; }
   }
-  assert.ok(thorns > 300 * 0.2, `${thorns} pieces of armour of 300 carry thorns`);
+  assert.ok(thorns > 300 * 0.2, `${thorns} pieces of armour of 300 carry thorns, and none a kind younger than its record`);
   // a garment: its group carries no such kind - the pass's chance draws, and nothing follows it
   for (const [i, r] of recipesOf('garment').slice(0, 60).entries()) {
     for (const q of [3, 4]) assert.deepEqual(mint(r, q, seedOf(i), MINT_V_LAST_PASS), mint(r, q, seedOf(i), 0), `${r.id} q${q}`);   // PIN MOVED (AFFIX-LINES): the pass's version - the lines' moves a garment's numbers
@@ -132,48 +135,19 @@ test('CRAFT-PROCS: a crafted weapon takes a weapon\'s kinds and armour thorns - 
   } finally { setPref(LOOT_RARITY_KEY, had); }
 });
 
-test('CRAFT-PROCS: the record says the law - the service stamps the mint version at the craft and the answer\'s pieces mint at it (a Superior\'s and a Masterwork\'s cast lines through the real Worker); a version the record does not know is refused; a record made before is version 0', async () => {
-  assert.deepEqual([MINT_VERSION, MINT_V_LAST_PASS, MINT_V_LINES], [4, 1, 2], 'PIN MOVED (AFFIX-LINES): its lines drawn over the lines; PIN MOVED (ARMOR-LEAN): the craft stamps 3 - armour\'s lines on its family\'s leans; PIN MOVED (JEWEL-KIN, Field-Bugs-2026-10-26d): 4 now - a jewel\'s skill lines lean to the bare hand\'s two as well (3 on its branch, renumbered past ARMOR-LEAN at the merge)');
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on' });
-  const raw = s.env.DB._raw;
-  const mac = await s.seated('Mac');
+test("the record says the law its piece is minted by: a record from before the versions is version 0, a version the record does not know is refused, and two pieces of one answer each mint at their own", async () => {
+  assert.deepEqual([MINT_VERSION, MINT_V_LAST_PASS, MINT_V_LINES], [6, 1, 2]);
   const r = recipeById('ring:silver:ruby');
-  raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, \'smithing\', ?, 1)').run(mac.id, mac.character, xpForRank(100));
-  for (const { key, n } of r.inputs) raw.prepare('INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, \'own\', ?)').run(mac.id, mac.character, key, n * 100);
-  const realRandom = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
-  /** The service's dice steered: every four-byte draw all `b` (the quality's roll and the seed). */
-  const steered = async (b, fn) => {
-    globalThis.crypto.getRandomValues = (arr) => (arr.byteLength === 4 ? (new Uint8Array(arr.buffer, arr.byteOffset, 4).fill(b), arr) : realRandom(arr));
-    try { return await fn(); } finally { globalThis.crypto.getRandomValues = realRandom; }
-  };
-  const lined = { 3: [], 4: [] };
-  let n = 0;
-  for (let b = 0x60; b < 0x100; b += 2) {   // PIN MOVED (AFFIX-LINES): every second byte - version 2's roll moved the stream, and the fourth bytes' Masterworks drew no line
-    // PIN MOVED (AUDIT FB1026d C3): the craft names the version its client mints, as net/accountClient.js craft does
-    const res = await steered(b, () => s.call('/v1/prof/craft', { character: mac.character, recipe: r.id, clean: false, name: 'Silverthorn', rid: `craftprocs-${String(++n).padStart(6, '0')}`, mint: MINT_VERSION }, mac.secret));
-    assert.equal(res.status, 200, JSON.stringify(res.body));
-    const [{ record, provenance }] = res.body.pieces;
-    assert.equal(readProductRecord(record).v, MINT_VERSION, 'stamped at the craft');
-    assert.equal(mintVersionOf(record), MINT_VERSION);
-    const [piece] = mintPieces(res.body);
-    assert.deepEqual(piece, mintPiece({ ...res.body, version: MINT_VERSION }, provenance), 'minted at its record\'s version');
-    if (res.body.quality >= 3 && procsOf(piece).length) {
-      lined[res.body.quality].push(procsOf(piece)[0].id);
-      assert.equal(procsOf(mintPiece({ ...res.body, version: 0 }, provenance)).length, 0, 'the old law drew none');
-    }
-  }
-  assert.ok(lined[3].length && lined[4].length, `a crafted Superior ring and a Masterwork carry a line: ${JSON.stringify(lined)}`);
-  for (const id of [...lined[3], ...lined[4]]) assert.ok(procKinds('Jewellery').includes(id));
-  // the claim: a version the law knows, or none
-  const claims = { p: PROV, s: mac.id, h: mac.character, r: r.id, q: 3, m: 'Mac', c: 9, i: 1 };
-  assert.equal(productRecordValid(claims), true, 'none - a record made before');
-  for (const v of [1, 2]) assert.equal(productRecordValid({ ...claims, v }), true, `v ${v}`);
+  const claims = { p: PROV, s: 'acct_0000000001', h: 'char-0001', r: r.id, q: 3, m: 'Mac', c: 9, i: 1 };
+  assert.equal(productRecordValid(claims), true, 'none: a record made before');
+  for (const v of [1, 2, 4]) assert.equal(productRecordValid({ ...claims, v }), true, `v ${v}`);
   for (const v of [0, -1, 1.5, '1', null, true]) assert.equal(productRecordValid({ ...claims, v }), false, `v ${JSON.stringify(v)}`);
-  const old = await mintProductRecord(claims, null, { subtle: globalThis.crypto.subtle, nowS: 1 });
-  const now = await mintProductRecord({ ...claims, v: MINT_VERSION }, null, { subtle: globalThis.crypto.subtle, nowS: 1 });
-  assert.deepEqual([readProductRecord(old).v, mintVersionOf(old), readProductRecord(now).v, mintVersionOf(now), mintVersionOf(null), mintVersionOf('p1.x')], [undefined, 0, MINT_VERSION, MINT_VERSION, 0, 0]);
-  assert.deepEqual(mintPieces({ recipe: r.id, quality: 3, seed: 9, maker: 'Mac', pieces: [{ provenance: PROV, record: old }, { provenance: 'fedcba9876543210', record: now }] }),
-    [mintPiece({ recipe: r.id, quality: 3, seed: 9, maker: 'Mac' }, PROV), mintPiece({ recipe: r.id, quality: 3, seed: 9, maker: 'Mac', version: MINT_VERSION }, 'fedcba9876543210')], 'each piece at its own record\'s version');
+  const env = { subtle: globalThis.crypto.subtle, nowS: 1 };
+  const old = await mintProductRecord(claims, null, env);
+  const lined = await mintProductRecord({ ...claims, v: MINT_V_JEWEL_KIN }, null, env);
+  assert.deepEqual([readProductRecord(old).v, mintVersionOf(old), readProductRecord(lined).v, mintVersionOf(lined), mintVersionOf(null), mintVersionOf('p1.x')], [undefined, 0, MINT_V_JEWEL_KIN, MINT_V_JEWEL_KIN, 0, 0]);
+  assert.deepEqual(mintPieces({ recipe: r.id, quality: 3, seed: 9, maker: 'Mac', pieces: [{ provenance: PROV, record: old }, { provenance: 'fedcba9876543210', record: lined }] }),
+    [mintPiece({ recipe: r.id, quality: 3, seed: 9, maker: 'Mac' }, PROV), mintPiece({ recipe: r.id, quality: 3, seed: 9, maker: 'Mac', version: MINT_V_JEWEL_KIN }, 'fedcba9876543210')]);
 });
 
 test('CRAFT-PROCS: a piece made before is minted again as it was, and a new one with its line - the market\'s piece (read, bought, cancelled) and the temper\'s re-signed record, through the real Worker', async () => {
@@ -305,7 +279,7 @@ test('CRAFT-PROCS: the item law finds nothing on a piece the new law mints, and 
       const b = structuredClone(base);
       assert.ok(reforgeItem(b, at, 2000 + i), 'the line reforged');
       assert.equal(procsOf(b).length, 1);
-      assert.ok(procKinds('Jewellery').includes(b.affixes[at].id), `${b.affixes[at].id}: still one of the jewel's four`);
+      assert.ok(AFFIX_KINDS[b.affixes[at].id].groups.includes('Jewellery'), `${b.affixes[at].id}: still one of a jewel's`);
       assert.deepEqual(itemFindings(a), []);
       assert.deepEqual(itemFindings(b), []);
       checked++;

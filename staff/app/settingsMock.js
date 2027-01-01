@@ -21,6 +21,23 @@ const switchSetting = (key, value, held, words, on, off) => ({
 /** What a made-up secret says it takes. */
 const SECRET_VALUES = 'A secret. The page shows only whether it is set.';
 
+/** A made-up Jewelcrafting switch, with what each value does. */
+const partSetting = (key, value, words, on, off) => ({
+  system: 'jewel',
+  key,
+  kind: 'choice',
+  choices: ['on', 'dev', 'off'],
+  words,
+  values: 'on, dev, off',
+  options: [{ value: 'on', words: on }, { value: 'dev', words: 'Only developers and Admins have it.' }, { value: 'off', words: off }],
+  unset: 'The same as on.',
+  value,
+  held: value !== 'on',
+  by: value === 'on' ? null : 'Mock Admin',
+  at: null,
+  editable: true,
+});
+
 /** A made-up group of settings the page only shows. */
 const shownGroup = (server, serverName, state, settings) => ({
   id: `shown-${server}`,
@@ -100,6 +117,30 @@ function mockGroups() {
           words: 'The wealth budget: the gold an hour of play may add at each level band, and whether going past it holds trade.',
           values: 'JSON {enforce, bands: [{upTo, rate, cap}]}.',
           value: { enforce: false, bands: [{ upTo: 10, rate: 2000, cap: 20000 }, { upTo: 99, rate: 6000, cap: 60000 }] },
+          held: false,
+          by: null,
+          at: null,
+          editable: true,
+        },
+      ],
+    },
+    {
+      id: 'jewel',
+      title: 'Jewelcrafting',
+      state: 'ok',
+      note: 'A switch works at once. One whose part is not in the game yet changes nothing.',
+      settings: [
+        partSetting('gemVeins', 'on', 'Gem veins and Amber Trees.', 'They stand in the world, and ore veins give no gems.', 'No new ones appear, and ore veins give gems again.'),
+        partSetting('sockets', 'dev', 'Sockets and Socket Kits.', 'Gear can gain sockets, and kits can be made and used.', 'Nobody can try for a socket, or make or use a kit.'),
+        {
+          system: 'jewel',
+          key: 'enemyGems',
+          kind: 'text',
+          words: 'The gems enemies drop, as a share of the odds before the release.',
+          values: 'A whole number from 0 to 100, in per cent.',
+          options: [{ value: '33', words: 'Enemies drop a third as many.' }],
+          unset: 'The same as 33.',
+          value: 33,
           held: false,
           by: null,
           at: null,

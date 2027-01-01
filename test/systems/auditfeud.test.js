@@ -283,7 +283,7 @@ test('AUDIT FEUD D3: A FIGHT WON IS A FOE KILLED - one that escaped, was culled 
 
 test('AUDIT FEUD H1: THE WORLD HOST - a knocked-out sworn one stands for nothing (no turning, warning or witness); a turning waits for no load and stands nowhere a sweep took (mutants: each seam unwired)', () => {
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /setRetinueBodies\(\(id\) => revenantAshore\.bodies\(\)\.find\(\(b\) => b\.revenantCompanion === id && !b\.dead && !b\._knockedOut\)\?\.entity \?\? null\);/);
+  assert.match(w, /setRetinueBodies\(\(id\) => revenantAshore\.bodies\(\)\.find\(\(b\) => b\.revenantCompanion === id && !b\.dead && !b\._knockedOut\) \?\? null\);/);
   assert.match(w, /const rec = revenantAshore\.bodies\(\)\.find\(\(b\) => b\.revenantCompanion === r\.id && !b\.dead && !b\._knockedOut && b\.ai\?\.feet\);/);
   assert.match(w, /if \(!rec \|\| !place\?\.turn \|\| place\.has\?\.\(rec\) === false\) return;/);
   assert.match(w, /const clearSworn = \(\) => \{ revenantAshore\.clear\(\); _revenantArrivals\.clear\(\); _revenantDepartures\.length = 0; _revenantBetrayals\.length = 0; forgetSwornMember\(\); \};/);

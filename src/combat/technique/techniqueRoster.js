@@ -20,6 +20,7 @@
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { isGunTemplate } from '../../characters/thunderlockIds.js';
 import { SKILLS } from '../../systems/skills.js';
+import { ZONE_TECHNIQUE_DOES } from './zoneTechniqueWords.js';
 import { RRI_CLASSES } from '../../systems/roleplayRealismItems/rriItems.js'; // AUDIT TECH1: an RRI class answers its family whatever its switch says
 
 /** DFU's Gauntlets (ItemEnums.Armor.Gauntlets) - the one piece a bare-handed fighter's technique rides. */
@@ -95,8 +96,7 @@ export const techniqueMult = (base, value) => base * (1 + Math.max(0, value | 0)
 // the formula's damage), its price (`fatigue` in the sheet's points - FATIGUE_MULTIPLIER units each - and `cooldown`
 // in seconds of play), and the numbers its mechanic reads. `strike` is the screen weapon's state the swing plays - the
 // one CalculateSwingModifiers reads (combat/playerWeapon.js SWING_MODS), so a StrikeDown's +4 damage, -10 to hit
-// rides the technique as it rides a click. `toHit` is the technique's own chance-to-hit term, beside it: a technique
-// is a committed blow.
+// rides the technique as it rides a click. `toHit` is the technique's own chance-to-hit term, beside it.
 //
 // The mechanics (combat/techniques.js):
 //   rain    - aim a disc on the ground; the bow looses, and `arrows` real shafts fall on it from above, each a shot
@@ -106,6 +106,7 @@ export const techniqueMult = (base, value) => base * (1 + Math.max(0, value | 0)
 //             what it reached or passed
 //   swing   - one strike, its reach and arc the technique's: all around (`arc` 'all'), a half-angle (radians) about
 //             the look, or DFU's own camera view ('view'); `single` the nearest foe alone
+//   zone    - a place that acts by itself (specialGems/zones.js), opened at the press, the swing or the leap's end
 // A leap or a dash launches from the ground alone, but for one marked `airborne` (KICK-AIR, Mac 2026-10-15: the Flying
 // Kick), which goes from the air too - a jump, a fall, a step off a ledge (combat/techniques.js refusal).
 // Speeds never pass TECHNIQUE_MAX_SPEED: a technique moves no body faster than any room's referee believes - the
@@ -114,6 +115,8 @@ export const techniqueMult = (base, value) => base * (1 + Math.max(0, value | 0)
 // stale one), the siege's and the open zone's 18 (net/siege/siegeRef.js).
 export const TECHNIQUE_MAX_SPEED = 12;
 const DEG = Math.PI / 180;
+/** The families of every melee weapon, the bare hand's gear among them. */
+const MELEE_FAMILIES = Object.freeze(['longBlade', 'shortBlade', 'axe', 'blunt', 'handToHand']);
 export const TECHNIQUES = Object.freeze({
   volley: Object.freeze({
     name: 'Volley',
@@ -280,9 +283,116 @@ export const TECHNIQUES = Object.freeze({
     strike: 'StrikeRight',
     toHit: 30,
   }),
+  tornado: Object.freeze({
+    name: 'Tornado',
+    families: MELEE_FAMILIES,
+    gemOnly: true,
+    mech: 'zone',
+    zone: 'whirl',
+    aim: null,
+    base: 0.12,
+    hits: 12,
+    every: 0.25,
+    radius: 4,
+    fatigue: 7,
+    cooldown: 15,
+    strike: 'StrikeLeft',
+    toHit: 15,
+  }),
+  dragonBreath: Object.freeze({
+    name: "Dragon's Breath",
+    families: TECHNIQUE_FAMILIES,
+    gemOnly: true,
+    mech: 'zone',
+    zone: 'breath',
+    aim: null,
+    base: 0.6,
+    element: 'fire',
+    burn: 1,
+    burnSeconds: 5,
+    seconds: 1.5,
+    reach: 8,
+    arc: 30 * DEG,
+    fatigue: 6,
+    cooldown: 14,
+    strike: null,
+    toHit: 15,
+  }),
+  fireTornado: Object.freeze({
+    name: 'Fire Tornado',
+    families: MELEE_FAMILIES,
+    gemOnly: true,
+    mech: 'zone',
+    zone: 'spread',
+    aim: null,
+    base: 0.4,
+    element: 'fire',
+    burn: 0.8,
+    burnSeconds: 4,
+    seconds: 2,
+    radius: 8,
+    fatigue: 8,
+    cooldown: 18,
+    strike: 'StrikeLeft',
+    toHit: 15,
+  }),
+  basaltWave: Object.freeze({
+    name: 'Basalt Wave',
+    families: MELEE_FAMILIES,
+    gemOnly: true,
+    mech: 'leap',
+    zone: 'bands',
+    aim: 'ground',
+    base: 1,
+    bands: Object.freeze([
+      Object.freeze({ to: 3, share: 1.4 }),
+      Object.freeze({ to: 6, share: 1 }),
+      Object.freeze({ to: 9, share: 0.6 }),
+    ]),
+    every: 0.25,
+    range: Object.freeze([0, 10]),
+    apex: 1.6,
+    radius: 9,
+    fatigue: 8,
+    cooldown: 18,
+    strike: 'StrikeDown',
+    toHit: 15,
+  }),
+  stoneGaze: Object.freeze({
+    name: 'Stone Gaze',
+    families: TECHNIQUE_FAMILIES,
+    gemOnly: true,
+    mech: 'zone',
+    zone: 'gaze',
+    aim: null,
+    base: 0,
+    stone: 4,
+    strongStone: 2,
+    reach: 8,
+    arc: 30 * DEG,
+    fatigue: 6,
+    cooldown: 20,
+    strike: null,
+    toHit: 0,
+  }),
+  smokescreen: Object.freeze({
+    name: 'Smokescreen',
+    families: TECHNIQUE_FAMILIES,
+    gemOnly: true,
+    mech: 'zone',
+    zone: 'smoke',
+    aim: null,
+    base: 0,
+    seconds: 5,
+    radius: 5,
+    fatigue: 5,
+    cooldown: 30,
+    strike: null,
+    toHit: 0,
+  }),
 });
-/** The ids, in the roster's order - the line's params. */
-export const TECHNIQUE_IDS = Object.freeze(Object.keys(TECHNIQUES));
+/** The ids that gear may roll, in the roster's order - the line's params. */
+export const TECHNIQUE_IDS = Object.freeze(Object.keys(TECHNIQUES).filter((id) => !TECHNIQUES[id].gemOnly));
 export const techniqueById = (id) => (typeof id === 'string' && Object.hasOwn(TECHNIQUES, id) ? TECHNIQUES[id] : null);
 
 /** The techniques a piece may roll - its family's, in the roster's order; [] for a piece with no family. */
@@ -290,6 +400,13 @@ export function techniquesFor(item) {
   const fam = techniqueFamily(item);
   return fam ? TECHNIQUE_IDS.filter((id) => TECHNIQUES[id].families.includes(fam)) : [];
 }
+
+/** How long a technique that acts by itself does so, in seconds: one with a number of hits, as long as they take.
+ *  @param {{ seconds?: number, hits?: number, every?: number }} tech */
+export const techniqueSeconds = ({ seconds, hits = 0, every = 0 }) => seconds ?? hits * every;
+
+/** The share of a hit that a technique's burn does in all, at its line's power. @param {{ burn?: number }} tech @param {number} value */
+export const burnShare = (tech, value) => techniqueMult(tech.burn ?? 0, value);
 
 /** A percentage as the card prints it. */
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -302,6 +419,10 @@ export function techniqueParts(id, value) {
   if (!t) return null;
   const m = techniqueMult(t.base, value);
   const what = (() => {
+    if (t.gemOnly) {
+      const bands = (t.bands ?? []).map((band) => pct(m * band.share)).join(', ');
+      return ZONE_TECHNIQUE_DOES[id](t, { hit: pct(m), burn: pct(burnShare(t, value)), bands });
+    }
     switch (id) {
       case 'volley':
         return `Aim: ${t.arrows} arrows rain down within ${t.radius} m, ${pct(m)} each`;

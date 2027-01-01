@@ -24,6 +24,18 @@ export function wearRenown(sheet, renown) {
 }
 
 /**
+ * Lays the choices its player made of what they wear on a record's sheet, and folds the sheet again under them: the
+ * trade-offs picked to work, and the special gems' effects turned on or off.
+ * @param {any} sheet @param {{ picks: string[], gemPicks: string[] }} choices
+ */
+export function wearPicks(sheet, { picks, gemPicks }) {
+  if (String(sheet.tradeoffPicks ?? '') === String(picks) && String(sheet.gemPicks ?? '') === String(gemPicks)) return;
+  sheet.tradeoffPicks = [...picks];
+  sheet.gemPicks = [...gemPicks];
+  computeEntityMods(sheet);
+}
+
+/**
  * Lays the online layer on the sheet a seat stands on, at the seat's Renown (`seat.renown`). Only a record's sheet
  * wears it: a sheet with no record is no character's. A sheet is one character's in every room, so laying it again
  * changes nothing.

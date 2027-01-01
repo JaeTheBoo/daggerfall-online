@@ -30,6 +30,7 @@ import { RACES } from '../../src/systems/races.js';
 import { templateByIndex, mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { createEquipTable } from '../../src/characters/equipTable.js';
 import { equipItem } from '../../src/systems/equip.js';
+import { withRecordAffixes } from '../recordLegendary.mjs';
 
 // ═══ AUDIT C&C (2026-10-12): THE OWNER'S DECISIONS, MADE, AND THE COMPREHENSIVE AUDIT ═══
 //
@@ -223,7 +224,7 @@ test('AUDIT C&C T7: THE LAW READS WHOLE WETNESS - a weatherproof garment turns p
   const env = { climateIndex: CLIMATES.Ocean, month: 0, hour: 12, weather: 'rain' };
   assert.equal(feltTemperature(env, null, { raceId: RACES.Breton, wet: 2.9 }).felt, feltTemperature(env, null, { raceId: RACES.Breton, wet: 2 }).felt);
   setPref(SURVIVAL_PREF, 'casual'); setPref(LOOT_RARITY_KEY, true);
-  const robes = applyRarity(garment(163), 'legendary', () => 0, [legendaryById('alikr-robes')]); robes.isIdentified = true;
+  const robes = withRecordAffixes(applyRarity(garment(163), 'legendary', () => 0, [legendaryById('alikr-robes')]), legendaryById('alikr-robes')); robes.isIdentified = true;
   const e = wear(wear(wearer(), robes), garment(151));
   let fractional = false;
   for (let m = 1; m <= 240; m++) {

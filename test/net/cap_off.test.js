@@ -5,8 +5,8 @@
 // node's prompt said "60 of 60 today", the book closed the craft for the day, and the chip under the compass read
 // "/ 60 today". Now no count bounds a day: the law exports no day's cap (src/net/professionLaw.js), the service credits
 // past each (server-account/src/professions.js harvestNode), the plans offer the act, and the chip and the Professions
-// page say the count alone. Kept, Mac's word: four veins a day in dungeons nobody has vouched for (AUDIT 29 A5) and three
-// hides of tiers 5-6 (PROF0 6) - each refused at its count still, past every old day. The real Worker over node:sqlite
+// page say the count alone. The rare hides of tiers 5-6 have no day's limit either. Kept: four veins a day in dungeons
+// nobody has vouched for, refused at its count still, past every old day. The real Worker over node:sqlite
 // (test/accountDb.mjs), the real gathering host with Mining's kind over a stood pixel (test/scenes/fb1001_anyhour.test.js's) and
 // the real Professions page.
 import '../chargenDom.mjs';
@@ -14,7 +14,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import * as law from '../../src/net/professionLaw.js';
-import { DEEP_UNCONFIRMED_PER_DAY, HIGH_HIDES_PER_DAY, HIGH_HIDE_TIER, STORES_MAX, FISH_KEY, xpForRank } from '../../src/net/professionLaw.js';
+import { DEEP_UNCONFIRMED_PER_DAY, HIGH_HIDE_TIER, STORES_MAX, FISH_KEY, xpForRank } from '../../src/net/professionLaw.js';
 import { veins, boulders, trees, nodeKey, dveinKey, bodyKey, haulKey, utcDayOfMs } from '../../src/net/nodeLaw.js';
 import { accountRefusalText } from '../../src/net/accountClient.js';
 import { eventTimerRows } from '../../src/systems/eventTimers.js';
@@ -35,9 +35,9 @@ const MOB = { Rat: 0, Harpy: 13 };
 
 // ─── THE LAW ─────────────────────────────────────────────────────────
 
-test('CAP-OFF the law: no day\'s cap is exported - HARVESTS_PER_DAY, HARVESTS_PER_ACCOUNT_DAY, HIDES_PER_DAY, HAULS_PER_DAY gone, and REFUSALS-LEARNED\'s NODE_PROFESSIONS with them (the account\'s day in a craft was its one reader); the two bounds kept - 4 unvouched dungeon veins, 3 hides of tiers 5-6 (mutants: a day\'s cap exported again)', () => {
-  for (const name of ['HARVESTS_PER_DAY', 'HARVESTS_PER_ACCOUNT_DAY', 'HIDES_PER_DAY', 'HAULS_PER_DAY', 'NODE_PROFESSIONS']) assert.equal(name in law, false, `${name} exported`);
-  assert.deepEqual([DEEP_UNCONFIRMED_PER_DAY, HIGH_HIDES_PER_DAY, HIGH_HIDE_TIER], [4, 3, 5]);
+test('CAP-OFF the law: no day\'s cap is exported - HARVESTS_PER_DAY, HARVESTS_PER_ACCOUNT_DAY, HIDES_PER_DAY, HIGH_HIDES_PER_DAY, HAULS_PER_DAY gone, and REFUSALS-LEARNED\'s NODE_PROFESSIONS with them (the account\'s day in a craft was its one reader); the one bound kept - 4 unvouched dungeon veins (mutants: a day\'s cap exported again)', () => {
+  for (const name of ['HARVESTS_PER_DAY', 'HARVESTS_PER_ACCOUNT_DAY', 'HIDES_PER_DAY', 'HIGH_HIDES_PER_DAY', 'HAULS_PER_DAY', 'NODE_PROFESSIONS']) assert.equal(name in law, false, `${name} exported`);
+  assert.deepEqual([DEEP_UNCONFIRMED_PER_DAY, HIGH_HIDE_TIER], [4, 5]);
 });
 
 // ─── THE SERVICE ─────────────────────────────────────────────────────
@@ -52,7 +52,7 @@ let _rid = 0, _id = 0;
 const rid = () => `capoff-${String(++_rid).padStart(6, '0')}`;
 const hex = () => (++_id).toString(16).padStart(12, '0');
 
-test('CAP-OFF the service: past every old day at once - a character\'s sixty in Mining and its account\'s 120, Fishing\'s forty hauls, Hunting\'s thirty hides - each harvest credited and the day counted on; the state\'s caps carry none of them; the two bounds kept refuse at their counts all the same, and a full Stores past the old forty says so (mutants: each old bound asked again; the old refusals said again)', async () => {
+test('CAP-OFF the service: past every old day at once - a character\'s sixty in Mining and its account\'s 120, Fishing\'s forty hauls, Hunting\'s thirty hides and three rare ones - each harvest credited and the day counted on; the state\'s caps carry none of them; the one bound kept refuses at its count all the same, and a full Stores past the old forty says so (mutants: each old bound asked again; the old refusals said again)', async () => {
   const realNow = Date.now;
   Date.now = () => NOON * 1000;
   try {
@@ -97,19 +97,20 @@ test('CAP-OFF the service: past every old day at once - a character\'s sixty in 
     seed('hunting', 'hide', 30, 'char-mac-alt');
     const skin = (foe) => harvest({ node: bodyKey({ day, id: hex() }), kind: 'hide', foe, act: { clean: false, torn: false } });
     const rat = await skin(MOB.Rat);
-    assert.deepEqual([rat.status, rat.body.hunt], [200, { hides: 31, high: 0 }], JSON.stringify(rat.body));
+    assert.deepEqual([rat.status, rat.body.hunt], [200, { hides: 31 }], JSON.stringify(rat.body));
 
     // the state: the day's counts, and no cap beside them
     const st = (await s.call('/v1/prof/state', { character: mac.character }, mac.secret)).body;
-    assert.deepEqual(st.caps, { stores: STORES_MAX, withdraw: 200, highHides: HIGH_HIDES_PER_DAY });
-    assert.deepEqual([st.today.mining, st.hauls, st.hunt], [62, 41, { hides: 31, high: 0 }]);
+    assert.deepEqual(st.caps, { stores: STORES_MAX, withdraw: 200 });
+    assert.deepEqual([st.today.mining, st.hauls, st.hunt], [62, 41, { hides: 31 }]);
 
-    // KEPT: the rare hides - three of tiers 5-6 taken, a fourth refused, a hide below them still credited
+    // the rare hides: three of tiers 5-6 taken on another character, and two more credited
     setXp('hunting', xpForRank(100));
-    seed('hunting', 'hide', HIGH_HIDES_PER_DAY, 'char-mac-alt', HIGH_HIDE_TIER);
-    const harpy = await skin(MOB.Harpy);
-    assert.deepEqual([harpy.status, harpy.body], [409, { error: 'prof-hunt-high' }]);
-    assert.equal((await skin(MOB.Rat)).status, 200, 'a hide below the rare');
+    seed('hunting', 'hide', 3, 'char-mac-alt', HIGH_HIDE_TIER);
+    for (const hides of [35, 36]) {
+      const harpy = await skin(MOB.Harpy);
+      assert.deepEqual([harpy.status, harpy.body.material, harpy.body.hunt], [200, 'hide:harpy', { hides }], JSON.stringify(harpy.body));
+    }
 
     // KEPT: the veins in dungeons nobody has vouched for - four, the fifth refused, past every old day of Mining
     setXp('mining', xpForRank(70));   // PIN MOVED (DEEP-OPEN, Professions-Arc.md section 53): such a vein draws the whole deep table, tiers 3-6
@@ -157,7 +158,7 @@ test('CAP-OFF the host: five hundred Mining harvests today, the vein is ready - 
   const S = { prompt: null, chip: null, meter: null };
   const entity = { stats: { intelligence: 60, agility: 60, strength: 55, endurance: 50, luck: 50 }, items: [createForagingItem(FT.PickAxe)], wagonItems: [] };
   const book = {
-    state: { open: true, today: { mining: 500 }, caps: { stores: STORES_MAX, withdraw: 200, highHides: HIGH_HIDES_PER_DAY } },
+    state: { open: true, today: { mining: 500 }, caps: { stores: STORES_MAX, withdraw: 200 } },
     stale: () => false, refresh: async () => ({ ok: true }), pixel: () => ({ state: 'none' }), askPixels: async () => [], pump: () => {},
     dungeon: () => null, askDungeon: async () => false, held: () => 0, taken: () => false, counting: () => false, closed: () => false,
     track: () => ({ rank: 100, specs: { 50: null, 100: null } }), harvest: () => new Promise(() => {}),
@@ -210,12 +211,13 @@ test('CAP-OFF the host: five hundred Mining harvests today, the vein is ready - 
 
 // ─── THE PAGE AND THE WORDS ──────────────────────────────────────────
 
-test('CAP-OFF the Professions page: a gathering profession\'s day is its count - "Today: 61 harvests", "Today: 1 harvest" - Fishing\'s its hauls and Hunting\'s its hides, the rare hides still against their three (mutants: the old "of 60", "of 40", "of 30"; the plural lost)', async () => {
-  const { setProfessionsPages, drawProfessionsPage } = await import('../../src/ui/professions/profPages.js');
+test('CAP-OFF the Professions page: a gathering profession\'s day is its count - "Today: 61 harvests", "Today: 1 harvest" - Fishing\'s its hauls and Hunting\'s its hides, the rare ones among them (mutants: the old "of 60", "of 40", "of 30"; the plural lost)', async () => {
+  const { setProfessionsPages } = await import('../../src/ui/professions/profPages.js');
+  const { drawProfessionsPage } = await import('../../src/ui/professions/professionsPage.js');
   const tracks = new Map();
   const book = {
     state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: { mining: 61, herbalism: 1 },
-      caps: { stores: STORES_MAX, withdraw: 200, highHides: HIGH_HIDES_PER_DAY }, hunt: { hides: 31, high: 3 }, hauls: 1 },
+      caps: { stores: STORES_MAX, withdraw: 200 }, hunt: { hides: 31 }, hauls: 1 },
     stale: () => false, refresh: async () => ({ ok: true }), held: () => 0, store: (k) => ({ material: k, own: 0, bought: 0 }),
     track: (p) => tracks.get(p) ?? { profession: p, xp: 0, rank: 0, specs: { 50: null, 100: null } }, materials: () => [], pendingWithdrawals: 0, pendingCrafts: 0,
     choose: async () => ({ ok: true }),
@@ -244,19 +246,18 @@ test('CAP-OFF the Professions page: a gathering profession\'s day is its count -
     book.state.hauls = 41;
     assert.match(page('Fishing'), /Today: 41 hauls \(shared by all your characters\)/);
     const hunting = page('Hunting');
-    assert.match(hunting, /Today: 31 hides, 3 of 3 of grades 5 and 6 \(shared by all your characters\)/);
+    assert.match(hunting, /Today: 31 hides \(shared by all your characters\)/);
     assert.doesNotMatch(hunting, /of 30/);
   } finally { root.remove(); }
 });
 
-test('CAP-OFF the words: the four refusals the service says no more keep their words for one not yet redeployed, without the numbers they no longer hold; the rare hides\' keeps its three; the daily reset names no gathering limit (mutants: a number said again; the reset\'s old words)', () => {
+test('CAP-OFF the words: the four refusals the service says no more keep their words for one not yet redeployed, without the numbers they no longer hold; the daily reset names no gathering limit (mutants: a number said again; the reset\'s old words)', () => {
   assert.equal(accountRefusalText('prof-cap'), 'You have gathered all a day allows.');
   assert.equal(accountRefusalText('prof-account-cap'), 'Your account has gathered all a day allows in this craft, across your characters.');
   assert.equal(accountRefusalText('prof-hunt-cap'), 'Your account has taken all the hides a day allows, across your characters.');
   assert.equal(accountRefusalText('prof-fish-cap'), 'Your account has hauled all the nets a day allows, across your characters. The water rests until midnight UTC.');
-  assert.equal(accountRefusalText('prof-hunt-high'), `Your account has taken all the rare hides a day allows (${HIGH_HIDES_PER_DAY}, across your characters).`);
   const daily = eventTimerRows({ now: Date.UTC(2026, 9, 7, 12) }).find((r) => r.id === 'daily');
   // PIN MOVED: GUILD3a (bible/11-Multiplayer/Guilds-Made-Plain.md) - silver, never Marks; marked by AUDIT GUILD3 R4
-  assert.equal(daily.detail, 'Gathering nodes come back. Daily limits reset for rare hides, silver and Court writs');
+  assert.equal(daily.detail, 'Gathering nodes come back. Daily limits reset for silver and Court writs');
   assert.match(eventTimerRows({ now: Date.UTC(2026, 9, 7, 12), seatsOpen: true }).find((r) => r.id === 'daily').detail, /Court writs, and the Watch$/);
 });

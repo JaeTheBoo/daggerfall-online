@@ -118,19 +118,32 @@ export function woodShares(entries) {
 export const herbWeight = (entry) => (HERB_RARITY_WEIGHTS[entry.tier - 1] ?? 0) * entry.weight;
 
 /**
- * A patch's herb: the one `u` in [0, 1) picks among `entries` by each herb's weight (herbWeight). Null where none
- * has a weight.
- * @template {WeightedEntry} Entry @param {readonly Entry[]} entries @param {number} u @returns {Entry | null}
+ * `rows` with the rare ones' odds raised by `share` of what they are, taken from the others' in the parts they have. A
+ * draw of nothing but rare rows, or of none, stays as it is.
+ * @template Row @param {readonly { row: Row, weight: number }[]} rows @param {(row: Row) => boolean} isRare
+ * @param {number} share 0.2 for a fifth more @returns {readonly { row: Row, weight: number }[]}
  */
-export function drawHerb(entries, u) {
-  const weighted = entries.filter((entry) => herbWeight(entry) > 0);
+export function raisedOdds(rows, isRare, share) {
+  const rare = weightSum(rows.filter(({ row }) => isRare(row)));
+  const others = weightSum(rows) - rare;
+  if (!(share > 0) || rare <= 0 || others <= 0) return rows;
+  const moved = Math.min(rare * share, others);
+  return rows.map(({ row, weight }) => ({ row, weight: weight * (isRare(row) ? 1 + moved / rare : 1 - moved / others) }));
+}
+
+/** The commonest rarity Rare spawns brings more of: a Rare herb. */
+export const RARE_HERB_TIER = 3;
+
+/**
+ * A patch's herb: the one `u` in [0, 1) picks among `entries` by each herb's weight (herbWeight). Null where none
+ * has a weight. `rareShare` is what Rare spawns adds to the odds of the rarer herbs.
+ * @template {WeightedEntry} Entry @param {readonly Entry[]} entries @param {number} u @param {number} [rareShare]
+ * @returns {Entry | null}
+ */
+export function drawHerb(entries, u, rareShare = 0) {
+  const weighted = entries.map((entry) => ({ row: entry, weight: herbWeight(entry) })).filter(({ weight }) => weight > 0);
   if (!weighted.length) return null;
-  let at = u * weighted.reduce((sum, entry) => sum + herbWeight(entry), 0);
-  for (const entry of weighted) {
-    if (at < herbWeight(entry)) return entry;
-    at -= herbWeight(entry);
-  }
-  return weighted[weighted.length - 1];
+  return pickByWeight(raisedOdds(weighted, (entry) => entry.tier >= RARE_HERB_TIER, rareShare), u).row;
 }
 
 /**

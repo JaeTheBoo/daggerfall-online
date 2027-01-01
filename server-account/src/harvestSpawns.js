@@ -34,9 +34,9 @@ function voucherFault(voucher, told, node, at) {
  * The seed a harvest's node on the land rolls with: `{ seed }`, or `{ error }`. A node of the day's rolls with the day,
  * refused `prof-spawn` under `on` and logged. A node of a home's roll needs a voucher the home signed for this account's
  * character `character` and that very roll, signed at most SPAWN_VOUCH_LIFE_S before the harvest's time `at`, else
- * `prof-vouch`, its cause logged. @param {any} env @param {{ id: string }} player @param {string} character
+ * `prof-vouch`, its cause logged. `shares` is what the tools equipped at the roll gave it of Rare spawns. @param {any} env @param {{ id: string }} player @param {string} character
  * @param {{ kind: string, x: number, y: number, day: number, w?: number }} node @param {unknown} voucher @param {number} at
- * @returns {Promise<{ seed: number } | { error: string }>}
+ * @returns {Promise<{ seed: number, shares?: number[] } | { error: string }>}
  */
 export async function harvestSeed(env, player, character, node, voucher, at) {
   if (node.w === undefined) {
@@ -55,5 +55,5 @@ export async function harvestSeed(env, player, character, node, voucher, at) {
     return { error: 'prof-vouch' };
   }
   const seed = await spawnSeed(env?.VAULT_KEY, character, node.x, node.y, node.day, node.w);
-  return seed === null ? { error: 'prof-vouch' } : { seed };
+  return seed === null ? { error: 'prof-vouch' } : { seed, shares: told?.s };
 }

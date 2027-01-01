@@ -112,7 +112,7 @@
   {
     "name": "GRANT3-stand-per-ask",
     "file": "src/scenes/grantHost.js",
-    "old": "    const max = GRANT_KINDS[/** @type {keyof typeof GRANT_KINDS} */ (kind)].max;",
+    "old": "    const max = grantSizeMax(kind);",
     "new": "    const max = 1;",
     "why": "every stand its own ask - a camp of six spends six",
     "tests": [

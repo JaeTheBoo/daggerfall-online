@@ -307,8 +307,8 @@ export const BOSS_TTK_S = 240;
 export const BUCKET_RATE_X = 3;
 export const BUCKET_DEPTH_X = 15;
 export const HIT_CAP_X = 12;
-/** The most blows one account lands a second (a fast swing is about one; arrows and spells fewer). */
-export const GATE_HIT_HZ_MAX = 4;
+/** The most blows one account lands a second: a pair's quickest swings (net/refereeUses.js SWING_PAIR_FLOOR_S). */
+export const GATE_HIT_HZ_MAX = 5;
 /** AUDIT WB11 W3: ONE BLOW, ONE TOKEN. A swing's arc, a blast or a volley meets every body in it, each body met its own
  *  frame - every one of them under the blow's one sequence (`q`). The hand charges a BLOW, not a body: a frame of the
  *  blow just charged (its `q`, within BLOW_GROUP_MS of the charge) on a body it has not met yet rides on it,

@@ -52,7 +52,7 @@ function profRig({ turnMs = TURN, at = MIDNIGHT - MIN } = {}) {
   const asks = { state: 0, pixels: 0 };
   const door = {
     account: () => 'acct-1',
-    state: async () => { asks.state++; return { ok: true, data: { day: utcDay(clock.ms / 1000), character: 'c1', tracks: [{ profession: 'mining', xp: xpForRank(10), rank: 10, specs: { 50: null, 100: null } }], today: {}, taken: [], stores: [], caps: { stores: 5000, withdraw: 200, highHides: 3 } } }; },
+    state: async () => { asks.state++; return { ok: true, data: { day: utcDay(clock.ms / 1000), character: 'c1', tracks: [{ profession: 'mining', xp: xpForRank(10), rank: 10, specs: { 50: null, 100: null } }], today: {}, taken: [], stores: [], caps: { stores: 5000, withdraw: 200 } } }; },
     pixels: async (_c, list = [], ids = []) => { asks.pixels++; return { ok: true, data: { pixels: list.map(([x, y]) => ({ x, y, state: 'confirmed', climate: 231, region: 21 })), dungeons: ids.map((id) => ({ id, state: 'none' })) } }; },
   };
   const book = createProfBook({ door, storage: memStorage(), character: () => 'c1', now: () => clock.ms, sleep: () => Promise.resolve(), turnMs });

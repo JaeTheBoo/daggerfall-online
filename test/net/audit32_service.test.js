@@ -1,6 +1,5 @@
 // AUDIT 32 (2026-09-30, Mac: "Audit this") - PROF7 AS THE SERVICE KEEPS IT, AUDITED: Hunting's day counts HIDES - a
-// clean pelt's second among them - and the last skinning of the rare hides is cut to their room (L2; CAP-OFF: the day's
-// thirty of any tier, whose room the last skinning was cut to as well, are gone - the pin turned to say so);
+// clean pelt's second among them - and no day's room cuts a skinning, a rare hide's neither (L2);
 // a body's ground is never read nor witnessed, so a hand-built one is no 500 (S2); a second find is kept where one of it
 // fits, its count cut to its room - a Butcher's two at 4,999 Raw Meat were both lost (S3); a body's foe is refused before
 // the hour's acts are spent (S4); a weave answers no track, where it answered Smithing's (S5); the Weavers' cloth alone
@@ -12,9 +11,10 @@ import assert from 'node:assert/strict';
 
 import { standService, T0 } from '../accountDb.mjs';
 import { bodyKey } from '../../src/net/nodeLaw.js';
-import { xpForRank, HIGH_HIDES_PER_DAY, STORES_MAX } from '../../src/net/professionLaw.js';
+import { xpForRank, STORES_MAX } from '../../src/net/professionLaw.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 
 const DAY = 86_400;
 const MOB = { Rat: 0, GrizzlyBear: 4, Harpy: 13, Orc: 7 };
@@ -72,7 +72,7 @@ const skin = (who, foe, extra = {}) => ({
 
 // ─── L2: HUNTING'S DAY IS HIDES ──────────────────────────────────────
 
-test('AUDIT 32 L2: Hunting\'s day counts hides, a clean pelt\'s second among them - the rare hides\' last skinning cut to their room; the state and the answer say hides. CAP-OFF: no day\'s room for the rest - a clean pelt past the old thirty whole, a sixteenth body of two credited', async () => {
+test('AUDIT 32 L2: Hunting\'s day counts hides, a clean pelt\'s second among them; the state and the answer say hides. No day\'s room: a clean pelt past thirty whole, a sixteenth body of two credited, a rare pelt past three whole', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(100), 'hunting');
@@ -81,7 +81,7 @@ test('AUDIT 32 L2: Hunting\'s day counts hides, a clean pelt\'s second among the
   s.hunted(mac, 29);
   const last = await steered(0, () => s.call('/v1/prof/harvest', skin(mac, MOB.Rat, { act: { clean: true } }), mac.secret));
   assert.equal(last.status, 200, JSON.stringify(last.body));
-  assert.deepEqual([last.body.qty, last.body.hunt], [2, { hides: 31, high: 0 }], 'the clean pelt whole - the thirtieth hide and the thirty-first');
+  assert.deepEqual([last.body.qty, last.body.hunt], [2, { hides: 31 }], 'the clean pelt whole - the thirtieth hide and the thirty-first');
   const next = await s.call('/v1/prof/harvest', skin(mac, MOB.Rat), mac.secret);
   assert.deepEqual([next.status, next.body.hunt.hides], [200, 32], JSON.stringify(next.body));
 
@@ -90,19 +90,18 @@ test('AUDIT 32 L2: Hunting\'s day counts hides, a clean pelt\'s second among the
   s.setXp(ann, xpForRank(100), 'hunting');
   s.hunted(ann, 15, 2);
   const sixteenth = await s.call('/v1/prof/harvest', skin(ann, MOB.Rat), ann.secret);
-  assert.deepEqual([sixteenth.status, sixteenth.body.hunt], [200, { hides: 31, high: 0 }], 'fifteen bodies of two and one more: thirty-one hides');
+  assert.deepEqual([sixteenth.status, sixteenth.body.hunt], [200, { hides: 31 }], 'fifteen bodies of two and one more: thirty-one hides');
   const st = (await s.call('/v1/prof/state', { character: ann.character }, ann.secret)).body;
-  assert.deepEqual(st.hunt, { hides: 31, high: 0 });
+  assert.deepEqual(st.hunt, { hides: 31 });
 
-  // the rare hides: two taken, a clean Harpy's second cut to the third
+  // the rare hides: two taken, and a clean Harpy's two whole
   const bo = await s.seated('Cyrus');
   s.setXp(bo, xpForRank(100), 'hunting');
   s.hunted(bo, 1, 2, 5);
   const harpy = await steered(0, () => s.call('/v1/prof/harvest', skin(bo, MOB.Harpy, { act: { clean: true } }), bo.secret));
-  assert.deepEqual([harpy.status, harpy.body.qty, harpy.body.hunt], [200, 1, { hides: HIGH_HIDES_PER_DAY, high: HIGH_HIDES_PER_DAY }]);
-  assert.deepEqual((await s.call('/v1/prof/harvest', skin(bo, MOB.Harpy), bo.secret)).body, { error: 'prof-hunt-high' });
-  const rat = await s.call('/v1/prof/harvest', skin(bo, MOB.Rat), bo.secret);
-  assert.deepEqual([rat.status, rat.body.hunt], [200, { hides: HIGH_HIDES_PER_DAY + 1, high: HIGH_HIDES_PER_DAY }], 'a low hide still');
+  assert.deepEqual([harpy.status, harpy.body.qty, harpy.body.hunt], [200, 2, { hides: 4 }], JSON.stringify(harpy.body));
+  const fifth = await s.call('/v1/prof/harvest', skin(bo, MOB.Harpy), bo.secret);
+  assert.deepEqual([fifth.status, fifth.body.hunt], [200, { hides: 5 }], 'a fifth rare hide');
 });
 
 // ─── S2: A BODY NAMES NO GROUND ──────────────────────────────────────
@@ -166,7 +165,7 @@ test('AUDIT 32 S1 (Mac: "Whatever you think is best"): a Linen garment, a Wool r
   const s = await stand();
   const mac = await s.seated('Mac');
   const xp = () => Number(s.raw.prepare('SELECT xp FROM prof_tracks WHERE player = ? AND char_id = ? AND profession = ?').get(mac.id, mac.character, 'outfitting')?.xp ?? 0);
-  const craft = (recipe) => s.call('/v1/prof/craft', { character: mac.character, recipe, clean: false, name: 'Mac', rid: rid() }, mac.secret);
+  const craft = (recipe) => s.call('/v1/prof/craft', { character: mac.character, recipe, clean: false, mint: MINT_VERSION, name: 'Mac', rid: rid() }, mac.secret);
   await s.buy(mac, 'cloth:linen', 10);   // PIN MOVED (WOVEN-PAYS, AUDIT WOVEN-PAYS): bought at the counter, counted against the cloth's firsts
   s.give(mac, 'cloth:linen', 'own', 10);   // CLOTH-GEMS: the loom weaves it now - but the ten bought with silver count first, and they pay none
   s.give(mac, 'leather:cured', 'own', 5);
@@ -177,7 +176,7 @@ test('AUDIT 32 S1 (Mac: "Whatever you think is best"): a Linen garment, a Wool r
   const net = await craft('fishingnet:linen');
   assert.deepEqual([net.status, net.body.xp, net.body.first], [200, 20, true]);
   const boots = await craft('garment-149:linen');
-  assert.deepEqual([boots.status, boots.body.xp, boots.body.first, xp()], [200, 20 + 518, true, 578], 'a bolt and a Cured Leather: its first laid on');   // PIN MOVED (FIRST-BUDGET, Professions-Arc 52): Outfitting's first-make share, 518 - the least that brings Outfitting to Master in Smithing's 170 crafts
+  assert.deepEqual([boots.status, boots.body.xp, boots.body.first, xp()], [200, 20 + 504, true, 564], 'a bolt and a Cured Leather: its first laid on');   // PIN MOVED (FIRST-BUDGET, Professions-Arc 52): Outfitting's first-make share, 504 - the least that brings Outfitting to Master in Smithing's 170 crafts
   const again = await craft('garment-149:linen');
   assert.deepEqual([again.body.xp, again.body.first], [20, false], 'and once');
   s.setXp(mac, xpForRank(10), 'outfitting');

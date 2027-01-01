@@ -31,7 +31,8 @@
 // Not a DFU member. Ledger A (SERPENT1).
 import { seededRng } from '../wind/wind.js';
 import { spoilsBase, magicOrBetter, sigilStone } from '../gate/gateSpoils.js';
-import { applyRarity, lastPass, socketPass, weaponSocketPass, techniquePass } from '../loot/lootRarity.js';   // GEM1: the sockets' passes; TECH1: the technique pass, a door's last draw
+import { applyRarity, lastPass, socketPass, moreSocketsPass, techniquePass } from '../loot/lootRarity.js';   // GEM1: the sockets' passes; TECH1: the technique pass, a door's last draw
+import { bossPass } from '../loot/dropChaos.js';
 import { bossGems } from '../gems.js';   // GEM2: the Old Coil's gem
 import { rollSerpentSetPiece } from '../aetheric.js';   // SERPENT-SET: the Old Coil's own
 import { SERPENT_EMBERS } from '../../net/serpent/serpentHoardLaw.js';   // SERPENT-SET: the gate's currency
@@ -98,13 +99,14 @@ export function rollSerpentSpoils(seed, level, earned = 'dealt') {
   // GEM1/GEM2 (bible/06-Systems/Gem-Sockets.md section 4): the sockets' passes over the pieces, then the Old Coil's gem -
   // a dealer's alone - LAST of all (after the card), so every hoard before them is what it was for its seed
   socketPass(pieces.map((p) => p.item), rolls);
-  weaponSocketPass(pieces.map((p) => p.item), rolls);
+  moreSocketsPass(pieces.map((p) => p.item), rolls);
   const gems = dealt ? bossGems('serpent', rolls) : [];
   techniquePass(pieces.map((p) => p.item), rolls);   // TECH1: a weapon's technique - after even the Old Coil's gem (law 9); a set piece takes none
   // GILDED2 (bible/06-Systems/Gilded.md section 7): THE SUNKEN SOVEREIGN - a dealer's alone, one draw more, LAST of all
   // (after even the technique pass), so every hoard before it is what it was for its seed; a static roll, no pass reaches it
   const sovereign = dealt ? rollSunkenSovereign(rolls) : null;
   if (sovereign) pieces.push({ item: sovereign, tier: sovereign.rarity });
+  bossPass(pieces.map((p) => p.item), rolls);
   return { gold, pieces, embers: serpentEmbers(), card, gems };
 }
 

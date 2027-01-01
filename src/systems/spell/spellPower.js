@@ -81,7 +81,8 @@ const _pierce = new Map();
 /** FIRM1: the least a spell's damage is multiplied by, whatever its modifiers' percents add to (only a price - a
  *  Firmament keystone's - is ever below none). */
 export const SPELL_POWER_FLOOR = 0.5;
-/** Named modifiers, `fn(caster, target) -> percent` more damage (FIRM1: or less, below none). A non-function removes the name. */
+/** Named modifiers, `fn(caster, target, { element }) -> percent` more damage (FIRM1: or less, below none), the element the
+ *  spell's own number or null. A non-function removes the name. */
 export function registerSpellPowerMod(name, fn) {
   if (typeof fn === 'function') _power.set(name, fn);
   else _power.delete(name);
@@ -92,16 +93,26 @@ export function registerSpellPierceMod(name, fn) {
   else _pierce.delete(name);
 }
 
-/** The multiplier on MY damage spell's landed amount: the school past 100, times every modifier's percent. 1 for
+const _swings = new Map();
+/** Named multipliers of one hit of MY damage spell, `fn(caster, target) -> multiplier`, beside the percents above: each
+ *  hit asks again. A non-function removes the name. */
+export function registerSpellSwing(name, fn) {
+  if (typeof fn === 'function') _swings.set(name, fn);
+  else _swings.delete(name);
+}
+
+/** The multiplier on MY damage spell's landed amount: the school past 100, times every modifier's percent, times every
+ *  swing (registerSpellSwing). 1 for
  *  anything that is not my spell at a target the port may strengthen. */
 export function spellPowerMult(caster, target, opts = {}) {
   if (!ownSpellAt(caster, target)) return 1;
   let pct = 0;
   for (const fn of _power.values()) {
-    const v = fn(caster, target);
+    const v = fn(caster, target, { element: opts.element ?? null });
     if (Number.isFinite(v) && v !== 0) pct += v; // FIRM1: a keystone's price may be a percent LESS (Martyr's Vow)
   }
-  return schoolPotency(caster, opts) * Math.max(SPELL_POWER_FLOOR, 1 + pct / 100);
+  const swing = [..._swings.values()].reduce((product, fn) => product * fn(caster, target), 1);
+  return schoolPotency(caster, opts) * Math.max(SPELL_POWER_FLOOR, 1 + pct / 100) * swing;
 }
 
 /** SCHOOLS3: named listeners told when MY spell LANDED - `fn({ caster, target, foe, spell, r, self, reflected, took,

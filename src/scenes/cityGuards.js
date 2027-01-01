@@ -98,10 +98,11 @@ import { billboardSize, mobileBillboardSize } from '../world/rmbFlats.js';
 import { enemyControllerHeight, idleSpriteHeight } from '../characters/enemy/enemyAnchor.js';   // REVIEW 2026-09-05 (PR #55): the watch wore the player's capsule
 import { tallySkill, SKILLS } from '../systems/skills.js';
 import { WEAPON_REACH } from '../combat/playerWeapon.js';
+import { tellEnemyAttack } from '../combat/enemyAttackNotice.js';
 import { getBool } from '../systems/settings/settings.js';   // AUDIT DISC19: MeleeAttackFriendlyProtection, which the defenders' cross-pool sparing is
 import { rayPersonDistance } from './townTalk.js';
 import { mintCorpseMarker, playBodyFall, playRareDrop, corpseLootTargets, physicalCorpseSources, corpseEntryFor, corpseContents, openCorpseLoot, pileBody, sayEnemyDied, raiseEnemyDeath, corpseEntityName } from './corpseMarker.js';
-import { rollCorpseKit } from '../systems/foeLootCap.js';   // KIT-ROLL: a plain foe's kit, laddered at its death by every body door
+import { deathLuck, rollCorpseKit } from '../systems/foeLootCap.js';   // KIT-ROLL: a plain foe's kit, laddered at its death by every body door
 import { liveFoeTargets, liveFoeFor } from '../player/activate.js';   // WORLD-HOVER H2: the LIVE bodies, in the shape the hover's one seam takes
 import { corpseName, mobileEntityName, liveEntityName } from '../systems/worldTooltips.js';   // WORLD-HOVER: "<who> (dead)", the mod's own word (.cs:526); H2: and a LIVE one's, when it is not hostile (.cs:304-312)
 import { enemyDisplayName } from '../characters/enemy/enemyBasics.js';   // the port's own name, the index law in one place (a LIVE one's fallback)
@@ -1016,7 +1017,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
       // already taking this pool's own `rand`. One kill in eight grew
       // two items nobody could predict, and the guard's rations ignored
       // the luck DFU rolls them against. Every pool hands both now.
-      rollCorpseKit(g.entity, { rolls: rand, luck: lootLuck(playerEntity) });   // KIT-ROLL: a watchman's kit on the plain ladder, before the sigils and the chime read the body (a peer's kill, or a DEFENDER's death by a monster or a fall, left it bare above - AUDIT 625 L7)
+      rollCorpseKit(g.entity, { rolls: rand, ...deathLuck(playerEntity) });   // KIT-ROLL: a watchman's kit on the plain ladder, before the sigils and the chime read the body (a peer's kill, or a DEFENDER's death by a monster or a fall, left it bare above - AUDIT 625 L7)
       stampWonWeapons(g.entity.items, 1, { rolls: rand });   // SIGIL1: a body's Magic+ weapons won online may carry a sigil (the watch is never a party's fight)
       raiseEnemyDeath(g.entity, { rolls: rand, luck: lootLuck(playerEntity) });
       // a watchman the game server holds: his body's list is the server's roll (scenes/gsBodyHost.js); one it should
@@ -1374,6 +1375,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
         }
         // A watchman the game server holds: his blow at me is the server's to roll, and what comes back lands by ledBlow.
         if (_foeTarget || _led?.swing(g)) continue;
+        tellEnemyAttack();
         const hdx = playerFeet[0] - g.ai.feet[0], hdz = playerFeet[2] - g.ai.feet[2];
         const wpn = chooseEnemyWeapon(g.entity.weapon, ENEMY_BASICS[GUARD_MOBILE_TYPE]);
         const gmid = [g.ai.feet[0], g.ai.feet[1] + 0.9, g.ai.feet[2]];
@@ -1664,6 +1666,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
   // stopped on him - no door behind him is struck; AUDIT 29g),
   // {crime:'murder'} or {crime:'assault', carriedHit}.
   async function resolveCivilianHit(playerWeapon, eye, lookDir, playerFeet, pool, { onMurder = () => {}, onHitSound = null, inViewFn = null, swing = null } = {}) {
+    if (playerWeapon.techniqueBlow?.zone) return SWING_SPARED;   // a tornado or a fire of the player's harms no townsperson
     let best = null, bestD = Infinity;
     for (const p of pool) {
       const d = rayPersonDistance(eye, lookDir, p.pos);
@@ -1937,6 +1940,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
   function ledBlow(g, harm) {
     const struck = _led?.rulesOf(harm);
     if (!struck || g.dead) return;
+    tellEnemyAttack();
     const blade = chooseEnemyWeapon(g.entity.weapon, ENEMY_BASICS[GUARD_MOBILE_TYPE]);
     const chest = [g.ai.feet[0], g.ai.feet[1] + 0.9, g.ai.feet[2]];
     const whiff = () => audio?.play3d?.(enemyMissSound(blade), chest, 1, { maxDistance: 16 });

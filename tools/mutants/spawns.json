@@ -62,8 +62,8 @@
   {
     "name": "SPAWNS-voucher-any-account",
     "file": "src/net/realm/spawnLaw.js",
-    "old": "`vouch:${player}:${ci}:${x}:${y}:${d}:${w}:${t}`",
-    "new": "`vouch:${ci}:${x}:${y}:${d}:${w}:${t}`",
+    "old": "  `vouch:${player}:${ci}:${x}:${y}:${d}:${w}:${t}${sharesText(s, ':')}`;",
+    "new": "  `vouch:${ci}:${x}:${y}:${d}:${w}:${t}${sharesText(s, ':')}`;",
     "tests": [
       "test/net/spawnlaw.test.js",
       "test/server/harvest_spawns.test.js"
@@ -73,8 +73,8 @@
   {
     "name": "SPAWNS-voucher-unsigned",
     "file": "src/net/realm/spawnLaw.js",
-    "old": "return want && sameSig(want, m[6]) ? { x, y, d, w, t } : null;",
-    "new": "return want ? { x, y, d, w, t } : null;",
+    "old": "  return want && sameSig(want, m[7]) ? { ...roll, t } : null;",
+    "new": "  return want ? { ...roll, t } : null;",
     "tests": [
       "test/net/spawnlaw.test.js",
       "test/server/harvest_spawns.test.js"
@@ -125,8 +125,8 @@
   {
     "name": "SPAWNS-home-vouch-without-hello",
     "file": "server/src/homeSpawns.js",
-    "old": "if (!saidHello(ws) || typeof h?.id !== 'string' || typeof h.player !== 'string') return no('hello');",
-    "new": "if (typeof h?.id !== 'string' || typeof h.player !== 'string') return no('hello');",
+    "old": "  const no = (/** @type {string} */ why) => home._tellOne(ws, { t: 'vouched', q, why });\n  const h = home.held;\n  if (!saidHello(ws) || typeof",
+    "new": "  const no = (/** @type {string} */ why) => home._tellOne(ws, { t: 'vouched', q, why });\n  const h = home.held;\n  if (typeof",
     "tests": [
       "test/server/home_spawns.test.js"
     ],
@@ -165,8 +165,8 @@
   {
     "name": "SPAWNS-home-ask-unkept",
     "file": "server/src/homeSpawns.js",
-    "old": "spawns.ledger = standSpawns(spawns.ledger, at, now).ledger;\n    await keepLedger(home, spawns);",
-    "new": "spawns.ledger = standSpawns(spawns.ledger, at, now).ledger;",
+    "old": "    spawns.ledger = standSpawns(spawns.ledger, at, now, sharesNow(home)).ledger;\n    await keepLedger(home, spawns);",
+    "new": "    spawns.ledger = standSpawns(spawns.ledger, at, now, sharesNow(home)).ledger;",
     "tests": [
       "test/server/home_spawns.test.js"
     ],
@@ -305,8 +305,8 @@
   {
     "name": "SPAWNS-page-keeps-bad-roll",
     "file": "src/systems/spawnHome.js",
-    "old": "return spawnWindowOk(d, w) && seed >= 0 && seed < 2 ** 32 ? { x, y, d, w, seed } : null;",
-    "new": "return { x, y, d, w, seed };",
+    "old": "  if (!spawnWindowOk(d, w) || !(seed >= 0 && seed < 2 ** 32)) return null;\n",
+    "new": "",
     "tests": [
       "test/systems/spawnhome.test.js"
     ],
@@ -355,8 +355,8 @@
   {
     "name": "SPAWNS-host-unrolled-stands-day",
     "file": "src/scenes/gatherHost.js",
-    "old": "const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w } : { seed: null };",
-    "new": "const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w } : { seed: day };",
+    "old": "    const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w, shares: todays.shares } : { seed: null };",
+    "new": "    const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w, shares: todays.shares } : { seed: day };",
     "tests": [
       "test/systems/spawnhome.test.js"
     ],

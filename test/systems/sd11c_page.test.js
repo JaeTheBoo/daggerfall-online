@@ -49,6 +49,7 @@ import { setPlayerDoor } from '../../src/systems/playerDoor.js';
 import { equipItem } from '../../src/systems/equip.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { withRecordAffixes } from '../recordLegendary.mjs';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { dungeonStartDoorFor } from '../../src/systems/save/save.js';
 import { respawnFlavorText } from '../../src/systems/deathRespawn.js';
@@ -537,7 +538,7 @@ function legendary(id) {
   const t = rec.templates?.[0];
   const base = rec.group === 'Weapons' ? createWeapon(t ?? 120, 0, () => 0.5)
     : mintCondition({ group: rec.group, templateIndex: t ?? (rec.group === 'Armor' ? 102 : 135), material: rec.group === 'Armor' ? ARMOR_MATERIAL.Steel : undefined, flags: 0 });
-  const it = LR.applyRarity(base, 'legendary', lcg(1), [rec]);
+  const it = withRecordAffixes(LR.applyRarity(base, 'legendary', lcg(1), [rec]), rec);
   it.isIdentified = true;
   return it;
 }

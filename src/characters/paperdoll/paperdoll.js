@@ -1,7 +1,7 @@
 // Paperdoll system data (Characters C5a).
 // 1:1 from Daggerfall Unity (MIT, Daggerfall Workshop):
-//   - EQUIP_SLOTS: ItemEnums.EquipSlots verbatim (the 27-slot classic
-//     table; None = -1, comment names preserved in the source enum).
+//   - EQUIP_SLOTS: ItemEnums.EquipSlots verbatim (the 27-slot classic table;
+//     None = -1), then the game's own five for tools (gatheringSlots.js).
 //   - itemTemplates.json: DFU's Resources/ItemTemplates.txt committed
 //     verbatim (288 templates) - the classic item database. Each
 //     wearable carries its own paperdoll layer via drawOrderOrEffect
@@ -10,6 +10,7 @@
 //     order (PaperDollRenderer.BlitItems).
 // Dye tables (C5b) and the GetEquipSlot assignment rules (C5c) follow.
 
+import { GATHERING_SLOT_BY_NAME } from '../gatheringSlots.js';
 import { templateByIndex, ITEM_TEMPLATES } from '../../systems/item/itemTemplates.js'; // FIELD-GUN5: the custom rows too - see getTemplate
 
 export const EQUIP_SLOTS = Object.freeze({
@@ -41,7 +42,11 @@ export const EQUIP_SLOTS = Object.freeze({
   LegsClothes: 24,
   Unknown2: 25,
   Feet: 26,
+  ...GATHERING_SLOT_BY_NAME,
 });
+
+/** How many slots the equip table has. */
+export const EQUIP_SLOT_COUNT = Object.keys(EQUIP_SLOTS).length - 1; // None is no slot
 
 export { ITEM_TEMPLATES };
 

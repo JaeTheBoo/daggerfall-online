@@ -1,17 +1,44 @@
 // @ts-check
-// The imprint's law (lootCodex.js). A known Legendary in the pack is destroyed for one use of its power, an imprint the
-// character keeps as a count (`imprintCharges`, a field only the server's acts move online). A Rare, known, not worn
-// and not imprinted yet, takes the power of a Legendary of its own group for one of those imprints, 20 Welkynd Shards
-// and 5,000 gold. Pure of the page's hooks, so the game server's judge may load it.
-import { lootRarityOn, allLegendaries, legendaryById, powerOf, powerFits, recordFitsGroup, socketGems } from './lootRarity.js';
-import { isEquipped } from '../equip.js';
+// The imprint gem's law (its item is imprintGem.js's). A known Legendary is destroyed, with 20 Welkynd Shards, 5,000
+// gold and one Flawless or Perfect gem, for a gem that holds its power. The gem goes in a socket of a Rare or a
+// Master's work of the power's own kind, for nothing and for good, and the piece has that power from then on (`imprint`,
+// the record's id). Imprints a character held as a count from before they were gems turn into bound gems. Pure of the
+// page's hooks, so the game server's judge may load it.
+import {
+  ALL_GEM_IDS,
+  SOCKET_EMPTY,
+  allLegendaries,
+  emptySockets,
+  gemGrade,
+  hasOpenClothSocket,
+  legendaryById,
+  lootRarityOn,
+  powerFits,
+  powerOf,
+  recordFitsGroup,
+  socketGems,
+  socketsOf,
+  writeSockets,
+} from './lootRarity.js';
+import { imprintGemsOpen } from '../../net/imprintGemSwitch.js';
+import { hasBag } from '../../net/bagLaw.js';
+import { isEquipped, notifyEquipChange } from '../equip.js';
 import { itemIsIdentified } from '../tradeModes.js';
 import { totalGoldAmount, deductGold } from '../court.js';
-import { shardsHeld, spendShards } from '../reforge.js';
+import { gemsHeld, shardsHeld, spendShards, takeGem } from '../reforge.js';
+import { mintImprintGem } from '../gems.js';
 import { isLocked } from '../item/itemLock.js';
-import { isRealmLocked } from '../item/itemBound.js';
+import { isBoundByNature, isRealmLocked } from '../item/itemBound.js';
+import { isOnlinePage } from '../online/onlineLane.js';
+import { isImprintGem } from './imprintGem.js';
+import { takesImprint } from './imprintHome.js';
 
+/** What an imprint gem costs besides its Legendary and the gem its power goes in. */
 export const IMPRINT_PRICE = Object.freeze({ shards: 20, gold: 5000 });
+/** The grades of gem fine enough to hold a power. */
+const IMPRINT_STONE_GRADES = Object.freeze(['flawless', 'perfect']);
+/** The most old imprints turned into gems at once: what one act's answer may name (net/realm/craftBook.js). */
+export const IMPRINTS_TURNED_MOST = 32;
 /** The vendor the codex's record rides a save's `modData` under (modSaveData.js). */
 export const CODEX_SAVE_VENDOR = 'LootCodex';
 /** A codex's record id, as a save keeps it (lootCodex.js validCodexRecord). */
@@ -65,99 +92,161 @@ export function imprintChargesFromCodex(codexRecord) {
   return held;
 }
 
-/**
- * How many imprints of Legendary `recordId`'s power `entity` holds.
- * @param {any} entity @param {string} recordId @returns {number}
- */
-export const imprintsHeld = (entity, recordId) => imprintChargesRead(entity?.imprintCharges)[recordId] ?? 0;
+/** Whether the character still holds imprints as a count. @param {any} entity */
+export const hasOldImprints = (entity) => Object.keys(imprintChargesRead(entity?.imprintCharges)).length > 0;
 
 /**
- * Set how many imprints of `recordId`'s power `entity` holds; a count of 0 drops the record's entry.
- * @param {any} entity @param {string} recordId @param {number} count
+ * The gems a power may be put in that a character has loose, in the pack and the Materials Bag, each with its count.
+ * @param {any} player @returns {{ id: string, count: number }[]}
  */
-function setImprintsHeld(entity, recordId, count) {
-  const held = imprintChargesRead(entity.imprintCharges);
-  if (count > 0) held[recordId] = count;
-  else delete held[recordId];
-  entity.imprintCharges = held;
+export function imprintStonesHeld(player) {
+  const inPack = gemsHeld(player?.items);
+  const inBag = hasBag(player?.items) ? gemsHeld(player?.bagItems) : {};
+  return ALL_GEM_IDS.filter((id) => IMPRINT_STONE_GRADES.includes(gemGrade(id) ?? ''))
+    .map((id) => ({ id, count: (inPack[id] ?? 0) + (inBag[id] ?? 0) }))
+    .filter(({ count }) => count > 0);
 }
 
 /**
- * The Legendaries whose power a Rare may take now: its own group's, with a power it can use (lootRarity.js powerFits),
- * of which `player` holds an imprint.
- * @param {any} item @param {any} player
+ * Why a Legendary may not be made into an imprint gem now, or null: 'off', 'shut' (an Admin closed it), 'not' (no
+ * Legendary with a power), 'unknown', 'quest', 'held' (a copy the realm locked), 'gems' (a gem set in it), 'worn',
+ * 'locked', 'stone' (no gem of `stoneId` loose), 'shards', 'gold'. A bound Legendary may be: its gem is bound too.
+ * @param {any} item @param {string | null | undefined} stoneId the Flawless or Perfect gem to use @param {any} player
  */
-export const imprintChoicesOf = (item, player) =>
-  item?.rarity === 'rare'
-    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))
-    : [];
-
-/**
- * Why a Rare may not take that record's power now, or null: 'off', 'not' (not a Rare), 'unknown', 'worn', 'imprinted',
- * 'unheld' (no imprint held of that record, or a record of another group or with a power the piece cannot use),
- * 'shards', 'gold'.
- * @param {any} item @param {string} recordId @param {any} player
- */
-export function imprintRefusalOf(item, recordId, player) {
+export function imprintMakeRefusal(item, stoneId, player) {
   if (!lootRarityOn()) return 'off';
-  if (item?.rarity !== 'rare') return 'not';
+  if (!imprintGemsOpen()) return 'shut';
+  if (item?.rarity !== 'legendary' || typeof item.legendary !== 'string') return 'not';
+  if (!legendaryById(item.legendary) || !powerOf(item.legendary)) return 'not';
   if (!itemIsIdentified(item)) return 'unknown';
+  if (item.questItem) return 'quest';
+  if (isRealmLocked(item)) return 'held';
+  if (socketGems(item).length) return 'gems';
   if (isEquipped(item)) return 'worn';
-  if (typeof item.imprint === 'string') return 'imprinted';
-  if (!imprintChoicesOf(item, player).some((r) => r.id === recordId)) return 'unheld';
+  if (isLocked(item)) return 'locked';
+  if (!imprintStonesHeld(player).some(({ id }) => id === stoneId)) return 'stone';
   if (shardsHeld(player?.items) < IMPRINT_PRICE.shards) return 'shards';
   if (totalGoldAmount(player) < IMPRINT_PRICE.gold) return 'gold';
   return null;
 }
 
 /**
- * The imprint, made: paid, one imprint spent, the power taken. Answers `{ ok: true }` or `{ ok: false, reason }` with
- * nothing taken.
- * @param {any} item @param {string} recordId @param {any} player
+ * A Legendary made into an imprint gem: the piece gone for good, the price paid, the gem in the pack. Answers
+ * `{ ok: true, gem }` or `{ ok: false, reason }` with nothing taken.
+ * @param {any} item @param {string} stoneId @param {any} player
+ * @returns {{ ok: true, gem: any } | { ok: false, reason: string }}
  */
-export function imprintPieceOf(item, recordId, player) {
-  if (!player || !Array.isArray(player.items) || !player.items.includes(item)) return { ok: false, reason: 'gone' };
-  const why = imprintRefusalOf(item, recordId, player);
+export function makeImprintGem(item, stoneId, player) {
+  if (!Array.isArray(player?.items) || !player.items.includes(item)) return { ok: false, reason: 'gone' };
+  const why = imprintMakeRefusal(item, stoneId, player);
   if (why) return { ok: false, reason: why };
+  const gem = mintImprintGem(item.legendary, { bound: isBoundByNature(item) });
+  if (!gem) return { ok: false, reason: 'not' };
+  if (!takeGem(player.items, stoneId)) takeGem(player.bagItems, stoneId);
   spendShards(player.items, IMPRINT_PRICE.shards);
   deductGold(player, IMPRINT_PRICE.gold);
-  setImprintsHeld(player, recordId, imprintsHeld(player, recordId) - 1);
-  item.imprint = recordId;
-  return { ok: true };
+  player.items.splice(player.items.indexOf(item), 1);
+  player.items.push(gem);
+  return { ok: true, gem };
 }
 
+/** Whether a piece has a socket an imprint gem can take: clothing its own, any other piece an empty one. In play
+ *  offline nobody makes sockets, so there the gem brings its own. @param {any} item */
+export const hasRoomForImprint = (item) => hasOpenClothSocket(item) || emptySockets(item) > 0 || !isOnlinePage();
+
 /**
- * Why a Legendary may not be destroyed for an imprint now, or null: 'off', 'not' (no Legendary record with a power),
- * 'unknown', 'quest', 'held' (a copy the realm locked), 'gems' (a gem set in it), 'worn', 'locked'. A piece bound by
- * its nature may be destroyed: its imprint stays with the character, as the piece would.
+ * Why a piece takes no imprint gem now, whatever its power, or null: 'off', 'shut', 'not' (no kind that takes one),
+ * 'unknown', 'held' (the realm locked it), 'imprinted' (it has a power already), 'socket' (no empty socket). A worn
+ * piece takes one.
  * @param {any} item
  */
-export function imprintGainRefusalOf(item) {
+export function imprintPieceRefusal(item) {
   if (!lootRarityOn()) return 'off';
-  if (item?.rarity !== 'legendary' || typeof item.legendary !== 'string') return 'not';
-  if (!legendaryById(item.legendary) || !powerOf(item.legendary)) return 'not';
+  if (!imprintGemsOpen()) return 'shut';
+  if (!takesImprint(item)) return 'not';
   if (!itemIsIdentified(item)) return 'unknown';
-  if (item.questItem) return 'quest';
   if (isRealmLocked(item)) return 'held';
-  // a set gem is never destroyed with its piece, as salvage keeps it (reforge.js salvageRefusal)
-  if (socketGems(item).length) return 'gems';
-  if (isEquipped(item)) return 'worn';
-  if (isLocked(item)) return 'locked';
-  return null;
+  if (typeof item.imprint === 'string') return 'imprinted';
+  return hasRoomForImprint(item) ? null : 'socket';
 }
 
 /**
- * The imprint gained: the Legendary taken out of the pack for good, one imprint of its power held. Answers
- * `{ ok: true, recordId }` or `{ ok: false, reason }` with nothing taken.
- * @param {any} item @param {any} player
+ * Why an imprint gem may not be set in a piece now, or null: the piece's own reason, or 'gem' (no imprint gem), 'fit'
+ * (a power for another kind of piece), 'held' (the realm locked the gem), 'locked' (the player did). A power that fits
+ * another kind of piece is said before a socket the piece lacks.
+ * @param {any} item @param {any} gem
+ */
+export function imprintSetRefusal(item, gem) {
+  const why = imprintPieceRefusal(item);
+  if (why && why !== 'socket') return why;
+  if (!isImprintGem(gem)) return 'gem';
+  if (!recordFitsGroup(legendaryById(gem.imprint), item) || !powerFits(item, powerOf(gem.imprint))) return 'fit';
+  if (isRealmLocked(gem)) return 'held';
+  return isLocked(gem) ? 'locked' : why;
+}
+
+/** The last empty socket of a piece filled by its imprint gem. The marks of its other gems (`socketBought`, by their
+ *  socket) move with them. @param {any} item */
+function fillSocket(item) {
+  const sockets = socketsOf(item);
+  const filled = sockets.lastIndexOf(SOCKET_EMPTY);
+  if (filled < 0) return;
+  writeSockets(
+    item,
+    sockets.filter((/** @type {string} */ _held, /** @type {number} */ at) => at !== filled),
+  );
+  if (Array.isArray(item.socketBought))
+    item.socketBought = item.socketBought.map((/** @type {[number, number | null]} */ [socket, paid]) => [
+      socket > filled ? socket - 1 : socket,
+      paid,
+    ]);
+}
+
+/**
+ * An imprint gem set in a piece for good: the gem gone, the piece with its power. A bound gem binds the piece, or its
+ * power could be traded after all. Answers `{ ok: true, recordId }` or `{ ok: false, reason }` with nothing changed.
+ * @param {any} item @param {any} gem @param {any} player
  * @returns {{ ok: true, recordId: string } | { ok: false, reason: string }}
  */
-export function imprintGainOf(item, player) {
-  if (!player || !Array.isArray(player.items) || !player.items.includes(item)) return { ok: false, reason: 'gone' };
-  const why = imprintGainRefusalOf(item);
+export function setImprintGem(item, gem, player) {
+  if (!Array.isArray(player?.items) || !player.items.includes(item) || !player.items.includes(gem))
+    return { ok: false, reason: 'gone' };
+  const why = imprintSetRefusal(item, gem);
   if (why) return { ok: false, reason: why };
-  const recordId = item.legendary;
-  player.items.splice(player.items.indexOf(item), 1);
-  setImprintsHeld(player, recordId, imprintsHeld(player, recordId) + 1);
-  return { ok: true, recordId };
+  fillSocket(item);
+  item.imprint = gem.imprint;
+  if (isBoundByNature(gem)) item.bound = true;
+  player.items.splice(player.items.indexOf(gem), 1);
+  if (isEquipped(item)) notifyEquipChange(player);
+  return { ok: true, recordId: item.imprint };
+}
+
+/** The imprint gems of `items` that can be set in a piece now. @param {any} item @param {any[]} items */
+export const imprintGemsFor = (item, items) => items.filter((held) => imprintSetRefusal(item, held) === null);
+/** The pieces of `items` an imprint gem can be set in now. @param {any} gem @param {any[]} items */
+export const imprintHomesFor = (gem, items) => items.filter((held) => imprintSetRefusal(held, gem) === null);
+
+/**
+ * The imprints a character holds as a count turned into bound gems in the pack, IMPRINTS_TURNED_MOST at a time, in the
+ * Legendaries' order. Answers `{ ok: true, count }` or `{ ok: false, reason }` with nothing changed.
+ * @param {any} player @returns {{ ok: true, count: number } | { ok: false, reason: string }}
+ */
+export function turnOldImprints(player) {
+  if (!lootRarityOn()) return { ok: false, reason: 'off' };
+  if (!imprintGemsOpen()) return { ok: false, reason: 'shut' };
+  if (!Array.isArray(player?.items)) return { ok: false, reason: 'gone' };
+  const held = imprintChargesRead(player.imprintCharges);
+  let count = 0;
+  for (const { id } of allLegendaries()) {
+    while (held[id] > 0 && count < IMPRINTS_TURNED_MOST) {
+      const gem = mintImprintGem(id, { bound: true });
+      held[id] -= 1;
+      if (!gem) continue;
+      player.items.push(gem);
+      count++;
+    }
+  }
+  if (!count) return { ok: false, reason: 'none' };
+  player.imprintCharges = imprintChargesRead(held);
+  return { ok: true, count };
 }

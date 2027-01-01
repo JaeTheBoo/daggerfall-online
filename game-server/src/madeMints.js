@@ -2,19 +2,21 @@
 // The judge's mint of what the account service made (src/net/realm/madeGrant.js): a home that verified a made word
 // asks what it names, and this answers the pieces as the page's own code makes them. A crafted piece is minted off its
 // record, a brew's potions and a material's units as the station and the Stores mint them, a haul's and a hunt's
-// trophy as the harvest's answer mints them, a temper and a reforge laid on the home's own copy of the piece. The home compares them with what its page holds; nothing here reads a save.
+// trophy as the harvest's answer mints them, a temper, a reforge and a socket laid on the home's own copy of the piece. The home compares them with what its page holds; nothing here reads a save.
 import { MADE_ROLL_KIND } from '../../src/net/realm/madeGrant.js';
-import { readProductRecord } from '../../src/net/productRecord.js';
+import { readProductRecord, madeOfClaims } from '../../src/net/productRecord.js';
 import { mintPiece, temperItem, reforgeItem } from '../../src/systems/smithItems.js';
 import { brewItems, mixedPotionOf } from '../../src/systems/alchemyItems.js';
 import { mintMaterialItem } from '../../src/systems/professions/profItems.js';
 import { temperRecipeOf } from '../../src/net/temperLaw.js';
 import { reforgeCount } from '../../src/systems/loot/lootRarity.js';
+import { laySocketTry } from '../../src/systems/loot/socketCraft.js';
 import { asOnlinePage } from './lootRolls.js';
 import { speciesOfHaul } from '../../src/world/haulSpecies.js';
 import { createFishItem } from '../../src/systems/deepWater/deepWatersFishItems.js';
 import { mintTrophy } from '../../src/systems/hunt/trophies.js';
 import { HIDES } from '../../src/net/professionLaw.js';
+import { mintSpecialGem, mintUnknownGem } from '../../src/systems/gems.js';
 
 /** The most words one ask names. */
 const ASK_MAX = 24;
@@ -30,7 +32,7 @@ function pieceOf(rec) {
   const c = readProductRecord(rec);
   if (!c) return null;
   const mint = (/** @type {boolean} */ marked) =>
-    mintPiece({ recipe: c.r, quality: c.q, seed: c.c, maker: c.m, marked, dye: c.u ?? null, hand: c.f ?? null, version: c.v ?? 0, lines: c.l ?? null }, c.p);
+    mintPiece({ ...madeOfClaims(c), marked }, c.p);
   const it = mint(c.a === 1);
   const unnamed = it && c.a !== 1 && c.m == null ? mint(true) : null;
   return it ? { it, ...(unnamed && unnamed.marked === true ? { alt: [unnamed] } : {}) } : null;
@@ -72,6 +74,10 @@ function goodOf(w, g) {
     return it ? { it } : null;
   }
   if (g[0] === 'mount') return mountOf(g[1]);
+  if (g[0] === 'ugem' || g[0] === 'sgem') {
+    const it = g[0] === 'ugem' ? mintUnknownGem(g[1], g[2]) : mintSpecialGem(g[1], g[2]);
+    return it ? { it } : null;
+  }
   if (g[0] === 'temper' && record(w.was)) {
     // the home's own copy of the piece, a step better: its recipe and its id as the service tempered it
     const it = globalThis.structuredClone(w.was);
@@ -83,6 +89,12 @@ function goodOf(w, g) {
     const it = globalThis.structuredClone(w.was);
     if (it.rarity !== g[1] || reforgeCount(it) !== g[2]) return null;
     return reforgeItem(it, w.x, g[3]) ? { it } : null;
+  }
+  if (g[0] === 'socket' && record(w.was)) {
+    // a try's result, on a piece that stands as the try said: its next socket, its failed tries and its hardness
+    const it = globalThis.structuredClone(w.was);
+    const [, gear, nth, fails, hard, opened] = g;
+    return laySocketTry(it, { gear, nth, fails, hard, opened }) ? { it } : null;
   }
   return null;
 }

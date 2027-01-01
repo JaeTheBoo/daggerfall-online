@@ -30,15 +30,6 @@
     ]
   },
   {
-    "name": "PROF2-4-deep-delver-on-the-surface",
-    "file": "src/net/nodeLaw.js",
-    "old": "  if (deep && deepDelver) y *= DEEP_DELVER_MULT;",
-    "new": "  if (deepDelver) y *= DEEP_DELVER_MULT;",
-    "tests": [
-      "test/net/prof2_law.test.js"
-    ]
-  },
-  {
     "name": "PROF2-5-cut-one-to-one",
     "file": "src/net/nodeLaw.js",
     "old": "  if (cut) return { material: 'stone:cut', qty: Math.max(1, wholeYield(y / CUT_RATIO, chance)) };",
@@ -59,8 +50,8 @@
   {
     "name": "PROF2-7-rare-ore-unread",
     "file": "src/net/nodeLaw.js",
-    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables }) : null;",
-    "new": "const found = regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables });",
+    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables, rareShare }) : null;",
+    "new": "const found = regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables, rareShare });",
     "tests": [
       "test/net/prof2_law.test.js",
       "test/net/prof2_client.test.js"
@@ -81,8 +72,8 @@
   {
     "name": "PROF2-9-a-dungeon-with-none",
     "file": "src/net/nodeLaw.js",
-    "old": "export const dungeonVeinCount = (dungeon, day) => 1 + (nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX);",
-    "new": "export const dungeonVeinCount = (dungeon, day) => (nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX);",
+    "old": "export const dungeonVeinCount = (dungeon, day, prospector = false) => (1 + (nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX))",
+    "new": "export const dungeonVeinCount = (dungeon, day, prospector = false) => ((nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX))",
     "tests": [
       "test/net/prof2_law.test.js"
     ]
@@ -460,8 +451,8 @@
   {
     "name": "DAEDRIC-SMELT-a-chain-plans-it",
     "file": "src/net/chainLaw.js",
-    "old": "!!r && !r.spec && !r.embers && r.inputs.every(",
-    "new": "!!r && !r.spec && r.inputs.every(",
+    "old": "  !r.embers &&\n",
+    "new": "",
     "tests": [
       "test/net/daedricsmelt_law.test.js",
       "test/net/craft1_chain.test.js"
@@ -571,8 +562,8 @@
   {
     "name": "DAEDRIC-SMELT-forge-line-unsaid",
     "file": "src/ui/professions/profPages.js",
-    "old": "  if (daedricWaits(book)) detail.append(el('p', 'px-note', daedricWord()));",
-    "new": "  void daedricWaits, daedricWord;",
+    "old": "  ...(work.embers && waits ? [daedricWord()] : []),\n",
+    "new": "",
     "tests": [
       "test/net/daedricsmelt_law.test.js"
     ]

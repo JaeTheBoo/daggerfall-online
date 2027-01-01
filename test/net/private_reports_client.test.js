@@ -466,7 +466,7 @@ test('PRIVATE-REPORT the doors: `/bug` the form and `/mail` the mailbox, on eith
   assert.match(menu, /else if \(at === 'report'\) \{ postOpen = true; postKeep = \{ view: 'report' \}; \}/);
   // AUDIT PRIVATE-REPORT UI-2: Escape in the mailbox's fields leaves the window; UI-10: a held key in a field is the field's
   assert.match(menu, /if \(t && \(t\.tagName === 'INPUT' \|\| t\.tagName === 'TEXTAREA' \|\| t\.isContentEditable\) && !\(e\.key === 'Escape' && t\.closest\?\.\('\.px-postwin'\)\)\) return;/);
-  assert.match(door, /if \(e\.repeat && \(e\.key === 'Enter' \|\| e\.key === ' '\) && !isTextEntryTarget\(e\.target\)\) \{/);
+  assert.match(door, /\n {2}ignoreHeldPresses\(host\);/);
   for (const rule of ['.px-postwin .pr-field textarea', '.px-postwin .pr-kind input:focus-visible', '.px-postwin .pm-doors',
     '.px-postwin .pr-field textarea::placeholder, .px-postwin .pr-field input::placeholder { color: var(--dim); }', '.px-postwin .pr-more[hidden] { display: none; }']) assert.ok(ENHANCED_CSS.includes(rule), rule);
 });

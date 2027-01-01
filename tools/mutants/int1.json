@@ -74,8 +74,8 @@
   {
     "name": "INT1-the-count-unread",
     "file": "src/systems/item/itemLaw.js",
-    "old": "if (numbers.length < lo || numbers.length > hi + extra || procs.length > 1) out.push('affixes');",
-    "new": "if (procs.length > 1) out.push('affixes');",
+    "old": "    if (numbers.length < lo - tradeoffs.length || numbers.length > hi + extra || procs.length + tradeoffs.length > 1) out.push('affixes');",
+    "new": "    if (procs.length + tradeoffs.length > 1) out.push('affixes');",
     "tests": [
       "test/systems/item/int1_itemlaw.test.js"
     ]
@@ -85,15 +85,6 @@
     "file": "src/systems/item/itemLaw.js",
     "old": "if (!rec || !legendariesFor(item).some((l) => l.id === rec.id)) return [...out, 'legendary'];",
     "new": "if (!rec) return [...out, 'legendary'];",
-    "tests": [
-      "test/systems/item/int1_itemlaw.test.js"
-    ]
-  },
-  {
-    "name": "INT1-the-signature-raised",
-    "file": "src/systems/item/itemLaw.js",
-    "old": "|| !(a.value >= 1 && a.value <= w.value)) out.push('legendary');",
-    "new": ") out.push('legendary');",
     "tests": [
       "test/systems/item/int1_itemlaw.test.js"
     ]
@@ -128,7 +119,7 @@
   {
     "name": "INT1-found-rows-unread",
     "file": "src/systems/item/itemLaw.js",
-    "old": "if (found.length > expected) out.push('enchantments');",
+    "old": "if (!isGemCrafted(item) && found.length > expected) out.push('enchantments');",
     "new": "",
     "tests": [
       "test/systems/item/int1_itemlaw.test.js"

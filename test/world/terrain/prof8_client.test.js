@@ -16,6 +16,7 @@ import {
 import { parseNodeKey, haulKey, utcDayOfMs, SCHOOL_R } from '../../../src/net/nodeLaw.js';
 import { FISH_ACT, tugWindow, PEARL, fishBand } from '../../../src/net/professionLaw.js';
 import { setForagingHost } from '../../../src/systems/foraging/foragingInstall.js';
+import { FT, FORAGING_REFUSALS } from '../../../src/systems/foraging/foragingLaw.js';
 import { PASSIVE_FISH_SPECIES } from '../../../src/world/passiveFish.js';
 import { climateToBiome } from '../../../src/world/underwater/underwaterDecorations.js';
 import { createProfHud } from '../../../src/ui/professions/profHud.js';
@@ -245,9 +246,9 @@ test('PROF8 kind: the plan (the page\'s rank, the ground\'s words - CAP-OFF: no 
     w = world({ hour: 21 });
     assert.deepEqual([k.plan(cast, { rank, keyLabel: () => 'E' }).rest, k.plan(cast, { rank, keyLabel: () => 'E' }).ready], ['Fishing 7', true], 'by night as by day');
     assert.equal(k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' }).act?.state.kind, 'fish', 'and started');
+    w = world({ carriedWeight: 101, maxEncumbrance: 100 });
+    assert.deepEqual(k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' }), { refused: FORAGING_REFUSALS[FT.FishingNet].encumbered }, 'Foraging\'s own line');
     w = world({ enemiesNear: true });
-    assert.deepEqual(k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' }), { refused: 'You cannot fish with enemies nearby!' }, 'Foraging\'s own line');
-    w = world();
     const a = k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' });
     assert.equal(a.act.state.kind, 'fish');
     assert.ok(Math.abs(a.act.state.tugS - tugWindow(true) * actBand(0)) < 1e-9, 'an Angler\'s tug - PIN MOVED (AUDIT GATHER F6): at the net\'s attribute band, FORAGE0 14.5\'s "600 ms x the band" (a character of no stats the lowest, x0.85)');
@@ -349,9 +350,8 @@ test('PROF8 book, page, words and wiring: the book keeps the account\'s hauls (t
   assert.match(pb, /applyHauls\(data\?\.hauls\);/);
   assert.match(pb, /applyHauls\(r\.data\?\.hauls\);/);
   assert.doesNotMatch(pb, /'prof-fish-cap'/, 'no forty to learn');   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills")
-  const pp = src('src/ui/professions/profPages.js');
-  assert.match(pp, /const PRACTISED = Object\.freeze\(\['herbalism', 'mining', 'hunting', 'fishing',/);
-  assert.match(pp, /t\('prof\.page\.today\.hauls', 'Today: \{hauls, plural, one \{# haul\} other \{# hauls\}\} \(shared by all your characters\)', \{ hauls \}\)/);   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): 'of forty'; PIN MOVED (L10N4): the line through t(), its plural ICU's
+  const pp = src('src/ui/professions/professionsPage.js');
+  assert.match(pp, /t\(\s*'prof\.page\.today\.hauls',\s*'Today: \{hauls, plural, one \{# haul\} other \{# hauls\}\} \(shared by all your characters\)',\s*\{\n\s*hauls: state\.hauls \?\? 0,/);
   const w = hostText('src/scenes/world.js');
   assert.match(w, /fishKind\(\{ book: profBook, host: \{/);
   assert.match(w, /storm: \(\) => currentWeather\(\) === 'thunder',/);

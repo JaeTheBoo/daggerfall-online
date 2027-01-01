@@ -8,6 +8,7 @@ import { tallySkill, SKILLS } from '../systems/skills.js';
 import { inflictPoison } from '../systems/poisons.js';
 import { addItem } from '../systems/inventory.js';
 import { bowDamageArrow } from '../combat/enemyEquipment.js';
+import { tellEnemyAttack } from '../combat/enemyAttackNotice.js';
 import { hitSoundFor, PLAYER_HIT_VOLUME } from '../systems/soundClips.js';
 import { flashPlayerDamage } from '../ui/damageFlash.js';
 import { audio } from '../systems/audio.js';
@@ -48,6 +49,7 @@ export function drawnShaftStops(shaft, foes, playerFeet, playerHeight) {
  */
 export function foeShaftOnPlayer(shaft, foeDeps, { _weighHit, hurtPlayer, say, minutes }, served = null) {
   const shooter = shaft.shooterFoe;
+  tellEnemyAttack();
   // An arrow reaching the player rides the same ApplyDamageToPlayer as a melee blow, so Dodging counts it, hit or miss.
   tallySkill(playerEntity, SKILLS.Dodging, 1);
   const roll = served ? servedRoll(served) : foeDeps;

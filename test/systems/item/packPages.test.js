@@ -1,12 +1,4 @@
-// PX31 - THE PACK'S PAGES (2026-09-12).
-//
-// Mac: "For the enhanced inventory, I think we need more tabs/sections
-// for items. Like books currently go in clothing which doesn't make
-// sense. Armor and weapons should be separate. Just take some autonomy
-// and properly sort out everything."
-//
-// Nine pages for the enhanced pack, a PARTITION of what DFU's four
-// tabs hold; the classic pack keeps DFU's four.
+// The enhanced pack's ten pages: a partition of what DFU's four tabs hold. The classic pack keeps DFU's four.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -15,6 +7,12 @@ import { TABS, filterByTab } from '../../../src/ui/native/nativeInventory.js';
 import { GROUP_TEMPLATE_INDICES } from '../../../src/systems/item/itemTemplates.js';
 import { createPotion, POTION_TEMPLATE_INDEX } from '../../../src/systems/loot/loot.js';
 import { SPELLBOOK_TEMPLATE_INDEX } from '../../../src/systems/spell/spellMaker.js';
+import { mintGem, mintUnknownGem } from '../../../src/systems/gems.js';
+import { mintSocketKit } from '../../../src/systems/socketKitItems.js';
+import { WELKYND_SHARD_TEMPLATE } from '../../../src/systems/gate/gateSpoils.js';
+import { UNKNOWN_GEM_TYPES } from '../../../src/net/gemVeins.js';
+import { REPAIR_KIT_TEMPLATE } from '../../../src/net/recipeLaw.js';
+import { SOCKET_KITS } from '../../../src/net/socketLaw.js';
 import { letterOfCredit } from '../../../src/systems/inventory.js';   // WALLET1: the producer's own letter
 
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
@@ -34,14 +32,14 @@ const everything = () => {
   return bag;
 };
 
-test('PX31: nine pages, a partition of exactly what DFU\'s four tabs hold', () => {
-  assert.deepEqual(PAGE_IDS, ['weapons', 'armor', 'clothing', 'magic', 'potions', 'ingredients', 'books', 'valuables', 'misc']);
-  assert.equal(new Set(PAGE_IDS).size, 9);
+test('PX31: ten pages, a partition of exactly what DFU\'s four tabs hold', () => {
+  assert.deepEqual(PAGE_IDS, ['weapons', 'armor', 'clothing', 'magic', 'potions', 'ingredients', 'gems', 'books', 'valuables', 'misc']);
+  assert.equal(new Set(PAGE_IDS).size, 10);
   assert.ok(PACK_PAGES.every(([, label]) => label && label[0] === label[0].toUpperCase()));
   const bag = everything();
   const onPages = PAGE_IDS.flatMap((p) => filterByPage(bag, p));
   const onTabs = TABS.flatMap((t) => filterByTab(bag, t));
-  assert.equal(onPages.length, onTabs.length, 'the nine hold what the four hold - no item lost, none doubled');
+  assert.equal(onPages.length, onTabs.length, 'the ten hold what the four hold - no item lost, none doubled');
   assert.equal(new Set(onPages).size, onPages.length, 'disjoint: an item lives on ONE page');
   assert.deepEqual(new Set(onPages), new Set(onTabs), 'and it is the same set');
   assert.ok(!onPages.some((it) => it.equipSlot != null), 'a worn item leaves the list (FilterLocalItems)');
@@ -58,7 +56,13 @@ test('PX31: where things live - the pages a player looks for', () => {
   assert.equal(p('Maps', 287), 'books', 'a map is read');
   assert.equal(pageOf(createPotion('healing')), 'potions');
   assert.equal(p('UselessItems1', 82), 'misc', 'a glass jar shares the potion\'s group and is not a potion');
-  assert.equal(p('Gems', 0), 'valuables', 'a ruby is an ingredient to DFU and a valuable to a player');
+  assert.equal(p('Gems', 0), 'gems', 'a ruby is an ingredient to DFU and a gem to a player');
+  assert.equal(pageOf(mintGem('perfect-jade')), 'gems', 'and so is a graded one');
+  assert.equal(pageOf(mintUnknownGem(UNKNOWN_GEM_TYPES[0], '0123456789abcdef')), 'gems');
+  for (const { id } of SOCKET_KITS)
+    assert.equal(pageOf(mintSocketKit({ recipe: id, maker: 'Ann' }, '0123456789abcdef')), 'gems', id);
+  assert.equal(p('Gems', WELKYND_SHARD_TEMPLATE), 'valuables', 'a gate\'s stone is no gem');
+  assert.equal(p('UselessItems2', REPAIR_KIT_TEMPLATE), 'misc', 'a kit of another craft stays where it was');
   assert.equal(p('Jewellery', 135), 'valuables');
   assert.equal(p('Currency', 276), 'valuables', 'the Currency group (276 is DFU\'s Gold Pieces, were it ever an item - E4\'s counter)');
   // PIN MOVED (WALLET1): the line above called itself "a letter of credit", a shape no producer mints - DFU's letter is
@@ -91,6 +95,6 @@ test('PX31: the pack draws the pages; the classic keeps DFU\'s four', () => {
   assert.match(src, /tab = pageOf\(taken\);/, 'the page follows what arrived');
   const css = read('src/ui/enhanced/enhancedStyle.js');
   assert.match(css, /\.packtab\.empty \{ opacity: 0\.45; \}/);
-  assert.match(css, /\.pack-shell \.pack-dock \.packcats \.packtabs \{ display: grid;\s*\n\s*grid-template-columns: repeat\(3, 1fr\);/, 'three by three on the phone dock');
+  assert.match(css, /\.pack-shell \.pack-dock \.packcats \.packtabs \{ display: grid;\s*\n\s*grid-template-columns: repeat\(3, 1fr\);/, 'three columns on the phone dock');
   assert.deepEqual([...TABS], ['weapons', 'magic', 'clothing', 'ingredients'], 'DFU\'s four stand for the classic window');
 });

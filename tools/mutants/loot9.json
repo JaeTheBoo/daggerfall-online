@@ -321,8 +321,8 @@
   {
     "name": "LOOT9-proc-to-number",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    if (id === old.id || !k.groups.includes(item.group) || !!k.proc !== !!was.proc) return false;",
-    "new": "    if (id === old.id || !k.groups.includes(item.group)) return false;",
+    "old": "    if (id === old.id || !kindGoesOn(id, item) || !!k.proc !== special) return false;",
+    "new": "    if (id === old.id || !kindGoesOn(id, item)) return false;",
     "tests": [
       "test/systems/loot9_reforge.test.js",
       "test/systems/affixlines_reforge.test.js"
@@ -332,8 +332,8 @@
   {
     "name": "LOOT9-rare-held-to-its-slot",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    if (id === old.id || !k.groups.includes(item.group) || !!k.proc !== !!was.proc) return false;",
-    "new": "    if (id === old.id || !k.groups.includes(item.group) || !!k.proc !== !!was.proc || (item.rarity === 'rare' && k.slot !== was.slot)) return false;",
+    "old": "    if (id === old.id || !kindGoesOn(id, item) || !!k.proc !== special) return false;",
+    "new": "    if (id === old.id || !kindGoesOn(id, item) || !!k.proc !== special || (item.rarity === 'rare' && k.slot !== was.slot)) return false;",
     "tests": [
       "test/systems/loot9_reforge.test.js",
       "test/systems/affixlines_reforge.test.js"
@@ -343,8 +343,8 @@
   {
     "name": "LOOT9-carried-kind-again",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    return k.params ? freeParams(id).length > 0 : !others.some((a) => a?.id === id);",
-    "new": "    return k.params ? freeParams(id).length > 0 : true;",
+    "old": "    return k.params && !k.single ? freeParams(id).length > 0 : !others.some((a) => a?.id === id);",
+    "new": "    return k.params && !k.single ? freeParams(id).length > 0 : true;",
     "tests": [
       "test/systems/loot9_reforge.test.js"
     ],
@@ -354,8 +354,8 @@
   {
     "name": "LOOT9-exalted-line-any-value",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "rangeInt(tier === 'legendary' ? Math.ceil((lo + hi) / 2) : lo, hi, rolls)",
-    "new": "rangeInt(lo, hi, rolls)",
+    "old": "standsAtTop(item) ? hi : tier === 'legendary' ? Math.ceil((lo + hi) / 2) : lo;",
+    "new": "lo;",
     "tests": [
       "test/systems/loot9_reforge.test.js"
     ]
@@ -363,7 +363,7 @@
   {
     "name": "LOOT9-name-stays",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (tier !== 'legendary') item.name = linesName(item, tier);",
+    "old": "  if (item.rarity !== 'legendary') item.name = linesName(item, item.rarity);\n",
     "new": "",
     "tests": [
       "test/systems/loot9_reforge.test.js"
@@ -373,8 +373,8 @@
   {
     "name": "LOOT9-price-stays",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  item.value = (Number.isFinite(item.value) ? item.value : itemBaseValue(item)) - affixesWorth([old], item) + affixesWorth([line], item);\n",
-    "new": "\n",
+    "old": "  if (item.rarity !== 'legendary') item.name = linesName(item, item.rarity);\n  item.value = (Number.isFinite(item.value) ? item.value : itemBaseValue(item)) - affixesWorth([old], item) + affixesWorth([line], item);\n",
+    "new": "  if (item.rarity !== 'legendary') item.name = linesName(item, item.rarity);\n",
     "tests": [
       "test/systems/loot9_reforge.test.js"
     ],
@@ -383,8 +383,8 @@
   {
     "name": "LOOT9-reforge-uncounted",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  item.reforges = count;\n",
-    "new": "\n",
+    "old": "  item.reforges = Math.min(REFORGES_MAX, reforgeCount(item) + 1);\n  delete item.reforged;   // the old law's lock",
+    "new": "  delete item.reforged;   // the old law's lock",
     "tests": [
       "test/systems/loot9_reforge.test.js",
       "test/systems/affixlines_reforge.test.js"
@@ -403,7 +403,7 @@
   {
     "name": "LOOT9-window-breaks-unasked",
     "file": "src/ui/reforgeWindow.js",
-    "old": "          if (asking !== it) {\n            asking = it;\n            say(false, BREAK_ASK(nameOf(it), n));\n            render();\n            return;\n          }",
+    "old": "          if (asking !== it) {\n            asking = it;\n            say(false, question);\n            render();\n            return;\n          }",
     "new": "",
     "tests": [
       "test/systems/loot9_reforge.test.js"
@@ -474,9 +474,9 @@
   },
   {
     "name": "LOOT9-keep-breaks-it",
-    "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "  no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); };   // the piece kept",
-    "new": "  no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); salvagePiece(item, { items: deps.items?.() ?? [] }); };",
+    "file": "src/ui/enhanced/packQuestion.js",
+    "old": "  keep.onclick = (event) => {\n    event?.stopPropagation?.();\n    close();\n  };",
+    "new": "  keep.onclick = (event) => {\n    event?.stopPropagation?.();\n    close();\n    onYes();\n  };",
     "tests": [
       "test/systems/loot9_reforge.test.js"
     ]

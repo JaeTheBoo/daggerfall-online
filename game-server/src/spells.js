@@ -7,8 +7,11 @@ import { applySpell, isSpellReflectionEffect, isComprehendLanguages, rollDuratio
 import { isCreateItem, isIdentifyEffect } from '../../src/systems/effects.js';
 import { identifyRefund } from '../../src/systems/spell/identifyRefund.js';
 import { tellSpellLanded, schoolMult } from '../../src/systems/spell/spellPower.js';
+import { castHelpOf, helpedRounds } from '../../src/systems/spell/spellHelp.js';
+import { sentBack } from '../../src/systems/specialGems/reflectGem.js';
+import { gemGuarded, gemReflects, gemsSpellHurt, gemWorn } from './seatGems.js';
 import { dice100 } from '../../src/combat/formulas.js';
-import { near } from '../../src/systems/loot/lootPowers.js';
+import { near } from '../../src/systems/loot/foeReach.js';
 import { DURABILITY_LOSS_ON_USE } from '../../src/systems/enchantments.js';
 import { servedRecord } from '../../src/systems/ownPowers.js';
 import { pickTouchTarget, sweepFoes, sphereOverlapsCapsule, EXPLOSION_RADIUS, TOUCH_RANGE, PLAYER_BODY_RADIUS, MISSILE_SPEED, MISSILE_LIFESPAN_S } from '../../src/systems/spellcast.js';
@@ -30,7 +33,8 @@ import { unveil } from './seatConceal.js';
 import { stockSheet } from './character.js';
 import { bookKey, carriedSpell } from './spellBook.js';
 import { asSeat } from './seatRolls.js';
-import { castTold } from './seatPowers.js';
+import { castTold, inCrowd } from './seatPowers.js';
+import { castPayment, payCast } from './castPayment.js';
 import { ledFatigueDrain } from './ledFoes.js';
 import { usedItem, liveTrap } from './itemSpells.js';
 import { VIT_ALLY_M } from './seatVitals.js';
@@ -108,6 +112,9 @@ function ownWardChance(sheet, spell, e, level) {
   return k !== 1 ? Math.min(100, Math.round(chance * k)) : chance;
 }
 
+/** How many rounds an effect lasts that the record casts, on itself or on a mate. */
+const castRounds = (sheet, e, level) => helpedRounds(e, rollDuration(e, level), castHelpOf(sheet).longer);
+
 /** Whether effect `e` is of the kind an entry names: the two kinds the server reads off a record's saved entries. */
 const ofKind = (kind, e) => (kind === 'spellReflection' ? isSpellReflectionEffect(e) : isComprehendLanguages(e));
 
@@ -123,7 +130,7 @@ function ownCap(sheet, kind, std) {
     for (const e of spell?.effects ?? []) {
       if (!e || !ofKind(kind, e)) continue;
       cap.chance = Math.max(cap.chance, kind === 'spellReflection' ? ownWardChance(sheet, spell, e, level) : chanceValue(e, level));
-      cap.rounds = Math.max(cap.rounds, rollDuration(e, level));
+      cap.rounds = Math.max(cap.rounds, castRounds(sheet, e, level));
     }
   }
   return cap;
@@ -263,6 +270,7 @@ export class RoomSpells {
     const told = { c: 0 };
     const out = this._cast(seat, cast, nowMs, told, how);
     if (out?.held) return out;
+    if (out?.refused) this.room.vitals.castRefused(seat, nowMs);
     // the cast's word goes to its seat at once: what it cost on the server's count, or that it was refused
     const m = this.room.vitals.castRead(seat, cast.n, nowMs);
     seat.send?.({ t: 'spell', n: cast.n, c: told.c, ...(m != null ? { m } : {}), ...(out?.refused ? { no: 1 } : {}) });
@@ -293,7 +301,9 @@ export class RoomSpells {
     if (!take(s.bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return this._refuse(s, 'too soon');
     if (carried && s.past++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name || spell.index}, past its record's book`);
     // a cast the seat's magicka count cannot pay for is refused where the server holds the count: it lands nothing
-    if (!item && !this.room.vitals.affords(seat, 'm', calculateCastCost(spell, seat.sheet, { online: true }).sp, nowMs)) return this._refuse(s, 'no magicka');
+    const cost = item ? 0 : calculateCastCost(spell, seat.sheet, { online: true }).sp;
+    const payment = item ? null : castPayment(this.room.vitals, seat, spell, cost, nowMs);
+    if (!item && !payment) return this._refuse(s, 'no magicka');
     // a seat the server holds silenced casts nothing that costs magicka, as its page's own rule has it
     if (!item && this.magic?.silenced(seat)) {
       // its page cast through a silence it does not show: what lingers is said again before the refusal, so the
@@ -302,7 +312,8 @@ export class RoomSpells {
       return this._refuse(s, 'silenced');
     }
     const worn = s.worn;
-    const token = { cost: item ? this._use(seat, s, item) : this._spend(seat, spell, nowMs) };
+    const token = { cost: item ? this._use(seat, s, item) : cost };
+    if (payment) payCast(this.room.vitals, seat, cost, payment, nowMs);
     // the cast's number rides its token to each landing, for the landing's word to its seat
     token.n = cast.n;
     told.c = token.cost;
@@ -360,7 +371,7 @@ export class RoomSpells {
       if (e && (isCreateItem(e) || isIdentifyEffect(e))) s.owedMs = nowMs;
       if (e && isComprehendLanguages(e)) this._tongue(seat, s, e, level, nowMs);
       if (!e || !isSpellReflectionEffect(e)) continue;
-      const rounds = rollDuration(e, level);
+      const rounds = castRounds(seat.sheet, e, level);
       if (rounds <= 0) continue;
       renew(s.mirror, rounds, nowMs, () => savedEntry(seat.sheet, 'spellReflection', nowMs, this.book, true) ?? { chance: ownWardChance(seat.sheet, spell, e, level), until: -Infinity });
     }
@@ -399,7 +410,7 @@ export class RoomSpells {
    * caster's level for its rounds, onto the seat's own live one, judged here or saved, as `_self` lands a ward.
    */
   _tongue(seat, s, e, level, nowMs) {
-    const rounds = rollDuration(e, level);
+    const rounds = castRounds(seat.sheet, e, level);
     if (rounds > 0) renew(s.tongue, rounds, nowMs, () => savedEntry(seat.sheet, 'comprehendLanguages', nowMs, this.book, true) ?? { chance: chanceValue(e, level), until: -Infinity });
   }
 
@@ -413,10 +424,10 @@ export class RoomSpells {
     if (!this.room.vitals.allyCast(seat, spell, level, rid, nowMs, near)) return false;
     const to = this.room.bodies.find((b) => b.seat !== seat && b.seat.rid === rid)?.seat;
     // its wards and its cure stand on the mate's target, where a foe's spell lands (seatMagic.js)
-    if (to) this.magic?.selfCast(to, spell, level, nowMs, true);
+    if (to) this.magic?.selfCast(to, { ...spell, help: castHelpOf(seat.sheet) }, level, nowMs, true);
     for (const e of to ? (spell.effects ?? []) : []) {
       const kept = !e ? null : isComprehendLanguages(e) ? 'mateTongue' : isSpellReflectionEffect(e) ? 'mateMirror' : null;
-      const rounds = kept ? rollDuration(e, level) : 0;
+      const rounds = kept ? castRounds(seat.sheet, e, level) : 0;
       if (rounds > 0) renew(this._seat(to, nowMs)[kept], rounds, nowMs, () => ({ chance: chanceValue(e, level), until: -Infinity }));
     }
     return true;
@@ -494,13 +505,6 @@ export class RoomSpells {
     return struck;
   }
 
-  /** The cast's cost, off the seat's magicka count. Answers the cost. */
-  _spend(seat, spell, nowMs) {
-    const cost = calculateCastCost(spell, seat.sheet, { online: true }).sp;
-    this.room.vitals.spent(seat, 'm', cost, nowMs);
-    return cost;
-  }
-
   /**
    * An item's cast, free of magicka: its use comes off the seat's meter of that piece, which starts at the piece's
    * condition in the record or as granted, as CastWhenUsed.cs spends DURABILITY_LOSS_ON_USE a use. A use past that is
@@ -575,11 +579,13 @@ export class RoomSpells {
       this.room,
       { seat, target: f, foe: null, spell, via },
       () =>
-        asSeat(seat.sheet, () => {
-          const landed = applySpell(spellOnFoe(spell, level, f.entity), level, f.entity, sinks, this.room.rolls, caster);
-          if (landed) tellSpellLanded({ caster: seat.sheet, target: f.entity, foe: f, spell, r: landed, self: false, took: tookOf(landed, before), cast: token, acts: this._acts(seat, gain) });
-          return landed;
-        }),
+        inCrowd(this.room, seat, () =>
+          asSeat(seat.sheet, () => {
+            const landed = applySpell(spellOnFoe(spell, level, f.entity), level, f.entity, sinks, this.room.rolls, caster);
+            if (landed) tellSpellLanded({ caster: seat.sheet, target: f.entity, foe: f, spell, r: landed, self: false, took: tookOf(landed, before), cast: token, acts: this._acts(seat, gain) });
+            return landed;
+          }),
+        ),
       (landed) => ({ landed: !!landed, resisted: landed?.resisted, reflected: landed?.reflected, absorbed: landed?.absorbed }),
     );
     noteChallenge(seat, f, this.room.nowMs, this.room);
@@ -636,7 +642,8 @@ export class RoomSpells {
     if (this.room.vitals.out(seat)) return;
     const whole = (n) => Math.min(GS_GAIN_MAX, Math.round(n));
     const frame = { t: 'gain' };
-    if (whole(gain.health) > 0) frame.h = whole(gain.health);
+    const health = whole(this.room.vitals.landing(this.room.vitals.ledger(seat), gain.health));
+    if (health > 0) frame.h = health;
     if (whole(gain.fatigue) > 0) frame.f = whole(gain.fatigue);
     if (whole(gain.magicka) > 0) frame.m = whole(gain.magicka);
     if (gain.rider) {
@@ -839,7 +846,8 @@ export class RoomSpells {
   /**
    * A foe's spell at a seat: one `harm` frame naming the spell and its level, which the seat's client lands. When the
    * server sees a Spell Reflection on the seat it rolls it here, each effect's chance in turn, as DFU's chain meets
-   * them, and the frame says whether the spell reflects (`rf`). One it reflected is kept a while for the seat's word.
+   * them, and the frame says whether the spell reflects (`rf`). The gem of Reflect rolls once for the whole spell after
+   * it (`rf` 2). One it reflected is kept a while for the seat's word.
    */
   _harm(seat, f, spell) {
     const nowMs = this.room.nowMs;
@@ -851,25 +859,28 @@ export class RoomSpells {
       rf = 0;
       for (const e of spell.effects ?? []) if (rf === 0 && e && (e.type > -1 || e.key) && dice100(chance, this.room.rolls())) rf = 1;
     }
-    if (this.landsFoes) return void this._landed(seat, f, spell, rf === 1, nowMs);
+    if (rf !== 1 && gemWorn(seat, 'reflect')) rf = gemReflects(this.room, seat, f, spell, nowMs) ? 2 : 0;
+    if (this.landsFoes) return void this._landed(seat, f, spell, rf, nowMs);
     seat.send?.({ t: 'harm', i: f.i, dmg: 0, sp: spell.index, sl: f.entity.level, ...(f.enc ? { xs: 1 } : {}), ...(rf >= 0 ? { rf } : {}) });
-    if (rf !== 1) return;
-    s.sent.push({ f, spell, at: nowMs });
+    if (!(rf > 0)) return;
+    s.sent.push({ f, spell, whole: rf === 2, at: nowMs });
     if (s.sent.length > SENT_SPELLS_KEPT) s.sent.shift();
   }
 
   /**
-   * A foe's spell the server lands itself (seatMagic.js): a reflected one turns on its caster at once, with no word
-   * asked of the page. Otherwise it lands on the seat's target, and what it took comes off the room's count: the
-   * health as a blow, with its word and its seed, the magicka and the fatigue from the pools. The `harm` frame says
-   * all of it (`dmg`, `sv`), and the page shows it. A spell the seat absorbed gives it magicka by a `gain` after.
+   * A foe's spell the server lands itself (seatMagic.js): a reflected one (`rf` 1, or 2 for the gem's) turns on its
+   * caster at once, with no word asked of the page. Otherwise it lands on the seat's target, and what it took comes off
+   * the room's count: the health as a blow, with its word and its seed, the magicka and the fatigue from the pools. The
+   * `harm` frame says all of it (`dmg`, `sv`), and the page shows it. A spell the seat absorbed gives it magicka by a
+   * `gain` after.
    */
-  _landed(seat, f, spell, reflected, nowMs) {
+  _landed(seat, f, spell, rf, nowMs) {
     const sinks = this._sinks(f, null, f.entity, spell.element ?? null);
     /** @type {any} */
     const frame = { t: 'harm', i: f.i, dmg: 0, sp: spell.index, sl: f.entity.level, ...(f.enc ? { xs: 1 } : {}) };
-    if (reflected) {
-      applySpell(spell, f.entity.level, f.entity, sinks, this.room.rolls, { entity: f.entity, sinks }, { reflectedCount: 1 });
+    if (rf > 0) {
+      const back = sentBack(spell, f.entity, rf === 2);
+      if (back) applySpell(spell, f.entity.level, f.entity, sinks, this.room.rolls, { entity: f.entity, sinks }, back);
       frame.sv = { o: SPELL_WORD.reflected, fx: this.magic.lingering(this.magic.of(seat, nowMs)) };
     } else {
       // the balance log sums the landing as one blow, its health taken through the count's own harm
@@ -878,7 +889,8 @@ export class RoomSpells {
         { seat, target: null, foe: f, spell, via: 'foe' },
         () => {
           const taken = this.magic.land(seat, f, spell, nowMs, sinks);
-          if (taken.dmg > 0) this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, true);
+          taken.dmg = gemGuarded(this.room, seat, f, taken.dmg, 'spell', nowMs);
+          if (taken.dmg > 0) gemsSpellHurt(this.room, seat, this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, true), nowMs);
           return taken;
         },
         (taken) => foeSpellOutcome(taken?.o),
@@ -910,9 +922,10 @@ export class RoomSpells {
       if (s.unreflected++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} reflected a spell the server did not reflect`);
       return false;
     }
-    const { spell } = s.sent.splice(at, 1)[0];
+    const { spell, whole } = s.sent.splice(at, 1)[0];
     const caster = { entity: f.entity, sinks: this._sinks(f, null, f.entity, spell.element ?? null) };
-    applySpell(spell, f.entity.level, f.entity, caster.sinks, this.room.rolls, caster, { reflectedCount: 1 });
+    const turned = sentBack(spell, f.entity, whole);
+    if (turned) applySpell(spell, f.entity.level, f.entity, caster.sinks, this.room.rolls, caster, turned);
     this._hold(f, null);
     return true;
   }

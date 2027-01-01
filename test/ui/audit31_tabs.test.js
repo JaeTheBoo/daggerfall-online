@@ -171,7 +171,7 @@ test('AUDIT 31 U2, U10: every field under its visible name; a Post or a Commissi
   // the commission form
   btn(r.host, 'Commission a piece').click(); await ticks();
   const cform = byClass(r.host, 'work-form')[0];
-  assert.deepEqual(byClass(cform, 'work-label-text').map((l) => l.textContent), ['Crafter', 'Kind', 'Piece', 'Least quality', 'Pay (silver)']);
+  assert.deepEqual(byClass(cform, 'work-label-text').map((l) => l.textContent), ['Crafter', 'Kind', 'Piece', 'Least quality', 'First gem', 'Pay (silver)'], 'a gem for each the piece holds: the first of the list is iron, which holds one');
   const who = field(cform, 'comm|crafter');
   const go = () => btn(byClass(r.host, 'work-form')[0], 'Commission');
   assert.equal(go().getAttribute('title'), 'Name the crafter.');

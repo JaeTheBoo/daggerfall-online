@@ -1,0 +1,34 @@
+[
+  {
+    "name": "GOODS-PICTURES-lead-on-silvers",
+    "file": "src/systems/professions/goodsArt.js",
+    "old": "'metal:lodestone', 'metal:lead', 'metal:copper'",
+    "new": "'metal:lodestone', 'metal:copper'",
+    "tests": ["test/systems/goodsart.test.js"],
+    "why": "Lead does not draw Silver's picture."
+  },
+  {
+    "name": "GOODS-PICTURES-no-hides",
+    "file": "src/systems/professions/goodsArt.js",
+    "old": "    ...HIDE_TEMPLATES,\n",
+    "new": "",
+    "tests": ["test/systems/goodsart.test.js"],
+    "why": "Each hide, leather and cloth draws its own picture."
+  },
+  {
+    "name": "GOODS-PICTURES-a-file-for-another-good",
+    "file": "src/systems/professions/goodsArt.js",
+    "old": "file: `${key.replace(':', '-')}.png`",
+    "new": "file: `${key.slice(key.indexOf(':') + 1)}.png`",
+    "tests": ["test/systems/goodsart.test.js"],
+    "why": "Each good's file is named for its key."
+  },
+  {
+    "name": "GOODS-PICTURES-the-change-in-code-words",
+    "file": "src/ui/credits.js",
+    "old": "  repeated: () => t('credits.picture.edit.repeated', 'used more than once'),\n",
+    "new": "",
+    "tests": ["test/systems/goodsart.test.js"],
+    "why": "The About screen says each change in the player's words."
+  }
+]

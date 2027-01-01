@@ -11,6 +11,8 @@
 import { registerAttackResolutionListener } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { renownKillXp, renownPartyXp } from '../../src/net/renown.js';
+import { KILL_SHARE_WHOLE } from '../../src/net/realm/killRenown.js';
+import { sharedReward } from '../../src/systems/packGrowth.js';
 import { setMagnitudeListener } from '../../src/systems/effects.js';
 import { isDamageHealthEffect } from '../../src/systems/spellcast.js';
 import { dfuEffectKeyOf } from '../../src/systems/spell/spellEffects.js';
@@ -50,6 +52,7 @@ const GUARD_NAMES = new Map([
   [GS_DOOR_STEP.evade, 'evade'],
   [GS_DOOR_STEP.save, 'deathSave'],
   [GS_DOOR_STEP.mercy, 'mercy'],
+  [GS_DOOR_STEP.fuse, 'longFuse'],
 ]);
 /** Each equipment slot's name by its index. */
 const SLOT_NAMES = new Map(Object.entries(EQUIP_SLOTS).map(([name, index]) => [index, name]));
@@ -361,14 +364,15 @@ function addTo(sums, name, amount) {
 
 /**
  * What a kill paid its killer, as the game server told the character's home (seatEvents.js tellKill, `paid` its
- * event): the kill's Renown before the home's caps, with its partymates' bonus, the Tribute's gold and whether it was
+ * event): the kill's Renown before the home's caps, with its partymates' bonus and at its pack's share, the Tribute's gold and whether it was
  * a hunter's mark. Null where no home heard it.
  * @param {any} seat @param {any} foe @param {any} paid
  */
 function paysOf(seat, foe, paid) {
   if (!seat || !paid) return null;
   const party = paid.p ?? 1;
-  return { renown: renownPartyXp(renownKillXp(paid.l ?? foe?.entity?.level ?? 1, seat.renown ?? null), party), party, tribute: paid.tg ?? 0, huntersMark: paid.hm === 1 };
+  const whole = renownPartyXp(renownKillXp(paid.l ?? foe?.entity?.level ?? 1, seat.renown ?? null), party);
+  return { renown: sharedReward(whole, (paid.ps ?? KILL_SHARE_WHOLE) / KILL_SHARE_WHOLE), party, tribute: paid.tg ?? 0, huntersMark: paid.hm === 1 };
 }
 
 /**

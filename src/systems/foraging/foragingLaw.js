@@ -22,6 +22,7 @@
 
 import FORAGING_TEMPLATES_JSON from '../../../vendor/foraging/ItemTemplates.json' with { type: 'json' };
 import { CLIMATES, LOCATION_TYPES, DUNGEON_TYPES } from '../../formats/mapsFile.js';
+import { GATHERING_TOOL } from '../../characters/gatheringSlots.js';
 import { BUILDING_TYPES } from '../../world/buildingNames.js';
 import { LOOT_CONTAINER_TYPES } from '../sceneCache.js';
 import { dice100 } from '../../combat/formulas.js'; // Dice100.SuccessRoll, one home
@@ -62,14 +63,14 @@ export const FORAGING_QUEST_LIST = 'ForagingQuests';
 
 /** The twelve templates, by name (ItemTemplates.json). */
 export const FT = Object.freeze({
-  WoodAxe: 1600,
-  PickAxe: 1601,
-  Sickle: 1602,
-  FishingNet: 1603,
+  WoodAxe: GATHERING_TOOL.WoodAxe,
+  PickAxe: GATHERING_TOOL.PickAxe,
+  Sickle: GATHERING_TOOL.Sickle,
+  FishingNet: GATHERING_TOOL.FishingNet,
   WoodBundle: 1604,
   Fish: 1605,
   Spade: 1606,
-  Basket: 1607,
+  Basket: GATHERING_TOOL.Basket,
   Apple: 1608,
   Orange: 1609,
   Mushroom: 1610,

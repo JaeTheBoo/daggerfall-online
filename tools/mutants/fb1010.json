@@ -181,20 +181,20 @@
   },
   {
     "name": "DAMNED-never",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "    if (rolls() * DAMNED_IN >= DAMNED_IN - 1 && damnPiece(it)) damned.push(it);",
-    "new": "    if (false) damned.push(it);",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "cursePiece(item, rolls, { damned: rolls() * DAMNED_IN < 1 });",
+    "new": "cursePiece(item, rolls, { damned: false });",
     "tests": [
-      "test/systems/fb1010_truecurse.test.js"
+      "test/systems/loot/dropchaos.test.js"
     ]
   },
   {
     "name": "DAMNED-half",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "rolls() * DAMNED_IN >= DAMNED_IN - 1 && damnPiece(it)",
-    "new": "rolls() * DAMNED_IN >= DAMNED_IN - 2 && damnPiece(it)",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "cursePiece(item, rolls, { damned: rolls() * DAMNED_IN < 1 });",
+    "new": "cursePiece(item, rolls, { damned: rolls() * DAMNED_IN < 3 });",
     "tests": [
-      "test/systems/fb1010_truecurse.test.js"
+      "test/systems/loot/dropchaos.test.js"
     ]
   },
   {
@@ -310,24 +310,6 @@
     "file": "src/systems/loot/lootRarity.js",
     "old": "  if (damned) damnPiece(item);",
     "new": "  if (true) damnPiece(item);",
-    "tests": [
-      "test/systems/fb1010_truecurse.test.js"
-    ]
-  },
-  {
-    "name": "DAMNED-door-unpassed",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  damnPass(minted, rolls);   // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the door made, the gem's too (law 9)\n",
-    "new": "",
-    "tests": [
-      "test/systems/fb1010_truecurse.test.js"
-    ]
-  },
-  {
-    "name": "DAMNED-kit-unpassed",
-    "file": "src/systems/foeLootCap.js",
-    "old": "  damnPass(kit, opts.rolls ?? Math.random); // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the kit made (law 9)\n  techniquePass(kit, opts.rolls ?? Math.random); // TECH1: and a weapon's technique, LAST of the kit's draws (law 9)",
-    "new": "  techniquePass(kit, opts.rolls ?? Math.random); // TECH1: and a weapon's technique, LAST of the kit's draws (law 9)",
     "tests": [
       "test/systems/fb1010_truecurse.test.js"
     ]

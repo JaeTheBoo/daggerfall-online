@@ -17,6 +17,7 @@ import { MEANER_MONSTERS_VENDOR } from '../../src/characters/meanerMonsters.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { encounterTable, encounterTableChoices } from '../../src/characters/encounterTableDoor.js';
 import { dungeonPlace } from '../../src/characters/dungeonEnemies.js';
+import { companionCount } from '../../src/characters/foeCompanions.js';
 import { isVendorArchive } from '../../src/systems/textureReplacement.js';
 import { SPAWNER_ARMS } from '../../src/systems/encounters.js';
 
@@ -86,11 +87,11 @@ test('mods: each layout roster the server stands is the online client\'s collect
 const HOLD_ROOM = 'dungeon:m78650843.m';
 const HOLD_FOES = 46;
 
-test('mods: a dungeon stands as many foes at every level', { skip, timeout: 120_000 }, async () => {
+test('mods: a dungeon stands its layout\'s foes at every level, and a companion for each more of them as its packs grow', { skip, timeout: 120_000 }, async () => {
   for (const playerLevel of [1, 19, 20, 30]) {
     const foes = new RoomFoes({ level: dungeonLevel(files, HOLD_ROOM) });
     await foes.stand(playerLevel);
-    assert.equal(foes.foes.length, HOLD_FOES, `level ${playerLevel}`);
+    assert.equal(foes.foes.length, HOLD_FOES + companionCount(HOLD_FOES, playerLevel), `level ${playerLevel}`);
   }
 });
 

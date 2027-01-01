@@ -12,12 +12,15 @@
 // Pinned by execution through the real doors and presses; LOOT20's own pins (test/systems/loot20_sockets.test.js) moved with
 // the list and stand beside these.
 
+import { ENEMY_GEM_SHARE_FIRST, setEnemyGemShare } from '../../src/net/enemyGemShare.js';
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
+import { _setDropChaosForTests } from '../../src/systems/loot/dropChaos.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
+import { socketMost } from '../../src/systems/loot/socketGear.js';
 import * as G from '../../src/systems/gems.js';
 import * as RF from '../../src/systems/reforge.js';
 import { linesOf } from '../../src/systems/loot/lootPowers.js';
@@ -44,8 +47,8 @@ import { withDom } from '../invdrag.mjs';
 const noTech = (x) => { const t = LR.techniqueLineOf(x); return t ? { ...x, affixes: x.affixes.filter((a) => a !== t), value: x.value - LR.affixesWorth([t], x) } : x; };
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
-const on = () => { _resetForTests(); setPref('lootRarity', true); LR._setSocketForTests(null); LR._setWeaponSocketsForTests(null); LR._setCurseForTests(Infinity); LR._holdFinalFindsForTests(true); };   // the gem find as gems.js registered it at import - a test that holds it off puts it back
-const off = () => { _resetForTests(); setPref('lootRarity', false); LR._setSocketForTests(null); LR._setWeaponSocketsForTests(null); LR._setCurseForTests(null); LR._holdFinalFindsForTests(false); };
+const on = () => { _resetForTests(); setPref('lootRarity', true); LR._setSocketForTests(null); LR._setMoreSocketsForTests(null); LR._holdFinalFindsForTests(true); };   // the gem find as gems.js registered it at import - a test that holds it off puts it back
+const off = () => { _resetForTests(); setPref('lootRarity', false); LR._setSocketForTests(null); LR._setMoreSocketsForTests(null); LR._holdFinalFindsForTests(false); };
 // PIN MOVED (PELLETS-SCARCE, 2026-10-24): the Dwemer Pellet's final find is the door's draw after the gem find's - held off
 // here, so the gem find is the last draw these laws read (test/systems/pelletsscarce.test.js holds the Pellet's the door's very last)
 const lcg = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >>> 8) / 0x800000; };
@@ -53,7 +56,7 @@ const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.i
 const known = (it) => Object.assign(it, { isIdentified: true });
 const weapon = (t, tier = 'rare', seed = 3) => known(LR.applyRarity(createWeapon(t, 1), tier, lcg(seed)));
 const ring = (tier = 'rare') => known(LR.applyRarity(mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Ring', flags: 0 }), tier, lcg(3)));
-const holes = (it, n = LR.socketMax(it)) => Object.assign(it, { sockets: Array(n).fill(LR.SOCKET_EMPTY) });
+const holes = (it, n = socketMost(it)) => Object.assign(it, { sockets: Array(n).fill(LR.SOCKET_EMPTY) });
 const player = (items = []) => ({ isPlayer: true, items, goldPieces: 0, stats: { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 }, skills: new Array(35).fill(30), level: 5, career: {}, activeEffects: [], health: 100, maxHealth: 100 });
 const textOf = (n) => `${n.textContent ?? ''}${(n.children ?? []).map(textOf).join('')}`;
 const kids = (n, cls) => (n?.children ?? []).flatMap((c) => [...(c.classList?.contains(cls) ? [c] : []), ...kids(c, cls)]);
@@ -66,17 +69,18 @@ test('GEM2 the find registers itself: gems.js, imported, is the door\'s last dra
   off();
 });
 
-test('GEM1: a weapon holds its size\'s sockets - a short blade one, a one-handed weapon two, a two-handed one three (DFU\'s hands table, never the bow setting) - armour and a jewel one, nothing else; a Magic weapon one; the list, LOOT20\'s string still read', () => {
+test('GEM1: a found weapon, piece of armour or shield holds two sockets at most whatever its size, an accessory one, a Magic weapon one, nothing else any; the list, LOOT20\'s string still read', () => {
   on();
-  const sizes = Object.fromEntries([113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 560].map((t) => [t, LR.socketMax({ group: 'Weapons', templateIndex: t })]));
-  assert.deepEqual(sizes, { 113: 1, 114: 1, 115: 3, 116: 1, 117: 1, 118: 2, 119: 2, 120: 2, 121: 2, 122: 3, 123: 3, 124: 2, 125: 3, 126: 3, 127: 2, 128: 3, 129: 3, 130: 3, 131: 0, 560: 3 });
-  assert.deepEqual(LR.WEAPON_SOCKETS, { short: 1, one: 2, two: 3 });
-  assert.equal(LR.socketMax({ group: 'Armor', templateIndex: 102 }), 1);
-  assert.equal(LR.socketMax({ group: 'Jewellery', templateIndex: 135 }), 1);
-  assert.equal(LR.socketMax({ group: 'MensClothing', templateIndex: 155 }), 0, 'never a garment');
-  assert.equal(LR.socketMax({ group: 'Gems', templateIndex: 0 }), 0);
-  assert.deepEqual(['magic', 'rare', 'legendary', 'common', 'aetheric'].map((rarity) => LR.socketCap({ group: 'Weapons', templateIndex: 122, rarity })), [1, 3, 3, 0, 0]);
-  assert.deepEqual(['magic', 'rare', 'legendary'].map((rarity) => LR.socketCap({ group: 'Armor', templateIndex: 102, rarity })), [0, 1, 1], 'a Magic piece of armour never');
+  const rare = (group, templateIndex) => LR.socketCap({ group, templateIndex, rarity: 'rare' });
+  const WEAPON_TEMPLATES = [...Array.from({ length: 18 }, (_, i) => 113 + i), 560];
+  assert.deepEqual(WEAPON_TEMPLATES.filter((t) => rare('Weapons', t) !== 2), [], 'a dagger as a claymore, a bow and the Thunderlock');
+  assert.equal(rare('Weapons', 131), 0, 'never an arrow');
+  assert.deepEqual([102, 109, 112].map((t) => rare('Armor', t)), [2, 2, 2], 'a cuirass, a buckler and a tower shield');
+  assert.equal(rare('Jewellery', 135), 1);
+  assert.equal(rare('MensClothing', 155), 0, 'never a garment');
+  assert.equal(rare('Gems', 0), 0);
+  assert.deepEqual(['magic', 'rare', 'legendary', 'common', 'aetheric'].map((rarity) => LR.socketCap({ group: 'Weapons', templateIndex: 122, rarity })), [1, 2, 2, 0, 0]);
+  assert.deepEqual(['magic', 'rare', 'legendary'].map((rarity) => LR.socketCap({ group: 'Armor', templateIndex: 102, rarity })), [0, 2, 2], 'a Magic piece of armour never');
   // the list, in order: set in a well, unset from the middle - the gems' lines always last, in the sockets' order
   const bow = holes(weapon(130));
   const own = bow.affixes.length;
@@ -104,13 +108,13 @@ test('GEM1: a weapon holds its size\'s sockets - a short blade one, a one-handed
   const wire = (it) => validLootItem(JSON.parse(JSON.stringify(it)));
   assert.ok(wire(bow));
   assert.equal(wire({ ...bow, sockets: [...bow.sockets, LR.SOCKET_EMPTY] }), null, 'past its three');
-  assert.equal(wire({ ...holes(weapon(120)), sockets: Array(3).fill(LR.SOCKET_EMPTY) }), null, 'a longsword\'s two');
+  assert.equal(wire({ ...holes(weapon(120)), sockets: Array(4).fill(LR.SOCKET_EMPTY) }), null, 'a longsword\'s three, found and added');
   assert.equal(wire({ ...bow, affixes: [...bow.affixes.slice(0, own), ...bow.affixes.slice(own).reverse()] }), null, 'the gems out of order');
   assert.equal(wire({ ...bow, socket: LR.SOCKET_EMPTY }), null, 'both shapes');
   assert.ok(wire(holes(weapon(113, 'magic'), 1)), 'a Magic weapon\'s one');
-  assert.equal(wire({ ...weapon(122, 'magic'), sockets: [LR.SOCKET_EMPTY, LR.SOCKET_EMPTY] }), null, 'a Magic weapon\'s two');
+  assert.equal(wire({ ...weapon(122, 'magic'), sockets: Array(4).fill(LR.SOCKET_EMPTY) }), null, 'a Magic weapon\'s three');
   assert.deepEqual(itemFindings(JSON.parse(JSON.stringify(bow))), [], 'the realm\'s law: lawful');
-  assert.ok(itemFindings({ ...JSON.parse(JSON.stringify(bow)), provenance: 'p' }).includes('socket'), 'never a made piece');
+  assert.ok(itemFindings({ ...JSON.parse(JSON.stringify(bow)), provenance: 'p' }).includes('socket'), 'no ordinary gem in a made piece');
   off();
 });
 
@@ -154,51 +158,47 @@ test('GEM1 law 6: a piece\'s gems of one kind read at most one Rare line - the f
   assert.ok(rows.some((r) => r.text === '+6 Fire damage' && r.delta === 5), JSON.stringify(rows));
   off();
 });
-test('GEM1 the weapons\' own pass: a Magic weapon a socket 120 in a thousand and never two, a Rare\'s first 250 and each more 300, a Legendary\'s 400 and 450, never past its size; after every draw the door made (the late finds\' too), a body\'s kit too; off nothing', () => {
+test('GEM1 the second pass: a Magic weapon a socket 120 in a thousand and never two, a Rare weapon\'s first 250 and a Legendary\'s 400; a second on a weapon or armour 300 and 450, never a third; after every draw the door made (the late finds\' too), a body\'s kit too; off nothing', () => {
   on();
   try {
     assert.deepEqual(LR.WEAPON_SOCKET_PER_MILLE, { magic: 120, rare: 250, legendary: 400 });
     assert.deepEqual(LR.MORE_SOCKET_PER_MILLE, { rare: 300, legendary: 450 });
     LR.registerGemFind(null);
-    const n = { magic: 0, rare: 0, legendary: 0 }, any = { magic: 0, rare: 0, legendary: 0 }, three = { full: 0, of: 0 };
-    const arm = { rare: [0, 0], legendary: [0, 0] }, more = { rare: [0, 0], legendary: [0, 0] }, more3 = { rare: [0, 0], legendary: [0, 0] };   // AUDIT GEM: [hits, of]
-    let over = 0, armourMore = 0, shortMore = 0;
+    const n = { magic: 0, rare: 0, legendary: 0 }, any = { magic: 0, rare: 0, legendary: 0 };
+    const arm = { rare: [0, 0], legendary: [0, 0] }, more = { Weapons: { rare: [0, 0], legendary: [0, 0] }, Armor: { rare: [0, 0], legendary: [0, 0] } };   // AUDIT GEM: [hits, of]
+    let over = 0, jewelMore = 0;
     const rolls = mulberry(9);
     for (let i = 0; i < 30000; i++) {
-      const items = [createWeapon(113 + (i % 18), i % 6, rolls), mintCondition({ group: 'Armor', templateIndex: 102, material: 0x0201, name: 'c', flags: 0 })];
+      const items = [createWeapon(113 + (i % 18), i % 6, rolls), mintCondition({ group: 'Armor', templateIndex: 102, material: 0x0201, name: 'c', flags: 0 }), mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Ring', flags: 0 })];
       LR.rollLootRarity(items, { kind: 'corpse', tier: 18, boss: true, family: null }, { rolls, luck: 50 });
       for (const it of items) {
         const k = LR.socketsOf(it).length;
         if (k > LR.socketCap(it)) over++;
-        if (it.group === 'Armor') { if (k > 1) armourMore++; if (arm[it.rarity]) { arm[it.rarity][1]++; if (k) arm[it.rarity][0]++; } continue; }
-        if (more[it.rarity] && k && LR.socketMax(it) >= 2) { more[it.rarity][1]++; if (k >= 2) more[it.rarity][0]++; if (LR.socketMax(it) === 3) { more3[it.rarity][1]++; if (k >= 2) more3[it.rarity][0]++; } }
-        if (LR.socketMax(it) === 1 && k > 1) shortMore++;
-        if (n[it.rarity] == null) continue;
+        if (it.group === 'Jewellery' && k > 1) jewelMore++;
+        if (k && more[it.group]?.[it.rarity]) { more[it.group][it.rarity][1]++; if (k >= 2) more[it.group][it.rarity][0]++; }
+        if (it.group === 'Armor' && arm[it.rarity]) { arm[it.rarity][1]++; if (k) arm[it.rarity][0]++; }
+        if (it.group !== 'Weapons' || n[it.rarity] == null) continue;
         n[it.rarity]++;
         if (k) any[it.rarity]++;
-        if (it.rarity === 'legendary' && LR.socketMax(it) === 3) { three.of++; if (k === 3) three.full++; }
       }
     }
-    assert.deepEqual([over, armourMore, shortMore], [0, 0, 0], 'never past a piece\'s size or tier');
+    assert.deepEqual([over, jewelMore], [0, 0], 'never past a piece\'s cap');
     assert.ok(Math.abs(any.magic / n.magic - 0.12) < 0.012, `Magic: ${any.magic} of ${n.magic}`);
     assert.ok(Math.abs(any.rare / n.rare - (0.15 + 0.85 * 0.25)) < 0.02, `Rare: ${any.rare} of ${n.rare}`);
     assert.ok(Math.abs(any.legendary / n.legendary - (0.3 + 0.7 * 0.4)) < 0.05, `Legendary: ${any.legendary} of ${n.legendary}`);
-    assert.ok(three.full > 0 && Math.abs(three.full / three.of - 0.58 * 0.45 * 0.45) < 0.06, `a two-handed Legendary's three: ${three.full} of ${three.of}`);
-    // AUDIT GEM (seeded, so exact each run): armour keeps LOOT20's one socket at its own odds - never the weapons' pass;
-    // and a socketed weapon's next socket is its tier's MORE (Rare 300, Legendary 450), drawn once a socket, stopping at the
-    // first miss (a three-socket piece's second as often as a two-socket one's)
+    // AUDIT GEM (seeded, so exact each run): armour keeps LOOT20's own odds of a first socket - never the weapons'; and the
+    // second is its tier's MORE (Rare 300, Legendary 450) on a weapon and on armour alike
     const rate = ([a, b]) => a / b;
     assert.ok(Math.abs(rate(arm.rare) - 0.15) < 0.02 && Math.abs(rate(arm.legendary) - 0.3) < 0.04, `armour LOOT20's: ${JSON.stringify(arm)}`);
-    assert.ok(Math.abs(rate(more.rare) - 0.3) < 0.035 && Math.abs(rate(more.legendary) - 0.45) < 0.06, `the next socket: ${JSON.stringify(more)}`);
-    assert.ok(Math.abs(rate(more3.rare) - 0.3) < 0.08 && Math.abs(rate(more3.legendary) - 0.45) < 0.1, `a three-socket piece's second: ${JSON.stringify(more3)}`);
+    for (const group of ['Weapons', 'Armor']) assert.ok(Math.abs(rate(more[group].rare) - 0.3) < 0.05 && Math.abs(rate(more[group].legendary) - 0.45) < 0.08, `the second socket: ${JSON.stringify(more)}`);
     // after every draw: the same seed with the pass at every chance and at none - every piece the same but its sockets
     const src = { kind: 'corpse', tier: 21, boss: true, family: null };
     const list = () => [createWeapon(122, 1), createWeapon(118, 1), createWeapon(113, 1), mintCondition({ group: 'Armor', templateIndex: 102, material: 0x0201, name: 'c', flags: 0 })];
     let differed = 0;
     for (let seed = 1; seed < 80; seed++) {
-      LR._setWeaponSocketsForTests({ first: 1000, more: 1000 });
+      LR._setMoreSocketsForTests({ first: 1000, more: 1000 });
       const all = list(); LR.rollLootRarity(all, src, { rolls: lcg(seed) });
-      LR._setWeaponSocketsForTests({ first: 0, more: 0 });
+      LR._setMoreSocketsForTests({ first: 0, more: 0 });
       const none = list(); LR.rollLootRarity(none, src, { rolls: lcg(seed) });
       assert.equal(all.length, none.length, `seed ${seed}: the late finds the seed's own`);
       all.forEach((it, i) => {
@@ -209,25 +209,25 @@ test('GEM1 the weapons\' own pass: a Magic weapon a socket 120 in a thousand and
     }
     assert.ok(differed > 20, `${differed} weapons told apart`);
     // a body's kit
-    LR._setWeaponSocketsForTests({ first: 1000, more: 1000 });
+    LR._setMoreSocketsForTests({ first: 1000, more: 1000 });
     let kit = 0;
     for (let seed = 1; seed < 300 && !kit; seed++) {
       const body = { mobileType: 141, level: 16, equip: null, items: [createWeapon(122, 1)] };
       for (const it of rollCorpseKit(body, { rolls: lcg(seed) })) if (it.group === 'Weapons' && LR.socketCap(it)) { assert.equal(LR.socketsOf(it).length, LR.socketCap(it)); kit++; }
     }
     assert.ok(kit, 'a body\'s own blade');
-    LR._setWeaponSocketsForTests(null);
-    assert.deepEqual(LR.weaponSocketPass([weapon(122)], () => 0.999), [], 'over the chance: none');
+    LR._setMoreSocketsForTests(null);
+    assert.deepEqual(LR.moreSocketsPass([weapon(122)], () => 0.999), [], 'over the chance: none');
     let drawn = 0;
-    LR._setWeaponSocketsForTests({ first: 0, more: 0 });
-    LR.weaponSocketPass([weapon(122)], () => { drawn++; return 0; });
+    LR._setMoreSocketsForTests({ first: 0, more: 0 });
+    LR.moreSocketsPass([weapon(122)], () => { drawn++; return 0; });
     assert.equal(drawn, 0, 'a chance of none costs a seed no draw');
     off();
-    LR._setWeaponSocketsForTests({ first: 1000, more: 1000 });
-    assert.deepEqual(LR.weaponSocketPass([weapon(122)], () => 0), [], 'off: nothing');
-    LR._setWeaponSocketsForTests(null);
+    LR._setMoreSocketsForTests({ first: 1000, more: 1000 });
+    assert.deepEqual(LR.moreSocketsPass([weapon(122)], () => 0), [], 'off: nothing');
+    LR._setMoreSocketsForTests(null);
     LR.registerGemFind(G.rollGemFind);
-  } finally { LR._setWeaponSocketsForTests(null); LR.registerGemFind(G.rollGemFind); off(); }   // AUDIT GEM: the hooks back whatever failed
+  } finally { LR._setMoreSocketsForTests(null); LR.registerGemFind(G.rollGemFind); off(); }   // AUDIT GEM: the hooks back whatever failed
 });
 
 test('GEM2 the graded gems: thirty-two rows of the port\'s own at 1900-1931, each on its kind\'s DFU art, the grade in its name, an ingredient stacking with its own row alone, lawful and on the wire, on no shelf; every gem\'s line at every grade, the plain column LOOT20\'s', () => {
@@ -278,15 +278,18 @@ test('GEM2 the graded gems: thirty-two rows of the port\'s own at 1900-1931, eac
   off();
 });
 
-test('GEM2 the world\'s gem find: 10 in a thousand and 2 a tier to 50 (GEM-RARE, a third of GEM2\'s), a pile 1.3 times and a boss 2.5, luck the ladder\'s own; the grade the source\'s band, a boss four tiers deeper; at every door, its very last draw; off nothing', () => {
+test('GEM2 the world\'s gem find: 10 in a thousand and 2 a tier to 50, a pile 1.3 times and a boss 2.5, luck the ladder\'s own, and the enemies\' share of all that; the grade the source\'s band, never Perfect, a boss four tiers deeper; at every door, its very last draw; off nothing', () => {
   on();
   try {
-    assert.deepEqual(G.GEM_FIND, { base: 10, perTier: 2, cap: 50 });   // PIN MOVED (GEM-RARE, bible/06-Systems/Gem-Sockets.md): GEM2's 30 + 5 a tier to 150, a third
+    assert.deepEqual(G.GEM_FIND, { base: 10, perTier: 2, cap: 50 });
+    assert.equal(ENEMY_GEM_SHARE_FIRST, 33);
+    assert.ok(Math.abs(G.gemFindChance({ tier: 20 }) - 16.5) < 1e-9, 'the release\'s share: a third, of the cap too');
+    setEnemyGemShare(100);
     assert.deepEqual([0, 10, 19, 20, 30].map((tier) => G.gemFindChance({ tier })), [10, 30, 48, 50, 50]);
     assert.deepEqual([G.gemFindChance({ tier: 10, kind: 'pile' }), G.gemFindChance({ tier: 4, boss: true }), G.gemFindChance({ tier: 10, luck: 100 }), G.gemFindChance({ tier: 10, luck: 0 })], [39, 45, 45, 15]);
     assert.deepEqual(JSON.parse(JSON.stringify(G.GEM_GRADE_BANDS)), [
-      { tier: 0, weights: [70, 30, 0, 0, 0] }, { tier: 5, weights: [30, 50, 20, 0, 0] }, { tier: 10, weights: [0, 30, 45, 25, 0] },
-      { tier: 15, weights: [0, 0, 35, 50, 15] }, { tier: 20, weights: [0, 0, 0, 60, 40] },
+      { tier: 0, weights: [70, 30, 0, 0, 0] }, { tier: 5, weights: [40, 45, 15, 0, 0] }, { tier: 10, weights: [10, 40, 40, 10, 0] },
+      { tier: 15, weights: [0, 25, 45, 30, 0] }, { tier: 20, weights: [0, 0, 60, 40, 0] },
     ]);
     assert.equal(G.GEM_BOSS_TIERS, 4);
     assert.deepEqual([0, 4, 5, 14, 15, 20].map((tier) => G.gemGradeBand({ tier }).tier), [0, 0, 5, 10, 15, 20]);
@@ -301,9 +304,9 @@ test('GEM2 the world\'s gem find: 10 in a thousand and 2 a tier to 50 (GEM-RARE,
     const low = count({ tier: 2 }), mid = count({ tier: 12 }), top = count({ tier: 21, boss: true });
     assert.deepEqual([low.c.plain, low.c.flawless, low.c.perfect], [0, 0, 0], 'a shallow source: chipped and flawed alone');
     assert.ok(Math.abs(low.c.chipped / 4000 - 0.7) < 0.03);
-    assert.deepEqual([mid.c.chipped, mid.c.perfect], [0, 0]);
-    assert.deepEqual([top.c.chipped, top.c.flawed, top.c.plain], [0, 0, 0], 'the deepest: flawless and perfect');
-    assert.ok(Math.abs(top.c.perfect / 4000 - 0.4) < 0.03, `${top.c.perfect}`);
+    assert.equal(mid.c.perfect, 0);
+    assert.deepEqual([top.c.chipped, top.c.flawed, top.c.perfect], [0, 0, 0], 'the deepest: plain and flawless, no enemy\'s gem a Perfect one');
+    assert.ok(Math.abs(top.c.flawless / 4000 - 0.4) < 0.03, `${top.c.flawless}`);
     assert.deepEqual([low.kinds, top.kinds], [8, 8], 'every kind');
     // at the door: the find its very last draw - nothing after it - and the weapons' pass before it: at every chance, each
     // socket the pass gives is one draw more before the find
@@ -312,11 +315,11 @@ test('GEM2 the world\'s gem find: 10 in a thousand and 2 a tier to 50 (GEM-RARE,
     const door = (seed, t) => {
       const base = lcg(seed);
       let n = 0, at = -1;
-      LR._setWeaponSocketsForTests(t);
+      LR._setMoreSocketsForTests(t);
       LR.registerGemFind((s, rolls) => { at = n; return G.rollGemFind(s, rolls); });
       const items = [createWeapon(122, 1)];
       LR.rollLootRarity(items, src, { rolls: () => { n++; return base(); } });
-      LR._setWeaponSocketsForTests(null);
+      LR._setMoreSocketsForTests(null);
       return { n, at, items };
     };
     let found = 0, passed = 0;
@@ -334,25 +337,30 @@ test('GEM2 the world\'s gem find: 10 in a thousand and 2 a tier to 50 (GEM-RARE,
     assert.ok(found > 10, `${found} gems found over 199 piles`);
     LR.registerGemFind(G.rollGemFind);
     assert.deepEqual(G.rollGemFind({ tier: 10 }, () => 0.999), [], 'over the chance: none, and one draw');
+    setEnemyGemShare(0);
+    let draws = 0;
+    assert.deepEqual(G.rollGemFind({ tier: 21, boss: true }, () => (draws++, 0)), [], 'a share of none: no gem on the lowest roll');
+    assert.equal(draws, 1, 'its draw made all the same, so a seed\'s later ones stay');
+    assert.equal(G.bossGems('abyss', () => 0).length, 2, 'the world bosses keep theirs');
     off();
     assert.equal(G.gemFindChance({ tier: 21, boss: true }), 0);
     const offList = [createWeapon(122, 1)];
     LR.rollLootRarity(offList, src, { rolls: () => 0 });
     assert.ok(offList.slice(1).every((it) => /Pellet/.test(it.name)) && !offList.some((it) => it.gem || /Ruby|Sapphire|Emerald|Diamond|Amethyst|Topaz/.test(it.name ?? '')), 'off: DFU\'s list - no gem');   // PIN MOVED (AUDIT SHIP C2): the switch off still drops the Pellet's final find, and nothing else
-  } finally { LR._setWeaponSocketsForTests(null); LR.registerGemFind(G.rollGemFind); LR._setTechniqueForTests(null); off(); }   // AUDIT GEM: the hooks back whatever failed; TECH1: and the technique's chances
+  } finally { setEnemyGemShare(ENEMY_GEM_SHARE_FIRST); LR._setMoreSocketsForTests(null); LR.registerGemFind(G.rollGemFind); LR._setTechniqueForTests(null); off(); }   // AUDIT GEM: the hooks back whatever failed; TECH1: and the technique's chances
 });
 
 test('GEM2 the world bosses: the Warden one gem, the Old Coil one to a ship that dealt, the Brass Remnant two - each Flawless or Perfect, known; their pieces socketed by both passes; every spoils before them the seed\'s own; the same seed the same spoils', () => {
   on();
   assert.deepEqual(G.BOSS_GEMS, { gate: 1, serpent: 1, abyss: 2, dragon: 1 });
-  assert.deepEqual(G.BOSS_GEM_SOURCE, { tier: 21, boss: true });
+  assert.deepEqual(G.BOSS_GEM_WEIGHTS, [0, 0, 0, 85, 15]);
   let socketed = 0, many = 0, aethericSocketed = 0;
-  const grades = new Set();
+  const grades = [];
   for (let seed = 1; seed <= 300; seed++) {
     const k = (seed * 2654435761) >>> 0;
     const g = rollSpoils(k, 12), s = rollSerpentSpoils(k, 12, 'dealt'), st = rollSerpentSpoils(k, 12, 'stood'), a = rollSdSpoils(k, 12);
     assert.deepEqual([g.gems.length, s.gems.length, st.gems.length, a.gems.length], [1, 1, 0, 2]);
-    for (const gem of [...g.gems, ...s.gems, ...a.gems]) grades.add(LR.gemGrade(LR.gemKindOf(gem)));
+    for (const gem of [...g.gems, ...s.gems, ...a.gems]) grades.push(LR.gemGrade(LR.gemKindOf(gem)));
     for (const p of [...g.pieces, ...s.pieces, ...a.pieces]) {
       const n = LR.socketsOf(p.item).length;
       if (p.tier === 'aetheric' || p.tier === 'gilded') { if (n) aethericSocketed++; continue; }
@@ -362,23 +370,26 @@ test('GEM2 the world bosses: the Warden one gem, the Old Coil one to a ship that
     }
     assert.deepEqual(JSON.parse(JSON.stringify(rollSpoils(k, 12))), JSON.parse(JSON.stringify(g)), 'the seed\'s own');
   }
-  assert.deepEqual([...grades].sort(), ['flawless', 'perfect'], 'a boss\'s grade');
+  assert.deepEqual([...new Set(grades)].sort(), ['flawless', 'perfect'], 'a boss\'s grade');
+  assert.ok(Math.abs(grades.filter((grade) => grade === 'perfect').length / grades.length - 0.15) < 0.04, 'fifteen in a hundred Perfect');
   assert.ok(socketed > 60 && many > 5, `${socketed} socketed, ${many} with more than one`);
   assert.equal(aethericSocketed, 0, 'never an Aetheric or a Gilded piece');
   // every spoils before them the seed's own: the passes at no chance take no draw - the pieces, the gold and the card
   // the same but the sockets
   for (let seed = 1; seed <= 60; seed++) {
     const k = (seed * 40503) >>> 0;
-    LR._setSocketForTests(0); LR._setWeaponSocketsForTests({ first: 0, more: 0 });
+    _setDropChaosForTests(0, Infinity);   // the chaos and the trade-offs draw after the sockets
+    LR._setSocketForTests(0); LR._setMoreSocketsForTests({ first: 0, more: 0 });
     const bare = rollSpoils(k, 9);
-    LR._setSocketForTests(null); LR._setWeaponSocketsForTests(null);
+    LR._setSocketForTests(null); LR._setMoreSocketsForTests(null);
     const full = rollSpoils(k, 9);
+    _setDropChaosForTests(null);
     const strip = (h) => JSON.parse(JSON.stringify({ gold: h.gold, card: h.card, pieces: h.pieces.filter((p) => p.tier !== 'gilded').map((p) => { const { sockets, ...rest } = noTech(p.item); return { ...p, item: rest }; }) }));   // PIN MOVED (TECH1): and its technique; (GILDED2) and the Dragonfire Oath, the very last draw, set aside
     assert.deepEqual(strip(full), strip(bare), `seed ${k}`);
   }
-  assert.match(read('src/systems/gate/gateSpoils.js'), /const card = bossCardRoll\('gate', rolls\);\n\s*\/\/ GEM1\/GEM2 \(bible\/06-Systems\/Gem-Sockets\.md section 4\): the sockets' passes over the pieces - LOOT20's, then the\n\s*\/\/ weapons' own - and the Warden's gem at a boss's grade, LAST of all \(after the card\), so every spoils before them is\n\s*\/\/ what it was for its seed\n\s*socketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*weaponSocketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*const gems = bossGems\('gate', rolls\);\n\s*\/\/ TECH1 \(bible\/05-Combat\/Weapon-Techniques\.md\): a weapon's technique - after even the Warden's gem, so every spoils\n\s*\/\/ before it is what it was for its seed \(a piece with no technique family takes no draw\)\n\s*techniquePass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*\/\/ GILDED2 \(bible\/06-Systems\/Gilded\.md section 7\): THE DRAGONFIRE OATH - one draw more, LAST of all \(after even the\n\s*\/\/ technique pass\), so every spoils before it is what it was for its seed; a static roll, so no pass ever reaches it\n\s*const oath = rollDragonfireOath\(rolls\);\n\s*if \(oath\) pieces\.push\(\{ item: oath, tier: oath\.rarity \}\);\n\s*\/\/ WB14g \(bible\/11-Multiplayer\/Breach-Portents\.md section 11\): WHAT A PORTENT PAYS - one more piece of Magic or better for each\n\s*\/\/ portent the receipt says, after every draw before \(the Oath's law: every spoils rolled before is what it was for its seed\)\n\s*\/\/ AUDIT WB14 \(PLAY-7\): and each such piece through the passes every other piece had - the ladder's last \(an Exalted\), the\n\s*\/\/ sockets', the weapons' and the technique's - over them alone, after them, so nothing drawn before them moves\n\s*const more = \[\];\n\s*for \(const bit of SPOILS_PORTENT_BITS\) if \(\(p & bit\) !== 0\) more\.push\(graded\(spoilsBase\(lv, rolls\), magicOrBetter\(rolls\), rolls\)\);\n\s*if \(more\.length\) \{\n\s*const items = more\.map\(\(q\) => q\.item\);\n\s*lastPass\(items, rolls\); socketPass\(items, rolls\); weaponSocketPass\(items, rolls\); techniquePass\(items, rolls\);\n\s*for \(const q of more\) \{ q\.tier = q\.item\.rarity \?\? q\.tier; pieces\.push\(q\); \}\n\s*\}\n\s*return \{ gold, pieces, sigil: sigilStone\(\), card, gems, portent: more\.length \};/);   // PIN MOVED (TECH1): and a weapon's technique after the gems; (GILDED2) the Dragonfire Oath after it, the door's last draw   // PIN MOVED (WB14g): a portent night's pieces after the Oath, drawn only for a receipt's `p` (test/net/gate/wb14g_pays.test.js)   // PIN MOVED (AUDIT WB14 PLAY-7): and the passes over a portent's pieces alone, after them
-  assert.match(read('src/systems/serpent/serpentSpoils.js'), /const card = dealt \? bossCardRoll\('serpent', rolls\) : null;\n\s*\/\/ GEM1\/GEM2 \(bible\/06-Systems\/Gem-Sockets\.md section 4\): the sockets' passes over the pieces, then the Old Coil's gem -\n\s*\/\/ a dealer's alone - LAST of all \(after the card\), so every hoard before them is what it was for its seed\n\s*socketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*weaponSocketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*const gems = dealt \? bossGems\('serpent', rolls\) : \[\];/);
-  assert.match(read('src/systems/superDungeon/sdSpoils.js'), /const card = bossCardRoll\('abyss', rolls\);\n\s*\/\/ GEM1\/GEM2 \(bible\/06-Systems\/Gem-Sockets\.md section 4\): the sockets' passes over the pieces \(the Gilded Hourlock never\n\s*\/\/ takes one - socketCap answers none for its rung\), then the Remnant's two gems, LAST of all \(after the card\)\n\s*socketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*weaponSocketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*const gems = bossGems\('abyss', rolls\);/);
+  assert.match(read('src/systems/gate/gateSpoils.js'), /const card = bossCardRoll\('gate', rolls\);\n\s*\/\/ GEM1\/GEM2 \(bible\/06-Systems\/Gem-Sockets\.md section 4\): the sockets' passes over the pieces - LOOT20's, then the\n\s*\/\/ weapons' own - and the Warden's gem at a boss's grade, LAST of all \(after the card\), so every spoils before them is\n\s*\/\/ what it was for its seed\n\s*socketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*moreSocketsPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*const gems = bossGems\('gate', rolls\);\n\s*\/\/ TECH1 \(bible\/05-Combat\/Weapon-Techniques\.md\): a weapon's technique - after even the Warden's gem, so every spoils\n\s*\/\/ before it is what it was for its seed \(a piece with no technique family takes no draw\)\n\s*techniquePass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*\/\/ GILDED2 \(bible\/06-Systems\/Gilded\.md section 7\): THE DRAGONFIRE OATH - one draw more, LAST of all \(after even the\n\s*\/\/ technique pass\), so every spoils before it is what it was for its seed; a static roll, so no pass ever reaches it\n\s*const oath = rollDragonfireOath\(rolls\);\n\s*if \(oath\) pieces\.push\(\{ item: oath, tier: oath\.rarity \}\);\n\s*bossPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*\/\/ WB14g \(bible\/11-Multiplayer\/Breach-Portents\.md section 11\): WHAT A PORTENT PAYS - one more piece of Magic or better for each\n\s*\/\/ portent the receipt says, after every draw before \(the Oath's law: every spoils rolled before is what it was for its seed\)\n\s*\/\/ AUDIT WB14 \(PLAY-7\): and each such piece through the passes every other piece had - the ladder's last \(an Exalted\), the\n\s*\/\/ sockets', the weapons' and the technique's - over them alone, after them, so nothing drawn before them moves\n\s*const more = \[\];\n\s*for \(const bit of SPOILS_PORTENT_BITS\) if \(\(p & bit\) !== 0\) more\.push\(graded\(spoilsBase\(lv, rolls\), magicOrBetter\(rolls\), rolls\)\);\n\s*if \(more\.length\) \{\n\s*const items = more\.map\(\(q\) => q\.item\);\n\s*lastPass\(items, rolls\); socketPass\(items, rolls\); moreSocketsPass\(items, rolls\); techniquePass\(items, rolls\);\n\s*bossPass\(items, rolls\);\n\s*for \(const q of more\) \{ q\.tier = q\.item\.rarity \?\? q\.tier; pieces\.push\(q\); \}\n\s*\}\n\s*return \{ gold, pieces, sigil: sigilStone\(\), card, gems, portent: more\.length \};/);   // PIN MOVED (TECH1): and a weapon's technique after the gems; (GILDED2) the Dragonfire Oath after it, the door's last draw   // PIN MOVED (WB14g): a portent night's pieces after the Oath, drawn only for a receipt's `p` (test/net/gate/wb14g_pays.test.js)   // PIN MOVED (AUDIT WB14 PLAY-7): and the passes over a portent's pieces alone, after them
+  assert.match(read('src/systems/serpent/serpentSpoils.js'), /const card = dealt \? bossCardRoll\('serpent', rolls\) : null;\n\s*\/\/ GEM1\/GEM2 \(bible\/06-Systems\/Gem-Sockets\.md section 4\): the sockets' passes over the pieces, then the Old Coil's gem -\n\s*\/\/ a dealer's alone - LAST of all \(after the card\), so every hoard before them is what it was for its seed\n\s*socketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*moreSocketsPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*const gems = dealt \? bossGems\('serpent', rolls\) : \[\];/);
+  assert.match(read('src/systems/superDungeon/sdSpoils.js'), /const card = bossCardRoll\('abyss', rolls\);\n\s*\/\/ GEM1\/GEM2 \(bible\/06-Systems\/Gem-Sockets\.md section 4\): the sockets' passes over the pieces \(the Gilded Hourlock never\n\s*\/\/ takes one - socketCap answers none for its rung\), then the Remnant's two gems, LAST of all \(after the card\)\n\s*socketPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*moreSocketsPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\n\s*const gems = bossGems\('abyss', rolls\);/);
   // the hosts carry the rows: the world tick, every host's shared module and the headless law import them
   for (const [f, re] of [['src/systems/worldTick.js', /^import '\.\/gems\.js';/m], ['src/scenes/shared.js', /import '\.\.\/systems\/gems\.js';/], ['src/systems/item/itemLaw.js', /^import '\.\.\/gems\.js';/m]]) assert.match(read(f), re, f);
   off();
@@ -450,7 +461,7 @@ test('GEM3 the wells, the chooser and the pips - and in the pack: an empty well 
         assert.ok(said().startsWith('The Flawless Ruby in') && said().endsWith('shatters. The socket is empty.'), said());
         assert.equal(ruby.stackCount, 1, 'the gem gone, not back');
         // a loose gem's "Set in..."
-        page('valuables');
+        page('gems');
         rowOf('Flawless Ruby').onclick({ timeStamp: 2e9, detail: 1 });
         const act = (label) => host.querySelectorAll('.act').find((b) => b.closest('.acts') && b.textContent === label) ?? null;
         act('Set in...').onclick();
@@ -470,7 +481,7 @@ test('GEM3 the wells, the chooser and the pips - and in the pack: an empty well 
         wellsNow()[2].onclick({ stopPropagation() {} });
         assert.equal(said(), UNSET_ASK('ruby'), 'asked');
         // AUDIT GEM: another piece picked and this one picked again - the question is gone, one press only asks again
-        page('valuables');
+        page('gems');
         rowOf('Ruby').onclick({ timeStamp: 4e9, detail: 1 });
         page('magic');
         rowOf('Socket Bow').onclick({ timeStamp: 5e9, detail: 1 });
@@ -490,7 +501,7 @@ test('GEM3 the wells, the chooser and the pips - and in the pack: an empty well 
       const e = { ...player([bow, gemItem]), name: 'Aelwyn', career: { name: 'Spellsword' } };
       const view = mountEnhancedInventory(host, { entity: e, items: () => e.items, onExit: () => {} });
       try {
-        host.querySelectorAll('.packtab').find((t) => textOf(t).toLowerCase().includes('valuables')).onclick();
+        host.querySelectorAll('.packtab').find((t) => textOf(t).toLowerCase().startsWith('gems')).onclick();
         host.querySelectorAll('.itemrow').find((r) => !r.closest('.loot-win') && textOf(r).includes('Ruby')).onclick({ timeStamp: 6e9, detail: 1 });
         return !!host.querySelectorAll('.act').find((b) => b.closest('.acts') && b.textContent === 'Set in...');
       } finally { view.unmount(); }

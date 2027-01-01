@@ -484,8 +484,8 @@ test('CORPSE-FOOD (Mac: "It needs to be accessible with people with it on"): onl
   // ...and the dungeon calls it on the stream's first death and on an arrival's body that came without the room's list
   const dc = read('src/scenes/dungeonContext.js');
   // PIN MOVED (AUDIT CARDS-6 A3): and its card, drawn before the cap
-  assert.match(dc, /if \(r\.d === 1 && !f\.dead && !\(roomLootOn\(\) && roomCanonOfFoe\(f\) != null\)\) \{ rollCorpseKit\(f\.entity, \{ luck: lootLuck\(playerEntity\) \}\); addCorpseFood\(f\.entity, \{ luck: lootLuck\(playerEntity\) \}\); stampWonWeapons\(f\.entity\.items, f\._fightN \?\? 1\); dropFoeCard\(f\.entity\); capFoeLoot\(f\.entity\); \}[^\n]*\n\s*if \(r\.d === 1\) \{ if \(!f\.dead\)/, 'the stream\'s death: the joiner\'s copy rolls its own');
-  assert.match(dc, /if \(wire && sf\.dead && !f\.dead && sf\.items == null && !\(roomLootOn\(\) && roomCanonOfFoe\(f\) != null\)\) \{ rollCorpseKit\(f\.entity, \{ luck: lootLuck\(playerEntity\) \}\); addCorpseFood\(f\.entity, \{ luck: lootLuck\(playerEntity\) \}\);/, 'an arrival\'s body without the room\'s list: its own roll, food and all');
+  assert.match(dc, /if \(r\.d === 1 && !f\.dead && !\(roomLootOn\(\) && roomCanonOfFoe\(f\) != null\)\) \{ rollCorpseKit\(f\.entity, deathLuck\(playerEntity\)\); addCorpseFood\(f\.entity, \{ luck: lootLuck\(playerEntity\) \}\); stampWonWeapons\(f\.entity\.items, f\._fightN \?\? 1\); dropFoeCard\(f\.entity\); capFoeLoot\(f\.entity\); \}[^\n]*\n\s*if \(r\.d === 1\) \{ if \(!f\.dead\)/, 'the stream\'s death: the joiner\'s copy rolls its own');
+  assert.match(dc, /if \(wire && sf\.dead && !f\.dead && sf\.items == null && !\(roomLootOn\(\) && roomCanonOfFoe\(f\) != null\)\) \{ rollCorpseKit\(f\.entity, deathLuck\(playerEntity\)\); addCorpseFood\(f\.entity, \{ luck: lootLuck\(playerEntity\) \}\);/, 'an arrival\'s body without the room\'s list: its own roll, food and all');
 });
 
 test('CORPSE-FOOD, mounted: the dungeon\'s own `applyFoeRecord` rolls a joiner\'s copy of the body its food on the stream\'s first word of the death - once, and never for a foe the word keeps alive', async () => {
@@ -503,12 +503,12 @@ test('CORPSE-FOOD, mounted: the dungeon\'s own `applyFoeRecord` rolls a joiner\'
   })(ast);
   assert.ok(fn, 'dungeonContext.js has applyFoeRecord');
   const { stampWonWeapons } = await import('../../../src/systems/loot/lootRarity.js');   // SIGIL1: the stream's death marks the copy's weapons too (offline: nothing)
-  const { rollCorpseKit, capFoeLoot } = await import('../../../src/systems/foeLootCap.js');   // KIT-ROLL: and its kit (a bear wears none: nothing rolled); AUDIT 625 L5: and its cap (a bear has none)
+  const { rollCorpseKit, capFoeLoot, deathLuck } = await import('../../../src/systems/foeLootCap.js');   // KIT-ROLL: and its kit (a bear wears none: nothing rolled); AUDIT 625 L5: and its cap (a bear has none)
   const { dropFoeCard } = await import('../../../src/systems/card/cardSources.js');   // PIN MOVED (AUDIT CARDS-6 A3): and its card - KG-SET gave the bear one (the Grizzly Bear's), so its roll is pinned below
   const { isIliacCard } = await import('../../../src/systems/iliac/iliacItems.js');
   // KG-SET: the bear's card drops on a roll (Math.random's, at its death) - pinned to drop, so the run is one run (CI drew
   // it, and the meat check below read the card as a stray item)
-  const state = { ...ROOM_LOOT_OFF, ...TRAIT_DOORS, ...CALM_DOORS, appliedOwnerTm, validFoeRecord, addCorpseFood, stampWonWeapons, rollCorpseKit, dropFoeCard: (/** @type {any} */ e, /** @type {any} */ o = {}) => dropFoeCard(e, { ...o, rolls: () => 0 }), capFoeLoot, lootLuck: () => 50, liveStat: () => 50, playerEntity: {}, foes: [], _layoutFoes: 1, _retyping: new Set(), retypeFoe: async () => false, console, ...KILL_DOORS };   // RENOWN1: the stream's death asks whether I fought it
+  const state = { ...ROOM_LOOT_OFF, ...TRAIT_DOORS, ...CALM_DOORS, appliedOwnerTm, validFoeRecord, addCorpseFood, stampWonWeapons, rollCorpseKit, deathLuck, dropFoeCard: (/** @type {any} */ e, /** @type {any} */ o = {}) => dropFoeCard(e, { ...o, rolls: () => 0 }), capFoeLoot, lootLuck: () => 50, liveStat: () => 50, playerEntity: {}, foes: [], _layoutFoes: 1, _retyping: new Set(), retypeFoe: async () => false, console, ...KILL_DOORS };   // RENOWN1: the stream's death asks whether I fought it
   const scope = new Proxy(state, { has: (t, k) => k !== '__s', get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : globalThis[k])) });
   const { applyFoeRecord } = new Function('__s', `with (__s) { const setFoeDead = (f, d) => { f.dead = !!d; }; ${fn} return { applyFoeRecord }; }`)(scope);
   const bear = { mobileType: MOBILE_TYPES.GrizzlyBear, dead: false, entity: { mobileType: MOBILE_TYPES.GrizzlyBear, basics: { affinity: 'Animal' }, health: 5, items: [] }, ai: { feet: [0, 0, 0], yaw: 0, moving: false, isHostile: true } };

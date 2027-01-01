@@ -86,8 +86,8 @@
   {
     "name": "AUDITTESA2Z-Z6-the-mints-read-back-unread",
     "file": "src/scenes/grantHost.js",
-    "old": "        if (a?.k === 'ok' && grantPixelReadBack(a.gr, worldOk())) {",
-    "new": "        if (a?.k === 'ok') {",
+    "old": "if (a?.k === 'ok' && grantPixelReadBack(a.gr, worldOk())) {\n        const gr",
+    "new": "if (a?.k === 'ok') {\n        const gr",
     "tests": [
       "test/net/audittesa2z_worldwide.test.js"
     ]

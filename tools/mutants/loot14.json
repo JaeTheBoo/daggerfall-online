@@ -30,8 +30,8 @@
   {
     "name": "LOOT14-a-garment-any-attribute",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  return id === 'stat' && isGarment(item) ? GARMENT_STATS : k.params;",
-    "new": "  return k.params;",
+    "old": "return attributeKind(id) && isGarment(item) ? GARMENT_STATS : k.params;",
+    "new": "return k.params;",
     "tests": [
       "test/systems/loot14_wardrobe.test.js"
     ]
@@ -120,8 +120,8 @@
   {
     "name": "LOOT14-no-wardrobe-pass",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const dressed = wardrobePass(items, source, { rolls, luck, find });   // LOOT14: the garments, after all of it",
-    "new": "  const dressed = [];",
+    "old": "  wardrobePass(items, source, { rolls, luck: terms.luck, find, onRoll });   // LOOT14: the garments, after all of it\n",
+    "new": "",
     "tests": [
       "test/systems/loot14_wardrobe.test.js"
     ]
@@ -174,8 +174,8 @@
   {
     "name": "LOOT14-always-asleep",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "export const asleepNote = (a) => (AFFIX_KINDS[a?.id]?.survival && !survivalOn() ? SURVIVAL_OFF_NOTE : '');",
-    "new": "export const asleepNote = (a) => (AFFIX_KINDS[a?.id]?.survival ? SURVIVAL_OFF_NOTE : '');",
+    "old": "  if (AFFIX_KINDS[a?.id]?.survival && !survivalOn()) return SURVIVAL_OFF_NOTE;",
+    "new": "  if (AFFIX_KINDS[a?.id]?.survival) return SURVIVAL_OFF_NOTE;",
     "tests": [
       "test/systems/loot14_wardrobe.test.js"
     ]

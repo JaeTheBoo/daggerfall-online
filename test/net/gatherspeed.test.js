@@ -138,7 +138,7 @@ test('GATHER-SPEED: the professions\' state is one round trip, and a dungeons re
   assert.equal(t.c.trips, 1, 'the tracks, the Stores, the day\'s nodes, the carried count, the day, the writs, the hides and the hauls');
   assert.equal(st.today.herbalism, 1);
   assert.equal(st.taken.length, 1);
-  assert.deepEqual([st.writs.today, st.hunt, st.hauls], [0, { hides: 0, high: 0 }, 0]);
+  assert.deepEqual([st.writs.today, st.hunt, st.hauls], [0, { hides: 0 }, 0]);
   const p = tripDb(s.env.DB);
   const px = await profPixels({ db: p.db }, mac.row, s.env, { character: mac.character, pixels: [[PATCHES[4].x, 200], [PATCHES[4].x + 1, 200]], dungeons: [77] });
   assert.equal(p.c.trips, 0, 'no database read');

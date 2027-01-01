@@ -16,6 +16,9 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
+import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
+import { LANGUAGES } from '../../src/systems/loot/supportAffixes.js';
+import { lineShare } from '../../src/systems/loot/damageAffixes.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as RF from '../../src/systems/reforge.js';
 import { reforgeEssence } from '../../src/net/temperLaw.js';
@@ -38,20 +41,23 @@ const on = () => { _resetForTests(); setPref('lootRarity', true); };
 const seedOf = (i) => (Math.imul(i + 1, 2654435761) >>> 0);
 const ring = () => mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Ring', flags: 0 });
 const cuirass = () => mintCondition({ group: 'Armor', templateIndex: 102, material: 0x0201, name: 'Cuirass', flags: 0 });
+const leatherCuirass = () => mintCondition({ group: 'Armor', templateIndex: 102, material: 0, name: 'Cuirass', flags: 0 });
 const sword = () => createWeapon(120, 1);
 const gown = () => mintCondition({ group: 'WomensClothing', templateIndex: 195, name: 'garment', flags: 0, variant: 0 });
+/** The special kinds a record made before gems draws from. */
+const KINDS_BEFORE_GEMS = ['elemental', 'leech', 'thorns', 'focus', 'slayer', 'castSpeed', 'potency', 'wellspring'];
 const known = (it) => Object.assign(it, { isIdentified: true });
 const graded = (make, tier, seed) => known(LR.applyRarity(make(), tier, seededRng(seedOf(seed))));
 const slotOf = (a) => LR.AFFIX_KINDS[a.id].slot;
 const names = (it, slot) => it.affixes.some((a) => a.gem == null && slotOf(a) === slot && !LR.AFFIX_KINDS[a.id].proc);
-/** The number kinds a group's roll draws, and the lines each may give a fresh piece. */
-const lineTable = (item) => Object.fromEntries(LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].groups.includes(item.group) && !LR.AFFIX_KINDS[id].proc).map((id) => [id, LR.kindLines(id, item)]));
+/** The number kinds a group's roll draws, and the lines each may give a fresh piece: a per cent attribute's count half. */
+const lineTable = (item) => Object.fromEntries(LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].groups.includes(item.group) && !LR.AFFIX_KINDS[id].proc).map((id) => [id, LR.kindLines(id, item) * lineShare(id)]));
 
-test('AFFIX-LINES: 10,000 seeded mints a piece - a line is drawn over the lines: no kind above its line share, carrying capacity at its own (a Rare jewel\'s one line in 49, where the old law put it on every one)', () => {
-  assert.deepEqual(lineTable(ring()), { weight: 1, stat: 8, resist: 5, skill: 35 }, 'a jewel\'s lines');
-  assert.deepEqual(lineTable(cuirass()), { armor: 1, weight: 1, stat: 8, resist: 5, skill: 35 }, 'armour\'s');
-  assert.deepEqual(lineTable(sword()), { damage: 1, stat: 8, skill: 35 }, 'a weapon\'s');
-  assert.deepEqual(lineTable(gown()), { stat: 1, skill: 35, standing: 5, warmth: 1, dry: 1 }, 'a garment\'s (LOOT14: Personality alone)');
+test('AFFIX-LINES: 10,000 seeded mints a piece - a line is drawn over the lines: no kind above its line share, carrying capacity at its own (a Rare jewel\'s one line in 45, where the old law put it on every one)', () => {
+  assert.deepEqual(lineTable(ring()), { weight: 1, stat: 8, statPct: 4, resist: 5, skill: 26, tongues: 1 }, 'a jewel\'s lines');
+  assert.deepEqual(lineTable(cuirass()), { armor: 1, weight: 1, stat: 8, statPct: 4, resist: 5, skill: 26 }, 'armour\'s');
+  assert.deepEqual(lineTable(sword()), { damage: 1, stat: 8, statPct: 4, skill: 26 }, 'a weapon\'s');
+  assert.deepEqual(lineTable(gown()), { stat: 1, statPct: 0.5, skill: 26, standing: 5, warmth: 1, dry: 1 }, 'a garment\'s (LOOT14: Personality alone)');
   const N = 10_000;
   const tally = (make, tier, byLines) => {
     const lines = {}, pieces = {};
@@ -79,13 +85,14 @@ test('AFFIX-LINES: 10,000 seeded mints a piece - a line is drawn over the lines:
   // the report's number, and the law that made it
   const rareJewel = tally(ring, 'rare', true), oldJewel = tally(ring, 'rare', false);
   assert.equal(oldJewel.on('weight'), 1, 'the old law: carrying capacity on every Rare jewel (the last pick held to the empty prefix)');
-  assert.ok(rareJewel.on('weight') > 0.06 && rareJewel.on('weight') < 0.085, `carrying capacity on ${rareJewel.on('weight')} of Rare jewels - 3.5 lines in 49`);
+  assert.ok(rareJewel.on('weight') > 0.06 && rareJewel.on('weight') < 0.1, `carrying capacity on ${rareJewel.on('weight')} of Rare jewels - 3.5 lines in 45`);
   const magicJewel = tally(ring, 'magic', true);
-  assert.ok(tally(ring, 'magic', false).on('weight') > 0.33, 'the old law: a Magic jewel\'s one kind in four');
-  assert.ok(magicJewel.on('weight') > 0.022 && magicJewel.on('weight') < 0.04, `carrying capacity on ${magicJewel.on('weight')} of Magic jewels - 1.5 lines in 49`);
+  assert.ok(tally(ring, 'magic', false).on('weight') > 0.22, 'the old law: a Magic jewel\'s one kind in six');
+  assert.ok(magicJewel.on('weight') > 0.022 && magicJewel.on('weight') < 0.05, `carrying capacity on ${magicJewel.on('weight')} of Magic jewels - 1.5 lines in 45`);
   const rareArmour = tally(cuirass, 'rare', true);
-  assert.ok(tally(cuirass, 'rare', false).on('weight') > 0.55, 'the old law: carrying capacity on most Rare armour');
-  assert.ok(rareArmour.on('weight') > 0.045 && rareArmour.on('weight') < 0.075, `carrying capacity on ${rareArmour.on('weight')} of Rare armour`);
+  const oldArmour = tally(cuirass, 'rare', false).on('weight');
+  assert.ok(oldArmour > 0.5, `the old law: carrying capacity on most Rare armour, ${oldArmour}`);
+  assert.ok(rareArmour.on('weight') > 0.045 && rareArmour.on('weight') < 0.09, `carrying capacity on ${rareArmour.on('weight')} of Rare armour`);
 });
 
 test('AFFIX-LINES: one roll a pick, as `pick` took (LOOT1) - the roll\'s place lands on a line, a kind weighed by the lines it may still give; every mint draws as many rolls under either law', () => {
@@ -130,7 +137,7 @@ test('AFFIX-LINES: one roll a pick, as `pick` took (LOOT1) - the roll\'s place l
 });
 
 test('AFFIX-LINES: the mint version - a record of 0 or 1 mints the old law\'s piece, one of 2 the new; a loot door the new; the old law\'s Rare names both parts', () => {
-  assert.deepEqual([MINT_V_LAST_PASS, MINT_V_LINES, MINT_V_ARMOR_LEAN, MINT_V_JEWEL_KIN, MINT_VERSION], [1, 2, 3, 4, 4], 'the craft stamps the lines\' law and, ARMOR-LEAN, armour\'s family lean - PIN MOVED (JEWEL-KIN, Field-Bugs-2026-10-26d): and the jewel kin\'s, 4 (3 on its branch, renumbered past ARMOR-LEAN at the merge)');
+  assert.deepEqual([MINT_V_LAST_PASS, MINT_V_LINES, MINT_V_ARMOR_LEAN, MINT_V_JEWEL_KIN, MINT_VERSION], [1, 2, 3, 4, 6], 'each law its own version, and a craft with gems the newest');
   // SMITH-RRI: RRI's two weapons aside - with the mods off (modsOff.js) their class is unregistered, and no slot takes them
   const weapons = RECIPES.filter((r) => ['weapon', 'plate', 'shield'].includes(r.kind) && !RRI_CLASSES[r.templateIndex]);
   let moved = 0;
@@ -139,16 +146,19 @@ test('AFFIX-LINES: the mint version - a record of 0 or 1 mints the old law\'s pi
     const door = (byLines, pass, lean = true) => {
       const rolls = seededRng(seed >>> 0);
       const it = r.kind === 'weapon' ? weaponOfMaterial(r.templateIndex, r.material) : armorOfMaterial(r.templateIndex, r.material);
-      LR.applyRarity(it, tier, rolls, null, { byLines, lean });
-      if (pass) LR.lastPass([it], rolls, { on: true });
+      LR.applyRarity(it, tier, rolls, null, { byLines, lean, languages: true });   // each language a skill line of its own, as the records' time had it
+      // a record made before gems keeps the special kinds of its time
+      if (pass) LR.lastPass([it], rolls, { on: true, among: KINDS_BEFORE_GEMS });
       return it.affixes;
     };
     const mint = (version) => mintPiece({ recipe: r.id, quality: q, seed, maker: null, version }, '0123456789abcdef');
+    const found = r.kind === 'weapon' ? weaponOfMaterial(r.templateIndex, r.material) : armorOfMaterial(r.templateIndex, r.material);
+    LR.applyRarity(found, tier, seededRng(seed >>> 0));
+    assert.ok(found.affixes.every((a) => a.id !== 'skill' || !LANGUAGES.includes(a.param)), 'a loot door never names one language');
     assert.deepEqual(mint(0).affixes, door(false, false), `${r.id} v0: the old law, no last pass`);
     assert.deepEqual(mint(1).affixes, door(false, true), `${r.id} v1: the old law, the last pass`);
     assert.deepEqual(mint(2).affixes, door(true, true, false), `${r.id} v2: the lines\' law, the last pass - no family lean`);
-    assert.deepEqual(mint(3).affixes, door(true, true), `${r.id} v3: and ARMOR-LEAN's family lean - a loot door\'s`);
-    assert.deepEqual(LR.applyRarity(r.kind === 'weapon' ? weaponOfMaterial(r.templateIndex, r.material) : armorOfMaterial(r.templateIndex, r.material), tier, seededRng(seed >>> 0)).affixes, door(true, false), 'a loot door draws over the lines');
+    assert.deepEqual(mint(3).affixes, door(true, true), `${r.id} v3: and ARMOR-LEAN's family lean`);
     if (JSON.stringify(mint(1).affixes) !== JSON.stringify(mint(2).affixes)) moved++;
   }
   assert.ok(moved > 150, `${moved} of 300 pieces moved by the law`);
@@ -166,9 +176,11 @@ test('AFFIX-LINES: the mint version - a record of 0 or 1 mints the old law\'s pi
   assert.deepEqual([was, now < 100], [1000, true], `a Masterwork ring with carrying capacity: ${was} of 1,000 before, ${now} now`);
 });
 
-test('AFFIX-LINES: the Exalted\'s line, a curse\'s and a reforge\'s are drawn over the lines too - each kind of its pool at its lines\' share, never the even draw\'s', () => {
+test('AFFIX-LINES: a curse\'s line and a reforge\'s are drawn over the lines too - each kind of its pool at its lines\' share, never the even draw\'s', () => {
   on();
-  const skills = (n) => [...Array(n).keys()].map((param) => ({ id: 'skill', param, value: 12 }));
+  const plain = [...Array(35).keys()].filter((param) => !LANGUAGES.includes(param));
+  const skills = (n) => plain.slice(0, n).map((param) => ({ id: 'skill', param, value: 12 }));
+  const SKILLS_LEFT = plain.length - 2;
   const N = 4000;
   /** Each door's line over N seeds, on a jewel whose lines leave a known pool - the share of each kind it draws. */
   const draw = (door) => {
@@ -176,31 +188,22 @@ test('AFFIX-LINES: the Exalted\'s line, a curse\'s and a reforge\'s are drawn ov
     for (let s = 0; s < N; s++) { const id = door(s); if (id) got[id] = (got[id] ?? 0) + 1; }
     return got;
   };
-  // THE EXALTED: a Legendary jewel carrying a skill alone - its pool every other kind the group may carry, the four that
-  // do something one line each: carrying capacity 1, the attributes 8, the resistances 5, focus, cast speed, potency and
-  // the wellspring 1 each - 18 lines, where the even draw gave each of the seven kinds one in seven
-  const exalt = draw((s) => {
-    const leg = known(LR.applyRarity(ring(), 'legendary', seededRng(seedOf(s))));
-    leg.affixes = skills(1);
-    return LR.exaltLegendary(leg, seededRng(seedOf(s + 50_000))) ? leg.affixes[1].id : null;
-  });
-  // THE CURSE: a Rare jewel of three skills - its pool the numbers it does not carry: 1, 8 and 5 - 14 lines, not three kinds
+  // THE CURSE: a Rare jewel of three skills - its pool the numbers it does not carry: 1, 8, the per cent attributes' 4, 5 and the nine languages' 1 - 19 lines, not five kinds
   const curse = draw((s) => {
     const rare = known(LR.applyRarity(ring(), 'rare', seededRng(seedOf(s))));
     rare.affixes = skills(3);
     return LR.cursePiece(rare, seededRng(seedOf(s + 90_000))) ? rare.affixes[3].id : null;
   });
-  // THE REFORGE: an attribute replaced on a Rare jewel of two skills - carrying capacity 1, the resistances 5, the 33 skills
-  // left - 39 lines, not three kinds
+  // THE REFORGE: an attribute replaced on a Rare jewel of two skills - carrying capacity 1, the resistances 5, the 25 skills
+  // left, the per cent attributes' 4 and the languages' 1 - 36 lines, not five kinds
   const reforge = draw((s) => {
     const rare = known(LR.applyRarity(ring(), 'rare', seededRng(seedOf(s))));
     rare.affixes = [...skills(2), { id: 'stat', param: 'strength', value: 6 }];
     return LR.reforgeAffix(rare, 2, seededRng(seedOf(s + 3)))?.id ?? null;
   });
   for (const [door, got, lines] of [
-    ['exalt', exalt, { weight: 1, stat: 8, resist: 5, focus: 1, castSpeed: 1, potency: 1, wellspring: 1 }],
-    ['curse', curse, { weight: 1, stat: 8, resist: 5 }],
-    ['reforge', reforge, { weight: 1, resist: 5, skill: 33 }],
+    ['curse', curse, { weight: 1, stat: 8, statPct: 4, resist: 5, tongues: 1 }],
+    ['reforge', reforge, { weight: 1, statPct: 4, resist: 5, skill: SKILLS_LEFT, tongues: 1 }],
   ]) {
     const total = Object.values(lines).reduce((n, w) => n + w, 0);
     assert.deepEqual(Object.keys(got).sort(), Object.keys(lines).sort(), `${door}: every kind of its pool, and no other`);
@@ -253,15 +256,19 @@ test('REFORGE-REPLACE: the Reforge replaces - never the line\'s own kind, never 
   assert.equal(REFORGED(piece.name, LR.affixLine(piece, 0)), `Reforged: ${piece.name} - ${LR.affixLine(piece, 0)}.`);
 });
 
-test('REFORGE-REPLACE: a line nothing else can take the place of is never offered - armour\'s thorns, a technique; a jewel\'s proc is (three kinds besides it)', () => {
+test('REFORGE-REPLACE: a line nothing else can take the place of is never offered - a leather piece\'s thorns, a technique; a jewel\'s proc is (three kinds besides it)', () => {
   on();
+  setNewAffixBook({ newAffixesOpen: () => false });   // the newer affixes give every special line others to change with
   const plate = graded(cuirass, 'magic', 3);
   plate.affixes = [...plate.affixes, { id: 'thorns', value: 4 }];
-  const thorns = plate.affixes.length - 1;
-  const me = { items: [plate, welkyndShards(99)], goldPieces: 99_999 };
-  assert.ok(!LR.reforgeableLines(plate).includes(thorns), 'thorns: armour\'s one proc - its own kind never comes back');
-  assert.deepEqual([RF.reforgeRefusal(plate, thorns, me), essenceReforgeRefusal(plate, thorns), LR.reforgeAffix(plate, thorns, () => 0.5)], ['line', 'line', null]);
-  assert.ok(LR.reforgeableLines(plate).length === thorns && RF.reforgeRefusal(plate, 0, me) === null, 'its numbers are');
+  assert.equal(LR.reforgeAffix(plate, plate.affixes.length - 1, () => 0.5).id, 'unburdened', 'plate has another special kind');
+  const leather = graded(leatherCuirass, 'magic', 3);
+  leather.affixes = [...leather.affixes, { id: 'thorns', value: 4 }];
+  const thorns = leather.affixes.length - 1;
+  const me = { items: [leather, welkyndShards(99)], goldPieces: 99_999 };
+  assert.ok(!LR.reforgeableLines(leather).includes(thorns), 'thorns: leather\'s one proc - its own kind never comes back');
+  assert.deepEqual([RF.reforgeRefusal(leather, thorns, me), essenceReforgeRefusal(leather, thorns), LR.reforgeAffix(leather, thorns, () => 0.5)], ['line', 'line', null]);
+  assert.ok(LR.reforgeableLines(leather).length === thorns && RF.reforgeRefusal(leather, 0, me) === null, 'its numbers are');
   assert.equal(REFORGE_REFUSALS.line, 'No other kind of line can take its place');
   const jewel = graded(ring, 'rare', 8);
   jewel.affixes = [...jewel.affixes, { id: 'focus', value: 5 }];
@@ -288,8 +295,9 @@ test('REFORGE-REPLACE: a line nothing else can take the place of is never offere
       assert.equal(kids(card, 'reforge-press').length, thorns, 'each number its press');
       assert.equal(kids(card, 'reforge-note')[0].textContent, REFORGE_NOTE(RF.REFORGE_PRICE.magic));
       assert.match(REFORGE_NOTE(RF.REFORGE_PRICE.magic), /^A reforge costs 2 Welkynd Shards and 100 gold\. It always replaces the line with a different kind, and the price doubles with each reforge on this piece\.$/);
-    } finally { view.unmount(); }
+    } finally { view.unmount(); setNewAffixBook(null); }
   });
+  assert.ok(LR.reforgeableLines(leather).includes(thorns), 'and with the newer affixes thorns is offered too');
 });
 
 test('REFORGE-REPLACE: the price rises - each reforge on a piece twice the last, at both doors, one roll; an old piece\'s one-line mark is a reforge counted, never a lock; the count stops at its bound', () => {

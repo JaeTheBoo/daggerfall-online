@@ -31,6 +31,7 @@
 // place line.
 // ═══════════════════════════════════════════════════════════════════
 import { injectEnhancedStyle, injectEnhancedFonts } from '../enhanced/enhancedStyle.js';
+import { GEM_MARK } from '../nodeMarks.js';
 import { titleBadge, glyphBadges, glyphDetails, cssRgba, GLYPH_STROKE, GLYPH_EDGE_W } from '../playerBadge.js';   // OVERWORLD NAMES: a player's name as it reads over their head in play
 import { PIXEL_STACK } from '../pixelifyFive.js';   // AUDIT NAMES N1-4: the in-play name face
 import { renownText } from '../../net/renown.js';
@@ -1048,6 +1049,20 @@ export function questGlyph(g, x, y, filled, r = TV_QUEST_R) {
   if (filled) { g.fillStyle = QUEST_MARK_CSS; g.fill(); }
   g.fillStyle = f; g.strokeStyle = k; g.lineWidth = w;
 }
+/** A cut gem's outline about its middle, clockwise from its top left corner, and its facets' lines, in pixels. */
+const GEM_OUTLINE = Object.freeze([[-3.5, -5], [3.5, -5], [6.5, -1.5], [0, 6], [-6.5, -1.5]]);
+const GEM_FACETS = Object.freeze([
+  Object.freeze([[-6.5, -1.5], [6.5, -1.5]]),
+  Object.freeze([[-3.5, -5], [-2.2, -1.5], [0, 6], [2.2, -1.5], [3.5, -5]]),
+]);
+/** A gem node's icon: a cut gem in the mark's colour, black edged, its facets cut dark. */
+function gemGlyph(g, x, y) {
+  const line = (points) => points.forEach(([dx, dy], i) => (i ? g.lineTo(x + dx, y + dy) : g.moveTo(x + dx, y + dy)));
+  g.beginPath(); line(GEM_OUTLINE); g.closePath();
+  g.fill(); g.stroke();
+  g.beginPath(); GEM_FACETS.forEach(line);
+  g.lineWidth = 0.7; g.stroke(); g.lineWidth = 1;
+}
 /** OW-GLYPHS: a profession's group of nodes by its work, in its colour. `prof` the kind's second word. */
 export function gatherGlyph(g, x, y, prof, color) {
   if (prof === 'mining') {   // the pick: its handle, its curved head
@@ -1057,6 +1072,7 @@ export function gatherGlyph(g, x, y, prof, color) {
     g.lineWidth = 1; g.strokeStyle = '#000';   // the brush back for the label's turn
     return;
   }
+  if (prof === GEM_MARK) { gemGlyph(g, x, y); return; }
   if (prof === 'logging') {   // the pine: two tiers and its trunk
     g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x + 4, y - 1.5); g.lineTo(x + 2, y - 1.5); g.lineTo(x + 5.5, y + 3); g.lineTo(x - 5.5, y + 3); g.lineTo(x - 2, y - 1.5); g.lineTo(x - 4, y - 1.5); g.closePath();
     g.fill(); g.stroke();

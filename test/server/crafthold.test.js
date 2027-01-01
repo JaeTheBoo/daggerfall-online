@@ -2,18 +2,18 @@
 // character's trade (a breach of the law, or staff's hand) - and its crafted pieces were listed, auctioned, handed to a commission's
 // poster and disenchanted under ANY other character id: realmHoldOf asks the acting character alone and answers null for
 // an id that is no realm id, while a crafted piece is the account's (`products.owner`). And a commission filled asked
-// no hold at all. The hold now follows the piece (realm.js craftHoldOf: the realm character its maker's record names).
+// no hold at all. The hold now follows the piece (realm.js craftHoldsOf: the realm character its maker's record names).
 // PIN MOVED (AUTO-HOLD, 2026-10-16): the hold the cases set is staff's, where it was the copies' - no verdict writes that
 // one now.
 // PIN MOVED (INT19, 2026-10-17, Integrity-Arc section 7): a listing, an auction and a commission's fill take the piece out
 // of the acting character's REALM RECORD (server-account/src/craftedPiece.js) - so another character's name lists nothing
-// ('realm-needed'), and the acting record's own hold is the one asked; the maker's hold (craftHoldOf) stands for the
+// ('realm-needed'), and the acting record's own hold is the one asked; the maker's hold (craftHoldsOf) stands for the
 // disenchant's character with no record alone, and is pinned there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService, T0 } from '../accountDb.mjs';
 import { seatRealm, holdPieces } from '../realmSeat.mjs';
-import { disenchantPiece } from '../../server-account/src/alchemy.js';   // INT16: the route's own CRAFT-HOLD, behind the progression gate
+import { disenchant as disenchantAt } from '../../server-account/src/disenchant.js';   // INT16: the route's own CRAFT-HOLD, behind the progression gate
 
 let _now = T0;
 const realNow = Date.now;
@@ -97,7 +97,7 @@ test('CRAFT-HOLD a held character\'s craft is disenchanted to the Stores under n
   // the route's own CRAFT-HOLD stands behind the gate: asked as the route asks it (index.js ROUTES), another
   // character's name is refused for the piece's maker's hold, and nothing is disenchanted
   const player = raw.prepare('SELECT * FROM players WHERE id = ?').get(eve.id);
-  const own = await disenchantPiece({ db: s.env.DB, primary: s.env.DB, nowS: _now, rand: (b) => crypto.getRandomValues(b), bucket: s.env.SAVES }, player, s.env, { character: 'char-anything', provenance: P(0xc1), rid: rid() });
+  const own = await disenchantAt({ db: s.env.DB, primary: s.env.DB, nowS: _now, rand: (b) => crypto.getRandomValues(b), bucket: s.env.SAVES }, player, s.env, { character: 'char-anything', provenance: P(0xc1), rid: rid() });
   assert.deepEqual(own, { error: 'trade-held', held: 'staff' });
   assert.ok(raw.prepare('SELECT 1 FROM products WHERE provenance = ?').get(P(0xc1)), 'the piece stands');
 });
@@ -125,7 +125,7 @@ test('AUDIT CRAFT-HOLD the hold is a HOLD alone and the account\'s own: an unhel
   const { s, raw, eve, E, piece, hold } = await stand();
   // PIN MOVED (INT19): the maker's hold is the disenchant's alone now, for a character with no record - asked as the route
   // asks it (index.js ROUTES), behind the progression gate (INT16), as the disenchant's own pin above asks it
-  const disenchant = (who, character, provenance) => disenchantPiece({ db: s.env.DB, primary: s.env.DB, nowS: _now, rand: (b) => crypto.getRandomValues(b), bucket: s.env.SAVES },
+  const disenchant = (who, character, provenance) => disenchantAt({ db: s.env.DB, primary: s.env.DB, nowS: _now, rand: (b) => crypto.getRandomValues(b), bucket: s.env.SAVES },
     raw.prepare('SELECT * FROM players WHERE id = ?').get(who.id), s.env, { character, provenance, rid: rid() });
   piece(P(0xe1));
   raw.prepare('UPDATE realm_characters SET judged_seq = NULL WHERE id = ?').run(E.id);

@@ -8,7 +8,8 @@ import { byClass } from '../chargenDom.mjs';   // the suite's minimal DOM (its s
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PROF_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
-import { setProfessionsPages, drawStoresPage } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages } from '../../src/ui/professions/profPages.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { xpForRank, ARCANE_ESSENCE } from '../../src/net/professionLaw.js';
 import { applyRarity, reforgeableLines, affixLine } from '../../src/systems/loot/lootRarity.js';
 import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
@@ -47,7 +48,7 @@ test('REFORGE-STACK: the station drawn off the game\'s own pieces - each piece\'
   });
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const root = el('div');
-  const draw = () => { root.textContent = ''; drawStoresPage(root, draw, { el, divider: (w) => el('h3', null, w), meter: () => el('div') }); };
+  const draw = () => { root.textContent = ''; drawStationPages(root, draw, { el, divider: (w) => el('h3', null, w), meter: () => el('div') }); };
   try {
     draw();
     const rows = () => byClass(root, 'prof-smelt').filter((r) => /Arcane Essence a line/.test(r.textContent));

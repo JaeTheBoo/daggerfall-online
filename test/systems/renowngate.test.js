@@ -137,7 +137,9 @@ test('RENOWN-GATE THE OPEN WORLD BY EXECUTION: the real spawn pool stands an eli
   assert.equal(!!under.entity.eliteFoe, false, 'online under Renown 5: plain');
   // the wilds' place scales both after the promotion and rounds, so the health is read off what was stood on the kind's
   // own (TELL1's healthMult - the place never writes it) and the blows off the ratio
-  assert.equal(off.entity.healthMult ?? 1, E.ELITE_FOE_HEALTH_MULT * (under.entity.healthMult ?? 1), 'the five times not stood');
+  // (and past its mark's own health for my level, systems/harderFoes.js wearMarkedHealth)
+  const forItsMark = (off.entity.heroRaise?.worn ?? 1) / (under.entity.heroRaise?.worn ?? 1);
+  assert.ok(forItsMark > 1 && Math.abs(off.entity.healthMult / (E.ELITE_FOE_HEALTH_MULT * (under.entity.healthMult ?? 1) * forItsMark) - 1) < 1e-9, 'the five times not stood');
   const blows = (f) => (Number.isFinite(f.entity.damageScale) ? f.entity.damageScale : 1);
   assert.ok(Math.abs(blows(off) / blows(under) - E.ELITE_FOE_DAMAGE_MULT) < 1e-9, 'nor the three times');
   online(null);

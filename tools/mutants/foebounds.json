@@ -22,8 +22,8 @@
   {
     "name": "FOE-BOUNDS-champion-left-out",
     "file": "src/net/foeBounds.js",
-    "old": "  if (r.z !== 1 && Number.isInteger(r.cp)) v = stage(v, FOE_BOUND.champion * (FOE_BOUND.championTraits[r.cp] ?? 1));\n  if (typeof r.nm === 'string' && r.nm) v = revenantStages(v);",
-    "new": "  if (typeof r.nm === 'string' && r.nm) v = revenantStages(v);",
+    "old": "  if (r.z !== 1 && Number.isInteger(r.cp)) v = stage(v, FOE_BOUND.champion * (FOE_BOUND.championTraits[r.cp] ?? 1));\n  if (!wild",
+    "new": "  if (!wild",
     "why": "a champion's trait never allowed",
     "tests": [
       "test/net/foebounds_law.test.js"

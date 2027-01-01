@@ -14,6 +14,7 @@ import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
 import { xpForRank } from '../../src/net/professionLaw.js';
 import {
+  FIRST_MAKE_SHARE,
   RECIPES, recipeById, recipeInputs, recipePattern, patternsOf, firstCraftKey, firstCraftKin, firstCraftPays, firstCraftXp, craftXp,
   COOKING_RECIPES,
 } from '../../src/net/recipeLaw.js';
@@ -24,44 +25,43 @@ const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k
 
 // ─── THE DONE-WHEN ───────────────────────────────────────────────────
 
-test('CRAFT2 DONE WHEN: the first-make 500 is a pattern\'s at a tier, through the real Worker - an Adamantium Longsword its first, an Ebony Longsword after it none (tier 6 both), a Mithril Longsword its own (tier 5), an Ebony Broadsword its own (another pattern); a Ghostwood Wand none after an Ironwood one (tier 6 both)', async () => {
+test('CRAFT2 DONE WHEN: the first-make 500 is a pattern\'s at a tier, through the real Worker - an Adamantium Longsword its first, an Ebony Longsword after it none (tier 6 both), a Mithril Longsword its own (tier 5), an Ebony Broadsword its own (another pattern); a Gold Ring its own, and none the second time', async () => {
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
   const raw = s.env.DB._raw;
   const mac = await s.seated('Mac');
   for (const prof of ['smithing', 'jewelcrafting']) raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(mac.id, mac.character, prof, xpForRank(70));
-  const stock = { 'ingot:adamantium': 3, 'ingot:ebony': 6, 'ingot:mithril': 3, 'metal:copper': 4, 'leather:cured': 4, 'plank:ironwood': 2, 'plank:ghostwood': 2, 'gem:ruby': 2 };
+  const stock = { 'ingot:adamantium': 3, 'ingot:ebony': 6, 'ingot:mithril': 3, 'metal:copper': 4, 'leather:cured': 4, 'metal:gold': 2 };
   for (const [m, n] of Object.entries(stock)) raw.prepare('INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, \'own\', ?)').run(mac.id, mac.character, m, n);
   const door = accountProf({ fetch: s.fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
   const book = createProfBook({ door, storage: memStorage(), character: () => mac.character, sleep: noWait });
   assert.equal((await book.refresh()).ok, true);
   const made = [];
-  for (const id of ['longsword:adamantium', 'longsword:ebony', 'longsword:mithril', 'broadsword:ebony', 'wand:ironwood:ruby', 'wand:ghostwood:ruby']) {
+  for (const id of ['longsword:adamantium', 'longsword:ebony', 'longsword:mithril', 'broadsword:ebony', 'ring:gold:set', 'ring:gold:set']) {
     const r = await book.craft(id, { clean: false, name: 'Mac' }, (data) => mintPieces(data));
     assert.equal(r.ok, true, `${id}: ${JSON.stringify(r)}`);
     made.push([id, r.data.first, r.data.xp]);
   }
-  const t6 = craftXp(6, 70), t5 = craftXp(5, 70);
-  // PIN MOVED (FIRST-BUDGET, Professions-Arc 52): a first's XP its track's first-make share - Smithing's
-  // the 500 it always was, so these stand as they were
-  const first = 500;
+  const t6 = craftXp(6, 70), t5 = craftXp(5, 70), t3 = craftXp(3, 70);
+  const first = FIRST_MAKE_SHARE.smithing, jewel = FIRST_MAKE_SHARE.jewelcrafting;
   assert.deepEqual(made, [
     ['longsword:adamantium', true, t6 + first], ['longsword:ebony', false, t6], ['longsword:mithril', true, t5 + first],
-    ['broadsword:ebony', true, t6 + first], ['wand:ironwood:ruby', true, t6 + first], ['wand:ghostwood:ruby', false, t6],
+    ['broadsword:ebony', true, t6 + first], ['ring:gold:set', true, t3 + jewel], ['ring:gold:set', false, t3],
   ]);
-  assert.deepEqual(made.map(([id]) => firstCraftXp(recipeById(id))), [500, 500, 500, 500, 500, 500], 'the law\'s share for each - the service lays it on the first alone');
+  assert.deepEqual(made.map(([id]) => firstCraftXp(recipeById(id))), [first, first, first, first, jewel, jewel], 'the law\'s share for each - the service lays it on the first alone');
   assert.deepEqual(raw.prepare('SELECT recipe FROM prof_crafts WHERE player = ? ORDER BY at, rowid').all(mac.id).map((x) => x.recipe),
     made.map(([id]) => id), 'the service\'s recipes as they were - a craft still asks its material');
 });
 
 // ─── THE LAW ─────────────────────────────────────────────────────────
 
+const GEMS = ['gem:perfect-ruby', 'gem:perfect-emerald', 'gem:perfect-sapphire'];
 const station = (prof, family = null, group = null) => RECIPES.filter((r) => r.profession === prof && (family == null || r.family === family) && (group == null || r.group === group));
 
-test('CRAFT2 law: a station\'s patterns - the anvil 41 (17 weapons - SMITH-RRI\'s Light Flail and Archer\'s Axe among them, 18 armour, 5 tools, the Repair Kit), the workbench 13, the loom 7 leathers, 41 men\'s and 35 women\'s garments, 9 furnishings and the Fishing-Net, the fire 4; every recipe in one pattern, its materials in the table\'s order; no product id two professions\'', () => {
+test('CRAFT2 law: a station\'s patterns - the anvil 41 (17 weapons - SMITH-RRI\'s Light Flail and Archer\'s Axe among them, 18 armour, 5 tools, the Repair Kit), the workbench 13, the loom 7 leathers and 7 Brigandine pieces, 41 men\'s and 35 women\'s garments, 9 furnishings and the Fishing-Net, the fire 4; every recipe in one pattern, its materials in the table\'s order; no product id two professions\'', () => {
   const count = (prof, fams) => fams.map((f) => patternsOf(station(prof, f)).length);
   assert.deepEqual(count('smithing', ['weapons', 'armour', 'tools', 'kits']), [17, 18, 5, 1]);   // PIN MOVED (SMITH-RRI): Roleplay & Realism: Items' two weapons
   assert.deepEqual(count('carpentry', ['staves', 'bows', 'arrows', 'furniture', 'tools', 'siege']), [1, 2, 1, 7, 1, 1]);
-  assert.deepEqual(count('outfitting', ['leather', 'furnishings', 'tools']), [7, 9, 1]);
+  assert.deepEqual(count('outfitting', ['leather', 'furnishings', 'tools']), [7 + 7, 9, 1], 'the leather armour and the Brigandine');
   assert.deepEqual([patternsOf(station('outfitting', 'clothing', 'MensClothing')).length, patternsOf(station('outfitting', 'clothing', 'WomensClothing')).length], [41, 35]);
   assert.deepEqual(patternsOf(COOKING_RECIPES).map((p) => [p.name, p.recipes.map((r) => r.madeOf)]), [
     ['Hunter\'s Stew', ['']], ['Fisherman\'s Supper', ['']], ['Orchard Tart', ['']], ['Feast of the Hearth', ['']],
@@ -77,31 +77,27 @@ test('CRAFT2 law: a station\'s patterns - the anvil 41 (17 weapons - SMITH-RRI\'
   for (const r of RECIPES) assert.ok(typeof r.pattern === 'string' && r.pattern && typeof r.madeOf === 'string', r.id);
 });
 
-test('CRAFT2 law: the first-make 500 a pattern\'s at a tier - Adamantium, Ebony, Orcish and Warforged one Longsword (tier 6), Steel (2) and Silver (3) each their own; J7\'s piece and base and R2-S7\'s dish both held; the 561 firsts that paid become 446; no pattern at a tier both pays and is wholly the counter\'s; at most 18 kin', () => {
+test('CRAFT2 law: the first-make 500 a pattern\'s at a tier - Adamantium, Ebony, Orcish and Warforged one Longsword (tier 6), Steel (2) and Silver (3) each their own; an accessory its piece in its metal, whatever its gems, and R2-S7\'s dish both held; no pattern at a tier both pays and is wholly the counter\'s; at most four kin', () => {
   assert.deepEqual(firstCraftKin(recipeById('longsword:ebony')), ['longsword:adamantium', 'longsword:ebony', 'longsword:orichalcum', 'longsword:warforged']);
   assert.deepEqual([firstCraftKin(recipeById('longsword:steel')), firstCraftKin(recipeById('longsword:silver'))], [['longsword:steel'], ['longsword:silver']], 'MEASURED: Steel is tier 2, Silver 3 - 41.2\'s example named two tiers');
-  // PIN MOVED (CLOTH-GEMS, Professions-Arc 50): and every grade of every gem - the key stays the piece and base at its tier
-  const KINDS = ['ruby', 'emerald', 'sapphire', 'diamond', 'jade', 'turquoise', 'malachite', 'amber'];
-  assert.deepEqual(firstCraftKin(recipeById('ring:gold:ruby')), ['ring:gold', ...[...KINDS, 'pearl'].map((g) => `ring:gold:${g}`),
-    ...['chipped', 'flawed', 'flawless', 'perfect'].flatMap((gr) => KINDS.map((g) => `ring:gold:${gr}-${g}`))], 'J7: a jewel\'s piece and base');
-  assert.deepEqual(firstCraftKin(recipeById('ring:gold:perfect-diamond')), firstCraftKin(recipeById('ring:gold')), 'a graded gem\'s piece is the same first');
+  assert.deepEqual(firstCraftKin(recipeById('ring:gold:set')), ['ring:gold:set'], 'an accessory has one recipe a metal');
+  assert.equal(firstCraftKey(recipeById('ring:gold:ruby')), firstCraftKey(recipeById('ring:gold:set')), 'a closed recipe\'s piece is the same first');
   assert.deepEqual(firstCraftKin(recipeById('stew:south')), ['stew:north'], 'R2-S7: a dish is one recipe, its retired southern id read as it');
-  assert.equal(firstCraftKin(recipeById('wand:ghostwood:ruby')).length, 82, 'the two woods share tier 6');   // PIN MOVED (CLOTH-GEMS): 41 gems a wood
   assert.deepEqual([firstCraftKey(recipeById('kit:ebony')), firstCraftKey(null), firstCraftKin(null)], ['kit@6', null, []]);
   const kin = RECIPES.map((r) => firstCraftKin(r));
-  assert.equal(Math.max(...kin.map((k) => k.length)), 82);   // PIN MOVED (CLOTH-GEMS): the Wand's
+  assert.equal(Math.max(...kin.map((k) => k.length)), 4);
   for (const r of RECIPES) assert.ok(firstCraftKin(r).includes(r.id) && firstCraftKin(r).every((id) => firstCraftKey(recipeById(id)) === firstCraftKey(r)), r.id);
   const paying = RECIPES.filter(firstCraftPays);
   // the key as it stood (AUDIT PROF-541 J7 and R2-S7 - a jewel's piece and base, a dish its dish, every other recipe its id)
   const before = (r) => (r.kind === 'jewel' ? r.id.split(':').slice(0, 2).join(':') : r.kind === 'dish' ? r.product : r.id);
-  assert.deepEqual([paying.length, new Set(paying.map(before)).size, new Set(paying.map(firstCraftKey)).size], [1069, 586, 460], 'MEASURED: the recipes that pay a first, the firsts they paid, and the patterns\' at a tier');   // PIN MOVED (SMITH-RRI): two weapons at eleven metals, seven tiers   // PIN MOVED (CLOTH-GEMS): the 384 graded jewels pay, and no new first   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the Wolf Pelt's and the Boar Hide's four skins pay a first each, kin of the Bat's and the Bear's at tier 2 (663, 561)
+  assert.deepEqual([paying.length, new Set(paying.map(before)).size, new Set(paying.map(firstCraftKey)).size], [716, 716, 549], 'MEASURED: the recipes that pay a first, the firsts they paid, and the patterns\' at a tier');   // PIN MOVED (SMITH-RRI): two weapons at eleven metals, seven tiers   // PIN MOVED (CLOTH-GEMS): the 384 graded jewels pay, and no new first   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the Wolf Pelt's and the Boar Hide's four skins pay a first each, kin of the Bat's and the Bear's at tier 2 (663, 561)
   const mixed = [...new Set(RECIPES.map(firstCraftKey))].filter((k) => { const pays = RECIPES.filter((r) => firstCraftKey(r) === k).map(firstCraftPays); return pays.includes(true) && pays.includes(false); });
   assert.deepEqual(mixed, [], 'FACT: AUDIT 32 S1 stands beside it - no pattern at a tier mixes the world\'s goods and the counter\'s');
-  // D1 binds at most 100 parameters a statement: the craft's decision binds 16, two an input (a Heartwood's or a cracked
-  // gem's spend at most one more), and its kin - PIN MOVED (CLOTH-GEMS): ONE bind, a JSON list (82 kin a Wand's)
-  const binds = Math.max(...RECIPES.map((r) => 16 + 2 * Math.max(recipeInputs(r).length, recipeInputs(r, { heartwood: true, cracked: true }).length) + 1));
+  // D1 binds at most 100 parameters a statement: the craft's decision binds 16, two an input (a Heartwood's
+  // at most one more), two each of its three gems, and its kin ONE bind, a JSON list
+  const binds = Math.max(...RECIPES.map((r) => 16 + 2 * Math.max(recipeInputs(r).length, recipeInputs(r, { heartwood: true }).length, recipeInputs(r, { gems: GEMS }).length) + 1));
   assert.ok(binds < 100, `the decision's binds: ${binds}`);
-  assert.match(readFileSync(new URL('../../server-account/src/professions.js', import.meta.url), 'utf8'), /const madeBefore = `recipe IN \(SELECT value FROM json_each\(\?\$\{binds\.length \+ 1\}\)\)`;\n  binds\.push\(JSON\.stringify\(kin\)\);/);
+  assert.match(readFileSync(new URL('../../server-account/src/professions.js', import.meta.url), 'utf8'), /const madeBefore = `recipe IN \(SELECT value FROM json_each\(\?\$\{binds\.length \+ 1\}\)\) AND \$\{ON_TRACK_SQL\}`;\n  binds\.push\(JSON\.stringify\(kin\)\);/);
 });
 
 test('CRAFT2 law: what a picked pattern is made of - the last craft\'s material where it can be made; else the highest tier made now, then made from raw; else the open one holding most of its inputs; else the last\'s, else the first', async () => {
@@ -129,7 +125,8 @@ test('CRAFT2 law: what a picked pattern is made of - the last craft\'s material 
 
 /** The Stores page over a stub book at a home's anvil or (`at`) workbench or loom, `held` its goods, every track at `rank`. */
 async function pageAt(heldIn, rank = 70, at = 'forge') {
-  const { setProfessionsPages, drawStoresPage, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { drawStationPages } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   resetProfPages();
   setPref('gentleActs', true);
@@ -149,12 +146,12 @@ async function pageAt(heldIn, rank = 70, at = 'forge') {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const buttons = () => [...root.querySelectorAll('button')];
   return {
     crafted, text: () => root.textContent, buttons,
-    rows: () => buttons().filter((b) => b.className.includes('prof-recipe')),
+    rows: () => [...root.querySelectorAll('.prof-station')].filter((one) => one.getAttribute('data-station') !== 'forge').flatMap((one) => [...one.querySelectorAll('.prof-recipe')]),   // the forge's goods are cards too
     made: () => buttons().filter((b) => b.parentNode?.className?.includes('prof-made')),
     press: (label) => buttons().find((b) => b.textContent.startsWith(label)).onclick(),
     done: () => { setProfessionsPages(null); setPref('gentleActs', false); resetProfPages(); root.remove(); },
@@ -170,19 +167,20 @@ test('CRAFT2 anvil: the Weapons are seventeen patterns, no metal row before one 
     assert.equal(sword.textContent, 'Longswordcan make now');
     sword.onclick();
     assert.match(p.text(), /Ebony Longsword - rank 70/);
-    assert.deepEqual(p.made().map((b) => [b.textContent, b.className.includes(' on'), b.className.includes('prof-locked')]), [
+    assert.deepEqual(p.made().map((b) => [b.querySelector('b').textContent, b.className.includes(' on'), b.className.includes('prof-locked')]), [
       ['Iron', false, true], ['Steel', false, false], ['Silver', false, true], ['Elven', false, true], ['Dwarven', false, true], ['Mithril', false, true],
-      ['Adamantium', false, true], ['Ebony', true, false], ['Orcish', false, true], ['Daedric - rank 90', false, true], ['Warforged', false, true],
+      ['Adamantium', false, true], ['Ebony', true, false], ['Orcish', false, true], ['Daedric', false, true], ['Warforged', false, true],
     ]);
+    assert.match(p.made().find((b) => b.textContent.startsWith('Daedric')).textContent, /Opens at rank 90/);
     p.press('Steel');
     assert.match(p.text(), /Steel Longsword - rank 10/);
-    p.press('Quick craft');
+    p.buttons().find((b) => b.textContent === 'Craft').onclick();   // Gentle acts: the press makes it, with no small game
     await new Promise((r) => setTimeout(r, 5));
     assert.deepEqual(p.crafted, ['longsword:steel'], 'the craft asks the material chosen');
     p.rows().find((b) => b.textContent.startsWith('Broadsword')).onclick();
     assert.match(p.text(), /Steel Broadsword - rank 10/, 'the last craft\'s metal, held');
     p.press('Armour');
-    assert.equal(p.rows().length, 18);
+    assert.equal(p.rows().length, 11, 'the plate and the shields: the mail waits for the word that it is open');
     assert.doesNotMatch(p.text(), /Broadsword - rank/, 'a family turned lets the pattern go');
     p.press('Weapons');
     assert.doesNotMatch(p.text(), /Broadsword - rank/, 'and turned back, nothing picked');
@@ -196,7 +194,7 @@ test('CRAFT2 workbench: the Arrows one pattern - its fletching chosen from what 
     assert.equal(p.rows().length, 1);
     p.rows()[0].onclick();
     assert.match(p.text(), /Arrows \(Harpy Feathers\) - rank 0/);
-    assert.deepEqual(p.made().map((b) => b.textContent), ['Twigs', 'Harpy Feathers']);
+    assert.deepEqual(p.made().map((b) => b.querySelector('b').textContent), ['Twigs', 'Harpy Feathers']);
     p.press('Furniture');
     p.rows().find((b) => b.textContent.startsWith('Fancy Double Bed')).onclick();
     assert.match(p.text(), /Fancy Double Bed - rank 40/);

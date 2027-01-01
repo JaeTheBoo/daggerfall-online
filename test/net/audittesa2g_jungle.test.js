@@ -112,6 +112,6 @@ test('AUDIT TESA II J5 by source: the client says the word it reads off the zone
   assert.match(gather, /return tamrielBiomeAt\(px, py\)\?\.jungle === true \? \{ \.\.\.info, jungle: true \} : info;/);
   assert.match(gather, /const info = book\.state\.open === true \? withJungleWord\(deps\.pixelInfo\(entry\.px, entry\.py\), entry\.px, entry\.py\) : null;/);
   assert.match(gather, /\.\.\.\(a\.info\?\.jungle === true \? \{ jungle: true \} : \{\}\),/);
-  assert.match(src('src/scenes/treeHost.js'), /confirmed, jungle: info\.jungle === true, forest:/);
+  assert.match(src('src/scenes/treeHost.js'), /confirmed, jungle: info\.jungle === true, claim \};/);
   assert.match(src('src/net/profBook.js'), /\.\.\.\(h\.jungle === true \? \{ jungle: true \} : \{\}\),/);
 });

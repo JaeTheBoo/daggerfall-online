@@ -98,7 +98,7 @@ test("the status line after Save: the relay's refusal in its words, a setting ba
 test('the made-up answers: every group, a save kept for the page, and a role refused in the relay\'s words', () => {
   const mock = createSettingsMock();
   const read = mock.answer('/v1/staff/config');
-  assert.deepEqual(read.data.groups.map((group) => group.id), ['relay', 'realm', 'limits', 'restart', 'shown-accounts', 'shown-relay', 'shown-gs']);
+  assert.deepEqual(read.data.groups.map((group) => group.id), ['relay', 'realm', 'jewel', 'limits', 'restart', 'shown-accounts', 'shown-relay', 'shown-gs']);
   assert.equal(mock.answer('/v1/staff/config/set', { system: 'shown', key: 'RELAY_PROCS', value: '4' }).error, 'config-locked', 'a shown setting is never saved');
   assert.ok(read.data.groups.flatMap((group) => group.settings).every((setting) => setting.words));
   assert.equal(mock.answer('/v1/staff/config/set', { system: 'relay', key: 'egDrain', value: 'on' }).data.ok, true);

@@ -112,6 +112,10 @@ export function roomBaseLevel(/** @type {number} */ own, /** @type {number[]} */
 export const roomBaseGender = (/** @type {string} */ name) =>
   seededRolls(`${name}|gender`)() < 0.5 ? 'male' : 'female';
 
+/** The roll that says whether a body of a grown pack carries its loot (foeLootCap.js bodyCarriesLoot), one for every
+ *  machine in the room. @param {string} name the body's container's name */
+export const packLootRoll = (name) => seededRolls(`${name}|pack`)();
+
 /** The ROLLER the base's chain is handed where it reads a player: the terms' level, the name's gender, Luck 50, no
  *  effect, no mentor - a stand-in no client's own character can colour. */
 export const roomRoller = (/** @type {number} */ lv, /** @type {string} */ gender) => ({

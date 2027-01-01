@@ -145,6 +145,7 @@ export function applyProgressionScaling(entity, scaling) {
   notePlayerScale(entity, { health: scaling.heroHealth > 1 ? scaling.heroHealth : 1, blows: scaling.damageMult });
   entity.challengeLevel = (entity.level ?? 1) + scaling.challengeLevels;
   if (scaling.heroMissCut > 0) entity.heroMissCut = scaling.heroMissCut; // its blows at the player (combat/heroAccuracy.js)
+  if (scaling.heroRaise) entity.heroRaise = scaling.heroRaise; // an elite's or a champion's own part comes after its mark
   entity.progression = {
     share: scaling.share,
     veteran: scaling.veteran,

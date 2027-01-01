@@ -7,13 +7,13 @@
 // the weave and the spin are the loom's works, not counted, and pay no first); no Firmament, no seat, no crafter's limit;
 // a Sculptor's carvings only at 100. `first` what a first-make pays: the law's own share (recipeLaw firstCraftXp asked as
 // own, workFirstXp), a flat figure every track (500, the law before FIRST-BUDGET), or a figure a track.
-// FIRST-BUDGET RETUNED (the owner, asked: "Match Smithing's pace"): firstShares DERIVES the law's shares - each track's
-// the least, never under the floor's 500, at which this walk reaches Master in the crafts Smithing takes at its 500;
-// recipeLaw.js FIRST_MAKE_SHARE pins them, Provisioning's held, and test/net/firstbudget_law.test.js holds the rest equal.
+// firstShares derives the law's shares: each track's the least, never under the floor's 500, at which this walk reaches
+// Master in MASTER_CRAFTS crafts. recipeLaw.js FIRST_MAKE_SHARE pins them, Provisioning's and Jewelcrafting's held, and
+// test/net/firstbudget_law.test.js holds the rest equal.
 //
 //   node tools/craftPace.mjs           the law's
 //   node tools/craftPace.mjs 500       a flat first of 500 (as it stood)
-//   node tools/craftPace.mjs --shares  the shares that match Smithing's pace, derived
+//   node tools/craftPace.mjs --shares  the shares that reach Master in MASTER_CRAFTS, derived
 import {
   RECIPES,
   firstCraftKey,
@@ -34,6 +34,9 @@ import {
   PROF_RANK_MAX,
 } from '../src/net/professionLaw.js';
 import { isMain } from './lib/isMain.mjs';
+
+/** The crafts a track takes to Master when every act is its best: the pace the first-make shares are set to. */
+export const MASTER_CRAFTS = 170;
 
 /** What a first-make pays in the walk on `track`: the law's (`flat` null), one figure every track (a number), or a figure
  *  a track (`{ track: share }`; a track it names none of, the law's) - where its first pays at all (`pays`).
@@ -109,13 +112,12 @@ export function craftPace(flat = null, only = null) {
 }
 
 /**
- * FIRST-BUDGET RETUNED: each crafting track's first-make share that matches Smithing's pace - the least share, never under
- * FIRST_MAKE_FLOOR, at which the walk reaches Master in `target` crafts or fewer: Smithing's at the floor's 500 (172 on
- * CLOTH-GEMS' recipe set, 170 since SMITH-RRI's two weapons). One share a track cannot match Journeyman as well; Master
- * is the one matched. The search is a bisection (the crafts to Master fall as the share rises); the test holds the answer the least - one XP less misses.
+ * Each crafting track's derived first-make share: the least, never under FIRST_MAKE_FLOOR, at which the walk reaches
+ * Master in `target` crafts or fewer. One share a track cannot match Journeyman as well; Master is the one matched. The
+ * search is a bisection, for the crafts to Master fall as the share rises.
  * @param {number} [target]
  */
-export function firstShares(target = craftPace(FIRST_MAKE_FLOOR, ['smithing']).smithing.master) {
+export function firstShares(target = MASTER_CRAFTS) {
   const out = {};
   for (const track of actsOf(null).keys()) {
     const reaches = (/** @type {number} */ share) =>

@@ -509,7 +509,7 @@ test('AUDIT LEGACY II U1/U2/U11/U14: a held key presses once; the meeting lights
   walkButtons(root, 'Enter', { repeat: false });
   assert.deepEqual(clicks, [1]);
   const succ = rd('src/ui/legacy/legacySuccession.js');
-  assert.match(succ, /if \(e\.repeat && \(e\.key === 'Enter' \|\| e\.key === ' '\)\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); \}/, 'U1: the browser\'s own repeat press too');
+  assert.match(succ, /ignoreHeldPresses\(/, 'U1: the browser\'s own repeat press too');
   assert.match(succ, /if \(c\.confirm && armed !== c\.key\) \{ armed = c\.key; draw\(\); return; \}/, 'U2: asked twice');
   assert.match(succ, /go\.setAttribute\('aria-disabled', 'true'\);\n\s*go\.setAttribute\('aria-describedby', shut\.id\);/, 'U14: in the walk, described');
   const door = rd('src/ui/legacy/legacyDoor.js');

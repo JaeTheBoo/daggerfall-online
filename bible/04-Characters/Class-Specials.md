@@ -48,6 +48,9 @@ Each scales with the maximum health, a departure from DFU's flat points (`src/sy
 - **Regenerate Health** heals 1% of the maximum every round (5 s), and 2% while under half health
   (`REGENERATE_LOW_SHARE`), at least 1 point. DFU's heals 1 point every fourth round. In the PvP zone the relay pays
   unseen healing back only at its own rate (`PVP_VITALS.hpRegen`, `src/net/wild/pvpVitals.js`), this one too.
+- The **Regenerates Health** enchantment on worn gear heals a player 0.2% of the maximum every round for each one, 0.6%
+  at most, and never less than DFU's 1 point every fourth round (`src/systems/itemRegen.js`). Its light or darkness must
+  still hold. A foe's keeps DFU's rate. The game server credits the most the worn pieces could give.
 - **Rapid Healing** heals in rest as DFU's does, faster where its flag holds. It also heals 2% of the maximum each
   round out of a fight: once no harm has reached the player for `RAPID_HEALING_CALM_MS` (10 s), where its flag holds
   (Always anywhere, In Light in the sun, In Darkness out of it).
@@ -83,7 +86,8 @@ Each scales with the maximum health, a departure from DFU's flat points (`src/sy
 
 - **Athleticism** also runs 10% faster on foot (`runStrideOf`, `src/systems/skills.js`). DFU's moves only the jump and
   fatigue. The run's scale is a motor stat (`stride`), so the game server's replay of the body runs it too, held to
-  the record's.
+  the record's. Long Stride footwear adds to it, and to the walk's (`walkStride`; `06-Systems/Support-Affixes.md`). The
+  Wayfinder gem adds to it away from a fight (`06-Systems/Special-Gems.md`).
 - **Forbidden Hand-to-Hand** also forbids bare fists (`fistsForbidden`, `src/systems/equip.js`). DFU's refuses only
   hand wraps. The page throws no punch and says why; the game server refuses a fist blow from such a class.
 

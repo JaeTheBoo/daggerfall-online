@@ -176,11 +176,13 @@
   {
     "name": "GOLDMARKET-craft-takes-gold",
     "file": "server-account/src/professions.js",
-    "old": "    held.push(`${workableSql('?1', '?2', `?${17 + 2 * i}`)} >= ?${18 + 2 * i}`);",
-    "new": "    held.push(`COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?${17 + 2 * i}), 0) >= ?${18 + 2 * i}`);",
+    "old": "held.push(`${workableSql('?1', '?2', `?${18 + 2 * i}`)} >= ?${19 + 2 * i}`);",
+    "new": "held.push(`COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?${18 + 2 * i}), 0) >= ?${19 + 2 * i}`);",
     "tests": [
       "test/net/goldmarket_service.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "A station spends units of every origin (bagLaw.js STATION_ORIGINS), so the sum over all origins is the same sum."
   },
   {
     "name": "GOLDMARKET-smelt-takes-gold",

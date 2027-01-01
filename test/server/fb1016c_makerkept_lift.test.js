@@ -1,8 +1,7 @@
-// FIELD BUGS 2026-10-16c (MAKER-KEPT) - the realm's side of Flylighter's "Grandfathered Items triggering trade lock":
-// item law 6 (src/systems/item/itemLaw.js MAKER_ERA_AETHERIC) is the account service's judge (judge.js JUDGE_VERSION), so
-// a checkpoint carrying a Ruhn's Regalia piece the item maker enchanted before AETHERIC-MAKER holds nothing; and
-// migration 0123 lifts what law 5 laid on such characters alone - the hold, the timed hold AUTO-HOLD made of a third
-// strike, the strikes - written as a staff act, leaving staff's holds, other findings' holds and `law_sig` as they were.
+// The realm's side of an enchanted Aetheric piece: the item law is the account service's judge (judge.js JUDGE_VERSION),
+// so a checkpoint with one the item maker enchanted holds nothing, and one with a row no maker laid is held. Migration
+// 0123 lifts what an older law laid on such characters alone - the hold, the timed hold made of a third strike, the
+// strikes - written as a staff act, leaving staff's holds, other findings' holds and `law_sig` as they were.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +17,7 @@ import { enchantmentSettings } from '../../src/systems/enchantmentCatalogue.js';
 
 const cleaver = () => {
   const item = mintAetheric(REGALIA.find((r) => r.id === 'ruhn-gatecleaver'));
-  applyEnchantments(item, [enchantmentSettings('PotentVs', 1)]);   // the item maker's write, before its refusal
+  applyEnchantments(item, [enchantmentSettings('PotentVs', 1)]);   // the item maker's write
   return item;
 };
 
@@ -47,7 +46,7 @@ async function stand() {
   return { ...s, raw, seat, put, row, findings, done: () => { Date.now = realNow; } };
 }
 
-test('MAKER-KEPT judge: a checkpoint carrying a Regalia piece the maker enchanted before the refusal holds nothing and finds nothing; a later set\'s piece enchanted still holds (mutant: the law\'s keep)', async () => {
+test('MAKER-KEPT judge: a checkpoint carrying an enchanted Regalia piece, or a Serpent one, holds nothing and finds nothing; one with a row no maker laid still holds (mutant: the law\'s keep)', async () => {
   const s = await stand();
   try {
     const A = await s.seat('kept'), B = await s.seat('late');
@@ -56,7 +55,12 @@ test('MAKER-KEPT judge: a checkpoint carrying a Regalia piece the maker enchante
     const late = mintAetheric(SERPENT_SET_PIECES[0]);
     applyEnchantments(late, [enchantmentSettings('FeatherWeight', -1), enchantmentSettings('BadReactionsFrom', 1)]);
     await s.put(B, [late]);
-    assert.equal(s.row(B.R.id).held, 'law', 'no maker ever laid a row on a Serpent piece');
+    assert.deepEqual([s.row(B.R.id).held, s.findings(B.R.id, 'law')], [null, []], 'every set\'s armour is the maker\'s to take');
+    const forged = mintAetheric(SERPENT_SET_PIECES[0]);
+    forged.enchantments = [{ type: late.enchantments[0].type, param: late.enchantments[0].param }];
+    const C = await s.seat('forged');
+    await s.put(C, [forged]);
+    assert.equal(s.row(C.R.id).held, 'law', 'a row with no cost is no maker\'s');
   } finally { s.done(); }
 });
 
@@ -101,6 +105,6 @@ test('MAKER-KEPT migration 0123: a hold, a timed hold and strikes law 5 laid on 
     // the next checkpoint, under law 6, carrying the piece: nothing holds, no strike
     assert.equal((await s.put(seats.timed, [cleaver()])).tradeHeld ?? null, null);
     assert.deepEqual([s.row(seats.timed.R.id).held, s.row(seats.timed.R.id).strikes, s.row(seats.timed.R.id).law_sig], [null, 0, null]);
-    assert.equal(JUDGE_VERSION, 16);   // PIN MOVED (GILDED-MAKER): law 16 - the item maker's rows on a Gilded piece lawful (15 on its branch, renumbered past DRAGON5's 15 at the merge); PIN MOVED (DRAGON5): law 15 - the Dwarven Dragon's template known; PIN MOVED (AFFIX-LINES and REFORGE-REPLACE): law 14 - the Reforge's count a mark of the tiers it takes alone; PIN MOVED (KETCH): law 13 - the Gilded rung's Ketch pair, Volendrung's Echo and the Ketchmaster's Word, lawful as their records mint them; PIN MOVED (GUNS-UNFOUND): law 12 - the Hourlock lawful as a gilded Dwarven Long Bow and as the Thunderlock minted before, the Sunken Sovereign as the Ebony Saber again and as the Pistolet minted between; PIN MOVED (SEA-SET): law 11 - the Eltheric Tidemail's nine records lawful (law 10 on its branch, renumbered past PISTOLET's at the merge); PIN MOVED (AUDIT PISTOLET A7): law 10 - a Sunken Sovereign minted as a saber before PISTOLET lawful as minted, the record's saber era; PIN MOVED (SOUL-LAW, FIELD BUGS 2026-10-20h): law 9 - a soul of Daggerfall Enemy Expansion's fifty lawful in a Soul Gem or Azura's Star; PIN MOVED (WITCH1): law 8 - the Soul Cake and the Hearth Offering known to the service's law; PIN MOVED (KEY-LAW): law 7 - the Weir Key known to the service's law; the era's pieces lawful from law 6 on
+    assert.equal(JUDGE_VERSION, 19);   // PIN MOVED (GILDED-MAKER): law 16 - the item maker's rows on a Gilded piece lawful (15 on its branch, renumbered past DRAGON5's 15 at the merge); PIN MOVED (DRAGON5): law 15 - the Dwarven Dragon's template known; PIN MOVED (AFFIX-LINES and REFORGE-REPLACE): law 14 - the Reforge's count a mark of the tiers it takes alone; PIN MOVED (KETCH): law 13 - the Gilded rung's Ketch pair, Volendrung's Echo and the Ketchmaster's Word, lawful as their records mint them; PIN MOVED (GUNS-UNFOUND): law 12 - the Hourlock lawful as a gilded Dwarven Long Bow and as the Thunderlock minted before, the Sunken Sovereign as the Ebony Saber again and as the Pistolet minted between; PIN MOVED (SEA-SET): law 11 - the Eltheric Tidemail's nine records lawful (law 10 on its branch, renumbered past PISTOLET's at the merge); PIN MOVED (AUDIT PISTOLET A7): law 10 - a Sunken Sovereign minted as a saber before PISTOLET lawful as minted, the record's saber era; PIN MOVED (SOUL-LAW, FIELD BUGS 2026-10-20h): law 9 - a soul of Daggerfall Enemy Expansion's fifty lawful in a Soul Gem or Azura's Star; PIN MOVED (WITCH1): law 8 - the Soul Cake and the Hearth Offering known to the service's law; PIN MOVED (KEY-LAW): law 7 - the Weir Key known to the service's law; the era's pieces lawful from law 6 on
   } finally { s.done(); }
 });

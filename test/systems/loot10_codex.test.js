@@ -5,9 +5,7 @@
 //     and heard, once; a take seen at the take, everything else at the round's sweep; a save without the codex filled
 //     silently; the character's mod record, a forged one cleaned.
 //   - THE PAGE: the thirty, a found one whole and an unfound one by its hint; the Aetheric sets piece by piece.
-//   - THE IMPRINT: a Rare (known, not worn, not imprinted) takes the power of a Legendary of its own group for one
-//     imprint held, 20 shards and 5,000 gold; its card says so, its power works as the Legendary's, and the wire refuses
-//     a forged one. How an imprint is gained is imprintcharges.test.js's.
+//   - THE WIRE: a Rare's imprint is a power of its own group alone. How a Rare gets one is imprint_gems.test.js's.
 
 import '../modsOff.js';
 import { test } from 'node:test';
@@ -18,19 +16,16 @@ import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as CX from '../../src/systems/loot/lootCodex.js';
 import { AETHERIC_RECORDS, mintAetheric } from '../../src/systems/aetheric.js';
 import { GILDED_RECORDS } from '../../src/systems/gilded.js';   // GILDED2: the rung's records, counted
-import { welkyndShards } from '../../src/systems/gate/gateSpoils.js';
-import { shardsHeld } from '../../src/systems/reforge.js';
 import { takeOneInto } from '../../src/systems/inventory.js';
 import { modSaveRecords, restoreModSaveRecords, newGameModSaveRecords } from '../../src/systems/modSaveData.js';
 import { registerPresenter } from '../../src/systems/notify.js';
 import { setOneShotObserver } from '../../src/systems/audio.js';
 import { SOUND } from '../../src/systems/soundClips.js';
 import { validLootItem } from '../../src/systems/loot/loot.js';
-import { wornPowers } from '../../src/systems/loot/lootPowers.js';
 import { equipItem } from '../../src/systems/equip.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { withDom } from '../invdrag.mjs';
-import { mountReforgeWindow, CODEX_TITLE, IMPRINTED, IMPRINT_NONE, REFORGE_REFUSALS } from '../../src/ui/reforgeWindow.js';
+import { mountReforgeWindow, CODEX_TITLE } from '../../src/ui/reforgeWindow.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const on = () => { _resetForTests(); setPref('lootRarity', true); CX._resetCodexForTests(); };
@@ -129,44 +124,6 @@ test('LOOT10: the page - every record (the thirty, and AUDIT LOOT F8 a registere
   assert.equal(GILDED_RECORDS.length, 6, 'and Retribution\'s Call - GILDED2: the Hourlock, the Dragonfire Oath and the Sunken Sovereign; KETCH (PIN MOVED): Volendrung\'s Echo and the Ketchmaster\'s Word');
 });
 
-test('LOOT10: the imprint - a known, unworn Rare takes a held power of its group, once, for one imprint, 20 shards and 5,000 gold; its card and its power', () => {
-  on();
-  const rare = known(LR.applyRarity(createWeapon(120, 1), 'rare', lcg(5)));
-  const me = { isPlayer: true, items: [rare, welkyndShards(25)], goldPieces: 6000 };
-  assert.deepEqual(CX.imprintChoices(rare, me), [], 'nothing held, nothing to take');
-  assert.equal(CX.imprintRefusal(rare, 'nightwhisper', me), 'unheld');
-  CX.noteFind(legend('nightwhisper'), { quiet: true });
-  assert.deepEqual(CX.imprintChoices(rare, me), [], 'a codex find alone gives none');
-  me.imprintCharges = { nightwhisper: 2, graveward: 1, 'gauntlets-of-the-rose': 1 };
-  assert.ok(CX.imprintChoices(rare, me).every((r) => r.group === 'Weapons'), 'its own group\'s');
-  assert.ok(CX.imprintChoices(rare, me).some((r) => r.id === 'nightwhisper'));
-  me.goldPieces = 4999;
-  assert.deepEqual(CX.imprintPiece(rare, 'nightwhisper', me), { ok: false, reason: 'gold' });
-  me.goldPieces = 6000;
-  const before = JSON.stringify(rare);
-  assert.deepEqual(CX.imprintPiece(rare, 'nightwhisper', { ...me, items: [rare, welkyndShards(19)] }), { ok: false, reason: 'shards' });
-  assert.equal(JSON.stringify(rare), before, 'refused: nothing changed');
-  assert.equal(CX.imprintsHeld(me, 'nightwhisper'), 2, 'and no imprint spent');
-  assert.deepEqual(CX.imprintPiece(rare, 'nightwhisper', me), { ok: true });
-  assert.deepEqual([rare.imprint, rare.rarity, shardsHeld(me.items), me.goldPieces], ['nightwhisper', 'rare', 5, 1000], 'it stays Rare; paid');
-  assert.deepEqual(me.imprintCharges, { nightwhisper: 1, graveward: 1, 'gauntlets-of-the-rose': 1 }, 'one imprint spent');
-  assert.equal(CX.imprintRefusal(rare, 'graveward', me), 'imprinted', 'once');
-  assert.equal(LR.imprintLine(rare), 'Imprint: Silent Death (of Nightwhisper) - +100% vs unaware foes');
-  assert.ok(LR.rarityLines(rare).includes(LR.imprintLine(rare)), 'its card says so');
-  equipItem(me, rare);
-  assert.ok(wornPowers(me).some((p) => p.id === 'nightwhisper' && p.power.name === 'Silent Death' && p.item === rare), 'its power works as the Legendary\'s');
-  const unknown = Object.assign(LR.applyRarity(createWeapon(120, 1), 'rare', lcg(6)), { isIdentified: false });
-  assert.equal(CX.imprintRefusal(unknown, 'nightwhisper', { ...me, items: [unknown, welkyndShards(25)] }), 'unknown');
-  const worn2 = known(LR.applyRarity(createWeapon(120, 1), 'rare', lcg(7)));
-  const w = { items: [worn2, welkyndShards(25)], goldPieces: 9000 };
-  equipItem(w, worn2);
-  assert.equal(CX.imprintRefusal(worn2, 'nightwhisper', w), 'worn');
-  assert.equal(CX.imprintRefusal(known(LR.applyRarity(createWeapon(120, 1), 'magic', lcg(8))), 'nightwhisper', w), 'not', 'a Rare alone');
-  assert.deepEqual(CX.IMPRINT_PRICE, { shards: 20, gold: 5000 });
-  _resetForTests(); setPref('lootRarity', false);
-  assert.equal(CX.imprintRefusal(worn2, 'nightwhisper', w), 'off');
-});
-
 test('LOOT10: the wire - an imprint only as the Reforge makes one', () => {
   on();
   const rare = known(LR.applyRarity(createWeapon(120, 1), 'rare', lcg(5)));
@@ -179,7 +136,7 @@ test('LOOT10: the wire - an imprint only as the Reforge makes one', () => {
   assert.equal(validLootItem({ ...rare, imprint: 7 }), null);
 });
 
-test('LOOT10: the pages - the Codex alone from the pack, the Imprint at the guild', () => {
+test('LOOT10: the page - the Codex alone from the pack', () => {
   on();
   CX.noteFind(legend('nightwhisper'), { quiet: true });
   withDom((dom) => {
@@ -202,47 +159,6 @@ test('LOOT10: the pages - the Codex alone from the pack, the Imprint at the guil
       assert.equal(kids(shell, 'codex-set').length, new Set(AETHERIC_RECORDS.map((r) => r.set)).size, 'a row a set');
     } finally { view.unmount(); }
   });
-  withDom((dom) => {
-    const rare = known(LR.applyRarity(createWeapon(120, 1), 'rare', lcg(5)));
-    const lonely = known(LR.applyRarity({ ...createWeapon(120, 1) }, 'rare', lcg(9)));
-    lonely.group = 'Jewellery';
-    const me = { items: [rare, welkyndShards(25), lonely], goldPieces: 6000, imprintCharges: { nightwhisper: 1 } };
-    const host = dom.mk('div');
-    dom.body.append(host);
-    const calls = [];
-    const view = mountReforgeWindow(host, {
-      page: 'imprint', items: () => me.items, payer: () => me, gold: () => me.goldPieces, picture: () => null, nameOf: (it) => it.name,
-      reforge: () => ({ ok: false }), salvage: () => ({ ok: false }),
-      imprint: (it, id) => { calls.push(id); return CX.imprintPiece(it, id, me); },
-    });
-    try {
-      const shell = one(host, 'reforge-shell');
-      assert.deepEqual(kids(shell, 'reforge-tab').map((t) => t.dataset.page), ['reforge', 'imbue', 'salvage', 'imprint', 'codex', 'scry', 'sockets'], 'the guild\'s four - PIN MOVED (LOOT-GATE: the Imbue, second) - PIN MOVED (LOOT19, bible/06-Systems/Loot-II-Arc.md section 11): and its scryers\' page, the fifth; (LOOT20, section 12) its sockets\', the sixth');
-      // AUDIT MENU-ORDER U5: a refused imprint - pressed, it says why and imprints nothing
-      const gold = me.goldPieces;
-      me.goldPieces = 0;
-      view.repaint();
-      const poor = one(kids(shell, 'imprint-choice').find((li) => li.dataset.record === 'nightwhisper'), 'imprint-press');
-      assert.equal(poor.attrs['aria-disabled'], 'true');
-      poor.onclick({ stopPropagation() {} });
-      assert.deepEqual(calls, [], 'nothing imprinted');
-      assert.equal(one(shell, 'broker-note').textContent, REFORGE_REFUSALS.gold);
-      me.goldPieces = gold;
-      view.repaint();
-      const choice = kids(shell, 'imprint-choice').find((li) => li.dataset.record === 'nightwhisper');
-      assert.ok(choice, 'a held power of its group');
-      assert.ok(choice.textContent.endsWith(' · 1 held'), 'the uses held, said');
-      assert.equal(kids(shell, 'imprint-held').length, 1, 'the imprint held listed');
-      one(choice, 'imprint-press').onclick({ stopPropagation() {} });
-      assert.deepEqual(calls, ['nightwhisper']);
-      assert.equal(one(shell, 'broker-note').textContent, IMPRINTED(rare.name, 'Nightwhisper', 'Silent Death'));
-      assert.ok(textOf(one(shell, 'imprint-card')).includes('Imprint: Silent Death'), 'its card says it now');
-      assert.equal(kids(shell, 'imprint-held').length, 0, 'the one imprint spent');
-      kids(shell, 'broker-offer').filter((row) => row.dataset.rarity === 'rare')[1].onclick();
-      assert.ok(textOf(one(shell, 'imprint-card')).includes(IMPRINT_NONE()), 'a piece of a kind no imprint is held for');
-    } finally { view.unmount(); }
-  });
-  assert.match(read('src/scenes/worldModes.js'), /imprint: \(item, id\) => imprintPiece\(item, id, playerEntity\),/, 'the guild\'s window imprints on the player\'s own');
   assert.match(read('src/ui/enhanced/enhancedInventory.js'), /if \(lootRarityOn\(\)\) \{\s*const codex = el\('button', 'act codexbtn', 'Codex'\);/, 'the pack opens the Codex');
   assert.match(read('src/ui/enhanced/enhancedInventory.js'), /createReforgeOverlay\(\{ pages: \['codex'\], page: 'codex',/);
 });

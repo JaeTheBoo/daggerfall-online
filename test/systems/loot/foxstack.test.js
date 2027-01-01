@@ -14,6 +14,7 @@ import { setPlayerDoor } from '../../../src/systems/playerDoor.js';
 import { equipItem, equipTableOf } from '../../../src/systems/equip.js';
 import { mintCondition } from '../../../src/systems/item/itemTemplates.js';
 import { createWeapon } from '../../../src/combat/enemyEquipment.js';
+import { withRecordAffixes } from '../../recordLegendary.mjs';
 
 const fresh = () => { _resetForTests(); setPref('lootRarity', true); LP._resetLootPowersForTests(); setPlayerDoor(null); };
 const stats = () => ({ strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 });
@@ -23,7 +24,7 @@ const jewel = (t = 135) => mintCondition({ group: 'Jewellery', templateIndex: t,
 function legendary(id, base = null) {
   const rec = LR.legendaryById(id);
   const b = base ?? (rec.group === 'Weapons' ? createWeapon(rec.templates[0], 0, () => 0.5) : jewel());
-  const it = LR.applyRarity(b, 'legendary', lcg(1), [rec]);
+  const it = withRecordAffixes(LR.applyRarity(b, 'legendary', lcg(1), [rec]), rec);
   it.isIdentified = true;
   return it;
 }

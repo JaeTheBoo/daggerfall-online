@@ -24,6 +24,7 @@ import { marketCatalogue } from '../../src/net/marketLaw.js';
 import { HIDE_TEMPLATE_ROWS } from '../../src/systems/professions/profTemplates.js';
 import { templateByIndex, inventoryItemImage } from '../../src/systems/item/itemTemplates.js';
 import { mintMaterialItem, materialLabel, materialCountLabel } from '../../src/systems/professions/profItems.js';
+import { GOODS_PICTURE_ARCHIVE } from '../../src/systems/professions/goodsArt.js';
 import { chainPlan } from '../../src/net/chainLaw.js';
 import { createBodyStamps, bodiesHere, huntPlan, trackerMarks } from '../../src/scenes/huntHost.js';
 import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
@@ -79,9 +80,9 @@ test('DEX-HIDES: the three new hides - the Wolf Pelt and the Boar Hide tier 2, a
     [['Wolf Pelt', 16, 1], ['Boar Hide', 16, 1], ['Mudcrab Chitin', 8, 1]]);
   assert.deepEqual(HIDE_TEMPLATE_ROWS.filter((r) => r.index >= 681 && r.index <= 683).map((r) => [r.index, r.stackable, r.rarity]), [[681, true, 10], [682, true, 10], [683, true, 10]]);
   assert.deepEqual(HIDE_TEMPLATES.slice(10, 13).map((m) => m.templateIndex), [681, 682, 683]);
-  // withdrawn to the pack as their templates, on the pictures the ten borrow (a pelt Nymph Hair's lock, a chitin Fairy Dragon's Scales')
-  assert.deepEqual(['hide:wolf', 'hide:boar', 'hide:mudcrab'].map((k) => { const it = mintMaterialItem(k, false); const pic = inventoryItemImage(it); return [it.group, it.templateIndex, materialLabel(k), pic.archive, pic.record]; }),
-    [['UselessItems2', 681, 'Wolf Pelt', 254, 55], ['UselessItems2', 682, 'Boar Hide', 254, 55], ['UselessItems2', 683, 'Mudcrab Chitin', 254, 37]]);
+  // withdrawn to the pack as their templates, each in its own picture
+  assert.deepEqual(['hide:wolf', 'hide:boar', 'hide:mudcrab'].map((k) => { const it = mintMaterialItem(k, false); const pic = inventoryItemImage(it); return [it.group, it.templateIndex, materialLabel(k), pic.archive]; }),
+    [['UselessItems2', 681, 'Wolf Pelt', GOODS_PICTURE_ARCHIVE], ['UselessItems2', 682, 'Boar Hide', GOODS_PICTURE_ARCHIVE], ['UselessItems2', 683, 'Mudcrab Chitin', GOODS_PICTURE_ARCHIVE]]);
   assert.deepEqual(CURE_RECIPES.filter((r) => /^cure:(wolf|boar|mudcrab)$/.test(r.id)).map((r) => [r.id, r.out, r.inputs.map((i) => `${i.n} ${i.key}`).join(' + ')]),
     [['cure:mudcrab', 'leather:cured', '2 hide:mudcrab'], ['cure:wolf', 'leather:cured', '2 hide:wolf'], ['cure:boar', 'leather:cured', '2 hide:boar']]);
   // a leather's cures stand cheapest first, as a chain plans them - the tier-1 chitin beside the Rat Pelt, the tier-2 furs
@@ -135,7 +136,7 @@ test('DEX-HIDES: the mod\'s Wolf, Bat and Mudcrab stood by the street\'s pool an
   await settle();
   const here = bodiesHere('exterior', { street }, stamps);
   assert.deepEqual(here.map((b) => [b.foe, b.hide, b.tier]), [[262, 'hide:wolf', 2], [260, 'hide:bat', 2], [281, 'hide:mudcrab', 1]], 'three bodies, each its hide');
-  const plan = (body, rank) => huntPlan({ body, taken: false, counting: false, rank, storesFull: () => false, high: 0 });
+  const plan = (body, rank) => huntPlan({ body, taken: false, counting: false, rank, storesFull: () => false });
   assert.deepEqual([plan(here[0], 0), plan(here[0], 10)].map((p) => [p.verb, p.rest, p.ready]),
     [['Skin the Wolf', `needs Hunting ${TIER_RANKS[1]}`, false], ['Skin the Wolf', 'Hunting 10', true]]);
   assert.deepEqual([plan(here[2], 0)].map((p) => [p.verb, p.ready]), [['Skin the Mudcrab', true]], 'a tier-1 chitin, open to a Novice');
@@ -155,7 +156,7 @@ async function steered(b, fn) {
   try { return await fn(); } finally { globalThis.crypto.getRandomValues = realRandom; }
 }
 
-test('DEX-HIDES: the account service skins the mod\'s animals - a Wolf\'s Wolf Pelt with its Big Tooth and Raw Meat, a Bat\'s Bat Leather, a Land Dreugh\'s Dreugh Shell counted among the day\'s rare hides - and refuses a Hell Hound\'s body as it refuses any no knife skins', async () => {
+test('DEX-HIDES: the account service skins the mod\'s animals - a Wolf\'s Wolf Pelt with its Big Tooth and Raw Meat, a Bat\'s Bat Leather, a Land Dreugh\'s Dreugh Shell - and refuses a Hell Hound\'s body as it refuses any no knife skins', async () => {
   const now = utcDay(T0) * DAY + 12 * 3600;
   Date.now = () => now * 1000;
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on', DEVELOPER_HANDLES: 'Mac' });
@@ -169,7 +170,7 @@ test('DEX-HIDES: the account service skins the mod\'s animals - a Wolf\'s Wolf P
   const bat = await s.call('/v1/prof/harvest', skin(260), mac.secret);
   assert.deepEqual([bat.status, bat.body.material, bat.body.extra], [200, 'hide:bat', 'food:meat']);
   const dreugh = await s.call('/v1/prof/harvest', skin(279), mac.secret);
-  assert.deepEqual([dreugh.status, dreugh.body.material, dreugh.body.hunt], [200, 'hide:dreugh', { hides: 3, high: 1 }], 'a tier-5 shell, one of the day\'s three rare');
+  assert.deepEqual([dreugh.status, dreugh.body.material, dreugh.body.hunt], [200, 'hide:dreugh', { hides: 3 }], 'a tier-5 shell');
   assert.deepEqual((await s.call('/v1/prof/harvest', skin(264), mac.secret)).body, { error: 'prof-foe' }, 'a Hell Hound is a daedra');
 });
 

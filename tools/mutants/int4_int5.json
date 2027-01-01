@@ -2,8 +2,8 @@
   {
     "name": "INT4-a-stack-earns-an-id",
     "file": "src/systems/item/itemIds.js",
-    "old": "  if (Number.isInteger(it.stackCount) && it.stackCount > 1) return false;\n  if (it.templateIndex === LETTER_OF_CREDIT_TEMPLATE) return true;",
-    "new": "  if (it.templateIndex === LETTER_OF_CREDIT_TEMPLATE) return true;",
+    "old": "  if (Number.isInteger(it.stackCount) && it.stackCount > 1) return false;\n  if (it.templateIndex === LETTER_OF_CREDIT_TEMPLATE || isImprintGem(it)) return true;",
+    "new": "  if (it.templateIndex === LETTER_OF_CREDIT_TEMPLATE || isImprintGem(it)) return true;",
     "tests": [
       "test/systems/item/int4_itemids.test.js"
     ]

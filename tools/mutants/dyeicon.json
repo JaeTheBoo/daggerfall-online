@@ -2,8 +2,8 @@
   {
     "name": "DYE-ICON-the-swatch-ignored",
     "file": "src/characters/dyes.js",
-    "old": "  for (let i = 0; i < data.length; i++) data[i] = applyDyeToIndex(bitmap.data[i], dye, target);",
-    "new": "  for (let i = 0; i < data.length; i++) data[i] = bitmap.data[i];",
+    "old": "data[i] = applyDyeToIndex(shape.data[i], dye, target)",
+    "new": "data[i] = shape.data[i]",
     "tests": [
       "test/systems/item/dyeicon.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "DYE-ICON-the-source-edited",
     "file": "src/characters/dyes.js",
-    "old": "  const data = new Uint8Array(bitmap.data.length);",
-    "new": "  const data = bitmap.data;",
+    "old": "const data = new Uint8Array(shape.data.length);",
+    "new": "const data = shape.data;",
     "tests": [
       "test/systems/item/dyeicon.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "DYE-ICON-the-artifact-dyed",
     "file": "src/systems/item/itemDye.js",
-    "old": "  if ((item.group === 'Weapons' || item.group === 'Armor') && !item.artifact) return DYE_TARGETS.WeaponsAndArmor;",
-    "new": "  if (item.group === 'Weapons' || item.group === 'Armor') return DYE_TARGETS.WeaponsAndArmor;",
+    "old": "  if ((item.group === 'Weapons' || item.group === 'Armor') && !item.artifact)\n    return woodTargetOf(item) ?? DYE_TARGETS.WeaponsAndArmor;",
+    "new": "  if (item.group === 'Weapons' || item.group === 'Armor')\n    return woodTargetOf(item) ?? DYE_TARGETS.WeaponsAndArmor;",
     "tests": [
       "test/systems/item/dyeicon.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "DYE-ICON-the-image-without-it",
     "file": "src/systems/item/itemTemplates.js",
-    "old": "    return { archive, record, dye: _kitDye(item), dyeTarget: DYE_TARGETS.WeaponsAndArmor };\n  return { archive, record, dye: itemDyeColor(item), dyeTarget: itemDyeTarget(item) };",
-    "new": "    return { archive, record, dye: _kitDye(item), dyeTarget: DYE_TARGETS.WeaponsAndArmor };\n  return { archive, record, dye: itemDyeColor(item) };",
+    "old": "  if (accessory) return accessory;\n  return { archive, record, dye: itemDyeColor(item), dyeTarget: itemDyeTarget(item) };",
+    "new": "  if (accessory) return accessory;\n  return { archive, record, dye: itemDyeColor(item) };",
     "tests": [
       "test/systems/item/dyeicon.test.js"
     ]
@@ -85,15 +85,6 @@
     "file": "src/scenes/dataPipeline.js",
     "old": "const dyed = mips === false && !swap && dyeTarget != null && dye != null && dye !== '';",
     "new": "const dyed = mips === false && !swap && dyeTarget != null && token !== '';",
-    "tests": [
-      "test/systems/item/dyeicon.test.js"
-    ]
-  },
-  {
-    "name": "DYE-ICON-the-two-sharing-a-key",
-    "file": "src/scenes/dataPipeline.js",
-    "old": "(swap && token ? `#ui_${token}` : dyed ? `#ui_dye${dye}_${dyeTarget}` : '#ui')",
-    "new": "((swap || dyed) && token ? `#ui_${token}` : '#ui')",
     "tests": [
       "test/systems/item/dyeicon.test.js"
     ]

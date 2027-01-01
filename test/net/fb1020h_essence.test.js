@@ -29,6 +29,8 @@ import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { applyRarity } from '../../src/systems/loot/lootRarity.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
 import { mintPiece } from '../../src/systems/smithItems.js';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
+import { drawStationPages } from '../craftStation.mjs';
 
 const DAY = 86_400;
 const _now = utcDay(T0) * DAY + 43_200;
@@ -38,7 +40,7 @@ test.after(() => { Date.now = realNow; });
 let _rid = 0;
 const rid = () => `ess-${String(++_rid).padStart(6, '0')}`;
 const ESS = ARCANE_ESSENCE.key;
-const RING = 'ring:gold:ruby';   // 2,160 points: 21 Arcane Essence (prof12_service's ring)
+const RING = 'ring:gold:set';   // 1,980 points: 19 Arcane Essence (prof12_service's ring)
 const DF = 17;
 const HUBS = { [DF]: [207, 212] };
 const migration = () => readFileSync(new URL('../../server-account/migrations/0142_essence_loose.sql', import.meta.url), 'utf8');
@@ -70,7 +72,7 @@ async function stand() {
       if (n - (pack[key] ?? 0) > 0) add(who, key, 'own', n - (pack[key] ?? 0));
       if (pack[key]) await loose(who, key, pack[key]);
     }
-    const r = await ask(who, '/v1/prof/craft', { recipe, clean: false, name: 'Mac' });
+    const r = await ask(who, '/v1/prof/craft', { recipe, clean: false, mint: MINT_VERSION, name: 'Mac' });
     assert.equal(r.status, 200, JSON.stringify(r.body));
     return r.body.pieces[0].provenance;
   };
@@ -96,15 +98,15 @@ async function stand() {
 
 // ─── THE REPORT ──────────────────────────────────────────────────────
 
-test('FB1020h ESSENCE-LOOSE the report: a Gold Ruby Ring made of a Gold Bar put in from the pack is walled to gold for the market (never Drakes) and says its goods walled it; taken apart, its 21 Arcane Essence go into the Stores LOOSE - never "bought with gold" - and the answer says so (mutants: the disenchant reads bought_with alone; the craft never marks the wall its goods\')', async () => {
+test('FB1020h ESSENCE-LOOSE the report: a Gold Ring made of a Gold Bar put in from the pack is walled to gold for the market (never Drakes) and says its goods walled it; taken apart, its 19 Arcane Essence go into the Stores LOOSE - never "bought with gold" - and the answer says so (mutants: the disenchant reads bought_with alone; the craft never marks the wall its goods\')', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.rank(mac, 'smithing', 25);
+  s.rank(mac, 'jewelcrafting', 25);
   const ring = await s.craft(mac, RING, { 'metal:gold': 1 });
   const d = await s.disenchant(mac, ring);
   assert.equal(d.status, 200, JSON.stringify(d.body));
-  assert.deepEqual([d.body.essence, d.body.origin, d.body.store], [21, 'loose', { material: ESS, own: 0, bought: 0, loose: 21 }], 'the field\'s Essence: never gold\'s');
-  assert.deepEqual(s.stores(mac), [['loose', 21]], 'a station\'s Essence, not gold\'s');
+  assert.deepEqual([d.body.essence, d.body.origin, d.body.store], [19, 'loose', { material: ESS, own: 0, bought: 0, loose: 19 }], 'the field\'s Essence: never gold\'s');
+  assert.deepEqual(s.stores(mac), [['loose', 19]], 'a station\'s Essence, not gold\'s');
   assert.equal(s.raw.prepare('SELECT origin FROM prof_disenchants WHERE provenance = ?').get(ring).origin, 'loose', 'its row says it, and a repeat answers it');
   // the piece itself: walled to gold for the market, as AUDIT BAG-CRAFT A1 walls it - and saying its goods walled it
   const another = await s.craft(mac, RING, { 'metal:gold': 1 });
@@ -118,19 +120,19 @@ test('FB1020h ESSENCE-LOOSE the report: a Gold Ruby Ring made of a Gold Bar put 
   assert.deepEqual(s.product(own), { owner: mac.id, bought_with: null, loose: 0 });
   assert.equal((await s.disenchant(mac, own)).body.origin, 'own');
   assert.equal((await s.disenchant(mac, another)).body.origin, 'loose');
-  assert.deepEqual(s.stores(mac), [['loose', 42], ['own', 21]]);
+  assert.deepEqual(s.stores(mac), [['loose', 38], ['own', 19]]);
 });
 
 test('FB1020h ESSENCE-LOOSE the Reforge with Essence is a station\'s spend: the loose Essence spent first, then gold\'s, then bought, then own; short of them all it says so; a disenchant past the room the loose Essence fills keeps only what fits (mutants: the decision reads own and bought alone; the spend takes nothing; the room counts no loose)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.rank(mac, 'smithing', 25);
+  s.rank(mac, 'jewelcrafting', 25);
   s.rank(mac, 'enchanting', 50);
-  await s.disenchant(mac, await s.craft(mac, RING, { 'gem:ruby': 1 }));
-  assert.deepEqual(s.stores(mac), [['loose', 21]]);
+  await s.disenchant(mac, await s.craft(mac, RING, { 'metal:gold': 1 }));
+  assert.deepEqual(s.stores(mac), [['loose', 19]]);
   const r = await s.reforge(mac, 'rare');
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.deepEqual([r.body.essence, r.body.store], [5, { material: ESS, own: 0, bought: 0, loose: 16 }]);
+  assert.deepEqual([r.body.essence, r.body.store], [5, { material: ESS, own: 0, bought: 0, loose: 14 }]);
   // the order: 1 loose, 9 gold's, 3 bought, 2 own - a Rare's 5 takes the loose, then four of gold's
   s.raw.prepare('DELETE FROM prof_stores WHERE player = ? AND material = ?').run(mac.id, ESS);
   s.add(mac, ESS, 'loose', 1); s.add(mac, ESS, 'bought', 3); s.add(mac, ESS, 'own', 2); s.add(mac, ESS, 'gold', 9);
@@ -141,10 +143,10 @@ test('FB1020h ESSENCE-LOOSE the Reforge with Essence is a station\'s spend: the 
   s.add(mac, ESS, 'gold', 1); s.add(mac, ESS, 'own', 1); s.add(mac, ESS, 'loose', 2);
   assert.deepEqual((await s.reforge(mac, 'rare')).body, { error: 'stores-short' }, 'four of a Rare\'s 5, every origin counted');
   assert.deepEqual(s.stores(mac), [['gold', 1], ['loose', 2], ['own', 1]], 'nothing spent by a refusal');
-  // the Stores' room: every origin fills the 5,000 - of a ring's 21, the 16 that fit are kept
+  // the Stores' room: every origin fills the 5,000 - of a ring's 19, the 16 that fit are kept
   s.add(mac, ESS, 'loose', 4980);
   const full = await s.disenchant(mac, await s.craft(mac, RING));
-  assert.deepEqual([full.status, full.body.essence, full.body.kept], [200, 21, 16], '4,984 held, every origin: room for 16 of 21');
+  assert.deepEqual([full.status, full.body.essence, full.body.kept], [200, 19, 16], '4,984 held, every origin: room for 16 of 19');
 });
 
 // ─── THE WALL STANDS ─────────────────────────────────────────────────
@@ -153,7 +155,7 @@ test('FB1020h ESSENCE-LOOSE a piece BOUGHT WITH GOLD still gives gold\'s Essence
   const s = await stand();
   const ann = await s.seated('Ann');
   const tom = await s.seated('Tom', 100_000);
-  s.rank(ann, 'smithing', 25);
+  s.rank(ann, 'jewelcrafting', 25);
   s.rank(tom, 'enchanting', 50);
   const walled = await s.craft(ann, RING, { 'metal:gold': 1 });
   const plain = await s.craft(ann, RING);
@@ -163,16 +165,16 @@ test('FB1020h ESSENCE-LOOSE a piece BOUGHT WITH GOLD still gives gold\'s Essence
   assert.deepEqual([s.product(walled), s.product(plain)], [{ owner: tom.id, bought_with: 'gold', loose: 0 }, { owner: tom.id, bought_with: 'gold', loose: 0 }]);
   assert.equal((await s.disenchant(tom, walled)).body.origin, 'gold', 'bought with gold: gold\'s, whatever its maker made it of');
   assert.equal((await s.disenchant(tom, plain)).body.origin, 'gold');
-  assert.deepEqual(s.stores(tom), [['gold', 42]]);
+  assert.deepEqual(s.stores(tom), [['gold', 38]]);
   assert.equal((await s.reforge(tom, 'magic')).body.essence, 2, 'a station takes gold\'s Essence');
-  assert.deepEqual(s.stores(tom), [['gold', 40]]);
+  assert.deepEqual(s.stores(tom), [['gold', 36]]);
 });
 
 test('FB1020h ESSENCE-LOOSE a temper with a loose ingot walls a made piece by its goods (its Essence loose); a piece bought with gold and tempered so stays gold\'s (mutants: the temper never marks it; the temper marks a gold-bought piece its goods\')', async () => {
   const s = await stand();
   const ann = await s.seated('Ann');
   const mac = await s.seated('Mac', 100_000);
-  for (const who of [ann, mac]) s.rank(who, 'smithing', 0);
+  for (const who of [ann, mac]) s.rank(who, 'jewelcrafting', 0);
   const temper = async (who, pv) => {
     await s.loose(who, 'ingot:iron', 2);
     const q = Number(s.raw.prepare('SELECT quality FROM products WHERE provenance = ?').get(pv).quality);
@@ -193,10 +195,10 @@ test('FB1020h ESSENCE-LOOSE a temper with a loose ingot walls a made piece by it
 
 // ─── THE PAGE ────────────────────────────────────────────────────────
 
-test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the Stores page says it - "21 made from pack goods", the stations\' wall under it, never "bought with gold" nor "it can go to your pack"; the enchanting station\'s Reforge counts it and is pressed, the book\'s Stores moving with the answer; gold\'s Essence says it cannot go to the pack (mutants: the split says "from your pack"; the line says the pack; the Reforge counts no loose; the gold line says the pack)', async () => {
+test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the Stores page says it - "19 made from pack goods", the stations\' wall under it, never "bought with gold" nor "it can go to your pack"; the enchanting station\'s Reforge counts it and is pressed, the book\'s Stores moving with the answer; gold\'s Essence says it cannot go to the pack (mutants: the split says "from your pack"; the line says the pack; the Reforge counts no loose; the gold line says the pack)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.rank(mac, 'smithing', 25);
+  s.rank(mac, 'jewelcrafting', 25);
   s.rank(mac, 'enchanting', 50);
   const e = { stats: { strength: 50 }, items: [setItemFields({ group: 'UselessItems2', templateIndex: BAG_TEMPLATE })], bagItems: [], goldPieces: 0 };
   const hands = {
@@ -214,12 +216,15 @@ test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the
   mintCarried(e, 'metal:gold', 1);
   assert.deepEqual(await book.ensureInStores([{ key: 'metal:gold', n: 1 }], { work: true }), { ok: true, moved: 1 });
   s.add(mac, 'gem:ruby', 'own', 1);
-  const c = await s.ask(mac, '/v1/prof/craft', { recipe: RING, clean: false, name: 'Mac' });
+  const c = await s.ask(mac, '/v1/prof/craft', { recipe: RING, clean: false, mint: MINT_VERSION, name: 'Mac' });
   assert.equal(c.status, 200, JSON.stringify(c.body));
   assert.equal((await s.disenchant(mac, c.body.pieces[0].provenance)).status, 200);
   assert.equal((await book.refresh({ force: true })).ok, true);
-  assert.deepEqual(book.store(ESS), { material: ESS, own: 0, bought: 0, loose: 21 }, 'the book\'s mirror: loose');
+  assert.deepEqual(book.store(ESS), { material: ESS, own: 0, bought: 0, loose: 19 }, 'the book\'s mirror: loose');
   const P = await import('../../src/ui/professions/profPages.js');
+  const { disenchantableOf } = await import('../../src/ui/professions/disenchant/disenchantPieces.js');
+  const { storesFullLine } = await import('../../src/ui/professions/disenchant/disenchantBench.js');
+  const { disenchantBench } = await import('../disenchantStation.mjs');
   const magic = weaponOfMaterial(120, 1);
   applyRarity(magic, 'magic', seededRng(3));
   magic.isIdentified = true;
@@ -228,19 +233,19 @@ test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the
   P.resetProfPages();
   P.setProfessionsPages({ book, name: (k) => (k === ESS ? 'Arcane Essence' : k), withdraw: async () => ({ ok: true, text: '' }), inTown: () => true,
     carriedHeld: (k) => heldOf(e, k), room: (k) => roomFor(e, k), bag: () => ({ has: true, kg: 0, max: 300, count: e.bagItems.length }),
-    enchanter: () => ({ kind: 'home', fee: 0 }), disenchant: async () => ({ ok: true, text: '' }), disenchantable: () => P.disenchantableOf(pack, { book }),
+    enchanter: () => ({ kind: 'home', fee: 0 }), disenchant: async () => ({ ok: true, text: '' }), disenchantable: () => disenchantableOf(pack, { book }),
     reforgeable: () => [{ item: magic, name: 'Magic Longsword', tier: 'magic', lines: [{ index: 0, text: 'the line' }] }],
     essenceReforge: async (offer) => { const r = await book.reforge(offer.tier); asked.push(r?.ok); return { ok: !!r?.ok, text: r?.ok ? 'Reforged.' : String(r?.error) }; },
   });
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (word) => el('h3', null, word), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); P.drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); P.drawStoresPage(root, draw, kit); drawStationPages(root, draw, kit); };
   try {
     draw();
     const card = [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-mat') && b.textContent.includes('Arcane Essence'));
     assert.ok(card, 'the Essence has its card');
-    assert.ok(card.textContent.includes('21 made from pack goods'), `its split: ${card.textContent}`);
+    assert.ok(card.textContent.includes('19 made from pack goods'), `its split: ${card.textContent}`);
     assert.ok(!card.textContent.includes('bought with gold') && !card.textContent.includes('from your pack'), card.textContent);
     card.onclick();
     assert.ok(root.textContent.includes(P.LOOSE_MADE_LINE), 'the stations\' wall said, plainly');
@@ -250,7 +255,7 @@ test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the
     assert.equal(press.disabled, false, 'pressed');
     await press.onclick();
     assert.deepEqual(asked, [true]);
-    assert.deepEqual(book.store(ESS), { material: ESS, own: 0, bought: 0, loose: 19 }, 'the book\'s Stores moved with the answer');
+    assert.deepEqual(book.store(ESS), { material: ESS, own: 0, bought: 0, loose: 17 }, 'the book\'s Stores moved with the answer');
     // gold's Essence (a piece bought with gold): its line says the market, never the pack - Essence has no pack form
     s.add(mac, ESS, 'gold', 4);
     assert.equal((await book.refresh({ force: true })).ok, true);
@@ -259,13 +264,15 @@ test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the
     assert.ok(gold.textContent.includes('4 bought with gold'), gold.textContent);
     gold.onclick();
     assert.ok(root.textContent.includes(P.GOLD_STAYS_LINE) && !root.textContent.includes(P.GOLD_GOODS_LINE), 'no pack offered');
-    // the station's room: every origin fills the 5,000 - with 4,983 held (4,979 of them loose), a ring's 21 has no room
-    s.add(mac, ESS, 'loose', 4960);
+    // the station's room: every origin fills the 5,000 - with 4,983 held (4,979 of them loose), a ring's 19 has no room
+    s.add(mac, ESS, 'loose', 4962);
     pack.push(mintPiece({ recipe: RING, quality: 1, seed: 7, maker: 'Mac' }, 'a1b2c3d4e5f60718'));
     assert.equal((await book.refresh({ force: true })).ok, true);
     draw();
-    assert.ok(root.textContent.includes(P.ENCHANT_FULL_LINE(17)), 'the room the loose Essence leaves, said');
-    assert.equal([...root.querySelectorAll('button')].find((b) => b.textContent === 'Disenchant').disabled, false, 'pressed past the room: the rest is lost');
+    const bench = disenchantBench(() => root);
+    bench.choose('Gold Ring');
+    assert.ok(bench.said().includes(storesFullLine(17, 2)), 'the room the loose Essence leaves, said');
+    assert.equal(bench.button('go').disabled, false, 'pressed past the room: the rest is lost');
     // a material with a pack form keeps its words
     assert.deepEqual([P.storesSplit({ material: 'metal:iron', own: 0, bought: 0, loose: 3 }), P.storesSplit({ material: ESS, own: 1, bought: 0, loose: 3 })],
       ['3 from your pack', '1 own · 3 made from pack goods']);
@@ -279,7 +286,7 @@ test('FB1020h ESSENCE-LOOSE migration 0142 over the rows the old service wrote: 
   const ann = await s.seated('Ann');
   const mac = await s.seated('Mac', 100_000);
   const eve = await s.seated('Eve');
-  for (const who of [ann, mac, eve]) s.rank(who, 'smithing', 25);
+  for (const who of [ann, mac, eve]) s.rank(who, 'jewelcrafting', 25);
   // the live database's rows, minted by the real routes: Mac's ring of a loose Gold Bar (taken apart, and one standing),
   // a ring Mac bought with gold (taken apart), and Eve's ring of a loose Gold Bar taken apart, 15 of its Essence since
   // sold for gold (gold's Essence leaves the Stores by a gold listing alone)
@@ -304,20 +311,20 @@ test('FB1020h ESSENCE-LOOSE migration 0142 over the rows the old service wrote: 
     INSERT INTO prof_disenchants SELECT player, rid, char_id, provenance, recipe, points, essence, CASE origin WHEN 'loose' THEN 'gold' ELSE origin END, xp, at, n FROM prof_disenchants_old;
     DROP TABLE prof_disenchants_old;
     DELETE FROM prof_stores WHERE material = '${ESS}';`);
-  raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, '${ESS}', 'gold', 42), (?, ?, '${ESS}', 'gold', 6), (?, ?, '${ESS}', 'own', 3)`)
+  raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, '${ESS}', 'gold', 38), (?, ?, '${ESS}', 'gold', 6), (?, ?, '${ESS}', 'own', 3)`)
     .run(mac.id, mac.character, eve.id, eve.character, eve.id, eve.character);
   raw.exec(migration());   // as the deploy applies it, once
   assert.deepEqual([s.product(macStanding), s.product(annKept), s.product(annRing), s.product(eveWalled)],
     [{ owner: mac.id, bought_with: 'gold', loose: 1 }, { owner: mac.id, bought_with: 'gold', loose: 0 }, null, null], 'the standing walled ring marked, the one bought with gold not; the others taken apart');
   const origins = Object.fromEntries(raw.prepare('SELECT provenance, origin FROM prof_disenchants').all().map((r) => [r.provenance, r.origin]));
   assert.deepEqual([origins[macWalled], origins[annRing], origins[eveWalled]], ['loose', 'gold', 'loose']);
-  assert.deepEqual(s.stores(mac), [['gold', 21], ['loose', 21]], 'Mac: the walled ring\'s 21 loose, the bought ring\'s 21 gold\'s');
-  assert.deepEqual(s.stores(eve), [['loose', 6], ['own', 3]], 'Eve: 21 misnamed, 6 still held - those move, and nothing more');
+  assert.deepEqual(s.stores(mac), [['gold', 19], ['loose', 19]], 'Mac: the walled ring\'s 19 loose, the bought ring\'s 19 gold\'s');
+  assert.deepEqual(s.stores(eve), [['loose', 6], ['own', 3]], 'Eve: 19 misnamed, 6 still held - those move, and nothing more');
   assert.deepEqual(s.stores(ann), []);
   // and the service reads what it wrote: Mac's loose Essence reforges, the gold's stays walled
   raw.exec(keptMigration());
   s.rank(mac, 'enchanting', 50);
   assert.equal((await s.reforge(mac, 'rare')).status, 200);
-  assert.deepEqual(s.stores(mac), [['gold', 21], ['loose', 16]]);
+  assert.deepEqual(s.stores(mac), [['gold', 19], ['loose', 14]]);
   assert.equal((await s.disenchant(mac, macStanding)).body.origin, 'loose', 'the standing ring, once taken apart, loose');
 });

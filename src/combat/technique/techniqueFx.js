@@ -144,6 +144,22 @@ export const TECH_FX = f({
     release: f({ cam: f({ fov: 7, pitch: -0.6 }), sound: f(['SwingMediumPitch', 0.9, 1.1]) }),
     hit: f({ cam: f({ pitch: -1.4, fov: -3 }), hands: f({ y: 0.06 }), shake: 1.2, burst: 'trail' }),
   }),
+  // the six of the technique gems: their own looks are the special gems' (the hosts' gem layer), and only the feel is here
+  tornado: f({
+    release: f({ cam: f({ roll: -3 }), sound: f(['SwingMediumPitch', 1, 0.75]) }),
+    hit: f({ cam: f({ roll: 2 }), hands: f({ y: 0.04 }), shake: 0.9 }),
+  }),
+  dragonBreath: f({ release: f({ cam: f({ fov: 4, pitch: -0.6 }), hands: f({ y: 0.05 }), shake: 1 }) }),
+  fireTornado: f({
+    release: f({ cam: f({ roll: -3 }), sound: f(['SwingMediumPitch', 1, 0.75]) }),
+    hit: f({ cam: f({ roll: 2, fov: 4 }), hands: f({ y: 0.05 }), shake: 1.4 }),
+  }),
+  basaltWave: f({
+    release: f({ cam: f({ fov: 7, pitch: -1 }), sound: f(['SwingLowPitch', 0.9, 0.8]) }),
+    hit: f({ cam: f({ pitch: -3.5, eye: -0.14, fov: -3 }), hands: f({ y: 0.1 }), shake: 3.2, burst: 'shock', r: 3 }),
+  }),
+  stoneGaze: f({ release: f({ cam: f({ fov: -4 }) }) }),
+  smokescreen: f({ release: f({ cam: f({ pitch: -1 }), hands: f({ y: 0.04 }) }) }),
 });
 
 /** How much a technique moves the screen: the player's own "Technique camera motion" (0..1, systems/uiPrefs.js

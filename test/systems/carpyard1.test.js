@@ -282,15 +282,15 @@ test('CARP-YARD THE HOSTS: the street\'s workbench is the host\'s own question -
   assert.equal((w.match(/modes\?\.workbenchHere\?\.\(\)/g) ?? []).length, 1, 'the modes\' asked from the host\'s question alone');
   assert.match(w, /here: \(\) => workbenchHere\(\), a: 'a workbench'/);
   assert.match(w, /workbench: \(\) => workbenchHere\(\),/);
-  assert.match(w, /: bench \? workbenchHere\(\) : host\.modes\?\.forgeHere\?\.\(\)\) \?\? null;/);
+  assert.match(w, /const f = \(station\.here === 'workbenchHere' \? workbenchHere\(\) : host\.modes\?\.\[station\.here\]\?\.\(\)\) \?\? null;/);
   assert.match(w, /bench: \(\) => openYardBench\(\),/);
-  assert.match(w, /function openYardBench\(\) \{\n\s+if \(!forgeOffered\(\)\) \{ townTalk\.say\(stationColdLine\('workbench'\)\); return true; \}[^\n]*\n\s+hudCtx\.togglePause\(\{ at: stationDoorAt\('workbench'\) \}\);/);   // PIN MOVED (CRAFT-HALL): the Crafting page at the bench, its focus handed by stationDoorAt
-  assert.match(w, /`The \$\{f\.who \?\? st\.who\} asks \$\{f\.fee\} gold for the use of the \$\{st\.noun\}\.`/);
-  assert.match(w, /bench \? \(f\.who \?\? 'furnisher'\) : 'smith'/);
+  assert.match(w, /function openYardBench\(\) \{\n\s+if \(!forgeOffered\(\)\) \{ townTalk\.say\(stationColdLine\('workbench'\)\); return true; \}[^\n]*\n\s+hudCtx\.togglePause\(\{ at: stationDoorAt\('workbench'\) \}\);/);
+  assert.match(w, /`The \$\{f\.who \?\? st\.who\} asks \$\{fee\} gold for the use of the \$\{st\.noun\}\.`/);
+  assert.match(w, /const who = f\.who \?\? station\.who;/);
   const pp = read('src/ui/professions/profPages.js');
-  assert.match(pp, /detail\.append\(stationHead\(divider, t\('prof\.page\.bench', 'The Workbench'\), 'workbench'\)\);/);
-  assert.match(pp, /const who = bench\.who \?\? 'furnisher';/);
-  assert.match(pp, /sale\?\.counter === 'furnisher' && have < inp\.n && bench\.kind === 'shop' && !bench\.yard\) counterBuy\(/);
+  assert.match(pp, /id: 'workbench', state: _bench, place: bench, head: t\('prof\.page\.bench', 'The Workbench'\)/);
+  assert.match(pp, /who: bench\.who \?\? 'furnisher'/);
+  assert.match(pp, /return sale\?\.counter === 'furnisher' && !bench\?\.yard \? \{ sale, who: 'furnisher' \} : null;/);
   assert.doesNotMatch(read('src/scenes/exterior.js'), /merchantYards|craftYardSitesOn/, 'the bench stands no yard');
   assert.match(read('src/scenes/worldModes.js'), /if \(typeof key === 'string' && key\.startsWith\('yard:'\)\) \{/);
 });

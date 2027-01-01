@@ -93,6 +93,7 @@ import { weaponGlowOn, glowFromWord, fistGlow } from '../../systems/weaponGlow.j
 import { fieldOfView } from '../../ui/viewSettings.js'; // HORSE-VIEW (AUDIT): the frame's own lens, the cadence's base (lensOf)
 import { appearanceSig } from '../appearanceLaw.js'; // AUDIT HORIZONTAL E1: a held weapon's look is part of what the hand holds
 import { peerMountLook } from '../../systems/horse/mountLook.js'; // STOREFRONT: a rider's 3D horse in its mount look
+import { peerGiantTimes } from './peerGems.js';
 
 /** The most peers in a Morrowind body at once; the rest keep the paperdoll. */
 export const BODIES_MAX = 8;
@@ -169,8 +170,8 @@ export const PENDING_FRAMES = 60;
  *  fight only lengthens a gap), its hit two fifths in (the machine's HIT_FRAME_MELEE of MELEE_NUM_FRAMES); a gap past
  *  PEER_BLOW_MAX_S (seconds) ends the burst, and its first blow keeps the record's pace. The bounds: the slowest blow
  *  the swing law draws (characters/weaponStates.js SWING_FRAME_MAX, 2 s) with a pose's lag on top, and under the
- *  fastest (0.45 s) by a pose's jitter. */
-export const PEER_BLOW_MIN_S = 0.3;
+ *  fastest (0.25 s) by a pose's jitter. */
+export const PEER_BLOW_MIN_S = 0.17;
 export const PEER_BLOW_MAX_S = 2.2;
 /** The burst's pace after a gap of `gapS` seconds (null: none yet), and the schedule a blow is fitted into. Pure. */
 export function peerBlowPace(pace, gapS) {
@@ -660,7 +661,7 @@ export class PeerBodies {
   /** MWNPC10: a body's own scale (the lane's `scaleOf`), 1 without one. */
   _scaleOf(b) {
     const s = this._cam?.scaleOf ? this._cam.scaleOf(b.id) : 1;
-    return s > 0 ? s : 1;
+    return (s > 0 ? s : 1) * (b.giant?.times ?? 1);
   } // OW-PEERS: a grown body's head, for its name
 
   /** Why a look has no body - a person's, or (AUDIT E7) a wolf's by the pose and glyphs it is keyed on - or null. */
@@ -998,6 +999,7 @@ export class PeerBodies {
         : want; // ...and one born on a bad one takes the first good one
     b.d2 = near ? dist2(f, near) : 0;
     b.far = !!near && b.d2 > this._range * this._range * (b.far ? 1 : this._hyst * this._hyst); // MWNPC11: a standing body held to the hysteresis past the range, a far one back within it
+    peerGiantTimes(b, peer.shown, dt);
     b.cam = peerCamera(peer.shown, f, b.speed, b.cam, b.yaw, b.travel ?? null);
     // CLIMB6: the climb the body's limbs take - the hold rebuilt from the pose, a move from its kind, lip and time
     b.cam.climb = (b.climbTrack ??= new PeerClimbTrack()).input(peer.shown, f, b.yaw, this._now(), this._collider());

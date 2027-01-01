@@ -168,19 +168,10 @@
     ]
   },
   {
-    "name": "LOOT20-wire-any-tier",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (list.length > socketCap(item) || !list.every((v) => SOCKET_VALUES.includes(v))) return false;",
-    "new": "  if (list.length > socketMax(item) || !list.every((v) => SOCKET_VALUES.includes(v))) return false;",
-    "tests": [
-      "test/systems/loot20_sockets.test.js"
-    ]
-  },
-  {
     "name": "LOOT20-wire-any-group",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (list.length > socketCap(item) || !list.every((v) => SOCKET_VALUES.includes(v))) return false;",
-    "new": "  if (list.length > 3 || !list.every((v) => SOCKET_VALUES.includes(v))) return false;",
+    "old": "  if (list.length > socketMost(item) || !list.every(isSocketValue)",
+    "new": "  if (list.length > 3 || !list.every(isSocketValue)",
     "tests": [
       "test/systems/loot20_sockets.test.js"
     ]
@@ -270,7 +261,7 @@
   {
     "name": "LOOT20-the-door-no-sockets",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  socketPass(minted, rolls);   // LOOT20: and a socket, after the curse (a garment never takes one)\n",
+    "old": "  socketPass(minted, rolls);   // LOOT20: and a socket, after that (a garment never takes one)\n",
     "new": "",
     "tests": [
       "test/systems/loot20_sockets.test.js"
@@ -279,8 +270,8 @@
   {
     "name": "LOOT20-the-kit-no-sockets",
     "file": "src/systems/foeLootCap.js",
-    "old": "  socketPass(kit, opts.rolls ?? Math.random); // LOOT20: and a socket, after the curse\n  weaponSocketPass(kit, opts.rolls ?? Math.random); // GEM1: and a weapon's own sockets, after that (law 9)",
-    "new": "  weaponSocketPass(kit, opts.rolls ?? Math.random); // GEM1: and a weapon's own sockets, after that (law 9)",
+    "old": "  socketPass(kit, opts.rolls ?? Math.random); // and a socket, after all of it\n",
+    "new": "",
     "tests": [
       "test/systems/loot20_sockets.test.js"
     ]

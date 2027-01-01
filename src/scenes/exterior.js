@@ -61,7 +61,7 @@ import { weaponTypeForItem, WEAPON_TYPES } from '../combat/fpsWeapon.js';
 import { drainFoeFatigue, restoreFoeFatigue } from '../characters/enemy/foeFatigue.js';   // an empty foe staggers
 import { targetAimPoint, missileAimDirection } from '../characters/enemy/enemyTargets.js';   // AUDIT WORLD6b-iii(a) C3: the ONE aim law for an enemy missile (the peer's transform, mine otherwise)
 import { landHarmAs } from '../systems/harmCause.js';
-import { playerEntity, surfacePlayer, hurtPlayer, setDeathPresenter, setAvoidDeathHook, playerBlowCameToNothing, staffFrozen } from '../characters/playerEntity.js';
+import { playerEntity, surfacePlayer, hurtPlayer, mendPlayer, setDeathPresenter, setAvoidDeathHook, playerBlowCameToNothing, staffFrozen } from '../characters/playerEntity.js';
 import { heldPlayerBlow, remarkPlayerBlow } from '../systems/sigil/sigilSetPowers.js';   // AUDIT SETS L3: a guard's blow the arrest flow holds back
 import { SOUND } from '../systems/soundClips.js';
 import { Collider } from '../player/collider.js';
@@ -184,7 +184,8 @@ import { createCityGuards } from './cityGuards.js';   // G1
 // ROAD-G G2: the encounter pool's ONE factory - the same one the
 // streaming world host and the interior host mount. See the mount
 // below for what stands foes in it on this route.
-import { createExteriorFoes } from './exteriorFoes.js';
+import { createExteriorFoes, encounterCap } from './exteriorFoes.js';
+import { createWildPacks, wildPackLevel } from './wildPacks.js';
 import { createPopulationLane } from '../characters/npcBodies.js'; import { folkActor } from '../characters/folkBodies.js';   // MWNPC7: the walkers in Morrowind bodies
 import { personLook, personActor, figureLook } from '../characters/peopleBodies.js'; import { staticNpcData } from '../characters/staticNpc.js';   // MWNPC8c: and its standing people
 import { createNpcMarks } from './npcMarksHost.js';   // NPC-MARKS: the marks over its people who do something
@@ -2078,9 +2079,12 @@ export async function bootExterior(canvas, renderer, params, status) {
    *  loop carries the passive-guard and NPC-guard-conversion arms with
    *  it (world.js:"runEncounterTick(playerFeet, isResting = false, { spawns = true } = {})") and is its own slice; this pool does not
    *  wait on it. */
+  const packLevel = () => wildPackLevel(playerEntity);   // my own level: this host has no party
+  const wildPacks = createWildPacks({ players: () => 1, level: packLevel, cap: () => encounterCap(packLevel()) });
   const exteriorFoes = createExteriorFoes({
     renderer, collider, fetchBytes, getTexture, uploadRecordFrame, playerEntity, audio, hitEffects,
     shake: (k) => betterAmbience.weaponKick(k),   // AUDIT TELL H6: the stagger's kick, as world.js's street pool has it
+    packLevel,
     playerWeaponSheathed: () => !!weaponRig.playerWeapon.sheathed,   // AUDIT 24 (wave 42): pacification's drawn-weapon penalty
     currentMinute: () => Math.floor(playerTicker.ownMinutes),
     // GameObjectHelper.CreateEnemyCorpseMarker (:836-839) hands an
@@ -2352,7 +2356,7 @@ export async function bootExterior(canvas, renderer, params, status) {
       // REVENANT: a due revenant may take the roll instead (the world host's twin)
       const _revenant = hit && _m === 'exterior' ? revenantToReturn(playerEntity, { now }) : null;
       if (_revenant) { Promise.resolve(_standEncounterFoe({ ...hit, mobileType: _revenant.mobileType, revenant: _revenant }, playerFeet)).then((f) => { if (!f) releaseRevenantStand(_revenant); }); break; }   // claimed by the roll; a stand that stood nobody frees it
-      if (hit) { _standEncounterFoe(hit, playerFeet); break; }
+      if (hit) { for (const place of wildPacks.wanderers(hit.mobileType, 1, 0)) _standEncounterFoe(hit, playerFeet, place); break; }
       // CAMP1 - GROUP ENCOUNTERS (camps and packs, systems/campEncounters.js):
       // only reached when the single-encounter roll above was empty.
       // Same `inLocationRect` gate as that roll, but unconditional - a
@@ -2402,7 +2406,7 @@ export async function bootExterior(canvas, renderer, params, status) {
   /** The intermittent roll's placement - CreateFoeSpawner = PlaceFoeFreely
    *  with the arm's own band and line-of-sight flag (the world host's
    *  _standEncounterFoe, verbatim over this host's pool). */
-  const _standEncounterFoe = (hit, feet) => {
+  const _standEncounterFoe = (hit, feet, inPack = null) => {
     if (!walkMode) return null;   // the fly camera has no controller capsule to place around
     const env = placeFoeEnv({
       collider,
@@ -2421,7 +2425,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     if (!spot) return null;
     const fly = (ENEMY_BASICS[hit.mobileType]?.behaviour ?? 'General') === 'Flying';
     return exteriorFoes.spawnFoe(hit.mobileType, [spot.x, fly ? spot.y + 1.5 : spot.y, spot.z], {   // FinalizeFoe (CreateFoe.cs:341-359): a FLYING foe lifts 1.5
-      yaw: Math.atan2(feet[0] - spot.x, feet[2] - spot.z),   // LookAt player
+      yaw: Math.atan2(feet[0] - spot.x, feet[2] - spot.z), inPack,   // LookAt player
       ...(hit.revenant ? revenantSpawnOptions(hit.revenant, effectiveLevel(playerEntity)) : {}),   // REVENANT: a returning one
     }).catch(() => null);
   };
@@ -2443,7 +2447,8 @@ export async function bootExterior(canvas, renderer, params, status) {
     if (!anchor) return;
     const campId = _nextCampId++;
     const anchorFeet = [anchor.x, anchor.y, anchor.z];
-    for (const mobileType of hit.mobileTypes) {
+    const { members, spacing } = wildPacks.standing(hit);
+    for (const { mobileType, place } of members) {
       const memberEnv = placeFoeEnv({
         collider,
         playerFeet: [anchorFeet[0], anchorFeet[1] + 0.9, anchorFeet[2]],
@@ -2453,12 +2458,12 @@ export async function bootExterior(canvas, renderer, params, status) {
       });
       let spot = null;
       for (let i = 0; i < LOOSE_FOE_PLACE_ATTEMPTS && !spot; i++) {
-        spot = placeFoeFreely(memberEnv, { minDistance: 1, maxDistance: hit.spacing, lineOfSightCheck: false });
+        spot = placeFoeFreely(memberEnv, { minDistance: 1, maxDistance: spacing, lineOfSightCheck: false });
       }
       if (!spot) continue;
       const fly = (ENEMY_BASICS[mobileType]?.behaviour ?? 'General') === 'Flying';
       exteriorFoes.spawnFoe(mobileType, [spot.x, fly ? spot.y + 1.5 : spot.y, spot.z], {
-        yaw: Math.atan2(anchorFeet[0] - spot.x, anchorFeet[2] - spot.z),
+        yaw: Math.atan2(anchorFeet[0] - spot.x, anchorFeet[2] - spot.z), inPack: place,
       }).then((f) => {
         if (f) {
           f.campId = campId; f.campAlertRadius = hit.alertRadius;
@@ -2877,7 +2882,7 @@ export async function bootExterior(canvas, renderer, params, status) {
    *  inline only because nothing else had asked for it. */
   const playerSpellSinks = {
     hurt: (n) => { if (n > 0) hurtPlayer(playerEntity, n); },
-    heal: (n) => { if (n > 0) { playerEntity.health = Math.min(playerEntity.maxHealth, playerEntity.health + n); surfacePlayer(); } },
+    heal: (n) => mendPlayer(playerEntity, n),
     drainMagicka: (n) => { if (n > 0) { playerEntity.magicka = Math.max(0, (playerEntity.magicka ?? 0) - n); surfacePlayer(); } },
     restoreMagicka: (n) => { if (n > 0) { playerEntity.magicka = Math.min(playerEntity.maxMagicka ?? Infinity, (playerEntity.magicka ?? 0) + n); surfacePlayer(); } },
     drainFatigue: (n) => drainExteriorFatigue(n),
@@ -4813,7 +4818,7 @@ export async function bootExterior(canvas, renderer, params, status) {
         // AUDIT FB1010 D1: an enchantment's own bite (a Damned blade's Health Leech, a curse's round) on the arena's sand
         // holds me at 1 as every blow there does - the floor's dungeon mounts no ctx of its own (enchantCtx: false)
         hurt: (n) => { if (n > 0) hurtPlayer(playerEntity, n, arenaBouts.playerSpare() ?? {}); },
-        heal: (n) => { if (n > 0) { playerEntity.health = Math.min(playerEntity.maxHealth, playerEntity.health + n); surfacePlayer(); } },
+        heal: (n) => mendPlayer(playerEntity, n),
       },
       playerSpellSinks,
       say: (l) => townTalk.say(l),
@@ -6288,7 +6293,7 @@ export async function bootExterior(canvas, renderer, params, status) {
         if (ev !== 'hit') continue;
         // EVERY RANGED WEAPON, not only the bow: `isBowWeapon` is
         // "scored on Archery", which is what the Thunderlock is too.
-        if (isBowWeapon(weaponRig.playerWeapon.weapon)) {
+        if (isBowWeapon(weaponRig.playerWeapon.weapon) && !weaponRig.playerWeapon.techniqueBlow?.zone) {   // a technique with no shot looses none
           const shot = { summoned: false };   // STUCK-ARROWS: DFU's isArrowSummoned, carried by the shaft
           if (spendAmmoFor(playerEntity.items, weaponRig.playerWeapon.weapon, shot)) {
             // AUDIT 23 (C14: hosts-4 = combat-5) - WeaponManager.cs

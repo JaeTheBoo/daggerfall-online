@@ -30,8 +30,8 @@
   {
     "name": "HOMEVENDOR-the-board-without-the-trader",
     "file": "server-account/src/market.js",
-    "old": "${affixSql}`;   // a trader's stock",
-    "new": "${affixSql} AND vendor_id IS NULL`;   // a trader's stock",
+    "old": "${affixSql}${gemSql}`;   // a trader's stock",
+    "new": "${affixSql}${gemSql} AND vendor_id IS NULL`;   // a trader's stock",
     "tests": [
       "test/net/homevendor_service.test.js"
     ]

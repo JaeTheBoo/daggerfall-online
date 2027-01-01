@@ -41,6 +41,7 @@ import { ledMoved, ledSwing, ledReaches, ledDeclared, ledClock, ledStandOff, LED
 import { unaskedSummary } from './ledClockWhy.js';
 import { heldSwingAt, heldAlly } from './heldBlows.js';
 import { heldAllies, huntsAlly } from './allyHunt.js';
+import { giantReach } from '../../src/systems/specialGems/giantForm.js';
 import { bodySees, swingNear } from './sight.js';
 
 // Ticks are stamped by the clock, so one can land a hair under GS_FOES_MS after the last send. Without
@@ -51,7 +52,10 @@ import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S }
 import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeon/roomEncounters.js';
 import { stockSheet } from './character.js';
 import { rollNotedAsSeat, rollWords } from './seatRolls.js';
-import { seatAtSea, seatFollowUps, seatThorns } from './seatPowers.js';
+import { inCrowd, seatAtSea, seatFollowUps, seatThorns } from './seatPowers.js';
+import { gemGuarded, gemsAnswered, gemsDodged, stepSeatGems } from './seatGems.js';
+import { foeLure, holdsWord } from '../../src/systems/specialGems/foeHolds.js';
+import { SeatWounds } from './seatWounds.js';
 import { RestEncounters } from './restEncounters.js';
 import { createSpawnGate } from './spawnGrant.js';
 import { AllyBlows } from './allyBlows.js';
@@ -74,7 +78,7 @@ import { answersSeatHero, buildScaling, roomChallenge, seatScaleOf } from './sea
 import { parkLed, bodyStays } from './ledCarry.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
-import { armourWords, dodgingWords, rollAtSeatHeard } from './seatRolls.js';
+import { armourWords, blockWords, dodgingWords, rollAtSeatHeard } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
 import { BLOW_REFUSALS, countRefusal, refusalReasons } from './refusalTally.js';
@@ -97,6 +101,8 @@ import { armHeldReflect } from './heldReflect.js';
 import { heldCastAt } from './heldCasts.js';
 import { chargeAt } from './seatCharge.js';
 import { standElite } from './eliteStand.js';
+import { roomPackLevel } from './packLead.js';
+import { standRoomPacks } from './roomPacks.js';
 import { RoomGroup } from './groupStand.js';
 import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { undercroftPopulation, undercroftFoes } from '../../src/world/arena/arenaUndercroft.js';
@@ -154,8 +160,12 @@ export class RoomFoes {
    *   drop (roomKeep.js), which this build takes back. `vitals` is GS_VITALS, the seats' counts' mode (seatVitals.js),
    *   and `rise` GS_RISE, whether they refuse a rise in place that nothing explains; `bank` GS_VIT_BANK.
    */
-  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', bank = 'on', spawnGrants = null }) {
+  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', bank = 'on', spawnGrants = null, askLead = null }) {
     installRoomMods({ log });
+    /** Who says the level of a party's leader (packLead.js), or null. */
+    this.askLead = askLead;
+    /** The level its packs grow by, 0 where they do not. */
+    this.packLevel = 0;
     this.level = level;
     this.log = log;
     this.rolls = rolls;
@@ -206,6 +216,8 @@ export class RoomFoes {
     this.bodies = [];
     /** The shots in the air, the seats' and the foes'. Spells' missiles fly on its flights too. */
     this.shots = new RoomShots(this);
+    /** The wounds the seats' hits left on its foes. */
+    this.wounds = new SeatWounds();
     this.spells.flight = spellFlight(this.shots.flights);
     /** The room's loot: each body's and pile's terms, and every take. */
     this.loot = new RoomLoot({ foes: this, onGrant, log });
@@ -245,6 +257,7 @@ export class RoomFoes {
   async _stand(playerLevel, seat = null) {
     this.playerLevel = playerLevel;
     const { dungeon, location } = this.level;
+    this.packLevel = await roomPackLevel({ location, kept: this.kept, account: seat?.account, level: playerLevel, askLead: this.askLead });
     if (dungeon.blocks.length) this.rosterSeed = foeRosterSeed(location, { owner: instanceOf(this.level.roomKey)?.owner, day: this.rosterDay });
     // an abyss's foes are drawn by the water its blocks were laid out with, before its flood
     const blocks = dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.laidWaterLevel ?? b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
@@ -261,10 +274,11 @@ export class RoomFoes {
     // as champions and elites, as on its page; a building's list is empty and names no dungeon
     this.farGrade = dungeonFarGrade(location);
     const far = farTermsOf(this.farGrade, playerLevel);
-    const list = stood.length ? standLayoutFoes(stood, { level: playerLevel, allows: hallAllows(this.level), terms: far, dungeonType: location.mapTableData?.dungeonType, seed: this.rosterSeed }) : stood;
+    const own = stood.length ? standLayoutFoes(stood, { level: playerLevel, allows: hallAllows(this.level), terms: far, dungeonType: location.mapTableData?.dungeonType, seed: this.rosterSeed }) : stood;
     this.spells.book = (await magicFiles({ arena2: this.level.arena2 ?? null, log: this.log }))?.spellsByIndex ?? null;
     // The marks are picked before the build, so each foe wears its own as it stands.
-    this.loot.mark(list, far);
+    this.loot.mark(own, far);
+    const list = standRoomPacks(own, { seed: this.rosterSeed, level: playerLevel, packLevel: this.packLevel, collider: this.level.collider, loot: this.loot, allows: hallAllows(this.level) });
     // an Ocean Hole's abyss destroys its flame foes and gives the deep some of the rest, after the marks as its page does
     if (this.level.abyss) drownFoes(list, this.level.abyss.pit);
     const built = [];
@@ -456,6 +470,7 @@ export class RoomFoes {
     for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor && !this.vitals.out(seat)) bodies.push({ seat, feet: seat.shadow.motor.pos, height: seat.shadow.motor.height });
     // The bodies are kept in a room with no foe as well: a gift to a mate is credited by where each seat stands.
     this.bodies = bodies;
+    stepSeatGems(this, nowMs);
     // what lingers on a seat runs its rounds where no foe stands too: a hold it brought out of a dungeon ends on time
     if (!this.foes.length && !this.rest.size) this.spells.magic?.step(nowMs);
     if (!this.foes.length && !this.rest.size) return;
@@ -489,7 +504,7 @@ export class RoomFoes {
       f.scope = body.seat;
       const feet = [body.feet[0], body.feet[1], body.feet[2]];
       // A paralysed foe's brain holds it still, and it neither swings, casts nor moves its sprite, as on the client.
-      const held = f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity);
+      const held = entityIsParalyzed(f.entity);
       // The brain's player is the seat it hunts, so it winds up at that seat and reads its back. A wind-up it begins
       // is held for that seat's lag (windups.js).
       noteSeat(body, nowMs, f);
@@ -507,6 +522,10 @@ export class RoomFoes {
         }),
       );
       senseSeat(this, f, body, minute, nowMs);
+      if (f.ai._perfectAt != null) {
+        f.ai._perfectAt = null;
+        gemsDodged(this, body.seat, f, nowMs);
+      }
       if (held) continue;
       const swung = f.attack.swingSeq !== f.swings;
       if (swung) {
@@ -521,6 +540,7 @@ export class RoomFoes {
       this.shots.step(dt, bodies);
     } finally {
       this.spells.step(nowMs, dt);
+      this.wounds.step(this, nowMs);
     }
   }
 
@@ -579,9 +599,12 @@ export class RoomFoes {
       );
       noteChallenge(seat, f, nowMs, this);
       harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), fightersWeighed(f, nowMs), seat));
-      Object.assign(harm, dodgingWords(resolution, harm.dmg), armourWords(resolution, harm.dmg));
+      Object.assign(harm, dodgingWords(resolution, harm.dmg), armourWords(resolution, harm.dmg), blockWords(seat, resolution));
       if (hits.length) harm.mh = hits;
+      const missed = !(harm.dmg > 0);
+      harm.dmg = gemGuarded(this, seat, f, harm.dmg, 'melee', nowMs);
       this.vitals.harm(seat, f, harm.dmg, nowMs, harm);
+      gemsAnswered(this, seat, f, harm, resolution, 'melee', missed, nowMs);
       seatThorns(this, seat, f, harm, nowMs, resolution);
     }
     seat.send?.(harm);
@@ -612,10 +635,11 @@ export class RoomFoes {
     const m = seat.shadow?.anchored ? seat.shadow.motor : null;
     if (!m) return false;
     const half = (f.ai.height ?? FOE_HEIGHT_M) / 2;
+    const reach = WEAPON_REACH + giantReach(seat.sheet);
     const n = Math.min(f.trailN, TRAIL_TICKS);
     for (let k = -1; k < n; k++) {
       const p = k < 0 ? f.ai.feet : f.trail.subarray(k * 3, k * 3 + 3);
-      if (!swingNear(m.pos, p, half, WEAPON_REACH + MELEE_SLACK_M, MELEE_UP_M)) continue;
+      if (!swingNear(m.pos, p, half, reach + MELEE_SLACK_M, MELEE_UP_M)) continue;
       const marks = [[p[0], p[1] + CHEST_M, p[2]], [p[0], p[1] + half, p[2]]];
       if (bodySees((a, b) => this.sees(a, b), m.pos, marks)) return true;
     }
@@ -692,9 +716,10 @@ export class RoomFoes {
       watchSwing(this, seat, f, { weapon, technique: swing.technique }, nowMs);
       const enchantCtx = strikeCtx(this.spells, seat, f, told.strikeDamages);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
-      told.noted = rollNotedAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }), seatAtSea(this, seat));
+      const roll = () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison });
+      told.noted = inCrowd(this, seat, () => rollNotedAsSeat(seat.sheet, f.entity, roll, seatAtSea(this, seat)));
       dmg = told.noted.dmg;
-      seatFollowUps(this, seat, f.entity, dmg, weapon, nowMs);
+      seatFollowUps(this, seat, f.entity, dmg, weapon, nowMs, { behind: swing.opts.backstabSkill > 0, landing: { times: swing.times } });
       dmg = swing.weigh(dmg);
       // the weapon's strike spell or a power's follow-up may have taken the foe's last health inside the roll
       felledByRoll = f.dead;
@@ -783,7 +808,8 @@ export class RoomFoes {
   /**
    * A landed blow: the foe turns on the striker and, if it stood passive, the room wakes with it. A blow with no seat
    * (another foe's spell, or a round no player cast) turns nobody and credits nobody. `how` names the blow for a foe's
-   * boss traits: `{ kind, weapon, element, whole }`. What a seat's blow took, and a kill, may heal it (seatVitals.js).
+   * boss traits: `{ kind, weapon, element, whole }`, and `quiet` for a hit of a fast series, which gives its striker
+   * nothing. What a seat's blow took, and a kill, may heal it (seatVitals.js).
    * `source` names for the balance log what `how` does not (balanceLog.js sourceOf), and changes nothing of the blow.
    * Answers the damage that reached the foe's health.
    */
@@ -840,7 +866,7 @@ export class RoomFoes {
     // a blow on a watchman is a crime the home keeps, and his death a murder (seatCrimes.js)
     if (seat && d > 0) watchStruck(seat, f, f.entity.health <= 0 && !f.rev);
     // a weapon's blow, a bow's too: what the record's powers give back on one (seatVitals.js weaponLanded)
-    if (seat && how.kind !== 'spell') this.vitals.weaponLanded(seat, nowMs, f, dmg, how);
+    if (seat && how.kind !== 'spell' && !how.quiet) this.vitals.weaponLanded(seat, nowMs, f, dmg, how);
     if (f.entity.health > 0) return d;
     // a revenant does not die here: it is down, with no body, until its page says what it did (ledRevenant.js)
     if (f.rev) {
@@ -1028,6 +1054,12 @@ export class RoomFoes {
     if (fx.length) r.fx = fx;
     // each drain that left a led foe with no fatigue: its page staggers its brain at each new count
     if (f.led && !f.dead && f.emptyDrains) r.xd = f.emptyDrains;
+    // what the seats' gems hold on it, which its page obeys and every page draws, and a led foe's last shove
+    const holds = f.dead ? 0 : holdsWord(e);
+    if (holds) r.gh = holds;
+    const lure = f.led && holds ? foeLure(e) : null;
+    if (lure) r.gl = lure.map((at) => Math.round(at * 100) / 100);
+    if (f.led && !f.dead && f.gemShove) r.gp = f.gemShove;
     // a body a spell burnt, so it never gets up: every page that shows it lays its ash
     if (f.down?.burnt) r.bu = 1;
     if (f.gender === 'female') r.x = 1;
@@ -1057,7 +1089,7 @@ export class RoomFoes {
     if (traited) Object.assign(r, traitWire(e));
     // a held revenant that is down, and its last stands so far: its page plays what comes next
     Object.assign(r, revenantWire(f));
-    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.xd ?? ''},${r.bu ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
+    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.xd ?? ''},${r.bu ?? ''},${r.fx ?? ''},${r.gh ?? ''},${r.gp ?? ''},${r.gl ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     // Its wind-up, its stagger and its overreach, as a room host streams its own: each client draws them on its puppet.
     const sent = key + windupWire(f, r);
     if (!full && f.sent === sent && f.maxSent) return null;

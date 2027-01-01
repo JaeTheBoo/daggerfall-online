@@ -12,6 +12,7 @@ import { standService, T0 } from '../accountDb.mjs';
 import { xpForRank, DAEDRA_HEART } from '../../src/net/professionLaw.js';
 import { insigniaPurse } from '../../server-account/src/accounts.js';
 import { utcDay } from '../../src/net/marksLaw.js';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 
 const DAY = 86_400;
 let _now = utcDay(T0) * DAY + 13 * 3600;
@@ -135,7 +136,7 @@ test('DAEDRIC-SMELT service: the smelted ingot reaches the anvil and the market 
   assert.equal((await s.call('/v1/prof/smelt', smelt(mac, { count: 2 }), mac.secret)).status, 200);
   s.setXp(mac, 'smithing', xpForRank(90));
   s.give(mac, 'metal:tin', 'own', 1);
-  const d = await s.call('/v1/prof/craft', { character: mac.character, recipe: 'dagger:daedric', clean: false, name: 'Mac', rid: rid() }, mac.secret);
+  const d = await s.call('/v1/prof/craft', { character: mac.character, recipe: 'dagger:daedric', clean: false, mint: MINT_VERSION, name: 'Mac', rid: rid() }, mac.secret);
   assert.equal(d.status, 200, JSON.stringify(d.body));
   assert.deepEqual([d.body.recipe, d.body.pieces.length, s.stores(mac, 'ingot:daedric')], ['dagger:daedric', 1, [['own', 1]]]);
   s.fund(mac, 1000);

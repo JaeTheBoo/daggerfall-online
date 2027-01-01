@@ -32,16 +32,17 @@
 // equip, repair, loot rarity) is here; test/systems/rf5_itemfields.test.js
 // runs the mints and pins that no undeclared key appears.
 
+import { CHAOS_MARKS } from '../loot/gemAffixes.js';
 import { GROUP_TEMPLATE_INDICES } from './itemTemplatesData.js';
-import { validAffix, RARITY_ORDER, SOCKET_VALUES, REFORGES_MAX } from '../loot/lootRarity.js'; // REFORGE-REPLACE: the count's bound
+import { validAffix, RARITY_ORDER, SOCKET_VALUES, isSocketValue, REFORGES_MAX } from '../loot/lootRarity.js'; // REFORGE-REPLACE: the count's bound
 import { validSigil } from '../sigil/sigil.js'; // SIGIL1
 import { validAppearanceField } from '../../net/appearanceLaw.js'; // APPEARANCES: a worn piece's look
 import { mixRecordOk } from '../../net/mixLaw.js';
 
 /** The longest string a field carries; the wire's own bound (loot.js LOOT_STR_MAX reads it). */
 export const ITEM_STR_MAX = 128;
-/** DFU's equip table has 27 slots (paperdoll.js EQUIP_SLOTS). */
-export const ITEM_EQUIP_SLOTS = 27;
+/** The equip table's slots: DFU's 27 and the five for gathering tools (paperdoll.js EQUIP_SLOT_COUNT). */
+export const ITEM_EQUIP_SLOTS = 32;
 
 const int = (o = {}) => ({ kind: 'int', ...o });
 const num = (o = {}) => ({ kind: 'number', ...o });
@@ -129,6 +130,7 @@ export const ITEM_FIELDS = Object.freeze({
   aetheric: str(), // SET6: an Aetheric piece's record (systems/aetheric.js) - Ruhn's Regalia
   gilded: str(), // GILDED1: a Gilded piece's record (systems/gilded.js) - the Hourlock
   affixes: list(validAffix),
+  chaos: list((mark) => CHAOS_MARKS.includes(mark)), // what a craft's chaos rolls left on the piece (net/gemCraftLaw.js), or absent
   qlNamed: bool(), // AUDIT QUESTLINES REWARD-5: a questline's named piece - its name stands without a metal before it (itemInfo.js withholdsMaterialPrefix)
   exalted: bool(), // LOOT2 (bible/06-Systems/Loot-Arc.md section 4): a Legendary minted Exalted - one line more, true or absent
   untaken: bool(), // LOOT8 (bible/06-Systems/Loot-Arc.md section 10): a piece a source door rolled that no player has taken - true or absent; its first take clears it and counts for the drought
@@ -140,7 +142,8 @@ export const ITEM_FIELDS = Object.freeze({
   honed: int({ min: 1, max: 63 }), // LOOT17 (bible/06-Systems/Loot-II-Arc.md section 9): the hones a piece has taken - what the next costs (reforge.js honePrice), or absent
   cursed: rec(validEnchantment), // LOOT16 (bible/06-Systems/Loot-II-Arc.md section 8): a cursed find's drawback - the enchantment the temple lifts, or absent (loot.js validLootItem: lootRarity.js validCurse)
   socket: oneOf(SOCKET_VALUES), // LOOT20 (bible/06-Systems/Loot-II-Arc.md section 12): a piece's socket - 'empty' or the gem set in it, or absent (loot.js validLootItem: lootRarity.js validSocket)
-  sockets: list((v) => SOCKET_VALUES.includes(v)), // GEM1 (bible/06-Systems/Gem-Sockets.md section 6): a piece's sockets in order, each 'empty' or the gem set in it, or absent - LOOT20's `socket` is still read (lootRarity.js socketsOf; validSocket: never both, never past its socketCap)
+  sockets: list(isSocketValue), // GEM1 (bible/06-Systems/Gem-Sockets.md section 6): a piece's sockets in order, each 'empty' or the gem set in it, or absent - LOOT20's `socket` is still read (lootRarity.js socketsOf; validSocket: never both, never past its socketCap)
+  socketFails: int({ min: 1 }), // the failed tries for a piece's next socket (loot/socketCraft.js), or absent: each raises the next one's odds
   // SIGIL1: an online win's sigil (systems/sigil/sigil.js) - its power, the fight that won it, what it has drunk
   sigil: rec(validSigil),
   // LOCK1: the player's lock (systems/item/itemLock.js) - true, or absent
@@ -157,6 +160,7 @@ export const ITEM_FIELDS = Object.freeze({
   provenance: str(),
   maker: str(),
   kitMetal: int({ min: 0, max: 9 }),
+  gemBack: str(), // a Lapidary's Socket Kit: the gem that comes back when its try fails (systems/socketKitItems.js), or absent
   // REPAIR-EASE: a Field Repair Kit (systems/smithItems.js) - found in loot, mends any metal; true, or absent
   fieldKit: bool(),
   // CARDS8 (bible/11-Multiplayer/Tavern-Cards.md section 26): a card's catalog id (net/iliac/iliacCards.js); a Card Binder's decks

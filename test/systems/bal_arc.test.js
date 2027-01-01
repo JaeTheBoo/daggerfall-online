@@ -470,7 +470,7 @@ test('AUDIT BAL the saved dungeon\'s elites: the save writes each foe\'s word, a
     const foes = [mk(0, true), mk(1, false)];
     const st = {
       ...ROOM_LOOT_OFF,   // PIN MOVED (PARTY-LOOT): the dungeon's room-loot seams, answering as an offline dungeon's (test/roomLootOff.mjs)
-      foes, _layoutFoes: 2, _eliteOnline: online, renderer: { destroyBillboardBatch() {} }, freeCorpse() {}, dropCandidate() {}, _sharedById: new Map(),
+      foes, _layoutFoes: 2, _eliteOnline: online, followSave() {}, renderer: { destroyBillboardBatch() {} }, freeCorpse() {}, dropCandidate() {}, _sharedById: new Map(),
       lootPiles: [], settleLootFlat() {}, droppedLoot: { restorePiles() {} }, droppedTorches: { restore() {} }, camps: { dropOwn() {}, restore() {} },
       actions: { restoreSaveData() {} }, playerEntity: {}, clearOwnPuppets() {}, questPoolOps: { removeFoe() {} }, respawnDue: () => false, _wallNow: () => null,
       corpsePrefabs: { clearAsh() {}, settle() {}, forget() {} },   // AUDIT DEX D1/D3: the load's prefab doors (scenes/corpsePrefabHost.js)

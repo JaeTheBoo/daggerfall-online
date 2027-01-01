@@ -87,6 +87,7 @@ import { wrapAngle } from '../../world/mat4.js';   // ONCRASH1: the port's one a
 import { MOBILE_TYPES } from '../mobile/mobileTypes.js';
 import { coverDistance } from '../../ai/cover.js';   // TACT1: billboards are cover (sight, the clear shot)
 import { groundHit } from '../../player/groundRay.js';   // AUDIT GROUND-BOLT C1: the clear shot meets the terrain, as the shot does
+import { foeLure, foeMovePace, takeShove } from '../../systems/specialGems/foeHolds.js';
 import { tacticsStep, tacticsNow, breakWindup } from '../../ai/tactics.js';   // TACT2: the tactics brain; TELL1: its clock, for the stagger's end
 
 // C15 knockback (EnemyMotor.KnockbackMovement): classic units through
@@ -606,7 +607,7 @@ export class EnemyAI {
   /** TakeAction:432 - `(entity.Stats.LiveSpeed + dfWalkBase) *
    *  GlobalScale`, re-derived on every pass rather than captured. A
    *  READ, not a field, so nothing can freeze it back. */
-  get speed() { return enemyMoveSpeed(this._liveSpeed() + this._edgeSpeed()); }
+  get speed() { return enemyMoveSpeed(this._liveSpeed() + this._edgeSpeed()) * foeMovePace(this.vitals?.()); }
   /** RVN2 (bible/12-Enhanced-AI/Feud-Arc.md 13.2): an Arrow-wise revenant's Speed while its target is far (its stand's
    *  `revenant.edge`, systems/revenant/revenantFeud.js ADAPT) - none for any other body. */
   _edgeSpeed() {
@@ -1628,10 +1629,12 @@ export class EnemyAI {
       this.yaw = seat.yaw; this.velY = 0; this.moving = false; this.isGrounded = true; this._acc = 0;
       return;
     }
+    const target = foeLure(this.vitals?.()) ?? playerFeet;
     this._acc = (this._acc ?? 0) + Math.min(dt, MAX_FRAME_DT);
     while (this._acc >= FIXED_DT) {
       this._acc -= FIXED_DT;
-      this._step(FIXED_DT, playerFeet, senses, paralyzed, paused);
+      this._shoveStep(FIXED_DT);
+      this._step(FIXED_DT, target, senses, paralyzed, paused);
       this._heightAdjust(FIXED_DT);   // DOOR-JAM: FixedUpdate's last call (EnemyMotor.cs:176), after every Move of the step
     }
   }
@@ -1658,6 +1661,15 @@ export class EnemyAI {
       this._resetHeight = false;
     }
     if (this._resetHeight && this._heightChangeTimer > 0) this._heightChangeTimer -= dt;
+  }
+
+  /** One step of a shove over the ground (specialGems/foeHolds.js), beside the enemy's own. Walls stop it. */
+  _shoveStep(dt) {
+    const shove = takeShove(this.vitals?.(), dt);
+    if (!shove) return;
+    const r = this.collider.move(this.feet, shove.x, 0, shove.z, this.controllerHeight, true, FOE_KEEPS_FLOOR);
+    this.isGrounded = r.grounded;
+    this.collidedSides = !!r.sides;
   }
 
   /** C15 KnockbackMovement's motion, verbatim (the comment at its call in _step): one step of the shove along the

@@ -676,6 +676,9 @@ export class PlayerMotor {
     // at the top of _step.
     this.cancelMovement = false;
     this.fallStart = 0;            // fallStartLevel
+    /** How often the body jumped in mid-air since the ground (`stats.airJumps`), and whether it still rises from that. */
+    this._airJumped = 0;
+    this._airRise = false;
     this.landedFallDistance = 0;   // set for the frame a fall LANDS (the host applies damage/sounds)
     this.slowFalling = false;      // IsSlowFalling (the S8 buff; hosts feed it per frame)
     // airControl = false (AcrobatMotor.cs:21, the shipped default):
@@ -860,6 +863,20 @@ export class PlayerMotor {
     if (!(this.falling && this.fallStart > this.pos[1])) { this.falling = false; this.fallStart = this.pos[1]; }
     this.techFlight = true;
     return true;
+  }
+  /** Whether the body may jump in mid-air now: off the ground and on no mount or technique's flight, with a jump left. */
+  _mayAirJump() {
+    return !this.grounded && !this.riding && !this.techFlight && this._airJumped < (this.stats.airJumps ?? 0);
+  }
+  /** Spends a jump in mid-air. It turns the body's way over the ground to the wish [wishX, wishZ], no faster than it
+   *  went, and keeps the way it had for no wish. Answers the new [x, z] in metres a second. */
+  _airJumpWay(velX, velZ, wishX, wishZ) {
+    this._airJumped++;
+    this._airRise = true;
+    const wish = Math.hypot(wishX, wishZ);
+    if (!(wish > 0)) return [velX, velZ];
+    const speed = Math.max(Math.hypot(velX, velZ), JUMP_SPEED * JUMP_FWD_BOOST);
+    return [(wishX / wish) * speed, (wishZ / wish) * speed];
   }
   /** TELL6e: the eye's drop under a knockdown now - down over its first 0.15 s, up over its last 0.3 s. */
   _downEye() {
@@ -3308,6 +3325,8 @@ export class PlayerMotor {
     // movement at 0). P14.
     if (this.grounded) {
       this.jumping = false;
+      this._airJumped = 0;
+      this._airRise = false;
       if (this.falling) {
         this.falling = false;
         this.landedFallDistance = this.fallStart - this.pos[1];
@@ -3362,7 +3381,7 @@ export class PlayerMotor {
       // sneak instead of under it, so a sneaking rider trotted.
       speed = rideBase != null
         ? rideSpeed(this.stats.speed, this._rideBaseNow()) * this._rideScale()   // STEED1/WAGONS4: the horse's pace, the wagon's; HORSE-WALK: a walk where horse care walks it
-        : (this.crouching ? crouchSpeed(this.stats.speed) : this._refreshWalkSpeed());   // DW-D: GetBaseSpeed's walk arm is RefreshWalkSpeed
+        : (this.crouching ? crouchSpeed(this.stats.speed) : this._refreshWalkSpeed()) * (this.stats.walkStride ?? 1);   // DW-D: GetBaseSpeed's walk arm is RefreshWalkSpeed; a worn Long Stride's walk
       if (this.isSneaking) speed = sneakSpeed(speed);
     }
     if (rideBase == null && _footMods.size) speed *= footSpeedMult();   // KETCH: the burden - an aether cell in both hands, on every pace on foot
@@ -3511,7 +3530,8 @@ export class PlayerMotor {
     if (this.grounded) this._jfAir = 0; else if (this._jfAir !== Infinity) this._jfAir += dt;
     const jBuffered = fBuf > 0 && this.grounded && this._jfBuf <= fBuf;
     const jLate = fLate > 0 && !this.grounded && !this.jumping && jFresh && this._jfAir <= fLate;
-    if (((this.grounded && input.jump && (this.climb?.wasClimbing || this.groundedTime >= GROUNDED_JUMP_GATE_S)) || jBuffered || jLate)
+    const isAirJump = jFresh && !jLate && this._mayAirJump();
+    if (((this.grounded && input.jump && (this.climb?.wasClimbing || this.groundedTime >= GROUNDED_JUMP_GATE_S)) || jBuffered || jLate || isAirJump)
         && !this._pkJumpLatch   // AUDIT CLIMB1 F7: not the Jump a move spent
         && !this.onExteriorWater
         && this.transportMode !== TRANSPORT_MODES.Cart) {
@@ -3520,7 +3540,8 @@ export class PlayerMotor {
         : this._jumpBoostNow();
       this.velY = JUMP_SPEED * boost;
       if (this.crouching) this.velY *= CROUCH_JUMP_DELTA;
-      if (input.forward !== 0 || input.strafe !== 0) {
+      if (isAirJump) [vx, vz] = this._airJumpWay(vx, vz, sin * input.forward + cos * input.strafe, cos * input.forward - sin * input.strafe);
+      else if (input.forward !== 0 || input.strafe !== 0) {
         vx += sin * JUMP_SPEED * JUMP_FWD_BOOST;
         vz += cos * JUMP_SPEED * JUMP_FWD_BOOST;
       }
@@ -3557,6 +3578,9 @@ export class PlayerMotor {
         this.velY -= GRAVITY * dt;
       }
     } else this.velY = Math.min(this.velY, 0);
+    // a fall after a jump in mid-air counts from the top of that jump
+    if (this._airRise && this.velY > 0) this.fallStart = this.pos[1];
+    else this._airRise = false;
     // A6 - ANTI-BUMP, the step probe's one classic consumer
     // (AcrobatMotor.ApplyGravity :180-194): `if (!IsClimbing &&
     // StepHitDistance > minRange && StepHitDistance < maxRange)

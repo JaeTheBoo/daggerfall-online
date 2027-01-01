@@ -9,12 +9,13 @@
 //             naming its foe (REVENANT-HARM credits a death to it); shown with the debuffs (ui/hud/hudActiveSpells.js);
 //             any healing ends it - a spell, a potion, a bandage, a rest;
 //   KNOCKDOWN an iron slam, ring or charge (OPEN 6): 0.9 s down - the eye drops 0.6 m and rises, no move, no swing, no
-//             cast - and 5 s before another.
+//             cast - and 5 s before another. A giant (specialGems/giantForm.js) keeps its feet: only the bleed takes it.
 // The pools queue a landing where its damage lands (queueBlowEffect); each host's player frame applies them
 // (drainBlowEffects) and ticks the bleed (tickBleed). On the foes' own clock (ai/tacticsClock.js).
 import { tacticsNow } from '../ai/tacticsClock.js';
 import { markPlayerHarm, HARM_MARK_STRUCK_MS } from './harmMark.js';
 import { withHarmCause } from './harmCause.js';
+import { isGiant } from './specialGems/giantForm.js';
 
 export const BLOW_EFFECT = Object.freeze({
   PUSH: Object.freeze({ lunge: 3, charge: 5 }), // m/s (the decay and the edge: player/motor.js BLOW_PUSH_*)
@@ -69,7 +70,8 @@ export function drainBlowEffects({ motor = null, entity = null, shake = null, no
     return;
   } // AUDIT TELL L1: a dead body takes nothing
   while (_queue.length) {
-    const { fx, dmg, dir, foe } = /** @type {any} */ (_queue.shift());
+    const { fx: landed, dmg, dir, foe } = /** @type {any} */ (_queue.shift());
+    const fx = isGiant(entity) ? { bleed: landed.bleed } : landed;
     // AUDIT TELL L4: the body says whether it can go down (a climb, a hold, a mantle, a swim, a levitation cannot) -
     // refused, the guard stands unspent and the blow pushes as any other
     if (

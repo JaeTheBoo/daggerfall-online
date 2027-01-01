@@ -16,7 +16,7 @@ import { BAG_TEMPLATE } from '../../src/net/bagLaw.js';
 import { setItemFields } from '../../src/systems/item/itemTemplates.js';
 import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
-import { xpForRank, WORK_RECIPES, SMELT_MAX, smeltRecipe } from '../../src/net/professionLaw.js';
+import { xpForRank, WORK_RECIPES, SMELT_MAX, smeltRecipe, COMBINE_RECIPES } from '../../src/net/professionLaw.js';
 import { material } from '../../src/net/nodeLaw.js';   // CLOTH-GEMS: a work's herb (the Linen's Root Tendrils) worth its table's
 import { recipeById } from '../../src/net/recipeLaw.js';
 import { chainPlan, chainWorks, chainNeeded, chainYield, refinedText, chainStopText, storesRoom, CHAIN_WORKS, CHAIN_DEPTH, producersOf, chainWorkOk } from '../../src/net/chainLaw.js';
@@ -62,7 +62,7 @@ test('CRAFT1 law: the works a chain may plan - every work of the forge, the work
     'ingot:iron', 'ingot:steel', 'ingot:silver', 'metal:brass', 'ingot:moonstone', 'ingot:dwarven', 'ingot:mithril', 'ingot:adamantium', 'ingot:ebony', 'ingot:orichalcum',
     'burn:pine',
     'saw:pine', 'saw:oak', 'saw:cherry', 'saw:teak', 'saw:mahogany', 'saw:ironwood', 'saw:ghostwood',
-    'cure:rat', 'cure:mudcrab', 'cure:bat', 'cure:wolf', 'cure:boar', 'cure:bear', 'cure:scorpion', 'cure:slaughterfish', 'cure:dreugh',   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the mod's three hides
+    'cure:rat', 'cure:mudcrab', 'cure:bat', 'cure:wolf', 'cure:boar', 'cure:bear', 'cure:scorpion', 'cure:slaughterfish', 'cure:dreugh', 'sew:reinforced', 'sew:dragonscale',   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the mod's three hides
     'weave:silk', 'weave:linen-north', 'spin:rat', 'spin:wolf', 'spin:boar', 'spin:bear',   // PIN MOVED (CLOTH-GEMS): the loom's Linen and Wool, the Ram Kit's Bear Hide last
     'cut:stone', 'mix:mortar',
   ]);
@@ -71,7 +71,8 @@ test('CRAFT1 law: the works a chain may plan - every work of the forge, the work
   // plans it - the ember it spends is the player's own press to make (chainLaw.js chainWorkOk)
   assert.deepEqual(left, ['ingot:daedric', 'burn:oak', 'burn:cherry', 'burn:teak', 'burn:mahogany', 'burn:ironwood', 'burn:ghostwood', 'cure:tiger', 'cure:dragonling',
     'spin:tiger',   // PIN MOVED (CLOTH-GEMS): a Tiger Pelt is a tier above the Wool it spins
-    'transmute:tin', 'transmute:copper', 'transmute:silver', 'transmute:gold']);
+    'transmute:tin', 'transmute:copper', 'transmute:silver', 'transmute:gold',
+    ...COMBINE_RECIPES.map((r) => r.id)]);   // three gems to one of the next grade: a choice of the player's, never planned
   assert.deepEqual(WORK_RECIPES.filter((r) => r.embers).map((r) => [r.id, chainWorkOk(r)]), [['ingot:daedric', false]], 'the one work that spends embers, never planned');
   assert.equal(chainWorkOk({ ...smeltRecipe('ingot:daedric'), embers: undefined }), true, 'the ember alone keeps it out: its tiers climb (Ebony 6 to Daedric 7)');
   assert.deepEqual(producersOf('cloth:wool').map((r) => r.id), ['spin:rat', 'spin:wolf', 'spin:boar', 'spin:bear'], 'CLOTH-GEMS: the cheapest fur first, the Ram Kit\'s Bear Hide last');
@@ -204,6 +205,21 @@ test('CRAFT1 book: the craft asks the chain\'s works first, each kept in the Sto
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.deepEqual(asked, [['smelt', 'ingot:iron', 3], ['smelt', 'burn:pine', 3], ['smelt', 'ingot:steel', 3], ['smelt', 'cure:rat', 1], ['craft', 'longsword:steel']]);
   assert.deepEqual(r.refined, [{ id: 'ingot:iron', count: 3, xp: 10, made: 3 }, { id: 'burn:pine', count: 3, xp: 0, made: 3 }, { id: 'ingot:steel', count: 3, xp: 10, made: 3 }, { id: 'cure:rat', count: 1, xp: 0, made: 1 }], 'each work\'s made the service\'s own and bought (AUDIT CRAFT1 F4)');
+});
+
+test('the book: the first craft of a run refines for the whole run, a work a good, so the crafts after it ask none; goods that no longer cover the run are refined for that craft alone (mutants: the run unread; a short run refused)', async () => {
+  const three = new Map(Object.entries(RAW).map(([key, n]) => [key, n * 3]));
+  const run = standIn(three);
+  const book = createProfBook({ door: run.door, storage: memStorage(), character: () => 'c', sleep: noWait });
+  await book.refresh();
+  for (const count of [3, 1, 1]) assert.equal((await book.craft('longsword:steel', { run: count }, () => {})).ok, true);
+  const sword = ['craft', 'longsword:steel'];
+  assert.deepEqual(run.asked, [['smelt', 'ingot:iron', 9], ['smelt', 'burn:pine', 9], ['smelt', 'ingot:steel', 9], ['smelt', 'cure:rat', 3], sword, sword, sword]);
+  const one = standIn(new Map(Object.entries(RAW)));
+  const short = createProfBook({ door: one.door, storage: memStorage(), character: () => 'c', sleep: noWait });
+  await short.refresh();
+  assert.equal((await short.craft('longsword:steel', { run: 3 }, () => {})).ok, true);
+  assert.deepEqual(one.asked, [['smelt', 'ingot:iron', 3], ['smelt', 'burn:pine', 3], ['smelt', 'ingot:steel', 3], ['smelt', 'cure:rat', 1], sword]);
 });
 
 test("the book: through a home each chain work names its own station's word, as the craft does; a word refused stops the craft (mutants: a chain work free on the page's word)", async () => {
@@ -341,7 +357,8 @@ test('AUDIT CRAFT1 book: a refused work\'s answer carries the material the servi
 // ─── THE PAGE AND THE HOST ───────────────────────────────────────────
 
 test('CRAFT1 anvil page: a recipe whose inputs are made from raw says so, its box says what is refined first and from what, and Craft is offered; a chain short at the bottom says what is short and offers none', async () => {
-  const { setProfessionsPages, drawStoresPage } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages } = await import('../../src/ui/professions/profPages.js');
+  const { drawStationPages, refinery } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', true);
   const held = new Map(Object.entries(RAW));
@@ -360,7 +377,7 @@ test('CRAFT1 anvil page: a recipe whose inputs are made from raw says so, its bo
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const buttons = () => [...root.querySelectorAll('button')];
   const press = (label) => buttons().find((b) => b.textContent.startsWith(label)).onclick();
@@ -369,7 +386,8 @@ test('CRAFT1 anvil page: a recipe whose inputs are made from raw says so, its bo
   const row = buttons().find((b) => b.textContent.startsWith('Longsword'));
   assert.match(row.textContent, /can make from raw/);
   assert.equal(row.className.includes('prof-locked'), false);
-  row.onclick();
+  refinery(() => root, 'forge').pick('ingot:iron');
+  buttons().find((b) => b.textContent.startsWith('Longsword')).onclick();
   assert.match(root.textContent, /Steel Longsword - rank 10/);
   assert.match(root.textContent, /Refined first: smelt ingot:iron x3, burn wood:charcoal x3, smelt ingot:steel x3, cure leather:cured x1 - from metal:iron x6, log:pine x3, hide:rat x2\./);
   const craft = buttons().find((b) => b.textContent === 'Craft');
@@ -377,12 +395,11 @@ test('CRAFT1 anvil page: a recipe whose inputs are made from raw says so, its bo
   // AUDIT CRAFT1 F1 + N1: while the craft (and its chain) is in flight, no forge work is pressed and no other bench's hands start
   let done = null;
   craftWait = new Promise((r) => { done = r; });
-  press('Quick craft');
-  const smeltRows = buttons().filter((b) => /^Smelt/.test(b.textContent));
-  assert.ok(smeltRows.length > 0);
-  assert.ok(smeltRows.every((b) => b.disabled), 'the forge\'s rows held under the craft');
+  craft.onclick();
+  const forge = refinery(() => root, 'forge');
+  assert.equal(forge.button('Refine').disabled, true, 'the forge\'s refining held under the craft');
   done(); await new Promise((r) => setTimeout(r, 5));   // the press's handler answers nothing: its craft lands a tick on
-  assert.ok(buttons().filter((b) => /^Smelt/.test(b.textContent)).some((b) => !b.disabled), 'and let go after');
+  assert.equal(forge.button('Refine').disabled, false, 'and let go after');
   assert.deepEqual(crafted, ['longsword:steel']);
   held.set('metal:iron', 4);
   draw();
@@ -396,7 +413,8 @@ test('CRAFT1 anvil page: a recipe whose inputs are made from raw says so, its bo
 });
 
 test('AUDIT CRAFT1 the other four benches drawn: the workbench\'s staff from Pine Logs (saw), the loom\'s cuirass from Rat Pelts (cure), the Sculptor\'s column from Rough Stone (cut, mix), the jeweller\'s bracer (cure) - each "can make from raw", unlocked, its note, its Craft offered and asked; a Timberwright\'s saw said three planks, a Quartermaster\'s ingots two', async () => {
-  const { setProfessionsPages, drawStoresPage, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { drawStationPages } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', true);
   const T = (p, rank, s50 = null, s100 = null) => ({ profession: p, xp: xpForRank(rank), rank, specs: { 50: s50, 100: s100 }, respec: null });
@@ -410,7 +428,7 @@ test('AUDIT CRAFT1 the other four benches drawn: the workbench\'s staff from Pin
     craft: async (recipe) => { crafted.push(recipe); return { ok: true, text: 'made' }; }, stock: async () => ({}), heatBand: () => 1, planeBand: () => 1, stitchBand: () => 1, chiselBand: () => 1, facetBand: () => 1, clothing: () => 'MensClothing' });
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, { el, divider: (w) => el('h3', null, w), meter: () => el('div') }); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, { el, divider: (w) => el('h3', null, w), meter: () => el('div') }); };
   try {
     draw();
     const buttons = () => [...root.querySelectorAll('button')];
@@ -422,7 +440,7 @@ test('AUDIT CRAFT1 the other four benches drawn: the workbench\'s staff from Pin
       ['Staff', 'Pine Staff', 'Refined first: saw plank:pine x4 - from log:pine x2. The refining earns its own experience, and anything left over stays in your Stores.'],
       ['Cuirass', 'Leather Cuirass', 'Refined first: cure leather:cured x6 - from hide:rat x12. The refining earns its own experience, and anything left over stays in your Stores.'],
       ['Stone Column', 'Stone Column', 'Refined first: cut stone:cut x12, mix stone:mortar x10 - from stone:rough x29, metal:sulphur x1, metal:lead x1. The refining earns its own experience, and anything left over stays in your Stores.'],
-      ['Silver Bracer', 'Silver Bracer', 'Refined first: cure leather:cured x1 - from hide:rat x2. The refining earns its own experience, and anything left over stays in your Stores.'],
+      ['Bracer', 'Silver Bracer', 'Refined first: cure leather:cured x1 - from hide:rat x2. The refining earns its own experience, and anything left over stays in your Stores.'],
     ];
     for (const [name, boxed, words] of cases) {
       const r = row(name);
@@ -432,12 +450,12 @@ test('AUDIT CRAFT1 the other four benches drawn: the workbench\'s staff from Pin
       r.onclick();
       assert.ok(note().includes(words), `${name}: ${JSON.stringify(note())}`);
       const box = [...root.querySelectorAll('.prof-craft')].find((b) => b.querySelector('b')?.textContent.startsWith(boxed));
-      const go = [...box.querySelectorAll('button')].find((b) => b.textContent === 'Craft');
+      const go = [...box.querySelectorAll('button')].find((b) => b.textContent === 'Craft' || b.textContent === 'Make the piece');
       assert.equal(go.disabled, false, `${name}: its Craft offered`);
       go.onclick();
       await new Promise((res) => setTimeout(res, 5));
     }
-    assert.deepEqual(crafted, ['staff:pine', 'leather-cuirass:cured', 'column:stone', 'bracer:silver']);
+    assert.deepEqual(crafted, ['staff:pine', 'leather-cuirass:cured', 'column:stone', 'bracer:silver:set']);
     // a choice's yield said: a Timberwright saws three planks a log
     tracks.set('logging', T('logging', 100, null, 'timberwright'));
     draw();
@@ -472,8 +490,10 @@ test('CRAFT1 host: the world\'s craft says what its chain refined first - made o
   assert.match(world, /return \{ ok: true, text: `\$\{chain \? `\$\{chain\} ` : ''\}\$\{made\} \$\{craftXpText\(rec, r\.data, st\.xp, profBook\.limit\(rec\?\.profession\)\)\}/);
   assert.match(world, /movedFirstText\(r\)\}\$\{chain \? ` \$\{chain\}` : ''\}` \};/);
   const pages = src('src/ui/professions/profPages.js');
-  for (const st of ['_anvil', '_bench', '_loom', '_mason', '_jewel']) assert.match(pages, new RegExp(`\\(craftable\\(r, held(, spends)?\\) \\|\\| chain\\?\\.ok === true\\) && !${st}\\.`), `${st} offers the chain`);
-  assert.equal((pages.match(/const chain = chainNote\(box, el, p, book, /g) ?? []).length, 5, 'five boxes say it');
+  assert.match(pages, /const ready = free && \(craftable\(r, held, spends\) \|\| chain\?\.ok === true\);/, 'the four craft stations\' one box offers the chain');
+  assert.match(pages, /\(craftable\(picked, held\) \|\| chain\?\.ok === true\) && !_mason\./, 'and the mason\'s bench');
+  assert.equal((pages.match(/const chain = chainNote\(box, el, p, book, /g) ?? []).length, 2, 'both say it');
+  for (const st of ['_anvil', '_bench', '_loom', '_jewel']) assert.match(pages, new RegExp(`drawCraftStation\\(detail, kit, rerender, \\{\\s+id: '\\w+', state: ${st},`), `${st} is drawn by the one box`);
   const book = src('src/net/profBook.js');
   assert.match(book, /if \(r\?\.ok && carry && work && stay !== true\) r\.data\.put/);
 });

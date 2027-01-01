@@ -42,8 +42,8 @@
   {
     "name": "ALCH-SPLIT-writ-potion-provisioning",
     "file": "src/net/craftWritLaw.js",
-    "old": "export const CRAFT_KINDS = Object.freeze({ potion: 'alchemy', dish: 'provisioning', kit: 'smithing' });",
-    "new": "export const CRAFT_KINDS = Object.freeze({ potion: 'provisioning', dish: 'provisioning', kit: 'smithing' });",
+    "old": "export const CRAFT_KINDS = Object.freeze({\n  potion: 'alchemy',\n  dish: 'provisioning',",
+    "new": "export const CRAFT_KINDS = Object.freeze({\n  potion: 'provisioning',\n  dish: 'provisioning',",
     "tests": [
       "test/net/craftwrits_law.test.js",
       "test/net/craftwrits_service.test.js"
@@ -88,8 +88,8 @@
   },
   {
     "name": "ALCH-SPLIT-page-three-cards-two-wide",
-    "file": "src/ui/professions/profPages.js",
-    "old": "SPECIALISATIONS[_sel][r].length === 3 ? 'prof-specs three' : 'prof-specs'",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "perks.length === 3 ? 'prof-specs three' : 'prof-specs'",
     "new": "'prof-specs'",
     "tests": [
       "test/systems/prof12_client.test.js"

@@ -13,9 +13,11 @@ import { monsterVolume } from '../systems/monsterVolume.js';
 import { bossStrikeAt } from '../systems/bossTraits.js';
 import { markConcealedHit } from '../systems/combatVisuals.js';
 import { bloodHit } from '../combat/blood/bloodDecals.js';
+import { showBurning, zoneHand } from '../combat/technique/zoneBlow.js';
 import { reportPlayerAttack, successfulBackstabText } from '../combat/formulas.js';
 import { popupMessage } from '../systems/notify.js';
-import { GS_FOE_OWNER, hitHand } from '../net/gsWire.js';
+import { GS_FOE_OWNER } from '../net/gsWire.js';
+import { hitHand } from '../net/gsHand.js';
 import { ledDoor, ledHeld } from '../systems/ledDoor.js';
 import { bloodCentre } from './hitEffects.js';
 import { playerWeaponHitEntity } from '../systems/worldTick.js';
@@ -25,6 +27,7 @@ import { noteSkillChallenge } from '../systems/skillSoftcap.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { gsBlowRefusedText } from '../systems/gsWords.js';
 import { gsSwingTerms } from '../net/gsSwingTerms.js';
+import { noteWeaponMiss } from '../systems/specialGems/attackNotes.js';
 import { giveServedStrikeGifts } from '../systems/servedStrikeGifts.js';
 import { playerDoor } from '../systems/playerDoor.js';
 
@@ -177,7 +180,10 @@ function landServedShot(blow, foes, now, run) {
   const foe = blow.xs ? foes.find((f) => heldAs(f) === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? laid);
   if (!shot || !foe?.ai || !foe.entity) return false;
   reportServedBlow(blow, foe, shot.weapon);
-  if (!(blow.d > 0)) return true;
+  if (!(blow.d > 0)) {
+    noteWeaponMiss(playerHere());
+    return true;
+  }
   audio.play3d(hitSoundFor(shot.weapon), foe.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 });
   stage.hitEffects?.showBloodSplash(ENEMY_BASICS[foe.mobileType]?.bloodIndex ?? 0, bloodCentre(foe.ai.feet, foe.ai.height), null,
     bloodHit(blow.d, foe.entity, { fromPlayer: true, weapon: shot.weapon }));
@@ -203,6 +209,26 @@ function landServedSpell(blow, foes, run) {
 }
 
 /**
+ * A hit of this player's technique that acts by itself, landed by the server on a foe it holds: its number, what a blow
+ * gives, and with its first on that foe its sound and the foe's cry. A miss shows as the page's own does.
+ */
+function landServedZone(blow, foes, run) {
+  const laid = blow.i < run ? foes[blow.i] : null;
+  const foe = blow.xs ? foes.find((f) => heldAs(f) === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? laid);
+  if (!foe?.ai || !foe.entity) return false;
+  const { weapon, wraps, offHand } = zoneHand();
+  reportServedBlow(blow, foe, weapon);
+  if (!(blow.d > 0)) return true;
+  const quiet = blow.zh !== 1;
+  giveServedStrikeGifts(playerHere(), foe, blow.d, { weapon, wraps, offHand, quiet });
+  if (quiet) return true;
+  showBurning(foe);
+  audio.play3d(hitSoundFor(weapon), foe.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 });
+  playFoeVoice(audio, foe, enemyPainVoice(foe, blow.d), monsterVolume);
+  return true;
+}
+
+/**
  * The server's verdict on a swing or on a shaft (net/gsWire.js readGsBlow), played: a blow that took health as a
  * hit, any other as a miss. `foes` are the dungeon's, for a shaft's foe, and `run` its layout's count. Answers whether
  * it was played.
@@ -210,6 +236,7 @@ function landServedSpell(blow, foes, run) {
 export function landServedBlow(blow, foes = [], now = performance.now(), run = foes.length) {
   forget(now);
   if (blow.sp != null) return landServedSpell(blow, foes, run);
+  if (blow.zh != null) return landServedZone(blow, foes, run);
   if (blow.sh != null) return landServedShot(blow, foes, now, run);
   const at = blow.q == null ? -1 : swings.findIndex((s) => s.q === blow.q);
   if (at < 0) return false;
@@ -222,6 +249,7 @@ export function landServedBlow(blow, foes = [], now = performance.now(), run = f
   s.weapon.onAttackResult?.({ foe, damage: blow.d });
   reportServedBlow(blow, foe, blade);
   if (!(blow.d > 0)) {
+    noteWeaponMiss(playerHere());
     const snd = zeroDamageHitSound({ weapon: blade, arrowHit: false, parrySounds: !!ENEMY_BASICS[foe.mobileType]?.parrySounds, roll: Math.random() });
     if (snd?.at === 'enemy') audio.play3d(snd.sound, foe.ai.feet, 1.1, { maxDistance: 16 });
     else if (snd) audio.playOneShot(snd.sound, 1.1);

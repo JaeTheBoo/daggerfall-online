@@ -72,6 +72,14 @@ test('prof scroll service: Alchemy goes back to its own rank 50, on its own curv
   assert.deepEqual([r.body.track.rank, Number(t.track('alchemy').xp)], [JOURNEYMAN_RANK, trackXpForRank('alchemy', JOURNEYMAN_RANK)]);
 });
 
+test('prof scroll service: Jewelcrafting is read as a craft of its own, and Smithing keeps its rank (mutants: its row read as Smithing\'s)', async () => {
+  const t = await stood({ ranks: { smithing: 100, jewelcrafting: 80 } });
+  const r = await t.read('jewelcrafting', await t.voucher(W1));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(t.ranksNow(), { smithing: 100, jewelcrafting: JOURNEYMAN_RANK });
+  assert.deepEqual(t.row(W1), { profession: 'jewelcrafting', made: 1 });
+});
+
 test('prof scroll service: a read asked again answers as made and moves nothing; its voucher on another craft is used (mutants: voucher used twice)', async () => {
   const t = await stood();
   const v = await t.voucher(W1);

@@ -73,55 +73,43 @@
   {
     "name": "MAKER-KEPT-rows-refused",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  if (TIER_MARKS.some((k) => has(item, k)) || (rows.length && !kept)) return ['aetheric'];",
-    "new": "  if (TIER_MARKS.some((k) => has(item, k)) || rows.length) return ['aetheric'];",
+    "old": "  const isKept = rows.length === 0 || (mayHoldMakerRows(item) && rows.every(isMakerRow));\n",
+    "new": "  const isKept = rows.length === 0;\n",
     "tests": [
       "test/systems/item/fb1016c_makerkept.test.js",
       "test/server/fb1016c_makerkept_lift.test.js"
     ],
-    "why": "law 5: the maker's era's rows a finding - the report's hold"
-  },
-  {
-    "name": "MAKER-KEPT-every-record",
-    "file": "src/systems/item/itemLaw.js",
-    "old": "  const kept = MAKER_ERA_AETHERIC.has(item.aetheric) && rows.every(isMakerRow);",
-    "new": "  const kept = rows.every(isMakerRow);",
-    "tests": [
-      "test/systems/item/fb1016c_makerkept.test.js"
-    ],
-    "why": "a set from after the refusal kept too"
+    "why": "the maker's rows a finding on an Aetheric piece"
   },
   {
     "name": "MAKER-KEPT-a-found-row",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  const kept = MAKER_ERA_AETHERIC.has(item.aetheric) && rows.every(isMakerRow);",
-    "new": "  const kept = MAKER_ERA_AETHERIC.has(item.aetheric) && rows.some(isMakerRow);",
+    "old": "  const isKept = rows.length === 0 || (mayHoldMakerRows(item) && rows.every(isMakerRow));\n",
+    "new": "  const isKept = rows.length === 0 || (mayHoldMakerRows(item) && rows.some(isMakerRow));\n",
     "tests": [
       "test/systems/item/fb1016c_makerkept.test.js"
     ],
     "why": "a row no maker laid kept beside the maker's"
   },
   {
-    "name": "MAKER-KEPT-maker-law-refuses-era",
+    "name": "MAKER-KEPT-any-weapon",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  if (item.rarity === 'aetheric' && !MAKER_ERA_AETHERIC.has(item.aetheric)) return ['enchantments'];",
-    "new": "  if (item.rarity === 'aetheric') return ['enchantments'];",
-    "note": "Re-aimed by content (GILDED-MAKER): the Gilded clause left the line (law 15); the mutant still refuses the era's rows.",
+    "old": "const mayHoldMakerRows = (item) => isMakerAetheric(item) || ONCE_MAKER_WEAPONS.has(item.aetheric);\n",
+    "new": "const mayHoldMakerRows = (item) => true;\n",
     "tests": [
       "test/systems/item/fb1016c_makerkept.test.js"
     ],
-    "why": "law 5's maker arm: the era's rows refused by the maker's law"
+    "why": "a weapon no maker took, lawful with the maker's rows"
   },
   {
-    "name": "MAKER-KEPT-later-sets-pass-maker-law",
+    "name": "MAKER-KEPT-once-taken-dropped",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  if (item.rarity === 'aetheric' && !MAKER_ERA_AETHERIC.has(item.aetheric)) return ['enchantments'];",
-    "new": "  if (item.rarity === 'never') return ['enchantments'];",
-    "note": "Re-aimed by content (GILDED-MAKER): the Gilded clause left the line (law 15); the mutant still lets a later set's maker rows through.",
+    "old": "const mayHoldMakerRows = (item) => isMakerAetheric(item) || ONCE_MAKER_WEAPONS.has(item.aetheric);\n",
+    "new": "const mayHoldMakerRows = (item) => isMakerAetheric(item);\n",
     "tests": [
       "test/systems/item/fb1016c_makerkept.test.js"
     ],
-    "why": "a later set's maker rows judged as lawful maker rows"
+    "why": "a weapon enchanted when the maker took it, held"
   },
   {
     "name": "MAKER-KEPT-lift-template-dropped",

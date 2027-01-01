@@ -88,8 +88,8 @@ test('WB3 brain: a blow - refused from a stranger, while he is shielded, past th
   assert.equal(applyHit(f, 's1', 10, 0, near, T0), 0, 'shielded');
   f.shieldUntil = 0;
   let t = T0 + 1000;
-  const landed = [0, 1, 2, 3, 4].map(() => applyHit(f, 's1', 1, 0, near, t));
-  assert.deepEqual(landed.map((x) => x > 0), [true, true, true, true, false], 'GATE_HIT_HZ_MAX blows in one instant, not a fifth');
+  const landed = Array.from({ length: GATE_HIT_HZ_MAX + 1 }, () => applyHit(f, 's1', 1, 0, near, t));
+  assert.deepEqual(landed.map((x) => x > 0), [true, true, true, true, true, false], 'GATE_HIT_HZ_MAX blows in one instant, not a sixth');
   t += 1000;
   assert.equal(applyHit(f, 's1', 5, 0, null, t), 0, 'no pose, no blow');
   assert.equal(applyHit(f, 's1', 5, HIT_KINDS.Shaft, { x: 0, z: COURT_R + POSE_SLACK + 0.5 }, t), 0, 'nobody strikes the court from off it');

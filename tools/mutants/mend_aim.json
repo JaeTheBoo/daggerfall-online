@@ -2,8 +2,8 @@
   {
     "name": "MEND-AIM-arrow-mended",
     "file": "src/systems/smithItems.js",
-    "old": "  if (item?.templateIndex === ARROW_TEMPLATE) return false;\n  if (m === FIELD_KIT && item?.maxCondition > 0) return item.group === 'Weapons' || item.group === 'Armor'; // REPAIR-EASE: any metal",
-    "new": "  if (m === FIELD_KIT && item?.maxCondition > 0) return item.group === 'Weapons' || item.group === 'Armor'; // REPAIR-EASE: any metal",
+    "old": "  if (item?.templateIndex === ARROW_TEMPLATE) return false;\n  if (toolLasts(item)) return true;",
+    "new": "  if (toolLasts(item)) return true;",
     "tests": [
       "test/systems/mend_aim.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "MEND-AIM-aim-ignored",
     "file": "src/systems/smithItems.js",
-    "old": "  const it = target == null ? want[0] : want.includes(target) ? target : null;",
-    "new": "  const it = want[0];",
+    "old": "  const it = target == null ? want.find((piece) => !toolLasts(piece)) : want.includes(target) ? target : null;",
+    "new": "  const it = want.find((piece) => !toolLasts(piece));",
     "tests": [
       "test/systems/mend_aim.test.js"
     ]
@@ -29,7 +29,7 @@
   {
     "name": "MEND-AIM-never-asks",
     "file": "src/systems/smithItems.js",
-    "old": "    if (targets.length > 1 || (targets.length === 1 && kitHeldBack(item, pack).length > 0))",
+    "old": "    if (targets.length > 1 || (targets.length === 1 && (toolLasts(targets[0]) || kitHeldBack(item, pack).length > 0)))",
     "new": "    if (targets.length > 99)",
     "tests": [
       "test/systems/mend_aim.test.js"

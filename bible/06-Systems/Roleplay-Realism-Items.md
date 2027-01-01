@@ -19,13 +19,17 @@ answers only while the mod and its own switch are on.
   at every metal (`src/net/recipeLaw.js` `WEAPON_PRODUCTS`): the Light Flail from 3 ingots, Copper and Cured Leather,
   the Archer's Axe from 2 ingots, Copper and an Oak Plank. A made one mints through `weaponOfMaterial`, as a foe's
   does. The anvil offers them only while `newWeapons` registers the class (`src/ui/professions/profPages.js`
-  `anvilMakes`), which online it always does. A sworn revenant wields them (`06-Systems/Revenants.md`).
+  `classStands`), which online it always does. A sworn revenant wields them (`06-Systems/Revenants.md`).
 - **The chain set** (515-519): hauberk, chausses, spaulders, sollerets on the chainmail armour table; a plate material
-  is named "Mail".
+  is named "Mail". Two pieces are the game's own, for the head and the hands, so a set has a metal in every slot: the
+  **Coif** (1942) and the **Mail Gloves** (1943, `MAIL_PIECE_TEMPLATES`). They wear the classic helm's and gauntlets'
+  pictures. A foe that prefers chain wears and drops them, and loot and shops have them as they have the others.
 - **The light set** (520-526): jerkin, cuisse, helmet, boots, gloves, vambraces on the leather table; a plate material
   is "Brigandine" and counts as leather for class restrictions; Chain becomes Fur.
 - In both sets a better metal never stops less of a blow than a cheaper one
   (`05-Combat/Physical-Combat-Overhaul.md`, Rules).
+- Both sets are crafted in ten metals: mail at the anvil, Brigandine at the loom (`Professions-Arc.md`, Mail and
+  Brigandine).
 
 `rriVariantWord` gives that word to other systems, so a rarity name reads "Sentinel's Brigandine Helmet of the Bear".
 The mod's `ItemTemplates.json` (the fourteen rows and twenty patches to classic rows) is laid over the classic table at
@@ -66,8 +70,9 @@ condition when sold.
 
 The mod uses `ItemHelper.RegisterCustomItem`, `ItemHelper.LoadItemTemplates`, `LootTables.DefaultLootTables`,
 `FormulaHelper` overrides (`IsItemStackable`, `CalculateCost`), item use handlers and the `OnLootSpawned` events. The
-port restates each as a table or a read-through at the matching site. Departure: the anvil's two recipes are the
-game's own, since neither the mod nor DFU forges a weapon.
+port restates each as a table or a read-through at the matching site. Departures: the recipes for the weapons, the mail
+and the Brigandine are the game's own, since neither the mod nor DFU forges anything, and so are the Coif and the Mail
+Gloves.
 
 ## Code and tests
 

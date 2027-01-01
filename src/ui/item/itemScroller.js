@@ -21,8 +21,7 @@ import { SOUND } from '../../systems/soundClips.js';
 import { thumbSpan, drawScrollThumb, dragScrollIndex } from '../verticalScrollBar.js';   // MAC-N2: and Update's drag arm, for the thumb
 import { itemLongName } from '../../systems/item/itemInfo.js';
 import { rarityTint, rarityLines } from '../../systems/loot/lootRarity.js';   // LR1: the cell's tier tint and the tooltip's tier lines   // D7: ResolveItemLongName, the tooltip's text
-import { pieceLines } from '../../net/recipeLaw.js';   // PROF3: a crafted piece's quality and maker, above its powers
-import { craftedJewelPoints } from '../../systems/enchanting.js';   // AUDIT PROF-541 R2-C4: a jewel's points as the item maker reads them
+import { craftedLines } from './craftedLines.js';
 import { bookTitle } from '../../systems/books.js';         // D7: GetBookTitle, the Books arm
 import { ToolTip } from '../toolTip.js';                  // D7: itemButtons[i].ToolTip = toolTip (:340)
 import { isSummoned } from '../../systems/inventory.js';    // AUDIT 64 F53: IsSummoned, the handler's third arm
@@ -375,7 +374,7 @@ export function scrollerToolTipText(item, { getQuest = null, books = true } = {}
   if (books && item.group === 'Books' && !item.artifact) return bookTitle(item.message ?? -1) ?? long;
   // LR1: the tier and the affix lines under the name, one per row (the
   // tooltip splits on \r); nothing with the switch off or for Common.
-  const lines = [...pieceLines(item, craftedJewelPoints(item)), ...rarityLines(item)];   // PROF3: a crafted piece's quality and maker first
+  const lines = [...craftedLines(item), ...rarityLines(item)];   // how it was made first
   return lines.length ? [long, ...lines].join('\r') : long;
 }
 

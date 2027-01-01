@@ -51,7 +51,7 @@ function sworn(state = 'with', { mobileType = M.Orc, loyalty = 60 } = {}) {
 }
 const loy = (r) => N.revenantById(r.id).companion.loyalty;
 /** The bodies the host answers for (swornBodyOf). */
-const bodies = (map) => RC.setRetinueBodies((id) => map[id] ?? null);
+const bodies = (map) => RC.setRetinueBodies((id) => (map[id] ? { entity: map[id] } : null));
 
 // ── the law ─────────────────────────────────────────────────────────
 

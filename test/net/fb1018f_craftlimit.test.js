@@ -21,7 +21,7 @@ import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
 import * as law from '../../src/net/professionLaw.js';
 import { recipeById, craftXp, cookXp, masonXp, workFirstXp, firstCraftXp } from '../../src/net/recipeLaw.js';
-/** FIRST-BUDGET (Professions-Arc 52): a Smithing piece's first, Smithing's first-make share - the 500 it always was. */
+/** What a Smithing piece's first pays (recipeLaw FIRST_MAKE_SHARE). */
 const FIRST_CRAFT_XP = 500;
 import { disenchantXp } from '../../src/net/alchemyLaw.js';   // AUDIT FB1018f L5-6: the stations' own laws
 import { mixXp, mixTemplateOfKey } from '../../src/net/mixLaw.js';
@@ -30,6 +30,8 @@ import { temperXp } from '../../src/net/temperLaw.js';
 import * as tm from '../../src/systems/textManager.js';   // AUDIT FB1018f L5-8: the rows in the player's language
 import * as words from '../../src/ui/craftXpWords.js';
 import * as pages from '../../src/ui/professions/profPages.js';
+import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { mintPieces } from '../../src/systems/smithItems.js';
@@ -66,9 +68,9 @@ const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
 const LIMIT = (room, prof, crafts) => `${room === 0 ? `No ${prof} experience` : `At most ${room} ${prof} experience`}: you specialize in ${crafts}, so ${prof} stays at rank 50.`;
 /** The line of a craft at rank 50 that holds no place yet, with a place left for it. */
 const CHOOSE = (room, prof) => `${room === 0 ? `No ${prof} experience` : `At most ${room} ${prof} experience`}: specialize in ${prof} to raise it past rank 50.`;
-const FIRST = (xp, prof) => `${xp} ${prof} experience, and 500 more the first time you make this piece at this grade.`;   // PIN MOVED (VOICE2): experience in a sentence, a crafting tier a grade (Voice.md rule 3)
+const FIRST = (xp, prof) => `${xp} ${prof} experience, and ${FIRST_CRAFT_XP} more the first time you make this piece at this grade.`;   // PIN MOVED (VOICE2): experience in a sentence, a crafting tier a grade (Voice.md rule 3)
 // PIN MOVED (CRAFT-HALL): a station read off the real Worker knows what was made, and says the first still to earn
-const OWED = (xp, prof) => `${xp} ${prof} experience, plus a 500 first-time bonus.`;
+const OWED = (xp, prof, first = FIRST_CRAFT_XP) => `${xp} ${prof} experience, plus a ${first.toLocaleString('en')} first-time bonus.`;
 
 /** A character on the real Worker, its tracks and Stores written as the service keeps them, and a book reading it. */
 async function standBook(env = {}) {
@@ -117,7 +119,7 @@ function standPage(book, here = {}) {
   const at = Object.fromEntries(Object.entries(here).map(([k, v]) => [k, typeof v === 'function' ? v : home]));
   pages.setProfessionsPages({ book, name: (k) => k, withdraw: stub, smelt: stub, craft: stub, mix: stub, stock: stub, temper: stub, disenchant: stub, clothing: () => 'MensClothing', heatBand: () => 1, stitchBand: () => 1, ...at });
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); pages.drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const station = (title) => {
     const s = [...root.querySelectorAll('.prof-station')].find((x) => x.querySelector('h3')?.textContent === title);
@@ -125,7 +127,7 @@ function standPage(book, here = {}) {
     return s;
   };
   const press = (title, label, exact = false) => {
-    const b = [...station(title).querySelectorAll('button')].find((x) => (exact ? x.textContent.replace(/ \u2605$/, '') === label : x.textContent.startsWith(label)));   // PIN MOVED (CRAFT-HALL): a metal with a first-time bonus to earn carries a star
+    const b = [...station(title).querySelectorAll('button')].find((x) => (exact ? (x.querySelector('b') ?? x).textContent.replace(/ \u2605$/, '') === label : x.textContent.startsWith(label)));   // PIN MOVED (CRAFT-HALL): a metal with a first-time bonus to earn carries a star
     assert.ok(b, `${title}: ${label}`);
     b.onclick();
   };
@@ -155,15 +157,15 @@ function tabOf(book, sel) {
   pages.setProfessionsPages({ book, name: (k) => k });
   let root = el('div');
   document.body.append(root);
-  pages.drawProfessionsPage(root, () => {}, kit);
-  [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-row') && b.textContent.startsWith(law.professionName(sel))).onclick();
+  drawProfessionsPage(root, () => {}, kit);
+  [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-tile') && b.textContent.startsWith(law.professionName(sel))).onclick();
   root.remove();
   root = el('div');
   document.body.append(root);
-  pages.drawProfessionsPage(root, () => {}, kit);
+  drawProfessionsPage(root, () => {}, kit);
   const lim = root.querySelector('.prof-limit');
   const sib = lim?.parentNode?.children ?? [];
-  const out = { xp: root.querySelector('.prof-xp')?.textContent, limit: lim?.textContent, rule: sib[sib.indexOf(lim) + 1]?.textContent };
+  const out = { xp: root.querySelector('.prof-track-xp')?.textContent, limit: lim?.textContent, rule: sib[sib.indexOf(lim) + 1]?.textContent };
   root.remove();
   pages.setProfessionsPages(null);
   return out;
@@ -187,8 +189,9 @@ test('CRAFT-LIMIT-SAID THE REPORT, end to end: Smithing 50 one XP short of 51 be
     page.press('The Anvil', 'Silver', true);
     const [head, lines] = page.box('The Anvil');
     assert.equal(head, 'Silver Dagger - rank 25');
-    assert.equal(lines[0], 'Quality chances: Standard 20% | Fine 50% | Superior 28% | Masterwork 2%. They get better the further your rank (50) is above the recipe\'s (25). Land every strike while the glow is in the band to raise the result one quality.', 'the screenshot\'s odds line');   // PIN MOVED (PLAIN-ODDS): the odds said in plain words
-    assert.equal(lines[1], LIMIT(0, 'Smithing', BPA), 'where the screenshot read "60 Smithing XP, and 500 more the first time you make this piece at this tier."');
+    assert.equal(page.station('The Anvil').querySelector('.quality-boxes').textContent, '0%Crude20%Standard50%Fine28%Superior2%Masterwork', 'the screenshot\'s odds');
+    assert.equal(lines.find((line) => line.startsWith('Your rank')), 'Your rank is 50, and this piece asks for 25. The further you are above it, the better the odds.');
+    assert.equal(lines.at(-1), LIMIT(0, 'Smithing', BPA), 'where the screenshot read "60 Smithing XP, and 500 more the first time you make this piece at this tier."');
     // the Worker: the craft made, its XP none - the first's 500 eaten by the cap as well
     const r = await book.craft('dagger:silver', { clean: false, name: 'Mac' }, (data) => mintPieces(data));
     assert.equal(r.ok, true, JSON.stringify(r));
@@ -264,7 +267,7 @@ test('CRAFT-LIMIT-SAID one law: at every room the limit leaves - none, one, shor
   assert.deepEqual([law.creditedXp?.(-5, 10), law.creditedXp?.(60, Infinity), law.creditedXp?.(Number.NaN, 10)], [0, 60, 0], 'never below none, no bound unread');
 });
 
-test('CRAFT-LIMIT-SAID the Firmament\'s hand: a tree to Anvil\'s Song in force, the anvil\'s line says the 60 with its Smithing percent on it (scaleXp) and the 500 whole, as the Worker pays it - the line said 60; the jeweller\'s Ring its craft\'s percent; the anvil\'s temper its percent, as the Worker pays it (mutants: the percent unread; the 500 scaled; a discipline\'s percent its own; a temper\'s figure unscaled)', async (t) => {
+test('CRAFT-LIMIT-SAID the Firmament\'s hand: a tree to Anvil\'s Song in force, the anvil\'s line says the 60 with its Smithing percent on it (scaleXp) and its first whole, as the Worker pays it - the line said 60; the jeweller\'s Ring Jewelcrafting\'s percent; the anvil\'s temper its percent, as the Worker pays it (mutants: the percent unread; the 500 scaled; a discipline\'s percent its own; a temper\'s figure unscaled)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   _resetFirmamentLiveForTests();
   const { raw, mac, track, give, book } = await standBook({ FIRMAMENT_OPEN: 'on' });
@@ -290,8 +293,8 @@ test('CRAFT-LIMIT-SAID the Firmament\'s hand: a tree to Anvil\'s Song in force, 
     page.press('The Anvil', 'Silver', true);
     assert.ok(xp > 60, `the percent moves it (${pct}%)`);
     assert.equal(page.box('The Anvil')[1].at(-1), OWED(xp, 'Smithing'));
-    page.press('The Jeweler\'s Bench', 'Silver Ring');   // PIN MOVED (VOICE2): American spelling (Voice.md rule 8)
-    assert.equal(page.box('The Jeweler\'s Bench')[1].at(-1), OWED(scaleXp(craftXp(1, 30), pct), 'Smithing'), 'a Ring is Smithing\'s, its percent the craft\'s');
+    page.press('The Jeweler\'s Bench', 'Ring');   // PIN MOVED (VOICE2): American spelling (Voice.md rule 8)
+    assert.equal(page.box('The Jeweler\'s Bench')[1].at(-1), OWED(scaleXp(craftXp(1, 0), xpPct(treeStats(tree), 'jewelcrafting')), 'Jewelcrafting', 2000), 'a Ring is Jewelcrafting\'s, and takes that craft\'s percent');
     assert.match(page.text('Temper at the Anvil'), new RegExp(`Steel Longsword.*Standard to Fine - 2 ingot:steel, \\+${temper} Smithing XP`));
     const r = await book.craft('dagger:silver', { clean: false, name: 'Mac' }, (data) => mintPieces(data));
     assert.equal(r.ok, true, JSON.stringify(r));
@@ -304,24 +307,24 @@ test('CRAFT-LIMIT-SAID the Firmament\'s hand: a tree to Anvil\'s Song in force, 
 
 // ─── EVERY STATION ───────────────────────────────────────────────────
 
-test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building, Provisioning and Alchemy past: the jeweller\'s Silver Ring on Smithing, the loom\'s Boots on Outfitting, the loom\'s temper and the enchanting station each piece +0 and the limit once; Smithing, Outfitting and Enchanting past: the workbench\'s Staff and the mason\'s works on Building, the fire (no pans\' XP) on Provisioning and the alchemy station on Alchemy; a little room "At most"; and the Worker pays the fire none (mutants: each station\'s pay unread; the fire\'s pans\' XP said at none; the temper\'s and the disenchant\'s figure and line)', async (t) => {
+test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building, Provisioning and Alchemy past: the jeweller\'s Silver Ring on Jewelcrafting, the loom\'s Boots on Outfitting, the loom\'s temper and the enchanting station each piece +0 and the limit once; Smithing, Outfitting and Enchanting past: the workbench\'s Staff and the mason\'s works on Building, the fire (no pans\' XP) on Provisioning and the alchemy station on Alchemy; a little room "At most"; and the Worker pays the fire none (mutants: each station\'s pay unread; the fire\'s pans\' XP said at none; the temper\'s and the disenchant\'s figure and line)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const A = await standBook();
   A.track('building', xpForRank(60));
   A.track('provisioning', xpForRank(55));
   A.track('alchemy', xpAt('alchemy', 60));
-  for (const p of ['smithing', 'outfitting', 'enchanting']) A.track(p, HELD);
+  for (const p of ['jewelcrafting', 'outfitting', 'enchanting']) A.track(p, HELD);
   for (const [m, n] of [['metal:silver', 5], ['cloth:linen', 5], ['leather:cured', 5]]) A.give(m, n);
   assert.equal((await A.book.refresh()).ok, true);
   const BP = BPA;
   let page = standPage(A.book, {
     jeweller: true, loom: true, enchanter: true,
-    disenchantable: () => [{ provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ruby Ring', points: 2160, essence: 21, recipe: 'ring:gold:ruby' }],
+    disenchantable: () => [{ provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ruby Ring', points: 2160, essence: 21, recipe: 'ring:gold:set' }],
     temperable: (where) => (where === 'loom' ? [{ item: {}, name: 'Leather Cuirass', recipe: 'leather-cuirass:cured', quality: 1, provenance: null }] : []),
   });
   try {
-    page.press('The Jeweler\'s Bench', 'Silver Ring');   // PIN MOVED (VOICE2): American spelling (Voice.md rule 8)
-    assert.equal(page.box('The Jeweler\'s Bench')[1].at(-1), LIMIT(0, 'Smithing', BP), 'a jewel raises Smithing');
+    page.press('The Jeweler\'s Bench', 'Ring');   // PIN MOVED (VOICE2): American spelling (Voice.md rule 8)
+    assert.equal(page.box('The Jeweler\'s Bench')[1].at(-1), LIMIT(0, 'Jewelcrafting', BP), 'a jewel raises Jewelcrafting');
     page.press('The Loom', 'Clothing', true);
     page.press('The Loom', 'Boots');
     assert.equal(page.box('The Loom')[1].at(-1), LIMIT(0, 'Outfitting', BP));
@@ -342,6 +345,7 @@ test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building,
   try {
     page.press('The Workbench', 'Staff');
     assert.equal(page.box('The Workbench')[1].at(-1), LIMIT(0, 'Building', SO));
+    page.press('The Mason\'s Bench', 'stone:cut');
     assert.ok(page.notes('The Mason\'s Bench').includes(LIMIT(0, 'Building', SO)), 'the works\' first: none');
     page.press('The Fire', 'Hunter\'s Stew');
     const fire = page.box('The Fire')[1];
@@ -377,7 +381,7 @@ test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two trac
     ['the workbench', 'building', 'provisioning', (b) => b.craft('staff:pine', { clean: false, name: 'Mac' }, (d) => mintPieces(d))],
     ['the mason\'s bench', 'building', 'provisioning', (b) => b.smelt('cut:stone', 1, { clean: true })],
     ['the alchemy station', 'alchemy', 'building', (b) => b.mix(MIX, 1, null, {}, () => {})],
-    ['the enchanting station', 'enchanting', 'building', (b, mac) => b.disenchant(ring, mac.at())],
+    ['the enchanting station', 'enchanting', 'building', (b, mac) => b.disenchant([ring], mac.at())],
     ['the loom\'s temper', 'outfitting', 'building', (b) => b.temper('leather-cuirass:cured', 1, null)],
   ];
   for (const [where, other, past, act] of races) for (const last of [false, true]) {
@@ -390,7 +394,7 @@ test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two trac
     const [chosen, held] = last ? [other, 'smithing'] : ['smithing', other];
     place(chosen);
     for (const [m, n] of [['ingot:silver', 40], ['metal:tin', 233], ['plank:pine', 40], ['stone:rough', 9], ['p1:16', 9], ['p1:13', 9], ['leather:cured', 9]]) give(m, n);
-    const r = recipeById('ring:gold:ruby');
+    const r = recipeById('ring:gold:set');
     raw.prepare(`INSERT INTO products (provenance, owner, char_id, maker, recipe, template, material, quality, seed, record, made_at)
       VALUES (?, ?, ?, 'Mac', ?, ?, ?, 1, 7, 'x', 1)`).run(ring, mac.id, mac.character, r.id, r.templateIndex, r.material ?? 0);
     // the Ring in the seated character's pack, as its save after the craft carries it (prof12_service.test.js's way)
@@ -489,7 +493,7 @@ test('Specialize is one decision: two crafts at rank 50 specialized in at once f
   assert.deepEqual([Number(paid.data.xp), xpOf(lost)], [5, HELD], `${lost}, refused, stays held`);
 });
 
-test('AUDIT FB1018f L5-1 one law: the decisions\' SQL ceiling (professions.js craftCapSql) is craftXpCap\'s, over every craft and discipline, its own track at rank 50 specialized in or not or at 90, and every standing of the other five crafts - rank 50\'s last XP, specialized in at it, or 51\'s first - the gathering tracks past it never counted (mutants: the count\'s bound, its threshold, its crafts, the ceiling\'s figure, the place unread)', () => {
+test('AUDIT FB1018f L5-1 one law: the decisions\' SQL ceiling (professions.js craftCapSql) is craftXpCap\'s, over every craft and discipline, its own track at rank 50 specialized in or not or at 90, and every standing of the other six crafts - rank 50\'s last XP, specialized in at it, or 51\'s first - the gathering tracks past it never counted (mutants: the count\'s bound, its threshold, its crafts, the ceiling\'s figure, the place unread)', () => {
   const db = d1();
   db._raw.exec('PRAGMA foreign_keys = OFF');   // a character's tracks alone - no account row is read
   const crafts = law.PROFESSIONS.filter((p) => p.kind === 'crafting').map((p) => p.id);
@@ -522,7 +526,7 @@ test('AUDIT FB1018f L5-1 one law: the decisions\' SQL ceiling (professions.js cr
       }
     }
   }
-  assert.equal(n, 14 * 3 * 243, 'every craft and discipline, its own three standings, every standing of the others');
+  assert.equal(n, 15 * 3 * 729, 'every craft and discipline, its own three standings, every standing of the others');
 });
 
 // ─── THE TAB, MASTER, THE LAW ────────────────────────────────────────
@@ -544,12 +548,12 @@ test('CRAFT-LIMIT-SAID the tab before the choice and the top: none specialized i
   assert.equal((await book.refresh({ force: true })).ok, true);
   assert.equal(tabOf(book, 'mining').xp, '26,009 / 26,010 XP · 1 XP to rank 51', 'Gathering is unlimited (3.2): never the ceiling\'s line');   // PIN MOVED (CRAFT-HALL): what is left said
   assert.deepEqual(book.limit?.('mining'), { cap: PROF_XP_MAX, room: PROF_XP_MAX - HELD, by: [], rank: 100, held: false, choose: false });
-  assert.deepEqual(book.limit?.('jewelcrafting'), { cap: HELD, room: HELD - xpForRank(40), by: ['building', 'outfitting', 'enchanting'], rank: 50, held: true, choose: false }, 'a discipline its craft\'s');
+  assert.deepEqual(book.limit?.('jewelcrafting'), { cap: HELD, room: HELD, by: ['building', 'outfitting', 'enchanting'], rank: 50, held: true, choose: false }, 'Jewelcrafting its own, whatever Smithing holds');
   // a Master: the service's MIN(earned, PROF_XP_MAX - held) is none
   const dagger = recipeById('dagger:iron');
   assert.equal(words.craftXpLine(dagger, 100, 'Smithing', { limit: law.craftLimit?.('smithing', { smithing: 100 }, PROF_XP_MAX) }), 'No Smithing experience: Smithing is at Master.');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
   assert.equal(words.craftXpLine(dagger, 99, 'Smithing', { limit: law.craftLimit?.('smithing', { smithing: 99 }, PROF_XP_MAX - 3) }), 'At most 3 Smithing experience: Smithing stops at Master.');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
-  assert.equal(words.craftXpLine(dagger, 99, 'Smithing', { limit: law.craftLimit?.('smithing', { smithing: 99 }, PROF_XP_MAX - 505) }), FIRST(5, 'Smithing'), 'room for it all: the line as ever');
+  assert.equal(words.craftXpLine(dagger, 99, 'Smithing', { limit: law.craftLimit?.('smithing', { smithing: 99 }, PROF_XP_MAX - 508) }), FIRST(5, 'Smithing'), 'room for it all: the line as ever');
 });
 
 test('CRAFT-LIMIT-SAID the law: craftLimit is craftXpCap\'s ceiling with its room and the crafts that hold it, in the tab\'s order - a craft its player has not specialized in is held at 50, waiting on the choice while a place is left and held by the three that hold them once none is; one specialized in rises, its own rank never counted, a discipline its craft\'s, Alchemy on its own curve, a gathering track never; craftLimitOf reads it off the service\'s track views by their XP and their places; the host hands the craft\'s word the book\'s limit in its one call (mutants: the order; the room\'s floor; the views\' ranks off their XP; the choice\'s arm)', () => {
@@ -577,7 +581,8 @@ test('CRAFT-LIMIT-SAID the law: craftLimit is craftXpCap\'s ceiling with its roo
     assert.equal(L(p, ranks, 0)?.cap, law.craftXpCap(p, ranks), `${p}: craftXpCap's ceiling, the one the service binds`);
   }
   const views = [{ profession: 'building', xp: xpForRank(60), rank: 0 }, { profession: 'provisioning', xp: xpForRank(51), rank: 0 }, { profession: 'alchemy', xp: xpAt('alchemy', 51), rank: 0 }, { profession: 'smithing', xp: HELD - 7, rank: 0 }, null];
-  assert.deepEqual(law.craftLimitOf?.(views, 'jewelcrafting'), { cap: HELD, room: 7, by: ['building', 'provisioning', 'alchemy'], rank: 50, ...HELD_BY }, 'ranks the service\'s own, off the XP');
+  assert.deepEqual(law.craftLimitOf?.(views, 'smithing'), { cap: HELD, room: 7, by: ['building', 'provisioning', 'alchemy'], rank: 50, ...HELD_BY }, 'ranks the service\'s own, off the XP');
+  assert.equal(law.craftLimitOf?.(views, 'jewelcrafting')?.room, HELD, 'Jewelcrafting its own track, none held here');
   const chosen = [{ profession: 'building', xp: xpForRank(60) }, { profession: 'smithing', xp: HELD - 7, pastJourneyman: true }];
   assert.deepEqual(law.craftLimitOf?.(chosen, 'smithing'), { cap: PROF_XP_MAX, room: PROF_XP_MAX - HELD + 7, by: [], rank: 100, ...FREE }, 'a view specialized in: its place read');
   assert.deepEqual(law.craftLimitOf?.([], 'smithing'), { cap: HELD, room: HELD, by: [], rank: 50, ...CHOOSE_IT }, 'no tracks read: a craft not specialized in');
@@ -656,6 +661,7 @@ test('AUDIT FB1018f L5-7 the rooms between an act\'s own XP and its first\'s 500
       const mixedNotes = page.mortar(MIX);
       if (aroom < own + found) assert.match(mixedNotes, new RegExp(`At most ${aroom} Alchemy experience`), 'the new effect\'s discovery pays');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
       else assert.match(mixedNotes, new RegExp(`${own} Alchemy experience a potion that comes out, and ${found} for its new effects`));   // PIN MOVED (VOICE2); PIN MOVED (FIRST-BUDGET); PIN MOVED (CRAFT-HALL): still to earn, as the Worker says
+      page.press('The Mason\'s Bench', 'stone:cut');
       assert.ok(page.notes('The Mason\'s Bench').includes(LIMIT(works, 'Building', SO)), page.notes('The Mason\'s Bench').join('|'));
     } finally { page.done(); }
   }
@@ -669,7 +675,7 @@ const craftSky = () => {
   for (const n of ['Anvil\'s Song', 'Master Builder', 'Master Brewer', 'Runic Fluency']) tree.keys.push(...pathTo(tree, [...FIRM_NODES.values()].find((x) => x.name === n).key));
   return tree;
 };
-const RING = { provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ruby Ring', points: 2160, essence: 21, recipe: 'ring:gold:ruby' };
+const RING = { provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ruby Ring', points: 2160, essence: 21, recipe: 'ring:gold:set' };
 
 test('AUDIT FB1018f L5-6 the Firmament\'s hand at the fire, the alchemy station and the enchanting station, as the Worker pays the fire and the mix - and on the held lines of the temper, the disenchant and the mason\'s works, a room between the unscaled figure and the scaled one saying "At most" (mutants: the fire\'s clean and plain pans, the mix, the disenchant\'s row and line, the temper\'s line and the works\' most each unscaled)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
@@ -728,6 +734,7 @@ test('AUDIT FB1018f L5-6 the Firmament\'s hand at the fire, the alchemy station 
     assert.equal((await M.book.refresh()).ok, true);
     page = standPage(M.book, { mason: true });
     try {
+      page.press('The Mason\'s Bench', 'stone:cut');
       assert.ok(page.notes('The Mason\'s Bench').includes(LIMIT(most - 1, 'Building', SOE)), page.notes('The Mason\'s Bench').join('|'));
     } finally { page.done(); }
     // the fire's clean pan with the town's step, the percent on it, as the Worker pays it

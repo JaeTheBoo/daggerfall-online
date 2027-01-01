@@ -40,6 +40,9 @@ import { tripFrame, tripPace, onTripLine } from './seatTrip.js';
 import { tell, tellError, measureOn } from './measure.js';
 import { noteVisitEnded } from './balanceLog.js';
 import { swingWatchEnded } from './swingWatch.js';
+import { zoneAsked } from './seatZones.js';
+import { gemWordHeard } from './seatGems.js';
+import { readGemWord } from '../../src/net/gemWire.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -152,7 +155,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     read?.late?.then(() => seatJoined(seat));
     const level = room.level;
     if (foes && foesCanStand(level)) {
-      room.foes ??= new RoomFoes({ level, log, spawnGrants, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept, vitals, foeSpells, heldSwings, rise, bank });
+      room.foes ??= new RoomFoes({ level, log, spawnGrants, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept, vitals, foeSpells, heldSwings, rise, bank, askLead: room.askLead });
       // The seat's level rolls its rest's encounter, as the player's own rest rolls it.
       seat.level = read?.record?.level ?? sheetLevel(who);
       // A Spell Reflection the record saved runs its rounds from the welcome on.
@@ -333,6 +336,13 @@ function readFrame(rooms, seat, text) {
     if (!back) return seat.close(CLOSE_BAD_FRAME, 'bad reflect');
     if (!seat.shadow) return undefined;
     return foesFor(rooms, seat, 'reflect')?.spells.reflect(seat, back);
+  }
+  if (m.t === 'gem') {
+    const word = readGemWord(m);
+    if (!word) return seat.close(CLOSE_BAD_FRAME, 'bad gem');
+    const foes = seat.shadow ? rooms.get(seat.roomKey)?.foes : null;
+    if (!foes) return undefined;
+    return word.e === 'technique' ? zoneAsked(foes, seat, word) : gemWordHeard(foes, seat, word);
   }
   if (m.t === 'shot') {
     const shot = readGsShot(m);

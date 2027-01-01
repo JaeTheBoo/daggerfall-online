@@ -53,6 +53,7 @@ import {
   wireGrant,
   grantDice,
   grantPixelReadBack,
+  grantSizeMax,
 } from '../net/grantLaw.js';
 import { isNight } from '../world/worldClock.js';
 import { isCellRoom, mapPixelOfWire } from '../net/wire.js';
@@ -70,6 +71,8 @@ import { resolveEncounterTableIndex, chooseRandomEnemy } from '../systems/encoun
 import { encounterTableChoices, encounterTableGeneration } from '../characters/encounterTableDoor.js'; // DEX3: every table a mod may pick, on any machine
 import { isClassEnemyId } from '../characters/enemy/enemyBasics.js'; // DEX1: DFU's class test (DaggerfallEntity.IsClassEnemyId) - a mod's monster past 255 is no class
 import { createGrantOwed, markedFoe, GRANT_OWED_WAIT_MS } from './grantOwed.js';
+import { packGrew, wearPackPay } from './wildPacks.js';
+import { SOLITARY_TYPES } from '../characters/mobile/mobileFactions.js';
 
 /** The reader's bounds: the verdicts it keeps (owner and grant), the members it has seen stand, the puppets it knows the
  *  grant of. */
@@ -106,14 +109,18 @@ const LEVELLED_KINDS = new Set(['enc', 'camp', 'band', 'encr']);
  *  level (1 where it signs none), drawn from the member's own species die (net/grantLaw.js grantDice). -1 where the place
  *  rolls none. DEX3: a roll every machine agrees on, so where a mod offers more than one table for the place the die picks
  *  one of them first (characters/encounterTableDoor.js) - never a table a machine's own events picked. Pure.
- *  TESA-BIOME: `fauna` the pixel's zone's band past the Bay (systems/tamrielFauna.js faunaBandAt) - its tables before the climate's.
- *  @param {{ s: number, m: number, l: number }} gr @param {number} i @param {number} climate @param {boolean} inRect
+ *  TESA-BIOME: `fauna` the pixel's zone's band past the Bay (systems/tamrielFauna.js faunaBandAt) - its tables before the climate's. A member the pack's growth added is of the pack's own kinds, or rolls its own for a solitary one.
+ *  @param {{ s: number, m: number, l: number, b?: number }} gr @param {number} i @param {number} climate @param {boolean} inRect
  *  @param {ReadonlyArray<number>|null} [fauna] */
 export function grantSpecies(gr, i, climate, inRect, fauna = null) {
-  return chooseRandomEnemy(
-    { climateIndex: climate, fauna, inLocationRect: inRect, isDay: !isNight(gr.m), playerLevel: gr.l > 0 ? gr.l : 1 },
-    grantDice(gr.s, i).species,
-  );
+  const roll = (/** @type {number} */ member) =>
+    chooseRandomEnemy(
+      { climateIndex: climate, fauna, inLocationRect: inRect, isDay: !isNight(gr.m), playerLevel: gr.l > 0 ? gr.l : 1 },
+      grantDice(gr.s, member).species,
+    );
+  if (gr.b === undefined || i < gr.b) return roll(i);
+  const kind = roll(i % gr.b);
+  return SOLITARY_TYPES.has(/** @type {any} */ (kind)) ? roll(i) : kind;
 }
 
 const _speciesOf = new Map();
@@ -175,6 +182,33 @@ async function relayKeyOf({ subtle }) {
   if (!res.ok) return null;
   const j = await res.json().catch(() => null);
   return typeof j?.rk === 'string' ? importPublicKeyB64(j.rk, { subtle }) : null;
+}
+
+/** A stand waiting on its member: `resolve` its answer, `place` its place in its pack.
+ *  @typedef {{ resolve: (answer: any) => void, place: import('./wildPacks.js').PackPlace | null }} WaitingStand */
+
+/**
+ * A turn's waiting stands of `kind`: each pack that grew, its own foes first and `own` of them, for a grant of its own,
+ * and the `rest`, which share theirs. A relay that mints no grown pack's grant (`mints` false) is asked for all as the rest.
+ * @param {string} kind @param {WaitingStand[]} waiting @param {boolean} mints
+ */
+function grownPacksOf(kind, waiting, mints) {
+  /** @type {Map<import('./wildPacks.js').Pack, WaitingStand[]>} */
+  const packs = new Map();
+  /** @type {WaitingStand[]} */
+  const rest = [];
+  for (const stand of waiting) {
+    const pack = stand.place?.pack;
+    if (!mints || !pack || !packGrew(pack) || pack.size > grantSizeMax(kind, pack.own) || pack.own > grantSizeMax(kind))
+      rest.push(stand);
+    else if (packs.has(pack)) packs.get(pack)?.push(stand);
+    else packs.set(pack, [stand]);
+  }
+  const grown = [...packs].map(([pack, stands]) => ({
+    own: pack.own,
+    stands: [...stands].sort((a, b) => Number(a.place?.added) - Number(b.place?.added)),
+  }));
+  return { grown, rest };
 }
 
 const capMap = (m, max) => {
@@ -247,20 +281,23 @@ export function createGrantHost({
 
   // ── the owner's grants ───────────────────────────────────────────────────────────────────────────────────────────
   const live = new Set(); // grants with my members standing
-  const queue = new Map(); // kind -> the stands waiting on this turn's ask
+  /** kind -> the stands waiting on this turn's ask @type {Map<string, WaitingStand[]>} */
+  const queue = new Map();
   /** A MEMBER FOR A STAND of `kind`: a promise of `{ gr, i }`, `{ refused }` (the law enforcing) or null (no grant came) -
-   *  or null at once when no law is on. GRANT6: while the socket's welcome is owed, the stand waits on it (`wait` at most). */
-  function memberFor(kind) {
+   *  or null at once when no law is on. GRANT6: while the socket's welcome is owed, the stand waits on it (`wait` at most).
+   *  `place` its place in its pack (scenes/wildPacks.js), null for a stand of none.
+   *  @param {string} kind @param {import('./wildPacks.js').PackPlace | null} [place] */
+  function memberFor(kind, place = null) {
     if (!(open() || unsaid()) || !Object.hasOwn(GRANT_KINDS, kind)) return null;
     // the promise names its kind, so a stand it fails can ask that kind again (owed)
     return Object.assign(
       new Promise((resolve) => {
         const q = queue.get(kind);
         if (q) {
-          q.push(resolve);
+          q.push({ resolve, place });
           return;
         }
-        queue.set(kind, [resolve]);
+        queue.set(kind, [{ resolve, place }]);
         void Promise.resolve().then(() => flush(kind)); // at this turn's end: every stand of the turn asked
       }),
       { kind },
@@ -292,25 +329,29 @@ export function createGrantHost({
       setTimeout(() => flush(kind, polls + 1), MODE_POLL_MS);
       return;
     }
-    const all = queue.get(kind) ?? [];
+    const { grown, rest } = grownPacksOf(kind, queue.get(kind) ?? [], !!open()?.packGrantOk);
     queue.delete(kind);
-    const max = GRANT_KINDS[/** @type {keyof typeof GRANT_KINDS} */ (kind)].max;
-    for (let at = 0; at < all.length; at += max) {
-      const chunk = all.slice(at, at + max);
-      ask({ k: 'mint', kind, n: chunk.length }).then((a) => {
-        if (a?.k === 'ok' && grantPixelReadBack(a.gr, worldOk())) {
-          const gr = { ...a.gr, _members: 0 };
-          chunk.forEach((res, i) => res({ gr, i }));
-        } // AUDIT TESA II Z6: an older relay's grant off the Bay is no grant (it would junk its renewal)
-        else chunk.forEach((res) => res(a?.k === 'no' ? { refused: a.r } : null));
-      });
-    }
+    for (const { own, stands } of grown) mint(kind, stands, own);
+    const max = grantSizeMax(kind);
+    for (let at = 0; at < rest.length; at += max) mint(kind, rest.slice(at, at + max));
+  }
+  /** One grant asked for `stands`, a member each in their order: a grown pack's, `own` of them its own, or any others.
+   *  @param {string} kind @param {WaitingStand[]} stands @param {number} [own] */
+  function mint(kind, stands, own) {
+    ask({ k: 'mint', kind, n: stands.length, ...(own === undefined ? {} : { b: own }) }).then((a) => {
+      if (a?.k === 'ok' && grantPixelReadBack(a.gr, worldOk())) {
+        const gr = { ...a.gr, _members: 0 };
+        stands.forEach((stand, i) => stand.resolve({ gr, i }));
+      } // AUDIT TESA II Z6: an older relay's grant off the Bay is no grant (it would junk its renewal)
+      else stands.forEach((stand) => stand.resolve(a?.k === 'no' ? { refused: a.r } : null));
+    });
   }
   /** Member `i` of `gr` stands as foe `f`. */
   function stood(gr, i, f) {
     if (!gr || !f) return;
     f._grant = gr;
     f._grantI = i;
+    if (f.entity) wearPackPay(f.entity, gr);
     gr._members = (gr._members ?? 0) + 1;
     live.add(gr);
   }

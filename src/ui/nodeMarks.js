@@ -14,8 +14,8 @@
 // green, the Detect markers' blood red, the gate's ember and the ships'
 // red, bone and grey - and of each other (AUDIT NODE-MARKS: Logging's
 // pale heartwood was a ship's bone and Hunting's coral a hostile ship's
-// red; test/scenes/nodemarks.test.js holds the distances). Mining keeps the
-// copper PROF2's Prospector's veins were drawn in, near the quest's gold,
+// red; test/scenes/nodemarks.test.js holds the distances). Mining's
+// is a copper near the quest's gold,
 // the gate's ember and a hostile ship's red - told apart by shape alone:
 // theirs are diamonds on the strip's middle and a ship's triangle points
 // up, a node's points down. A leaf - it imports nothing, so the HUD and
@@ -40,29 +40,38 @@ export const FIRE_MARK_CSS = '#ffd000';
  *  every other mark on the strip by more than the 75 the nodes keep (a Fisher's blue, the nearest, by 113) - it was
  *  Mining's copper, beside every vein and boulder in reach. Its own mark word, 'motherlode'. */
 export const MOTHERLODE_MARK_CSS = '#00e5c8';
+/** The mark word of the gem veins and the Amber Trees, whichever profession works them: on the Overworld and the compass,
+ *  and in their glint and glow. */
+export const GEM_MARK = 'gems';
+/** Its colour, an amethyst's: as clear of every other mark as those keep from each other. */
+export const GEM_MARK_CSS = '#9a6bff';
+/** The marks that are no profession's, by their own words. @type {Readonly<Record<string, string>>} */
+const OWN_MARK_CSS = Object.freeze({
+  fire: FIRE_MARK_CSS,
+  motherlode: MOTHERLODE_MARK_CSS,
+  [GEM_MARK]: GEM_MARK_CSS,
+});
 /** How far a campfire stands on the strip. */
 export const FIRE_MARK_REACH = 120;
 
-/** The mark's CSS colour for a profession (or REST3's 'fire'). Pure. */
-export const nodeMarkCss = (profession) =>
-  profession === 'fire'
-    ? FIRE_MARK_CSS
-    : profession === 'motherlode'
-      ? MOTHERLODE_MARK_CSS
-      : (NODE_MARK_CSS[profession] ?? NODE_MARK_CSS[FALLBACK]);
-/** The mark's colour as display-encoded floats [r, g, b], one frozen triple a profession. Pure. */
+/** The mark's CSS colour for a profession, or for a mark's own word. Pure. */
+export const nodeMarkCss = (mark) => OWN_MARK_CSS[mark] ?? NODE_MARK_CSS[mark] ?? NODE_MARK_CSS[FALLBACK];
+/** Every mark's colour as display-encoded floats [r, g, b], a frozen triple each. */
 const RGB = Object.freeze(
   Object.fromEntries(
-    Object.entries(NODE_MARK_CSS).map(([k, hex]) => {
+    Object.entries({ ...NODE_MARK_CSS, ...OWN_MARK_CSS }).map(([k, hex]) => {
       const n = parseInt(hex.slice(1), 16);
       return [k, Object.freeze([((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255])];
     }),
   ),
 );
-const FIRE_RGB = Object.freeze([0xff / 255, 0xd0 / 255, 0]);
-const LODE_RGB = Object.freeze([0, 0xe5 / 255, 0xc8 / 255]);
-export const nodeMarkRgb = (profession) =>
-  profession === 'fire' ? FIRE_RGB : profession === 'motherlode' ? LODE_RGB : (RGB[profession] ?? RGB[FALLBACK]);
+/** The mark's colour in floats for a profession, or for a mark's own word. Pure. */
+export const nodeMarkRgb = (mark) => RGB[mark] ?? RGB[FALLBACK];
+/**
+ * The word whose colour a standing node wears on the compass and in its light: its own mark's, or its profession's.
+ * @param {{ mark?: string|null, profession?: string }} node
+ */
+export const nodeMarkWord = ({ mark, profession }) => mark ?? profession ?? FALLBACK;
 
 /** How dim a mark at the edge of its reach stands beside one at the player's feet: nearer reads brighter. */
 export const NODE_MARK_FAR_DIM = 0.45;
@@ -71,16 +80,16 @@ export const nodeMarkAlpha = (d, reach) => 1 - NODE_MARK_FAR_DIM * Math.min(1, M
 
 /**
  * @typedef {{ xz: number[], mark: string, a: number }} NodeCompassPoint `xz` the place's scene XZ (compassMarkerLerp's
- *   target), `mark` the profession whose colour it is drawn in, `a` its opacity
+ *   target), `mark` the profession or the mark's own word whose colour it is drawn in, `a` its opacity
  */
 /** The compass's points: one list, refilled (AUDIT WB D10's law) - the HUD reads it in the frame it is made. */
 const _points = /** @type {NodeCompassPoint[]} */ ([]);
 const _pool = /** @type {NodeCompassPoint[]} */ ([]);
 /**
- * THE COMPASS'S NODE POINTS: the gathering host's marks (`{ profession, at, d, reach }`, nearest first) and a Tracker's
+ * THE COMPASS'S NODE POINTS: the gathering host's marks (`{ profession, mark, at, d, reach }`, nearest first) and a Tracker's
  * living animals (`[x, z]` scene XZ, PROF7 - in Hunting's colour), as NodeCompassPoints - the nearest LAST, so each
  * skin draws it over the rest. Null with nothing to mark.
- * @param {ReadonlyArray<{ profession: string, at: number[], d: number, reach: number }>|null|undefined} marks
+ * @param {ReadonlyArray<{ profession: string, mark?: string|null, at: number[], d: number, reach: number }>|null|undefined} marks
  * @param {ReadonlyArray<number[]>|null|undefined} [animals]
  * @returns {NodeCompassPoint[]|null}
  */
@@ -100,7 +109,7 @@ export function nodeCompassPoints(marks, animals = null) {
   if (marks)
     for (let i = marks.length - 1; i >= 0; i--) {
       const m = marks[i];
-      put(m.at[0], m.at[2], m.profession, nodeMarkAlpha(m.d, m.reach));
+      put(m.at[0], m.at[2], nodeMarkWord(m), nodeMarkAlpha(m.d, m.reach));
     }
   return _points.length ? _points : null;
 }

@@ -42,6 +42,7 @@ import { marksOpenFor, balanceOf, guildBalanceOf } from './marks.js';
 import { profOpenFor, spendStatements, spendableSql, storeOf, craftedBySql } from './professions.js';
 import { CHAR_ID_RE } from './service.js';
 import { realmHoldOf, realmActFirst, mustChange, dropIfUnnamed, recordMovedOf, dropObjects } from './realm.js'; // CRAFT-HOLD: a commission filled hands a crafted piece to another player
+import { gemsUsedIn } from './gemCraft.js';
 import { prepareCraftedPiece, pieceComingBack } from './craftedPiece.js'; // INT19: and the piece leaves the crafter's realm record
 import { MARKS_MAX, utcDay } from '../../src/net/marksLaw.js';
 import { STORES_MAX } from '../../src/net/professionLaw.js';
@@ -89,6 +90,8 @@ import {
   commissionUnyielded,
   commissionQualityOk,
   commissionFilledBy,
+  commissionGemsMet,
+  commissionGemsOk,
   writMay,
   guildTakeMay,
   writDeliverMay,
@@ -180,12 +183,15 @@ const guildWritView = (w, me, may = false) => ({
 });
 const COMMISSION_ROW = `SELECT c.*, pp.handle AS poster_handle, cp.handle AS crafter_handle FROM commissions c
   JOIN players pp ON pp.id = c.poster LEFT JOIN players cp ON cp.id = c.crafter`;
+/** The gems a commission's row asks for, none for one that names none. @param {any} c @returns {string[]} */
+const gemsAsked = (c) => (typeof c.gems === 'string' ? JSON.parse(c.gems) : []);
 const commissionView = (c, me, eligible = null) => ({
   id: c.id,
   kind: 'commission',
   region: Number(c.region),
   recipe: c.recipe,
   quality: c.quality == null ? null : Number(c.quality),
+  gems: gemsAsked(c),
   pay: Number(c.pay),
   poster: c.poster_handle ?? null,
   crafter: c.crafter_handle ?? null,
@@ -409,7 +415,7 @@ export async function writBoard(ctx, player, env, { character, region } = {}) {
 async function eligibleHere(db, me, region, nowS) {
   const { results = [] } = await db
     .prepare(
-      `SELECT c.id AS commission, p.provenance, p.quality FROM commissions c
+      `SELECT c.id AS commission, c.gems, p.provenance, p.quality FROM commissions c
       JOIN products p ON p.owner = ?1 AND p.listed = 0 AND p.recipe = c.recipe AND (c.quality IS NULL OR p.quality >= c.quality)
         AND COALESCE(p.bought_with, '') != 'gold'   -- GOLD-MARKET: a piece bought with gold fills no Drakes commission
     WHERE c.crafter = ?1 AND c.region = ?2 AND c.state = 'open' AND c.expires_at > ?3
@@ -423,8 +429,11 @@ async function eligibleHere(db, me, region, nowS) {
     )
     .bind(me, region, nowS)
     .all();
+  const gemmed = results.filter((r) => r.gems).map((r) => r.provenance);
+  const used = gemmed.length ? await gemsUsedIn(db, me, gemmed) : new Map();
   const out = new Map();
   for (const r of results) {
+    if (!commissionGemsMet(gemsAsked(r), used.get(r.provenance) ?? [])) continue;
     const list = out.get(r.commission) ?? [];
     if (list.length < WRIT_SHOWN) list.push({ provenance: r.provenance, quality: Number(r.quality) });
     out.set(r.commission, list);
@@ -911,15 +920,16 @@ export async function setWritBudget(ctx, player, env, { character, marks } = {})
 // ─── COMMISSIONS (11) ────────────────────────────────────────────────
 
 /**
- * COMMISSION: `{ character, region, crafter, recipe, quality, pay, rid }` - a writ naming a crafter (a registered
- * handle, never one's own) and a piece (a listable recipe, and its least quality where it takes one), on the boards of
- * `region` for seven days; the pay escrowed from this account.
+ * COMMISSION: `{ character, region, crafter, recipe, quality, gems, pay, rid }` - a writ naming a crafter (a registered
+ * handle, never one's own) and a piece (a listable recipe, its least quality where it takes one, and the gems it is to
+ * be made with, each a kind at its lowest grade: the crafter brings them), on the boards of `region` for seven days; the
+ * pay escrowed from this account.
  */
 export async function postCommission(
   ctx,
   player,
   env,
-  { character, region, crafter: handle, recipe, quality = null, pay, rid } = {},
+  { character, region, crafter: handle, recipe, quality = null, gems = [], pay, rid } = {},
 ) {
   const { db, nowS, rand } = ctx;
   const refused = asks(player, { character, rid });
@@ -942,6 +952,7 @@ export async function postCommission(
       error: pieceListable(recipe) && commissionUnyielded(recipe) ? 'commission-unyielded' : 'commission-recipe',
     };
   if (!commissionQualityOk(recipe, quality)) return { error: 'bad-quality' };
+  if (!commissionGemsOk(recipe, gems)) return { error: 'prof-gems' };
   if (!commissionPayOk(pay)) return { error: 'bad-pay' };
   const name = typeof handle === 'string' ? handle.trim() : '';
   if (!HANDLE_RE.test(name)) return { error: 'commission-crafter' };
@@ -956,8 +967,8 @@ export async function postCommission(
     // THE DECISION: the Marks, the poster's five, the crafter's twenty, the id unspent
     db
       .prepare(
-        `INSERT OR IGNORE INTO commissions (id, poster, poster_char, crafter, region, recipe, quality, pay, at, expires_at, rid, n)
-      SELECT ?3, ?1, ?2, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12
+        `INSERT OR IGNORE INTO commissions (id, poster, poster_char, crafter, region, recipe, quality, pay, at, expires_at, rid, n, gems)
+      SELECT ?3, ?1, ?2, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?15
       WHERE COALESCE((SELECT balance FROM marks WHERE account = ?1), 0) >= ?8
         -- AUDIT 31 L1: the five and the twenty that stand - one past its seventh day, not yet settled, is not among them
         AND (SELECT COUNT(*) FROM commissions WHERE poster = ?1 AND state = 'open' AND expires_at > ?9) < ?13
@@ -979,6 +990,7 @@ export async function postCommission(
         nonce,
         COMMISSIONS_MAX,
         COMMISSIONS_FOR_MAX,
+        gems.length ? JSON.stringify(gems) : null,
       ),
     db
       .prepare(
@@ -1058,10 +1070,12 @@ export async function fulfilCommission(
   // proves the piece the acting record's own - the maker's hold, asked where no record was, retired here
   const held = await realmHoldOf(db, me, character);
   if (held) return held;
+  const asked = gemsAsked(c);
+  const used = asked.length ? (await gemsUsedIn(db, me, [provenance])).get(provenance) : [];
   if (
     !commissionFilledBy(
-      { recipe: c.recipe, quality: c.quality == null ? null : Number(c.quality) },
-      { recipe: p.recipe, quality: Number(p.quality) },
+      { recipe: c.recipe, quality: c.quality == null ? null : Number(c.quality), gems: asked },
+      { recipe: p.recipe, quality: Number(p.quality), gems: used },
     )
   ) {
     return { error: 'commission-piece' };

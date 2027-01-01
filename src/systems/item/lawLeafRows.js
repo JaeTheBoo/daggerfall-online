@@ -4,7 +4,7 @@
 // the live registry (itemLaw.js lawTemplate), and the piece book asks whether one's kind stacks (net/realm/
 // pieceBook.js). This file registers nothing, so a reader that imports it learns no template: a client with a mod
 // switched off does not start knowing its items, and a test that counts the registered rows counts what it did.
-import { RRI_TEMPLATES } from '../roleplayRealismItems/rriItems.js';
+import { MAIL_PIECE_TEMPLATES, RRI_TEMPLATES } from '../roleplayRealismItems/rriItems.js';
 import { FORAGING_TEMPLATES } from '../foraging/foragingLaw.js';
 import { REST_ITEM_ROWS } from '../rest/restItemRows.js';
 import { DEEP_WATERS_FISH_TEMPLATES } from '../deepWater/deepWatersFishRows.js';
@@ -18,6 +18,7 @@ import { SCROLL_LAW_ROWS } from '../../net/scrollLaw.js';
 export const LAW_ONLY = new Map(
   /** @type {any[]} */ ([
     ...RRI_TEMPLATES,
+    ...MAIL_PIECE_TEMPLATES,
     ...FORAGING_TEMPLATES,
     ...REST_ITEM_ROWS,
     ...DEEP_WATERS_FISH_TEMPLATES,

@@ -37,6 +37,7 @@
 !/server-account/src/decorAccess.js
 !/server-account/src/discord.js
 !/server-account/src/discordCommands.js
+!/server-account/src/disenchant.js
 !/server-account/src/domains.js
 !/server-account/src/door.js
 !/server-account/src/dragons.js
@@ -55,6 +56,7 @@
 !/server-account/src/guildPowerSql.js
 !/server-account/src/guildShop.js
 !/server-account/src/heartbeat.js
+!/server-account/src/heldPieces.js
 !/server-account/src/homeVotes.js
 !/server-account/src/honours.js
 !/server-account/src/hunts.js
@@ -921,6 +923,7 @@
 /src/scenes/delve/*
 !/src/scenes/delve/*.js
 !/src/scenes/delve/*.mjs
+!/src/scenes/disenchantHost.js
 !/src/scenes/doorTokenHost.js
 !/src/scenes/dragonKeepHost.js
 !/src/scenes/dragonRewards.js
@@ -1307,7 +1310,6 @@
 !/src/systems/eventBoard.js
 !/src/systems/eventGround.js
 !/src/systems/eventTimers.js
-!/src/systems/facetAct.js
 !/src/systems/faction/
 /src/systems/faction/*
 !/src/systems/faction/*.js
@@ -2052,6 +2054,7 @@
 !/src/ui/chatItemLink.js
 !/src/ui/chronicleDoor.js
 !/src/ui/classicLootPanel.js
+!/src/ui/clickPairs.js
 !/src/ui/collections/
 /src/ui/collections/*
 !/src/ui/collections/*.js
@@ -2112,6 +2115,7 @@
 !/src/ui/enhanced/enhancedTimers.js
 !/src/ui/enhanced/enhancedTravelControl.js
 !/src/ui/enhanced/landingTiles.js
+!/src/ui/enhanced/pixelParts.js
 !/src/ui/enhanced/statusBox.js
 !/src/ui/enhanced/strandedNotice.js
 !/src/ui/eventBoard.js
@@ -2138,6 +2142,10 @@
 !/src/ui/gate/gateMapMark.js
 !/src/ui/gate/gateMarksView.js
 !/src/ui/gate/gateVeil.js
+!/src/ui/gathering/
+/src/ui/gathering/*
+!/src/ui/gathering/*.js
+!/src/ui/gathering/*.mjs
 !/src/ui/gfxPrepBar.js
 !/src/ui/glyphFace.js
 !/src/ui/growth/
@@ -2149,9 +2157,11 @@
 !/src/ui/guild/*.mjs
 !/src/ui/guildServiceWindow.js
 !/src/ui/hallOfRecords.js
+!/src/ui/heldPresses.js
 !/src/ui/heraldryArt.js
 !/src/ui/heraldrySwatch.js
 !/src/ui/hitNumbers.js
+!/src/ui/holdPage.js
 !/src/ui/holdingsPages.js
 !/src/ui/homeTransferWindow.js
 !/src/ui/horizontalSlider.js
@@ -2215,7 +2225,6 @@
 !/src/ui/localeFaces.js
 !/src/ui/lockpickDoor.js
 !/src/ui/lockpickWindow.js
-!/src/ui/lodeMapMark.js
 !/src/ui/lookSettings.js
 !/src/ui/lootBanner.js
 !/src/ui/lootTierMarks.js
@@ -2250,6 +2259,7 @@
 !/src/ui/nodeMarks.js
 !/src/ui/noticeDoor.js
 !/src/ui/noticeWindow.js
+!/src/ui/numberBox.js
 !/src/ui/oreMapTip.js
 !/src/ui/overworldModel.js
 !/src/ui/packArt.js
@@ -2282,11 +2292,16 @@
 !/src/ui/professions/
 /src/ui/professions/*
 !/src/ui/professions/craftHall.js
+!/src/ui/professions/craftOverlay.js
+!/src/ui/professions/craftWindow.js
+!/src/ui/professions/craftWindowStyle.js
 !/src/ui/professions/masterBox.js
 !/src/ui/professions/profActStyle.js
 !/src/ui/professions/profHud.js
 !/src/ui/professions/profReticle.js
 !/src/ui/professions/profStationStyle.js
+!/src/ui/professions/professionsPage.js
+!/src/ui/professions/refineBox.js
 !/src/ui/profileBadge.js
 !/src/ui/profileBody.js
 !/src/ui/profileIcons.js
@@ -2766,8 +2781,12 @@
 !/test/render/
 /test/render/*
 !/test/render/grassthread.test.js
+!/test/scenes/
+/test/scenes/*
+!/test/scenes/disenchanthost.test.js
 !/test/server/
 /test/server/*
+!/test/server/disenchantlots.test.js
 !/test/server/gameserver_swornblows.test.js
 !/test/server/landrefunds.test.js
 !/test/server/landwitness.test.js
@@ -2787,6 +2806,7 @@
 !/test/systems/weather/snowpackthread.test.js
 !/test/ui/
 /test/ui/*
+!/test/ui/clickpairs.test.js
 !/test/ui/colorChooser.test.js
 !/test/ui/combatNumbers/
 /test/ui/combatNumbers/*
@@ -2796,7 +2816,18 @@
 !/test/ui/enhanced/
 /test/ui/enhanced/*
 !/test/ui/enhanced/groundClip.test.js
+!/test/ui/gathering/
+/test/ui/gathering/*
+!/test/ui/gathering/*.js
+!/test/ui/gathering/*.mjs
+!/test/ui/numberbox.test.js
+!/test/ui/professions/
+/test/ui/professions/*
+!/test/ui/professions/craftwindow.test.js
+!/test/ui/professions/professionspage.test.js
+!/test/ui/professions/refining.test.js
 !/test/ui/shippedFonts.test.js
+!/test/ui/windowparts.test.js
 !/tools/
 /tools/*
 !/tools/_path.mjs

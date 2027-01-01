@@ -11,17 +11,16 @@ import {
   honePiece,
   reforgePiece,
   imbuePiece,
-  setGemPiece,
-  unsetGemPiece,
-  extractGemPiece,
+  returnSetGems,
   salvageMany,
 } from '../reforge.js';
 import { liftCurse } from '../loot/lootCurse.js';
-import { imprintPieceOf, imprintGainOf } from '../loot/lootImprint.js';
+import { makeImprintGem, setImprintGem, turnOldImprints } from '../loot/lootImprint.js';
+import { setSpecialGem } from '../specialGems/specialGemSet.js';
 import { fletch, fletchYield } from '../fletching.js';
 import { CRAFT_LISTS } from '../../net/realm/craftBook.js';
 import { stacks, stackKeyOf } from '../../net/realm/pieceBook.js';
-import { enchantDecision, applyEnchantments, keptEnchantments, openPickerDecision, makerKeepsName } from '../enchanting.js';
+import { enchantDecision, applyEnchantments, keptEnchantments, openPickerDecision, makerKeepsName, enchantmentRoom } from '../enchanting.js';
 import { primaryPickerList, primaryPick, pickEnchantment, isSideEffect } from '../enchantmentCatalogue.js';
 // the soul trap's law: its import also gives a bound soul's created payload the gem it takes (enchantments.js)
 import { enumerateFilledTraps } from '../mysticism.js';
@@ -109,7 +108,7 @@ export function enchantPicked(item, picks, souls) {
       continue;
     }
     if (pick?.kind !== 'choose' || !pick.options.some((o) => o.param === param)) return null;
-    const got = pickEnchantment(type, param, all);
+    const got = pickEnchantment(type, param, { ...all, room: enchantmentRoom(item) });
     if (got?.kind !== 'add') return null;
     (selectingPowers ? powers : sideEffects).push(got.settings);
     powers.push(...got.powers);
@@ -169,18 +168,21 @@ function cookRule(entity, a) {
   return cookFood(raw, list, { into: pack }) ? DONE : refused();
 }
 
+/** The imprints a character held as a count turned into bound gems, as many as one answer names. The count is the one in
+ *  the save the home holds (saveOwners.js imprintCharges), never the page's word. @param {any} entity @param {any} a */
+const imprintTurnRule = (entity, a) => (sessionSeed(a?.r) ? ruled(turnOldImprints(entity)) : refused());
+
 /** The crafts' rules (realmActRules.js ACT_RULES). */
 export const CRAFT_RULES = Object.freeze({
   hone: onPiece('hone', true, (entity, it, a, rolls) => honePiece(it, a.x, entity, rolls)),
   reforge: onPiece('reforge', true, (entity, it, a, rolls) => reforgePiece(it, a.x, entity, rolls)),
   imbue: onPiece('imbue', true, (entity, it, a, rolls) => imbuePiece(it, entity, rolls)),
-  gemSet: onPiece('gemSet', false, (entity, it, a) => setGemPiece(it, a.g, entity, a.x ?? null)),
-  gemUnset: onPiece('gemUnset', false, (entity, it, a) => unsetGemPiece(it, entity, a.x ?? null)),
-  gemExtract: onPiece('gemExtract', true, (entity, it, a) => extractGemPiece(it, entity, a.x ?? null)),
+  gemReturn: onPiece('gemReturn', false, (entity, it) => returnSetGems(it, entity)),
   curseLift: onPiece('curseLift', true, (entity, it) => liftCurse(it, entity)),
-  // the imprints counted are the ones in the save the home holds (saveOwners.js imprintCharges), never the page's word
-  imprintGain: onPiece('imprintGain', true, (entity, it) => imprintGainOf(it, entity)),
-  imprint: onPiece('imprint', true, (entity, it, a) => imprintPieceOf(it, a.x, entity)),
+  imprintMake: onPiece('imprintMake', true, (entity, it, a) => makeImprintGem(it, a.g, entity)),
+  imprintSet: onPiece('imprintSet', false, (entity, it, a) => setImprintGem(it, packPiece(entity, a.g), entity)),
+  imprintTurn: imprintTurnRule,
+  gemSet: onPiece('gemSet', false, (entity, it, a) => setSpecialGem(it, packPiece(entity, a.g), entity)),
   salvage: salvageRule,
   fletch: fletchRule,
   enchant: enchantRule,

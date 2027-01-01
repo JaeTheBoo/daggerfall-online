@@ -31,7 +31,8 @@
 import { seededRng } from '../wind/wind.js';
 import { createRandomWeapon, createRandomArmor, createRandomGem, ITEM_GROUPS, RANDOM_TREASURE_ICONS } from '../loot/loot.js';   // WB14e: a Tithe-Imp's gem, ItemBuilder's own draw
 import { setItemFields, isAmmunition, mintCondition, registerCustomTemplates, templateByIndex } from '../item/itemTemplates.js';
-import { applyRarity, rarityChances, lastPass, socketPass, weaponSocketPass, techniquePass } from '../loot/lootRarity.js';   // GEM1: the sockets' passes, the spoils' last but the gems; TECH1: the technique pass, a door's last draw
+import { applyRarity, rarityChances, lastPass, socketPass, moreSocketsPass, techniquePass } from '../loot/lootRarity.js';   // GEM1: the sockets' passes, the spoils' last but the gems; TECH1: the technique pass, a door's last draw
+import { bossPass } from '../loot/dropChaos.js';
 import { bossGems } from '../gems.js';   // GEM2: the Warden's gem
 import { rollRegalia } from '../aetheric.js';   // SET6: Ruhn's Regalia - the spoils' last roll
 import { stacksWith, addItem } from '../inventory.js';   // SS1: the fold of a pack saved before the stone stacked; PORTAL-GIFT: the gift joins the pack's stack
@@ -276,7 +277,7 @@ export function rollSpoils(seed, level, p = 0) {
   // weapons' own - and the Warden's gem at a boss's grade, LAST of all (after the card), so every spoils before them is
   // what it was for its seed
   socketPass(pieces.map((p) => p.item), rolls);
-  weaponSocketPass(pieces.map((p) => p.item), rolls);
+  moreSocketsPass(pieces.map((p) => p.item), rolls);
   const gems = bossGems('gate', rolls);
   // TECH1 (bible/05-Combat/Weapon-Techniques.md): a weapon's technique - after even the Warden's gem, so every spoils
   // before it is what it was for its seed (a piece with no technique family takes no draw)
@@ -285,6 +286,7 @@ export function rollSpoils(seed, level, p = 0) {
   // technique pass), so every spoils before it is what it was for its seed; a static roll, so no pass ever reaches it
   const oath = rollDragonfireOath(rolls);
   if (oath) pieces.push({ item: oath, tier: oath.rarity });
+  bossPass(pieces.map((p) => p.item), rolls);
   // WB14g (bible/11-Multiplayer/Breach-Portents.md section 11): WHAT A PORTENT PAYS - one more piece of Magic or better for each
   // portent the receipt says, after every draw before (the Oath's law: every spoils rolled before is what it was for its seed)
   // AUDIT WB14 (PLAY-7): and each such piece through the passes every other piece had - the ladder's last (an Exalted), the
@@ -293,7 +295,8 @@ export function rollSpoils(seed, level, p = 0) {
   for (const bit of SPOILS_PORTENT_BITS) if ((p & bit) !== 0) more.push(graded(spoilsBase(lv, rolls), magicOrBetter(rolls), rolls));
   if (more.length) {
     const items = more.map((q) => q.item);
-    lastPass(items, rolls); socketPass(items, rolls); weaponSocketPass(items, rolls); techniquePass(items, rolls);
+    lastPass(items, rolls); socketPass(items, rolls); moreSocketsPass(items, rolls); techniquePass(items, rolls);
+    bossPass(items, rolls);
     for (const q of more) { q.tier = q.item.rarity ?? q.tier; pieces.push(q); }
   }
   return { gold, pieces, sigil: sigilStone(), card, gems, portent: more.length };

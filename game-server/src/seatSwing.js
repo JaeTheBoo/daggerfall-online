@@ -3,15 +3,17 @@
 // and a technique its weapon or its martial path carries, on the server's own clock of it. The page's `hit` names
 // the swing's way, its hand and its technique (net/gsWire.js readGsSwingTerms); a name the record cannot carry is
 // rolled plain and logged once, never trusted. Every rule here is the page's own, imported.
+import { isHandWraps } from '../../src/characters/handWrapsIds.js';
 import { playerAttackOptions, foeUnaware, WEAPON_REACH } from '../../src/combat/playerWeapon.js';
 import { backstabSkillOf } from '../../src/scenes/hostCombat.js';
 import { offHandToHit, OFF_HAND_BLOW } from '../../src/combat/twoHands/handsLaw.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { blowMult, scaleBlowDamage, bodyRadius } from '../../src/combat/technique/techniqueBlow.js';
 import { techniqueById, techniqueFamily } from '../../src/combat/technique/techniqueRoster.js';
-import { swingBlow, techniqueFatigue } from '../../src/combat/techniques.js';
+import { bareHandPiece, swingBlow, techniqueFatigue } from '../../src/combat/techniques.js';
 import { signatureFor } from '../../src/systems/martialPaths.js';
-import { techniqueLineOf } from '../../src/systems/loot/lootRarity.js';
+import { techniqueCooldown } from '../../src/systems/loot/attackSpeed.js';
+import { techniqueOf } from '../../src/systems/loot/lootRarity.js';
 import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { GS_SWING_WAYS } from '../../src/net/gsWire.js';
 import { holdsPair } from './seatHands.js';
@@ -32,10 +34,10 @@ const FOE_HEIGHT_M = 1.8;
 const TRAIL_TICKS = 10;
 
 /** The plain terms: no swing modifiers, as the server rolled every blow before a swing named its own. */
-const PLAIN = Object.freeze({ opts: Object.freeze({}), far: false, weigh: (/** @type {number} */ d) => d });
+const PLAIN = Object.freeze({ opts: Object.freeze({}), far: false, times: 1, weigh: (/** @type {number} */ d) => d });
 
 /** What a sheet wears on its hands: the piece a bare hand's technique is read from. */
-function glovesOf(/** @type {any} */ sheet) {
+export function glovesOf(/** @type {any} */ sheet) {
   try {
     return equipTableOf(sheet)?.[EQUIP_SLOTS.Gloves] ?? null;
   } catch {
@@ -51,7 +53,8 @@ function glovesOf(/** @type {any} */ sheet) {
  */
 export function swingTechnique(sheet, weapon, id) {
   if (typeof id !== 'string') return null;
-  const line = techniqueLineOf(weapon ?? glovesOf(sheet));
+  const wraps = isHandWraps(weapon) ? weapon : null;
+  const line = techniqueOf(wraps || !weapon ? bareHandPiece(wraps, glovesOf(sheet)) : weapon);
   let rule = line?.param === id ? techniqueById(id) : null;
   const value = rule ? line.value : 0;
   if (!rule && sheet) {
@@ -59,7 +62,7 @@ export function swingTechnique(sheet, weapon, id) {
     const signature = family ? signatureFor(sheet, family) : null;
     if (signature?.id === id) rule = signature;
   }
-  return rule && MELEE_MECHS.includes(rule.mech) ? { id, rule, value } : null;
+  return rule && (rule.zone || MELEE_MECHS.includes(rule.mech)) ? { id, rule, value } : null;
 }
 
 /** How far a technique's blow reaches from the feet to a foe's capsule edge: its own reach, a leap's ring about the
@@ -113,7 +116,7 @@ function judgePress(/** @type {any} */ room, /** @type {any} */ seat, /** @type 
     return null;
   }
   if (nowMs < (clocks.ready.get(slot) ?? -Infinity)) return 'a technique before its cooldown';
-  clocks.ready.set(slot, nowMs + tech.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
+  clocks.ready.set(slot, nowMs + techniqueCooldown(seat.sheet, tech.rule) * 1000 - SHOT_CLOCK_SLACK_MS);
   clocks.press = { slot, u: hit.tu ?? null, at: nowMs, struck: new Set([f]) };
   room.vitals?.spent(seat, 'f', techniqueFatigue(tech.rule), nowMs);
   // what the record's path gives for each foe its press strikes (seatVitals.js pressed)
@@ -125,13 +128,15 @@ function judgePress(/** @type {any} */ room, /** @type {any} */ seat, /** @type 
  * The terms of the seat's melee blow `hit` on foe `f`, struck with `weapon` as the record holds it: `opts` for
  * the formula (the swing's way, the backstab by the server's own reading of the foe's back, the off hand's share,
  * a technique's to-hit), `far` where a technique reaches the foe past a plain swing's reach, and `weigh`, which
- * weighs the rolled damage by the technique, a miss staying a miss.
+ * weighs the rolled damage by the technique, a miss staying a miss, `times` over.
  * @param {any} room @param {any} seat @param {any} f @param {any} hit @param {any} weapon @param {number} nowMs
  */
 export function seatSwing(room, seat, f, hit, weapon, nowMs) {
   if (!seat || !f?.entity) return PLAIN;
   const sheet = seat.sheet ?? null;
   let tech = hit.tc != null ? swingTechnique(sheet, weapon, hit.tc) : null;
+  // one that acts by itself strikes the room's enemies on its own (seatZones.js): no swing at one is ever its
+  if (tech?.rule.zone) tech = null;
   if (hit.tc != null && !tech) plainFor(room, seat, 'a technique its record does not carry');
   const late = tech ? judgePress(room, seat, f, hit, tech, nowMs) : null;
   if (late) {
@@ -157,6 +162,7 @@ export function seatSwing(room, seat, f, hit, weapon, nowMs) {
   if (blow && Number.isFinite(blow.toHit)) opts.toHitMod += blow.toHit;
   const reach = blow ? techniqueReach(blow, tech.rule) : WEAPON_REACH;
   const far = reach > WEAPON_REACH && reachesAt(room, seat, f, reach);
-  const weigh = blow ? (/** @type {number} */ d) => scaleBlowDamage(d, blowMult(blow, f)) : PLAIN.weigh;
-  return { opts, far, weigh, technique: tech?.id ?? null };
+  const times = blow ? blowMult(blow, f) : PLAIN.times;
+  const weigh = blow ? (/** @type {number} */ d) => scaleBlowDamage(d, times) : PLAIN.weigh;
+  return { opts, far, weigh, times, technique: tech?.id ?? null };
 }

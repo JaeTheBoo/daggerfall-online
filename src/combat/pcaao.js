@@ -95,6 +95,7 @@ import {
   weaponProficiencyFlag,
 } from '../systems/equip.js';
 import {
+  ARMOR_MATERIAL,
   MATERIAL_FAMILY,
   SHIELD_PARTS,
   familyOfNative,
@@ -102,7 +103,7 @@ import {
   isShieldTemplate,
   itemArmorValue,
 } from '../systems/armorMaterials.js';
-import { rriNativeMaterialValue } from '../systems/roleplayRealismItems/rriItems.js';
+import { MAIL_GLOVES_TEMPLATE, rriNativeMaterialValue } from '../systems/roleplayRealismItems/rriItems.js';
 import { conditionPercentage, itemLongName, shownItemName } from '../systems/item/itemInfo.js'; // L10N3e: and the short name, as shown
 import { effectiveUnitWeightInKg } from '../systems/inventory.js';
 import { templateByIndex } from '../systems/item/itemTemplates.js';
@@ -112,6 +113,7 @@ import { stampedTier } from '../systems/rarityTier.js'; // RARE-BREAK1: a piece 
 import {
   entityEnchantArmorMod,
   entityArmorPoints,
+  entitySupport,
   weaponDamageMods,
   weaponBlowMods,
   weaponRollWithGear,
@@ -139,6 +141,8 @@ import {
 import { meanerMonstersOn } from './pcaaoMeanerMonsters.js';
 import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
 import { isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
+import { evasiveGraze, temperedTurns } from './supportGuard.js';
+import { ruthlessShare } from './criticalMight.js';
 import { noteArmourCut } from './hitBeforeArmour.js';
 import {
   RR_VENDOR,
@@ -497,7 +501,7 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
   const roll = rolls();
   // not the mod's: a foe's blow at a player that would land can be dodged or graze, by the player's Dodging
   if (isFoeBlowAtPlayer(attacker, target))
-    return landsPastDodging(heroChance, skill(target, SKILLS.Dodging), roll, notes);
+    return landsPastDodging(heroChance, skill(target, SKILLS.Dodging), roll, notes, evasiveGraze(target));
   return dice100(heroChance, roll);
 }
 
@@ -905,6 +909,7 @@ export function pcaaoWarningMessagePlayerEquipmentCondition(item, startItemCondP
       case 108:
       case 516:
       case 519:
+      case MAIL_GLOVES_TEMPLATE:
         a = `My ${n} Are In Rough Shape`;
         b = `My ${n} Are Falling Apart`;
         c = `My ${n} Were Shredded Heavily By That`;
@@ -1205,8 +1210,10 @@ const firstRowOf = (armor, ownRow) =>
 const table = (rows, ownRow, damage, cond, nat, firstRow = ownRow) => {
   let kept = rowKept(rows[ownRow] ?? [1, 1], cond);
   for (let row = firstRow; row < ownRow; row++) kept = Math.min(kept, rowKept(rows[row], cond));
-  return unityRound(F(damage * F(F(kept) - nat)));
+  return afterKept(kept, damage, nat);
 };
+/** What a blow is once a piece lets `kept` of it through and the natural resistance takes its part. */
+const afterKept = (kept, damage, nat) => unityRound(F(damage * F(F(kept) - nat)));
 // [base, cap] by armour material 1..10
 const UNARMED_ROWS = {
   1: [0.9, 0.95],
@@ -1304,6 +1311,42 @@ const AVERAGE_ARMOR_ROWS = {
   9: [0.42, 0.65],
   10: [0.35, 0.56],
 };
+/** The mod's rows for a piece of armour that is no shield, by the kind of blow. */
+const ARMOR_ROWS = Object.freeze({
+  unarmed: UNARMED_ROWS,
+  blunt: BLUNT_ROWS,
+  edged: EDGED_ROWS,
+  average: AVERAGE_ARMOR_ROWS,
+});
+const STEEL_PLATE_ROWS = { unarmed: [0.68, 0.88], blunt: [0.72, 0.89], edged: [0.7, 0.87], average: [0.7, 0.88] };
+const STEEL_MAIL_ROWS = { unarmed: [0.72, 0.89], blunt: [0.75, 0.91], edged: [0.72, 0.88], average: [0.73, 0.89] };
+/**
+ * What a player's plate and mail let through in the first metals: [base, cap] by the family, the metal and the kind of
+ * blow. A departure: by the mod's rows Iron plate stops less than Iron mail, and mail less than Brigandine. These put
+ * plate first, mail second and Brigandine third in every metal, over all blows, and stop no kind of blow less than the
+ * mod's rows do. A foe's armour keeps the mod's rows, so no foe is harder to hurt.
+ */
+const PLAYER_ROWS = Object.freeze({
+  [MATERIAL_FAMILY.Plate]: {
+    [ARMOR_MATERIAL.Iron]: { unarmed: [0.72, 0.9], blunt: [0.72, 0.89], edged: [0.72, 0.88], average: [0.72, 0.89] },
+    [ARMOR_MATERIAL.Steel]: STEEL_PLATE_ROWS,
+    [ARMOR_MATERIAL.Silver]: STEEL_PLATE_ROWS,
+    [ARMOR_MATERIAL.Elven]: { unarmed: [0.63, 0.85], blunt: [0.72, 0.88], edged: [0.66, 0.84], average: [0.67, 0.86] },
+  },
+  [MATERIAL_FAMILY.Chain]: {
+    [ARMOR_MATERIAL.Iron]: { unarmed: [0.75, 0.91], blunt: [0.75, 0.91], edged: [0.72, 0.89], average: [0.74, 0.9] },
+    [ARMOR_MATERIAL.Steel]: STEEL_MAIL_ROWS,
+    [ARMOR_MATERIAL.Silver]: STEEL_MAIL_ROWS,
+    [ARMOR_MATERIAL.Elven]: { unarmed: [0.66, 0.87], blunt: [0.72, 0.89], edged: [0.72, 0.87], average: [0.7, 0.88] },
+    [ARMOR_MATERIAL.Dwarven]: { unarmed: [0.62, 0.86], blunt: [0.72, 0.88], edged: [0.7, 0.85], average: [0.68, 0.86] },
+  },
+});
+/** The row of PLAYER_ROWS a piece reads against `kind`, or null: plain leather and chain, Brigandine and the better
+ *  metals, both armour artifacts' among them, keep the mod's rows. A shield never comes here: its block has its own. */
+const playerRowOf = (armor, kind) =>
+  isPlate(nativeMaterial(armor))
+    ? (PLAYER_ROWS[familyOfNative(rriNativeMaterialValue(armor))]?.[nativeMaterial(armor)]?.[kind] ?? null)
+    : null;
 export const PCAAO_REDUCTION_ROWS = Object.freeze({
   UNARMED_ROWS,
   BLUNT_ROWS,
@@ -1319,6 +1362,15 @@ const condOf = (item, modules) =>
   modules.conditionBasedEffectiveness
     ? pcaaoAlterArmorReducBasedOnItemCondition(item, modules.equipmentDamageEnhanced)
     : 1; // BAL1: the edge rides the mod's wear
+
+/** A blow of `kind` ('unarmed', 'blunt', 'edged', or their 'average') after one piece of armour that is no shield.
+ *  `onPlayer`: a player wears it, so its first metals read PLAYER_ROWS. */
+function armourCut(item, ownRow, kind, damage, naturalDamResist, modules, onPlayer) {
+  const cond = condOf(item, modules);
+  const raised = onPlayer ? playerRowOf(item, kind) : null;
+  if (raised) return afterKept(rowKept(raised, cond), damage, naturalDamResist);
+  return table(ARMOR_ROWS[kind], ownRow, damage, cond, naturalDamResist, firstRowOf(item, ownRow));
+}
 
 /** ShieldDamageReductionCalculation: the blocking shield's row, by the
  *  attack's kind. */
@@ -1338,7 +1390,7 @@ export function pcaaoShieldDamageReductionCalculation(
   return table(rows, shieldMaterial, damage, cond, naturalDamResist);
 }
 /** PercentageReductionCalculationWithUnarmed: a fist against a piece
- *  (or the blocking shield). */
+ *  (or the blocking shield); `onPlayer` as armourCut's. */
 export function pcaaoPercentageReductionCalculationWithUnarmed(
   item,
   armorMaterial,
@@ -1347,6 +1399,7 @@ export function pcaaoPercentageReductionCalculationWithUnarmed(
   shieldCheck,
   naturalDamResist,
   modules,
+  onPlayer = false,
 ) {
   if (shieldCheck)
     return pcaaoShieldDamageReductionCalculation(
@@ -1360,11 +1413,10 @@ export function pcaaoPercentageReductionCalculationWithUnarmed(
       naturalDamResist,
       modules,
     );
-  const firstRow = firstRowOf(item, armorMaterial);
-  return table(UNARMED_ROWS, armorMaterial, damage, condOf(item, modules), naturalDamResist, firstRow);
+  return armourCut(item, armorMaterial, 'unarmed', damage, naturalDamResist, modules, onPlayer);
 }
 /** PercentageReductionCalculationWithWeapon: a weapon against a piece
- *  (or the blocking shield) - blunt and edged read different rows. */
+ *  (or the blocking shield) - blunt and edged read different rows; `onPlayer` as armourCut's. */
 export function pcaaoPercentageReductionCalculationWithWeapon(
   item,
   armorMaterial,
@@ -1375,6 +1427,7 @@ export function pcaaoPercentageReductionCalculationWithWeapon(
   shieldCheck,
   naturalDamResist,
   modules,
+  onPlayer = false,
 ) {
   if (shieldCheck)
     return pcaaoShieldDamageReductionCalculation(
@@ -1388,12 +1441,10 @@ export function pcaaoPercentageReductionCalculationWithWeapon(
       naturalDamResist,
       modules,
     );
-  const rows = bluntWep ? BLUNT_ROWS : EDGED_ROWS;
-  const firstRow = firstRowOf(item, armorMaterial);
-  return table(rows, armorMaterial, damage, condOf(item, modules), naturalDamResist, firstRow);
+  return armourCut(item, armorMaterial, bluntWep ? 'blunt' : 'edged', damage, naturalDamResist, modules, onPlayer);
 }
 /** PercentageReductionAverage: the shield-or-under-armour comparison's
- *  yardstick, over a nominal 100. */
+ *  yardstick, over a nominal 100; `onPlayer` as armourCut's. */
 export function pcaaoPercentageReductionAverage(
   item,
   armorMaterial,
@@ -1401,15 +1452,11 @@ export function pcaaoPercentageReductionAverage(
   naturalDamResist,
   shieldQuickCheck,
   modules,
+  onPlayer = false,
 ) {
-  return table(
-    shieldQuickCheck ? AVERAGE_SHIELD_ROWS : AVERAGE_ARMOR_ROWS,
-    armorMaterial,
-    damage,
-    condOf(item, modules),
-    naturalDamResist,
-    firstRowOf(item, armorMaterial),
-  );
+  if (shieldQuickCheck)
+    return table(AVERAGE_SHIELD_ROWS, armorMaterial, damage, condOf(item, modules), naturalDamResist);
+  return armourCut(item, armorMaterial, 'average', damage, naturalDamResist, modules, onPlayer);
 }
 /** CalculateArmorDamageReductionWithWeapon / ...WithUnarmed: the
  *  blocking shield, else the struck part's piece, else the natural
@@ -1456,6 +1503,7 @@ export function pcaaoArmorDamageReductionWithWeapon(
       false,
       naturalDamResist,
       modules,
+      isPlayer(target),
     );
   return unityRound(F(damage * F(1 - naturalDamResist)));
 }
@@ -1490,6 +1538,7 @@ export function pcaaoArmorDamageReductionWithUnarmed(
       false,
       naturalDamResist,
       modules,
+      isPlayer(target),
     );
   return unityRound(F(damage * F(1 - naturalDamResist)));
 }
@@ -1500,9 +1549,8 @@ export function pcaaoArmorDamageReductionWithUnarmed(
 export function pcaaoPartKept(target, part, kind, naturalDamResist, modules) {
   const armor = struckSlotItem(target, part);
   if (!armor) return unityRound(F(100 * F(1 - naturalDamResist)));
-  const rows = kind === 'unarmed' ? UNARMED_ROWS : kind === 'blunt' ? BLUNT_ROWS : EDGED_ROWS;
   const ownRow = pcaaoArmorMaterialIdentifier(armor);
-  return table(rows, ownRow, 100, condOf(armor, modules), naturalDamResist, firstRowOf(armor, ownRow));
+  return armourCut(armor, ownRow, kind, 100, naturalDamResist, modules, isPlayer(target));
 }
 /**
  * What all of `target`'s armour keeps from a blow of `kind`, per cent: pcaaoPartKept averaged over the body parts as
@@ -1600,10 +1648,11 @@ export function pcaaoArmorStruckVerification(target, struckBodyPart) {
  *  0..50) and discards them; this game applies them, a departure, so stats past 100 never make a
  *  block certain. Buckler 30/20, Round 35/10, Kite 45/5, Tower
  *  55/-5; the C#'s default, 40/0, was anything else in the hand - kept as written, and handed a shield alone since the
- *  sixth departure (`leftHandShield`). */
+ *  sixth departure (`leftHandShield`). A shield's Guarding (systems/loot/supportAffixes.js) counts inside both clamps. */
 export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shield, rolls) {
   let strong = 0,
     weak = 0;
+  const guarding = entitySupport(target, 'guarding');
   const d = (k) => stat(target, k) - 50;
   const agi = d('agility'),
     spd = d('speed'),
@@ -1641,7 +1690,7 @@ export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shie
     n = F(n + F(end * F(0.2)));
     n = F(n + F(wil * F(0.1)));
     n = F(n + F(luk * F(0.1)));
-    return dice100(clampChance(unityRound(n), SHIELD_STRONG_MIN, SHIELD_STRONG_MAX), rolls());
+    return dice100(clampChance(unityRound(n) + guarding, SHIELD_STRONG_MIN, SHIELD_STRONG_MAX), rolls());
   }
   let n = F(weak);
   n = F(n + F(agi * F(0.3)));
@@ -1650,7 +1699,7 @@ export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shie
   n = F(n + F(end * F(0.1)));
   n = F(n + F(wil * F(0.1)));
   n = F(n + F(luk * F(0.1)));
-  return dice100(clampChance(unityRound(n), 0, SHIELD_WEAK_MAX), rolls());
+  return dice100(clampChance(unityRound(n) + guarding, 0, SHIELD_WEAK_MAX), rolls());
 }
 /** The strong spot's block chance bounds, and the weak spot's top: the C#'s own `Mathf.Clamp` bounds. */
 export const SHIELD_STRONG_MIN = 7;
@@ -1672,7 +1721,15 @@ export function pcaaoCompareShieldToUnderArmor(target, struckBodyPart, naturalDa
   );
   const under = struckSlotItem(target, struckBodyPart);
   const underReduced = under
-    ? pcaaoPercentageReductionAverage(under, pcaaoArmorMaterialIdentifier(under), 100, naturalDamResist, false, modules)
+    ? pcaaoPercentageReductionAverage(
+        under,
+        pcaaoArmorMaterialIdentifier(under),
+        100,
+        naturalDamResist,
+        false,
+        modules,
+        isPlayer(target),
+      )
     : unityRound(F(100 * F(1 - naturalDamResist)));
   return shieldReduced <= underReduced;
 }
@@ -1743,6 +1800,7 @@ export function pcaaoAttackDamage(
     onStruck = null,
     blowShare = null,
     wraps = null,
+    bladeless = false,
   } = {},
 ) {
   if (!attacker || !target) return 0;
@@ -1796,10 +1854,11 @@ export function pcaaoAttackDamage(
   // premise (armour reduces damage, never the chance to be hit), and every even version of it eases the fight.
   chanceToHitMod = Math.ceil(F(skill(attacker, skillID) * F(1.5)));
   if (modules.criticalStrikesIncreaseDamage) {
-    critSuccess = pcaaoCriticalStrike(attacker, rolls);
+    critSuccess = pcaaoCriticalStrike(attacker, rolls) && !temperedTurns(attacker, target, rolls);
     if (critSuccess) {
       const crit = skill(attacker, SKILLS.CriticalStrike);
-      critDamMulti = F(F(int(crit / 5) * F(0.05)) + 1);
+      critDamMulti = F(F(F(int(crit / 5) * F(0.05)) + 1) + ruthlessShare(attacker, target));
+      if (notes) notes.ruthless = true;
       critHitAddi = int(crit / 4);
       chanceToHitMod += critHitAddi;
       if (notes) notes.critical = true;
@@ -1870,7 +1929,7 @@ export function pcaaoAttackDamage(
         unaware: !!unaware,
       });
     }
-    if (damage > 0 && (weapon.poisonType ?? -1) !== -1) {
+    if (damage > 0 && !bladeless && (weapon.poisonType ?? -1) !== -1) {
       if (onInflictPoison) onInflictPoison(attacker, target, weapon.poisonType);
       weapon.poisonType = -1;
     }
@@ -1924,7 +1983,7 @@ export function pcaaoAttackDamage(
   // (`notes.shared`), so the tail does not share it twice
   const shared = (d) => (blowShare && d > 0 ? blowShare(d) : d);
   if (blowShare && notes) notes.shared = true;
-  if (modules.equipmentDamageEnhanced)
+  if (modules.equipmentDamageEnhanced && !bladeless)
     pcaaoDamageEquipment(attacker, target, shared(damage), weapon, struckBodyPart, { rolls, say, modules });
   const unarmoured = damage;
   if (AITarget && isMonster(AITarget)) {
@@ -1982,7 +2041,7 @@ export function pcaaoAttackDamage(
   // after it, 0.7 to 1.2 times. The duel reads its blow the same way (scenes/world.js, the defender's own damage). The
   // rest of the overhaul - the hit, the damage, the reduction - is untouched.
   if (!modules.equipmentDamageEnhanced)
-    damageEquipment(attacker, target, damage, struckWith, struckBodyPart, { rolls, say });
+    damageEquipment(attacker, target, damage, struckWith, struckBodyPart, { rolls, say, bladeless });
   // The Ring of Namira's payload (the C# dispatches it here for an
   // enemy's blow on the player) is the port's struck hook at the tail
   // of formulas.calculateAttackDamage, fed this very damage.

@@ -36,8 +36,9 @@ const points = (n) => Math.round(n * 100) / 100;
 
 /**
  * What the door did to the blow of word `w` (one trace entry), as the report claims it: the evasion, each registry's
- * points, the Shield's, then a death save or the guild's mercy. A step no registry names is left out, so it sticks.
- * @param {number} w @param {{ evade?: string, kept: Array<[string, number]>, shield?: number, save?: string, mercy?: true }} seen
+ * points, the Shield's, what Long Fuse holds back for later, then a death save or the guild's mercy. A step no registry
+ * names is left out, so it sticks.
+ * @param {number} w @param {{ evade?: string, kept: Array<[string, number]>, shield?: number, later?: number, save?: string, mercy?: true }} seen
  */
 export function doorClaims(w, seen) {
   const out = [];
@@ -47,6 +48,7 @@ export function doorClaims(w, seen) {
   }
   for (const [name, n] of seen.kept) if (registryOf(name) && points(n) > 0) out.push([w, registryOf(name), points(n)]);
   if (seen.shield > 0 && points(seen.shield) > 0) out.push([w, GS_DOOR_STEP.shield, points(seen.shield)]);
+  if (points(seen.later ?? 0) > 0) out.push([w, GS_DOOR_STEP.fuse, points(seen.later)]);
   if (seen.save && registryOf(seen.save)) out.push([w, GS_DOOR_STEP.save, registryOf(seen.save)]);
   else if (seen.mercy) out.push([w, GS_DOOR_STEP.mercy, 0]);
   return out;

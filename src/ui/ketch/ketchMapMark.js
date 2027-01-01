@@ -14,7 +14,7 @@ import { t } from '../../systems/textManager.js';
  *  edge (net/herald/heraldCard.js HERALD_FAMILIES.ketch) is this colour too. */
 export const KT_RING_CSS = '#7cc4ff';
 export const KT_FILL_CSS = 'rgba(124, 196, 255, 0.18)';
-/** The legend's word - the English identity; shown through ketchLegendText (L10N4, as the Motherlode's - ui/lodeMapMark.js). */
+/** The legend's word - the English identity; shown through ketchLegendText. */
 export const KT_LEGEND_TEXT = 'The Sky-Ketch';
 export const ketchLegendText = () => t('ketch.legend', KT_LEGEND_TEXT);
 /** The ring's reach about Daggerfall's pixel (map pixels). */

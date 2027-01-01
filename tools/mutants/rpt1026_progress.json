@@ -147,8 +147,8 @@
   {
     "name": "RPT1026-PROGRESS-summon-body-kept",
     "file": "src/systems/foeLootCap.js",
-    "old": "  if (entity?.summoned === true && Array.isArray(entity.items)) return entity.items.splice(0); // RPT1026-PROGRESS: a summon's body (summonedBody)\n  const cap = entity?.lootCap;",
-    "new": "  const cap = entity?.lootCap;",
+    "old": "  if (entity?.summoned === true && Array.isArray(entity.items)) return entity.items.splice(0); // RPT1026-PROGRESS: a summon's body (summonedBody)\n",
+    "new": "",
     "tests": [
       "test/scenes/rpt1026_progress_summon.test.js"
     ],
@@ -260,8 +260,8 @@
   {
     "name": "RPT1026-PROGRESS-goldsmith-old-words",
     "file": "src/net/professionLaw.js",
-    "old": "      spec('goldsmith', 'Goldsmith', 'Silver jewelry you make has the enchantment points and worth of Gold.'),",
-    "new": "      spec('goldsmith', 'Goldsmith', 'Silver counts as Gold.'),",
+    "old": "        'goldsmith',\n        'Goldsmith',\n        'Silver jewelry you make has the enchantment points and worth of Gold. It still holds one gem.',",
+    "new": "        'goldsmith',\n        'Goldsmith',\n        'Silver counts as Gold. It still holds one gem.',",
     "tests": [
       "test/systems/rpt1026_progress.test.js"
     ],

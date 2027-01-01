@@ -18,6 +18,7 @@ import { vampireStatAmount } from '../../src/systems/vampirism.js';
 import { MARTIAL_NUMBERS, signatureById } from '../../src/systems/martialPaths.js';
 import { awakeMartialId } from '../../src/systems/martialPowers.js';
 import '../../src/combat/swingLaw.js'; // registers how a swing's weapon is read
+import '../../src/systems/loot/attackSpeed.js'; // registers the attack speed of gear
 import '../../src/systems/weaponMastery.js'; // registers the Short Blade's quickening
 import { take } from './bucket.js';
 import { holdsPair, SWING_BANK } from './seatHands.js';
@@ -26,7 +27,7 @@ import { ROUND_MS } from './spells.js';
 /** The start of every line the watch writes: a query finds them by it. */
 export const SWING_WATCH_LINE = 'swing watch: ';
 /** The least time between two swings this rule would ask of any character, in seconds, however quick its own swing. */
-export const SWING_LEAST_S = 0.3;
+export const SWING_LEAST_S = 0.18;
 /** How much sooner than its character's own time a blow may come, as a share of that time: a page's word and its gear
  *  reach the server a little early or late. */
 export const SWING_EARLY_SHARE = 0.1;

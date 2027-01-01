@@ -1,6 +1,6 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// LOOT10 (2026-10-01) — THE CODEX, AND THE IMPRINT.
+// LOOT10 (2026-10-01) — THE CODEX.
 //
 // The Loot arc (bible/06-Systems/Loot-Arc.md section 12; Mac: "Do you
 // wanna turn this into an arc and do all of the above?" - "Legendary
@@ -22,15 +22,8 @@
 // carried is the codex's, and nothing is announced that was not just
 // found.
 //
-// THE IMPRINT (lootImprint.js): a known Legendary is destroyed for one
-// imprint of its power, a count kept apart from the codex. A Rare (known,
-// not worn, not imprinted) spends one, 20 Welkynd Shards and 5,000 gold to
-// take that POWER - `imprint`, the record's id, which lootPowers.js
-// wornPowers reads as the Legendary's own. It stays Rare. Its card says
-// "Imprint: Silent Death (of Nightwhisper)" (lootRarity.js imprintLine).
-//
 // The codex rides the character's save (a mod record). OFF IS DFU
-// EXACTLY: no find is said, no imprint is made, and an imprint sleeps.
+// EXACTLY: no find is said.
 //
 // GILDED1 (2026-10-07): and the GILDED rung's records (systems/gilded.js -
 // the Hourlock, one Brass Remnant's spoils in fifty) - the rarest find in
@@ -40,7 +33,15 @@
 // `gilded` map and reads as none found.
 // ═══════════════════════════════════════════════════════════════════
 
-import { lootRarityOn, allLegendaries, legendaryById, powerOf, foundAmong } from './lootRarity.js';
+import {
+  lootRarityOn,
+  allLegendaries,
+  legendaryById,
+  powerOf,
+  foundAmong,
+  affixLine,
+  rollsItsLines,
+} from './lootRarity.js';
 import { AETHERIC_RECORDS, aethericById } from '../aetheric.js';
 import { GILDED_RECORDS, gildedById } from '../gilded.js'; // GILDED1: the top rung's records
 import { registerTakeListener } from '../inventory.js';
@@ -218,6 +219,17 @@ export function codexGilded() {
     };
   });
 }
+/** The affixes every piece of a found record has, as its card says them: a Gilded record's and a Legendary tool's. None for
+ *  a Legendary with a power, which rolls its own on each piece. @param {{ id: string, kind: string }} row a codex row
+ *  @returns {string[]} */
+export function codexLines(row) {
+  const isGilded = row.kind === 'gilded';
+  const record = isGilded ? gildedById(row.id) : legendaryById(row.id);
+  if (!record || (!isGilded && rollsItsLines(record))) return [];
+  return record.affixes
+    .map((/** @type {any} */ line) => affixLine({ rarity: row.kind, affixes: [line] }, 0))
+    .filter(Boolean);
+}
 /** How many found, of how many. */
 export const codexCount = () => ({
   legendary: codexRows().filter((r) => r.found).length,
@@ -227,19 +239,6 @@ export const codexCount = () => ({
   gilded: foundIds('gilded').length,
   gildeds: GILDED_RECORDS.length,
 }); // AUDIT LOOT F8: of the rows the page lists
-
-// ── the imprint ─────────────────────────────────────────────────────
-// The law is lootImprint.js's, which the judge loads too; the page reads it here beside the codex.
-export {
-  IMPRINT_PRICE,
-  imprintChoicesOf as imprintChoices,
-  imprintRefusalOf as imprintRefusal,
-  imprintPieceOf as imprintPiece,
-  imprintGainRefusalOf as imprintGainRefusal,
-  imprintGainOf as imprintGain,
-  imprintsHeld,
-  imprintChargesRead,
-} from './lootImprint.js';
 
 /** Tests only: the codex emptied (and the backfill flag down). */
 export function _resetCodexForTests() {

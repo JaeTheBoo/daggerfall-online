@@ -13,6 +13,7 @@
 
 import '../modsOff.js';
 import { test } from 'node:test';
+import { withRecordAffixes } from '../recordLegendary.mjs';
 import assert from 'node:assert/strict';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
@@ -34,7 +35,9 @@ import { skillValue, SKILLS } from '../../src/systems/skills.js';
 import { fatigueLossMultiplierFor, applyFallLanding, WARDROBE_FALL_MOST, WARDROBE_FATIGUE_MOST } from '../../src/scenes/shared.js';
 import { FALL_DAMAGE_THRESHOLD, FALL_HP_PER_METRE } from '../../src/player/motor.js';
 import { CLIMATES } from '../../src/formats/mapsFile.js';
-import { codexRows, imprintChoices, FAMILY_HINT, _resetCodexForTests } from '../../src/systems/loot/lootCodex.js';
+import { codexRows, FAMILY_HINT, _resetCodexForTests } from '../../src/systems/loot/lootCodex.js';
+import { imprintGemsFor } from '../../src/systems/loot/lootImprint.js';
+import { mintImprintGem } from '../../src/systems/gems.js';
 
 const on = () => { _resetForTests(); setPref('lootRarity', true); };
 const off = () => { _resetForTests(); setPref('lootRarity', false); };
@@ -45,7 +48,7 @@ const garment = (templateIndex, extra = {}) => ({
 const player = () => ({ isPlayer: true, items: [], stats: { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 }, skills: new Array(35).fill(30), level: 5, career: {}, activeEffects: [], reactionMods: [0, 0, 0, 0, 0], health: 100, maxHealth: 100, magicka: 100, maxMagicka: 100 });
 const wear = (e, ...pieces) => { for (const p of pieces) { e.items.push(p); equipItem(e, p); } computeEntityMods(e); return e; };
 const recOf = (id) => LR.WARDROBE_LEGENDARIES.find((r) => r.id === id);
-const legendary = (id, templateIndex = null) => LR.applyRarity(garment(templateIndex ?? recOf(id).templates[0]), 'legendary', () => 0, [recOf(id)]);
+const legendary = (id, templateIndex = null) => withRecordAffixes(LR.applyRarity(garment(templateIndex ?? recOf(id).templates[0]), 'legendary', () => 0, [recOf(id)]), recOf(id));
 const CLOTHING = new Set([...GROUP_TEMPLATE_INDICES.MensClothing, ...GROUP_TEMPLATE_INDICES.WomensClothing]);
 const POOL = new Set(['standing', 'warmth', 'dry', 'skill', 'stat']);
 
@@ -228,16 +231,16 @@ test('LOOT15: the codex lists the six by their families\' hints; the imprint off
     assert.equal(row.hint, FAMILY_HINT[rec.found], 'its family\'s hint');
     assert.equal(row.group, 'Clothing');
   }
-  const holder = { imprintCharges: { 'pilgrims-sandals': 1, 'shades-cowl': 1, 'barenziah-silks': 1 } };
+  const gems = ['pilgrims-sandals', 'shades-cowl', 'barenziah-silks'].map((id) => mintImprintGem(id));
   const shirt = LR.applyRarity(garment(165), 'rare', lcg(5));
   const gown = LR.applyRarity(garment(195), 'rare', lcg(6));
   const casualCloak = LR.applyRarity(garment(191), 'rare', lcg(7));
-  const choice = (it) => imprintChoices(it, holder).map((r) => r.id).sort();
+  const choice = (it) => imprintGemsFor(Object.assign(it, { isIdentified: true }), gems).map((gem) => gem.imprint).sort();
   assert.deepEqual(choice(shirt), ['barenziah-silks', 'pilgrims-sandals'], 'a man\'s shirt: the found garments\' powers - Unseen never, it has no hood');
   assert.deepEqual(choice(gown), ['barenziah-silks', 'pilgrims-sandals'], 'a woman\'s gown, the same - either cut');
   assert.deepEqual(choice(casualCloak), ['barenziah-silks', 'pilgrims-sandals', 'shades-cowl'], 'a hooded cloak takes Unseen');
   const sword = LR.applyRarity(createWeapon(120, 1), 'rare', lcg(8));
-  assert.deepEqual(imprintChoices(sword, holder), [], 'a sword is offered no garment');
+  assert.deepEqual(choice(sword), [], 'a sword is offered no garment');
   // the wire
   const imprinted = { ...gown, imprint: 'pilgrims-sandals' };
   assert.ok(validLootItem(JSON.parse(JSON.stringify(imprinted))), 'a gown imprinted with the sandals\' power');

@@ -14,6 +14,8 @@ import { EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { SWING_MODS } from '../../src/combat/playerWeapon.js';
 import { STATS_CARD_CSS, FLIP_EDGE_MS, flipEdgeMs, buildStatsPage } from '../../src/ui/statsCard.js';   // FIREFOX-FLIP
 import { bowFastDamage, BOW_KINDS } from '../../src/combat/bowBloom.js';
+import { createEquipTable } from '../../src/characters/equipTable.js';
+import { setArmourCostBook } from '../../src/net/armourCostSwitch.js';
 
 const stats = (o = {}) => ({ strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50, ...o });
 const skillsAll = (v, o = {}) => ({ ...Object.fromEntries(Array.from({ length: 35 }, (_, i) => [i, v])), ...o });
@@ -255,6 +257,30 @@ test('backstab: the Stats page\'s tile says what it adds to the weapon in hand, 
     assert.deepEqual(tileOf(90, longsword()), ['+72', 'damage from behind']);
     const [heavy] = tileOf(90, heavyBlade);
     assert.ok(Number(heavy) > 72 && Number.isInteger(Number(heavy)), `a heavy weapon's share of its roll: ${heavy}`);
+  });
+});
+
+test('the Stats page says what worn armour adds to a spell, and nothing where it adds none', () => {
+  uninstallPcaao();
+  const plateHelm = { group: 'Armor', templateIndex: 107, material: 0x0200, flags: 0, maxCondition: 100, currentCondition: 100, name: 'Helm' };
+  const chainBoots = { ...plateHelm, templateIndex: 519, name: 'Sollerets' };
+  const rowOf = (...worn) => {
+    const equip = createEquipTable();
+    for (const [slot, piece] of worn) equip.slots[EQUIP_SLOTS[slot]] = piece;
+    const page = texts(buildStatsPage(mkPlayer({ equip }), () => {}, { core: 'classic', weapon: longsword() })).filter(Boolean);
+    const at = page.indexOf('Spell cost');
+    return at < 0 ? null : page[at + 1];
+  };
+  withFakeDocument(() => {
+    try {
+      setArmourCostBook({ spellCostOpen: () => true });
+      assert.equal(rowOf(['Head', plateHelm], ['Feet', chainBoots]), '+4.5%');
+      assert.equal(rowOf(), null);
+      setArmourCostBook(null);
+      assert.equal(rowOf(['Head', plateHelm]), null);
+    } finally {
+      setArmourCostBook(null);
+    }
   });
 });
 

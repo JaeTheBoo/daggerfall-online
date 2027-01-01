@@ -1,0 +1,741 @@
+[
+  {
+    "name": "IMPRINT-GEM-makes-of-a-poor-gem",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "Object.freeze(['flawless', 'perfect'])",
+    "new": "Object.freeze(['plain', 'flawless', 'perfect'])",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-bag-gem-unseen",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "count: (inPack[id] ?? 0) + (inBag[id] ?? 0) }",
+    "new": "count: inPack[id] ?? 0 }",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-bag-gem-kept",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (!takeGem(player.items, stoneId)) takeGem(player.bagItems, stoneId);",
+    "new": "  takeGem(player.items, stoneId);",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-made-free-of-shards",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  spendShards(player.items, IMPRINT_PRICE.shards);\n  deductGold",
+    "new": "  deductGold",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-made-free-of-gold",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  deductGold(player, IMPRINT_PRICE.gold);\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-legendary-kept",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  player.items.splice(player.items.indexOf(item), 1);\n  player.items.push(gem);",
+    "new": "  player.items.push(gem);",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-made-of-the-unknown",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (!itemIsIdentified(item)) return 'unknown';\n  if (item.questItem)",
+    "new": "  if (item.questItem)",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-made-of-a-quest-piece",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (item.questItem) return 'quest';\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-made-of-a-held-piece",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (isRealmLocked(item)) return 'held';\n  if (socketGems",
+    "new": "  if (socketGems",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-made-with-a-gem-set",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (socketGems(item).length) return 'gems';\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-made-of-a-worn-piece",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (isEquipped(item)) return 'worn';\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-made-of-a-locked-piece",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (isLocked(item)) return 'locked';\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-bound-legendary-makes-a-free-gem",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "{ bound: isBoundByNature(item) }",
+    "new": "{ bound: false }",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-bound-gem-frees-the-piece",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (isBoundByNature(gem)) item.bound = true;\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-gem-kept",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  player.items.splice(player.items.indexOf(gem), 1);\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-set-from-another-pack",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": " || !player.items.includes(gem))",
+    "new": ")",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-set-with-no-socket",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  return hasRoomForImprint(item) ? null : 'socket';",
+    "new": "  return null;",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-offline-needs-a-jeweler",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": " || !isOnlinePage();",
+    "new": ";",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-second-power",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (typeof item.imprint === 'string') return 'imprinted';\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-set-in-the-unknown",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (!itemIsIdentified(item)) return 'unknown';\n  if (isRealmLocked(item)) return 'held';\n  if (typeof",
+    "new": "  if (isRealmLocked(item)) return 'held';\n  if (typeof",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-locked-gem-set",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  return isLocked(gem) ? 'locked' : why;",
+    "new": "  return why;",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-held-gem-set",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (isRealmLocked(gem)) return 'held';\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-worn-change-unheard",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (isEquipped(item)) notifyEquipChange(player);\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-socket-stays-empty",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  fillSocket(item);\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-marks-of-its-gems-unmoved",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "      socket > filled ? socket - 1 : socket,",
+    "new": "      socket,",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-made-while-closed",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (!imprintGemsOpen()) return 'shut';\n  if (item?.rarity !== 'legendary'",
+    "new": "  if (item?.rarity !== 'legendary'",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-set-while-closed",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (!imprintGemsOpen()) return 'shut';\n  if (!takesImprint(item)",
+    "new": "  if (!takesImprint(item)",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-turned-while-closed",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (!imprintGemsOpen()) return { ok: false, reason: 'shut' };\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-turned-past-one-answer",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "while (held[id] > 0 && count < IMPRINTS_TURNED_MOST)",
+    "new": "while (held[id] > 0)",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-turned-free-to-trade",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "mintImprintGem(id, { bound: true })",
+    "new": "mintImprintGem(id)",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-count-kept",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  player.imprintCharges = imprintChargesRead(held);\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-fill-uncounted",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "(imprintFillsSocket(item) ? 1 : 0)",
+    "new": "0",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-an-old-piece-a-socket-too-many",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "  if (!imprintFillsSocket(item)) return list;\n",
+    "new": "  return list;\n",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-any-garment-has-the-socket",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "takesImprint(item) && isGarment(item) && typeof",
+    "new": "isGarment(item) && typeof",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-garment-socket-after-a-gem",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "isGarment(item) && typeof item.imprint !== 'string'",
+    "new": "isGarment(item)",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-forged-gem-lawful",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "  ? typeof item.imprint === 'string' && !!legendaryById(item.imprint) && !!powerOf(item.imprint)",
+    "new": "  ? true",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-gem-with-a-tier",
+    "file": "src/systems/item/itemLaw.js",
+    "old": "...(hasOther ? ['rarity'] : [])",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-no-id-of-its-own",
+    "file": "src/systems/item/itemIds.js",
+    "old": "LETTER_OF_CREDIT_TEMPLATE || isImprintGem(it)) return true;",
+    "new": "LETTER_OF_CREDIT_TEMPLATE) return true;",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-shop-buys-it",
+    "file": "src/systems/shopStock.js",
+    "old": "  !isImprintGem(item) &&\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-off-the-gems-page",
+    "file": "src/ui/packPages.js",
+    "old": " || isImprintGem(it)",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-number-taken-twice",
+    "file": "src/systems/item/itemTemplates.js",
+    "old": "    if (taken && taken.name !== t.name) throw new RangeError(`template ${t.index} is ${taken.name}'s, not ${t.name}'s`);\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-one-colour-for-all",
+    "file": "src/systems/gems.js",
+    "old": "  record: imprintGemPictureRecord(item?.imprint),",
+    "new": "  record: imprintGemPictureRecord(null),",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-tint-unused",
+    "file": "src/systems/gemArt.js",
+    "old": "tint && stone?.width ? tintedStone(stone, tint) : stone",
+    "new": "stone",
+    "tests": [
+      "test/systems/gemart.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-shine-flattened",
+    "file": "src/systems/gemArt.js",
+    "old": "      data[at + channel] = Math.round(shaded);",
+    "new": "      data[at + channel] = full;",
+    "tests": [
+      "test/systems/gemart.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-piece-word-for-any-weapon",
+    "file": "src/systems/loot/imprintGemWords.js",
+    "old": "  if (need === 'shot') return t('imprint.piece.shot', 'a Rare bow or gun');\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-card-of-the-piece-stacked",
+    "file": "src/ui/reforgeWindow.js",
+    "old": "[...list.children, ...panes.side.children]",
+    "new": "[...list.children]",
+    "tests": [
+      "test/ui/reforge_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-salvage-page-silent",
+    "file": "src/ui/reforgeWindow.js",
+    "old": ", ...lostGemLines(it)].join(' ')",
+    "new": "].join(' ')",
+    "tests": [
+      "test/ui/reforge_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-page-makes-unasked",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "    if (isAsked) run();\n    else view.ask(item, detail, question);",
+    "new": "    run();",
+    "tests": [
+      "test/ui/reforge_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-page-keep-does-it",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "  if (isAsked) addKeepPress(view, row);",
+    "new": "  if (isAsked) addKeepPress({ ...view, keep: run }, row);",
+    "tests": [
+      "test/ui/reforge_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-made-gem-unshown",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "    if (gem) deps.showGem?.(gem, words);\n",
+    "new": "",
+    "tests": [
+      "test/ui/reforge_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-server-gem-not-found",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "isImprintGem(held) && !heldBefore.has(held.uid)",
+    "new": "isImprintGem(held)",
+    "tests": [
+      "test/ui/reforge_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-page-offers-any-gem",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "items.filter((gem) => isImprintGem(gem) && imprintSetRefusal(item, gem) !== 'fit')",
+    "new": "items.filter(isImprintGem)",
+    "tests": [
+      "test/ui/reforge_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-page-binds-unsaid",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "{ binds: isBoundByNature(gem) && !isBoundByNature(item) }",
+    "new": "{}",
+    "tests": [
+      "test/ui/reforge_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-pack-binds-unsaid",
+    "file": "src/ui/enhanced/packGems.js",
+    "old": "{ binds: isBoundByNature(gem) && !isBoundByNature(item) }",
+    "new": "{}",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-pack-sets-unasked",
+    "file": "src/ui/enhanced/packGems.js",
+    "old": "      askSet(pack, kind, item, gem);\n    };",
+    "new": "      setGem(pack, kind, item, gem);\n    };",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-gem-names-no-home",
+    "file": "src/ui/enhanced/packGems.js",
+    "old": "  if (!kind || !homes.length) return [];",
+    "new": "  if (!kind) return [];",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-question-hears-any-key",
+    "file": "src/ui/enhanced/packQuestion.js",
+    "old": "    if (!isYes && !KEEP_KEYS.has(event.key) && !KEEP_CODES.has(event.code)) return;\n",
+    "new": "",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-question-keeps-its-ears",
+    "file": "src/ui/enhanced/packQuestion.js",
+    "old": "      document.removeEventListener('keydown', onKey, true);\n",
+    "new": "",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-press-beside-it-does-nothing",
+    "file": "src/ui/enhanced/packQuestion.js",
+    "old": "    event.stopPropagation();\n    close();\n  };\n  const onKey",
+    "new": "    event.stopPropagation();\n  };\n  const onKey",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-salvage-silent",
+    "file": "src/ui/enhanced/enhancedInventory.js",
+    "old": "lines: [...SALVAGE_ASK(name, n), ...lostGemLines(item)],",
+    "new": "lines: SALVAGE_ASK(name, n),",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-batch-silent",
+    "file": "src/ui/enhanced/enhancedInventory.js",
+    "old": "      ...(imprinted ? [imprintsLostLine(imprinted)] : []), ",
+    "new": "      ",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-sweep-takes-a-power",
+    "file": "src/systems/loot/sweepSpares.js",
+    "old": "item?.rarity === 'legendary' || lostGemLines(item).length > 0;",
+    "new": "item?.rarity === 'legendary';",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-pack-well-shut",
+    "file": "src/ui/enhanced/enhancedInventory.js",
+    "old": "  const takesImprint = isOwn && imprintPieceRefusal(item) === null;",
+    "new": "  const takesImprint = false;",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-well-unlit",
+    "file": "src/ui/socketWells.js",
+    "old": "  if (imprint) row.append(imprintWell(imprint, imprintPicture?.(imprint) ?? null));\n",
+    "new": "",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-tile-pip-unlit",
+    "file": "src/ui/socketWells.js",
+    "old": "    ...(imprintIn(item) ? [IMPRINT_GRADE] : []),\n",
+    "new": "",
+    "tests": [
+      "test/ui/pack_imprint.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-disenchant-silent",
+    "file": "src/ui/professions/disenchant/disenchantPieces.js",
+    "old": "        ...(loses ? { loses } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/systems/fb1019f_disenchantsaid.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-judge-lets-a-page-name-itself",
+    "file": "src/net/realm/actKinds.js",
+    "old": "imprintSet: craft((a) => uidOk(a?.u) && uidOk(a.g) && a.g !== a.u)",
+    "new": "imprintSet: craft((a) => uidOk(a?.u) && uidOk(a.g))",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-made-anywhere",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  imprintMake: 'building',\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-server-switch-unread",
+    "file": "game-server/src/gemWordPull.js",
+    "old": "  setImprintGemSwitch(() => gems?.imprintGems !== false);\n",
+    "new": "",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-server-told-no-switch",
+    "file": "server-account/src/gatherTables.js",
+    "old": "      imprintGems: switches.imprintGems === 'on',\n",
+    "new": "",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-open-at-dev-for-the-server",
+    "file": "server-account/src/gatherTables.js",
+    "old": "imprintGems: switches.imprintGems === 'on',",
+    "new": "imprintGems: switches.imprintGems !== 'off',",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-page-never-told",
+    "file": "src/net/regionalBook.js",
+    "old": "    imprintGems = answer.data.gems?.imprintGems !== false;\n",
+    "new": "",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-an-old-service-closes-it",
+    "file": "src/net/regionalBook.js",
+    "old": "answer.data.gems?.imprintGems !== false",
+    "new": "answer.data.gems?.imprintGems === true",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-book-unasked",
+    "file": "src/net/profBook.js",
+    "old": "  setImprintGemSwitch(book.regional.imprintGemsOpen);\n",
+    "new": "",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-watch-never-rests",
+    "file": "src/scenes/imprintTurnHost.js",
+    "old": "          askAgainAt = looks + REFUSED_LOOKS;\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-watch-tells-another",
+    "file": "src/scenes/imprintTurnHost.js",
+    "old": "if (count && owner === characterIdOf(player))",
+    "new": "if (count)",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-press-word-a-page-own",
+    "file": "src/systems/item/craftAsk.js",
+    "old": "  if (!craftServed()) {\n    const turned",
+    "new": "  {\n    const turned",
+    "tests": [
+      "test/server/homeheldcrafts.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-names-pale-on-paper",
+    "file": "src/ui/grimoireDress.js",
+    "old": "${G} .sock-pick .sock-gem { color: ${T.ink}",
+    "new": "${G} .sock-pick .sock-gem { color: var(--gem-ring)",
+    "tests": [
+      "test/ui/grim1_dress.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-an-older-masters-work-takes-none",
+    "file": "src/systems/loot/imprintHome.js",
+    "old": "item?.rarity === 'rare' || isMasterWork(item);",
+    "new": "item?.rarity === 'rare';",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-any-legendary-takes-one",
+    "file": "src/systems/loot/imprintHome.js",
+    "old": "item?.rarity === 'rare' || isMasterWork(item);",
+    "new": "item?.rarity === 'rare' || item?.rarity === 'legendary';",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-legendary-made-by-nobody",
+    "file": "src/systems/loot/imprintHome.js",
+    "old": "  item?.rarity === 'legendary' && !item.legendary && typeof item.provenance === 'string';",
+    "new": "  item?.rarity === 'legendary' && !item.legendary;",
+    "tests": [
+      "test/systems/imprint_gems.test.js",
+      "test/net/masterart_law.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-page-takes-an-older-work-for-a-legendary",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "  if (takesImprint(view.picked)) addHomeCard(page, view.picked);",
+    "new": "  if (view.picked.rarity === 'rare') addHomeCard(page, view.picked);",
+    "tests": [
+      "test/ui/reforge_imprint.test.js"
+    ]
+  }
+]

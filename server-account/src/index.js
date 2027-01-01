@@ -7,14 +7,11 @@
 //
 // ═══ WHY THIS IS NOT A ROUTE ON THE RELAY ══════════════════════════
 //
-// A relay deploy restarts every Durable Object and DROPS EVERY
-// CONNECTED PLAYER. That is a fair price for changing the relay's own
-// law and an absurd one for fixing the wording on a sign-in button -
-// and it is not hypothetical: SLAM8 hashes the RAW BYTES of every file
-// the relay bundles, comments included, so a one-line comment fix in
-// `src/net/wire.js` was abandoned on 2026-09-21 rather than drop a
-// room full of people (DEPLOY-PROSE). Accounts in that bundle would
-// mean every auth tweak drops everyone mid-dungeon.
+// A relay deploy restarts every Durable Object and drops every
+// connected player: a fair price for changing the relay's own law, and
+// an absurd one for the wording on a sign-in button. The relay's
+// version hashes every file it bundles, comments included, so accounts
+// in that bundle would drop everyone with every tweak.
 //
 // So: two Workers, and the seam between them is a SIGNATURE. This
 // service holds the private key; the relay holds the public half and
@@ -129,9 +126,10 @@
 //        decided once a request (prof_carried_gate) - and a Motherlode's strike (PROF2b) the same  -> { ..., carry, carried }   (BUTCHER-STORES: `butcheryStores`, a body's meat to the Stores)
 //   POST /v1/prof/spec { character, profession, rank, spec, rid }      -> { ok, track, marks?, balance? }   (/v1/prof/scroll { character, profession, v } -> { ok, track, firmament? } | { error, rs? }: a Profession Scroll's read; /v1/prof/specialize { character, profession } -> { ok, track }: a craft's place past rank 50)
 //   POST /v1/prof/smelt { character, recipe, count, clean?, rid }      -> { ok, recipe, count, own, bought, xp, first?, clean?, track, stores } | { repeat, ... }   (PROF2; PROF4 the burns and saws; PROF7 the loom's cures and weave - a weave's `track` null; PROF11 the mason's bench's cut and mix - `clean` the chisel's, `first` its 500)
-//   POST /v1/prof/craft { character, recipe, clean, name?, heartwood?, dye?, cracked?, mint?, rid } -> { ok, recipe, quality, count, seed, maker, marked, xp, first, heartwood, dye, hand?, pieces, track, stores } | { repeat, ... }   (PROF3 the anvil; PROF4 the workbench; PROF7 the loom and a garment's `dye`; PROF11 the Sculptor's stone decor; PROF9 the fire's dishes and a dish's `hand`; PROF10 the jeweller's bench - a piece's `hand`, a Lapidary's `cracked` gem; JEWEL-KIN the `mint` its client mints, net/productRecord.js craftMintVersion)
+//   POST /v1/prof/craft { character, recipe, clean, name?, heartwood?, dye?, gems?, ore?, mint?, rid } -> { ok, recipe, quality, count, seed, maker, marked, xp, first, heartwood, dye, hand?, gems, pieces, track, stores } | { repeat, ... }   (PROF3 the anvil; PROF4 the workbench; PROF7 the loom and a garment's `dye`; PROF11 the Sculptor's stone decor; PROF9 the fire's dishes and a dish's `hand`; PROF10 the jeweller's bench - a piece's `hand`; `gems` the gems set in it, answered with what each gave; JEWEL-KIN the `mint` its client mints, net/productRecord.js craftMintVersion) (/v1/prof/wild { character, rid, picks } -> the craft's answer, its record signed again: a Wild gem's affix picked, gemCraft.js; `rid` the craft's own)
 //   POST /v1/prof/brew { character, potion, keys, seat?, rid } -> { ok, potion, keys, count, potent, unbruised, steps, xp, first, track, stores } | { repeat, ... }   (PROF12: Alchemy's brewing act - DFU's own recipe law on the Stores' cauldron; Potent rolled, the Apothecary's steps)
-//   POST /v1/prof/disenchant { character, provenance, rid, realm? } -> { ok, provenance, recipe, points, essence, origin, xp, track, store, realm? } | { repeat, ... } | { error: 'prof-no-piece', why? }   (PROF12: a crafted piece into Arcane Essence, gone; AUDIT PROF-541 B2: a realm character's out of its record - `realm` where it stands, `realm.seq` the record's new sequence, `why: 'disenchanted'` a piece this account's disenchant took)
+//   POST /v1/prof/socket { character, gear, nth, fails, hard, gem?, ore?, kit?, rid, realm? } -> { ok, gear, nth, fails, hard, opened, kit, kept, xp, track, stores, mw?, realm? }   (a try for a socket, sockets.js: by hand `gem` and a third's `ore`, or `kit` a Socket Kit's record id; /v1/prof/refine, /refine-clean and /gem-swap, the Unknown Gems': gemRefine.js)
+//   POST /v1/prof/disenchant { character, provenances, rid, realm? } -> { ok, count, essence, kept, xp, track, store, realm? } | { repeat, ... } | { error, refused: [{ provenance, error, why? }] }   (crafted pieces into Arcane Essence, all of them or none: `refused` each that cannot go, `why: 'disenchanted'` one this account's disenchant took, `realm` where a realm character's record stands. A page from before lots names one `provenance`)
 //   POST /v1/prof/stock { character, material, qty, rid }             -> { ok, ... } | { repeat, ... }   (PROF3 the smith's stock; PROF4 the furnisher's; PROF5 the Weavers')
 //   POST /v1/prof/temper { character, recipe, quality, provenance?, rid } -> { ok, recipe, quality, provenance, record?, xp, track, stores } | { repeat, ... }   (CRAFT4: a piece a quality step better, up to Superior)
 //   POST /v1/prof/reforge { character, tier, count?, rid }             -> { ok, tier, essence, seed, track, store } | { repeat, ... }   (CRAFT4: an Enchanter's Reforge for Arcane Essence; REFORGE-REPLACE: `count` the piece's reforges, doubling it)
@@ -342,11 +340,14 @@ import { gateStrikeStatement, gateStrikeAnswer, raidStrikeStatement, combatStrik
 import { readBoard, pinNote, takeDownNote, reportNote, moderateNote, postNotice, removeNotice, boardOpenFor } from './board.js';   // NOTICE1: the Notice Board
 import { nameBoardPlace } from './boardPlaces.js';   // a town's board named by the player's game, for the staff page's Settlements
 import { craftWritBoard, deliverCraftWrit } from './craftWrits.js';   // CRAFT-WRITS: the guilds' asks of a crafter
-import { profState, profPixels, profTables, harvestNode, chooseSpec, withdrawStores, depositStores, smeltAtForge, craftAtAnvil, temperPiece, buyStock, listWrits, deliverWrit } from './professions.js';   // BAG1: a deposit   // PROF1: the professions; PROF2: the forge; PROF3: the anvil and the smith's stock
+import { profState, profPixels, profTables, harvestNode, chooseSpec, withdrawStores, depositStores, smeltAtForge, craftAtAnvil, wildPickAt, temperPiece, buyStock, listWrits, deliverWrit } from './professions.js';   // BAG1: a deposit   // PROF1: the professions; PROF2: the forge; PROF3: the anvil and the smith's stock
 import { readProfScroll } from './profScroll.js';
 import { specializeCraft } from './craftSpecialize.js';
 import { masterWork } from './masterWork.js';   // MASTER-ART: a Master's work (bible/06-Systems/Professions-Arc.md section 57)
-import { brewAtStation, disenchantPiece, reforgeWithEssence } from './alchemy.js';   // PROF12: Alchemy's brew, Enchanting's disenchant
+import { trySocket } from './sockets.js';
+import { claimClean, refineGem, swapGems } from './gemRefine.js';
+import { brewAtStation, reforgeWithEssence } from './alchemy.js';   // PROF12: Alchemy's brew, the Reforge with Essence
+import { DISENCHANT_BODY_MAX, disenchant } from './disenchant.js';   // crafted pieces into Arcane Essence, a lot in one request
 import { mixAtStation } from './mixing.js';   // a mix of Morrowind's rules at an alchemy station
 import { stationWork } from './stationVouchers.js';
 import { madeWordOf } from './madeWords.js';   // a made word on what an answer puts in the pack
@@ -492,7 +493,7 @@ const overloaded = (origin) => {
  *  hands a realm character's value to another player - its trade held, its record unread since the judge shipped, a
  *  piece the id ledger marked a duplicate - each a conflict with what stands (realm.js holdRefusal, prepareRealmRecord). */
 const JUDGE_STATUS = Object.freeze({ 'trade-held': 409, 'record-unjudged': 409, 'piece-dupe': 409, 'piece-claimed': 409, 'piece-legacy': 409,
-  reload: 409 });   // an act around the character's home (realm.js leaseRefusal): the page reloads
+  'prof-gem-new': 409, reload: 409 });   // an act around the character's home (realm.js leaseRefusal): the page reloads
 /** INT9: a death's drop's refusals - no key to verify or sign with 503, a receipt not the caller's 403, the fallen's own
  *  grace or the room's falls 409; the record's own (REALM_STATUS) after them, a bad shape 400 (the default). */
 const WILD_STATUS = Object.freeze({ 'no-gate-key': 503, 'no-signing-key': 503, 'not-yours': 403, grace: 409, 'fallen-frozen': 409, nonce: 400, 'no-escrow': 404, 'escrow-wait': 409, 'escrow-late': 409, 'escrow-moved': 409, 'escrow-collected': 409, 'escrow-returned': 409, 'sea-prize-moved': 409, 'sea-prize-realm': 403, 'insure-held': 409, 'insure-full': 409, 'insure-piece': 409, 'realm-gold': 409 });   // MAC (2026-10-14): the escrow's; SHIP-PVP: a prize's; WILD-INSURE: a policy's
@@ -689,10 +690,16 @@ const PROF_STATUS = Object.freeze({
   'deposit-unsaved': 409,   // a put-in whose goods the saved pack never gave up (takeProof.js)
   'carried-full': 409, 'carried-short': 409,   // BAG1: a carried count at its bound, or holding fewer than a deposit asks
   'prof-later': 409,   // PROF4: a recipe whose slice is to come - the Ram Kit (PROF0 25)
-  'prof-hunt-high': 409, 'prof-foe': 400, 'prof-dye': 400,   // PROF7: Hunting's rare hides (3 of tiers 5-6 a day - CAP-OFF: no `prof-hunt-cap`, nor PROF8's `prof-fish-cap`), a body no knife skins, a dye asked of what takes none
+  'prof-foe': 400, 'prof-dye': 400,   // a body no knife skins, a dye asked of what takes none
   'prof-sculptor': 403,   // PROF11: the stone decor is a Sculptor's - a skill's door, as the rank's
-  'prof-master': 400, 'prof-master-lines': 400, 'prof-master-day': 409,   // MASTER-ART: no tier, lines the piece may not carry, the day's work made
-  'prof-lapidary': 403,   // PROF10: a Siege-cracked Gem is set as a gem by a Lapidary alone - a skill's door, as the Sculptor's
+  'prof-master': 400, 'prof-master-gems': 400, 'prof-master-lines': 400, 'prof-master-day': 409,   // MASTER-ART: no tier, lines the piece may not carry, the day's work made
+  // gems a piece cannot take, the crafting switch closed, a page too old for a piece made with gems, and a Wild pick that
+  // is none or comes too late
+  // refining: the switch closed, a gem found a moment ago or used up, no type of Unknown Gem, blows that open no stone clean
+  'prof-refining-closed': 403, server: 500, 'prof-gem-new': 409, 'prof-gem-gone': 409, 'prof-gem-type': 400, 'prof-not-clean': 409,
+  'prof-socket': 400, 'prof-socket-kit': 409, 'prof-sockets-closed': 403,   // no such socket, a kit for another, the switch closed
+  'prof-chain-closed': 403,   // the switch over mail, Brigandine and their leathers closed
+  'prof-gems': 400, 'prof-gems-closed': 403, 'prof-reload': 409, 'prof-wild': 400, 'prof-wild-late': 409,
   // PROF12: a transmutation is a Transmuter's (a skill's door); a cauldron DFU's law answers with no such potion, a bad piece's id;
   // no such piece, another's; one listed, on the road or set down; one that makes no Essence
   'prof-embers': 409,   // DAEDRIC-SMELT: the Daedric smelt's embers, the account's purse short
@@ -1222,7 +1229,7 @@ const service = {
       // PRIVATE-REPORT: and a report's words, to theirs (reportLaw.js REPORT_BODY_BYTES). LOST-SPOILS: and a floor's leftovers,
       // to theirs (lostLaw.js LOST_BODY_MAX - the largest spoils send past 4 KiB)
       const body = request.method === 'POST'
-        ? await readBody(request, path === '/v1/realm/lineage' ? LINEAGE_BODY_MAX : path === '/v1/realm/trade' ? REALM_TRADE_BODY_MAX : path === '/v1/homes/decor/batch' ? DECOR_BATCH_BYTES : path === '/v1/safety/report' ? REPORT_BODY_MAX : path === '/v1/report/send' ? REPORT_BODY_BYTES : path === '/v1/guilds/logo' ? GUILD_LOGO_BODY_MAX : path === '/v1/post/lost' ? LOST_BODY_MAX : MAX_BODY_BYTES) : {};   // SAFE3: a report's stamped lines; DECOR-BATCH: a home's Confirm; LOST-SPOILS
+        ? await readBody(request, path === '/v1/realm/lineage' ? LINEAGE_BODY_MAX : path === '/v1/realm/trade' ? REALM_TRADE_BODY_MAX : path === '/v1/homes/decor/batch' ? DECOR_BATCH_BYTES : path === '/v1/safety/report' ? REPORT_BODY_MAX : path === '/v1/report/send' ? REPORT_BODY_BYTES : path === '/v1/guilds/logo' ? GUILD_LOGO_BODY_MAX : path === '/v1/post/lost' ? LOST_BODY_MAX : path === '/v1/prof/disenchant' ? DISENCHANT_BODY_MAX : MAX_BODY_BYTES) : {};   // SAFE3: a report's stamped lines; DECOR-BATCH: a home's Confirm; LOST-SPOILS
       if (body === undefined && path === '/v1/realm/lineage') return no('lineage-too-large', 413, origin);
       if (body === undefined && path === '/v1/homes/decor/batch') return no('too-large', 413, origin);   // DECOR-BATCH: past 128 KiB, before a session is read
       if (!body) return no('body', 400, origin);
@@ -2366,12 +2373,17 @@ const service = {
           // a station's work carries its fee's voucher where a home holds the character (stationVouchers.js)
           '/v1/prof/smelt': () => stationWork(ctx, who.player, env, 'smelt', body, (c) => smeltAtForge(ctx, who.player, env, body, c)),   // PROF2
           '/v1/prof/craft': () => stationWork(ctx, who.player, env, 'craft', body, (c) => craftAtAnvil(ctx, who.player, env, body, c)),   // PROF3: the anvil; PROF4: the workbench
+          '/v1/prof/wild': () => wildPickAt(ctx, who.player, env, body),   // a craft's Wild gem, its affix picked
           '/v1/prof/brew': () => stationWork(ctx, who.player, env, 'brew', body, (c) => brewAtStation(ctx, who.player, env, body, c)),   // PROF12: the alchemy station's brew
           '/v1/prof/mix': () => stationWork(ctx, who.player, env, 'mix', body, (c) => mixAtStation({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // a mix of Morrowind's rules, its mixer's stats in R2
-          '/v1/prof/disenchant': () => stationWork(ctx, who.player, env, 'disenchant', body, (c) => disenchantPiece({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // PROF12: an enchanting station's disenchant; AUDIT PROF-541 B2: a realm character's record, in R2
+          '/v1/prof/disenchant': () => stationWork(ctx, who.player, env, 'disenchant', body, (c) => disenchant({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // an enchanting station's disenchant, a realm character's record in R2
           '/v1/prof/stock': () => buyStock(ctx, who.player, env, body),   // PROF3: the smith's stock; PROF4: the furnisher's
           '/v1/prof/temper': () => stationWork(ctx, who.player, env, 'temper', body, (c) => temperPiece(ctx, who.player, env, body, c)),   // CRAFT4: a piece a quality step better
           '/v1/prof/reforge': () => stationWork(ctx, who.player, env, 'reforge', body, (c) => reforgeWithEssence(ctx, who.player, env, body, c)),   // CRAFT4: a line rolled again for Arcane Essence
+          '/v1/prof/socket': () => trySocket({ ...ctx, bucket: env.SAVES }, who.player, env, body),   // a socket tried for, by hand or with a kit
+          '/v1/prof/refine': () => refineGem({ ...ctx, bucket: env.SAVES }, who.player, env, body),   // an Unknown Gem opened (gemRefine.js)
+          '/v1/prof/refine-clean': () => claimClean(ctx, who.player, env, body),   // the Essence of a clean opening
+          '/v1/prof/gem-swap': () => swapGems({ ...ctx, bucket: env.SAVES }, who.player, env, body),   // three special gems for an Unknown Gem
           '/v1/prof/master': () => stationWork(ctx, who.player, env, 'master', body, (c) => masterWork(ctx, who.player, env, body, c)),   // MASTER-ART: a Master's work, its lines chosen
           '/v1/stores/withdraw': () => withdrawStores(ctx, who.player, env, body),
           '/v1/stores/deposit': () => depositStores(ctx, who.player, env, body),   // BAG1: what is carried, into the Stores
@@ -2400,7 +2412,7 @@ const service = {
         const r = await act();
         if (progressRoute) await progressSpent(ctx, who.player.id, path, r);   // INT17: a profession's XP, a harvest's silver, a writ's Renown
         // AUDIT PROF-541 B2: a realm record's sequence (a checkpoint's own word) and a refusal's `why` ride with it
-        if ('error' in r) return json({ error: r.error, ...(typeof r.why === 'string' ? { why: r.why } : {}), ...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}) }, PROF_STATUS[r.error] ?? 400, origin);
+        if ('error' in r) return json({ error: r.error, ...(typeof r.why === 'string' ? { why: r.why } : {}), ...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}), ...(Array.isArray(r.gone) ? { gone: r.gone } : {}), ...(Array.isArray(r.refused) ? { refused: r.refused } : {}) }, PROF_STATUS[r.error] ?? 400, origin);
         // what the answer puts in the pack or on a piece, as the service's signed word the home spends once (madeWords.js)
         Object.assign(r, await madeWordOf(ctx, env, who.player, path, body, r));
         if (r.renown?.rose) {

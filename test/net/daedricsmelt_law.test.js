@@ -73,13 +73,13 @@ test('DAEDRIC-SMELT law: the heart is DFU\'s own - CreatureIngredients1 53, 500 
   assert.equal(materialKeyOfItem(setItemFields({ group: RITE_HEART.group, templateIndex: RITE_HEART.templateIndex })), HEART, 'the Gate\'s heart is the forge\'s');
 });
 
-test('DAEDRIC-SMELT law: the heart through the LOOSE door and never the market - only a station\'s put-in moves units the service never counted; the heart is the loose door\'s as a graded gem is (LOOSE_ONLY_KEYS), out of the catalogue, while the Daedric ingot is the catalogue\'s and its 29 anvil works are made, listed and commissioned (mutants: UNYIELDED the ingot\'s again; the heart off the loose door\'s list; looseOrder for every order)', () => {
+test('DAEDRIC-SMELT law: the heart through the LOOSE door and never the market - only a station\'s put-in moves units the service never counted; the heart is the loose door\'s as a graded gem is (LOOSE_ONLY_KEYS), out of the catalogue, while the Daedric ingot is the catalogue\'s and its 36 anvil works and seven Brigandine pieces are made, listed and commissioned (mutants: UNYIELDED the ingot\'s again; the heart off the loose door\'s list; looseOrder for every order)', () => {
   assert.deepEqual(Object.keys(DEPOSIT_ORDERS).map((o) => [o, looseOrder(o)]), [['all', false], ['spend', false], ['work', true]]);
   assert.deepEqual([[...UNYIELDED], looseOnly(HEART)], [[], true], 'nothing waits on a yield; the heart is the loose door\'s');   // PIN MOVED (CLOTH-GEMS at the merge): UNYIELDED's no more
   const cat = new Set(marketCatalogue().map((m) => m.key));
   assert.deepEqual([cat.has(HEART), cat.has('ingot:daedric')], [false, true]);
   const daedric = RECIPES.filter((r) => r.inputs.some((i) => i.key === 'ingot:daedric'));
-  assert.equal(daedric.length, 29, 'the 29 anvil works that spend it');   // PIN MOVED (SMITH-RRI): the Light Flail and the Archer's Axe
+  assert.equal(daedric.length, 43, 'the 36 anvil works that spend it, and the seven of Brigandine');   // PIN MOVED (SMITH-RRI): the Light Flail and the Archer's Axe
   const made = new Set(WORK_RECIPES.map((r) => r.out));
   for (const r of daedric) {
     assert.ok(r.inputs.every((i) => made.has(i.key) || material(i.key)), `${r.id}: every input has a home`);
@@ -132,7 +132,7 @@ async function forge({ embers = 1, answers = [], heartInPack = false } = {}) {
   const door = {
     account: () => 'acct-1',
     state: async () => ({ ok: true, data: { day, character: 'c1', tracks: [{ profession: 'smithing', xp: 0, rank: 0, specs: { 50: null, 100: null } }], today: {}, taken: [],
-      stores: [{ material: 'ingot:ebony', own: 5, bought: 0 }, ...(heartInPack ? [] : [{ material: HEART, own: 0, bought: 0, loose: 5 }])], caps: { stores: 5000, withdraw: 200, highHides: 3 } } }),
+      stores: [{ material: 'ingot:ebony', own: 5, bought: 0 }, ...(heartInPack ? [] : [{ material: HEART, own: 0, bought: 0, loose: 5 }])], caps: { stores: 5000, withdraw: 200 } } }),
     pixels: async () => ({ ok: true, data: { pixels: [], dungeons: [] } }),
     smelt: async (c, recipe, count, rid) => { asked.push({ recipe, count, rid, pack: pack.held() }); return answers.shift() ?? { ok: false, error: 'offline' }; },
     deposit: async () => ({ ok: false, error: 'offline' }),
@@ -185,9 +185,8 @@ test('DAEDRIC-SMELT the Forge (ui/professions/profPages.js): a smelt\'s most is 
   assert.deepEqual([smeltable(DAEDRIC, all, 4), smeltable(DAEDRIC, all, 0), smeltable(DAEDRIC, all, null), smeltable(DAEDRIC, (k) => (k === HEART ? 2 : 1000), 9)], [4, 0, 100, 2]);
   assert.equal(DAEDRIC_LINE, 'A Daedric Ingot takes an Ebony Ingot, a Daedra\'s Heart and a Deadlands Ember. Hearts are carried by the daedra you slay and won at Dagon\'s Breaches; embers are won closing the Breaches, slaying Sea Serpents and taking Elite Breach Redoubts, and each one is spent from what your account has won.');
   const pages = src('src/ui/professions/profPages.js');
-  assert.match(pages, /  if \(daedricWaits\(book\)\) detail\.append\(el\('p', 'px-note', daedricWord\(\)\)\);/);
-  assert.match(pages, /const daedricWaits = \(book\) => !!DAEDRIC_SMELT && smeltable\(DAEDRIC_SMELT, \(k\) => workOf\(book, k\), book\.embers\?\.\(\) \?\? null\) < 1;/);
-  assert.match(pages, /    const most = smeltable\(r, held, embers\);/);
+  assert.match(pages, /\.\.\.\(work\.embers && waits \? \[daedricWord\(\)\] : \[\]\)/, 'said in its box');
+  assert.match(pages, /const most = \(\) => \(workOpen\(work, rank\) \? smeltable\(work, held, embers\(\)\) : 0\);/);
   const w = src('src/scenes/world.js');
   assert.match(w, /  const saveSoon = gsLootSaves\(bossSaves\(createSaveSoon\(\)\)\);\n(?:  \/\/[^\n]*\n)*  carryHands\.embers = emberHands\(playerEntity, saveSoon\.changed\);/);
 });

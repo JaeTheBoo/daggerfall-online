@@ -100,15 +100,15 @@
   {
     "name": "ALCHEMY-ITEMS-credit-picture-left-out",
     "file": "src/ui/credits.js",
-    "old": "  return doc.Pictures.map((p) => {",
-    "new": "  return doc.Pictures.slice(1).map((p) => {",
+    "old": "  return FOUND_PICTURES.flatMap(creditsOf);",
+    "new": "  return FOUND_PICTURES.flatMap(creditsOf).slice(1);",
     "tests": ["test/systems/alchemyitems.test.js"]
   },
   {
     "name": "ALCHEMY-ITEMS-credit-deed-dropped",
     "file": "src/ui/credits.js",
-    "old": "? t('credits.picture.terms', 'License: {license} ({deed}).', { license: p.license, deed })",
-    "new": "? t('credits.picture.terms', 'License: {license} ({deed}).', { license: p.license, deed: '' })",
+    "old": "{ license, deed })",
+    "new": "{ license, deed: '' })",
     "tests": ["test/systems/alchemyitems.test.js"]
   },
   {

@@ -58,7 +58,7 @@ const foe = (over = {}) => ({ ai: { feet: [0, 0, 0], yaw: 0, _dist: 0.2, inSight
 
 /** The player arm and the door on a stub scope streamed by `from`: what it rolled, dealt and set off. */
 function dungeon(from, { layout = [foe()], surplus = new Map(), shared = new Map() } = {}) {
-  const seen = { rolls: 0, hurt: [], riders: [], voices: 0, misses: 0, dodges: 0 };
+  const seen = { rolls: 0, hurt: [], riders: [], voices: 0, misses: 0, dodges: 0, attacks: 0 };
   const me = { health: 100 };
   const state = {
     _foesFrom: from,
@@ -90,6 +90,7 @@ function dungeon(from, { layout = [foe()], surplus = new Map(), shared = new Map
     hitSoundFor: () => 0,
     PLAYER_HIT_VOLUME: 1,
     tallySkill: () => seen.dodges++,
+    tellEnemyAttack: () => seen.attacks++,
     SKILLS: { Dodging: 0 },
     onMonsterHit: (att, tgt, hit) => seen.riders.push(['hit', hit]),
     inflictPoison: (entity, pt) => seen.riders.push(['dose', pt]),
@@ -119,6 +120,7 @@ test('served blow: while the server streams the foes, a puppet\'s blow at me rol
   const f = d.state.foes[0];
   d.resolveFoeMelee(f, [0, 0, 0], { vsPlayer: true });
   assert.deepEqual([d.seen.rolls, d.seen.hurt, d.seen.voices, d.seen.dodges], [0, [], 0, 0], 'the damage frame is not mine to roll');
+  assert.equal(d.seen.attacks, 0, 'nor mine to tell');
   assert.equal(d.servedFoeBlow(harm({ i: 0, dmg: 6, mh: [4], pt: 130 })), true);
   assert.equal(d.seen.rolls, 0, 'no local roll');
   assert.deepEqual(d.seen.hurt, [6], 'the server\'s number, once, not weighed again');
@@ -128,6 +130,7 @@ test('served blow: while the server streams the foes, a puppet\'s blow at me rol
   assert.equal(d.servedFoeBlow(harm({ i: 0, dmg: 0, far: 1 })), true);
   assert.deepEqual(d.seen.hurt, [6], 'a miss frame deals nothing');
   assert.deepEqual([d.seen.misses, d.seen.voices, d.seen.dodges], [1, 2, 1], 'it rings the miss and tallies no Dodging');
+  assert.equal(d.seen.attacks, 2, 'the hit and the miss are each an attack on me');
   f.ai.inSight = false;
   d.servedFoeBlow(harm({ i: 0, dmg: 3 }));
   assert.deepEqual(d.seen.hurt, [6, 3], 'the server judged the reach: my copy\'s sight is not asked');
@@ -160,6 +163,7 @@ test('served blow: with no game server, a puppet\'s blow at me rolls here as bef
     const f = d.state.foes[0];
     d.resolveFoeMelee(f, [0, 0, 0], { vsPlayer: true });
     assert.equal(d.seen.rolls, 1, `${from}: my roll`);
+    assert.equal(d.seen.attacks, 1, 'told once');
     assert.deepEqual(d.seen.hurt, [18], 'weighed here');
     assert.deepEqual(d.seen.riders, [['hit', 5]]);
     assert.equal(d.servedFoeBlow(harm({ i: 0, dmg: 6 })), false, 'not the server\'s stream');

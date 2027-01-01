@@ -22,6 +22,8 @@ export const HARM_CAUSE_NAMES = Object.freeze({
   dragon: 'Dragon',
   seaSerpent: 'Sea serpent',
   invasion: 'Invasion',
+  longFuse: 'Long Fuse',
+  bloodCasting: 'Blood Casting',
 });
 
 /** Each cause's name by its code. */

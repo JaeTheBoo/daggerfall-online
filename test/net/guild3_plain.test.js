@@ -79,7 +79,7 @@ test('GUILD3a silver in every sentence a player reads - a siege\'s Honour, a str
     'In week 5, Anticlere was struck from the registry, and the Silver Hand <SH>\'s Charter with it - its claim fee of 8,000 silver refunded.');
   const daily = eventTimerRows({ now: T0 * 1000 }).find((r) => r.id === 'daily');
   assert.ok(daily, 'the daily reset row');
-  assert.match(daily.detail, /rare hides, silver and Court writs/);
+  assert.match(daily.detail, /Daily limits reset for silver and Court writs/);
   for (const f of ['src/net/siege/siegeLink.js', 'src/systems/eventTimers.js']) assert.doesNotMatch(src(f), /[`'"][^`'"\n]*\b\d*\s*Marks\b[^`'"\n]*[`'"]/, f);
 });
 

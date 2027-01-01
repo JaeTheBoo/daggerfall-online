@@ -59,7 +59,7 @@ test('MAKER-RARE, the report: a Masterwork Daedric Cuirass is on the item maker\
   assert.equal(w.labels().enchantmentCost, '700/1200', 'the maker\'s row costs; the roll rides free');
 });
 
-test('MAKER-RARE: a found Rare is out while unidentified - the maker would show its rows and identify it for nothing - and on its tab once identified, of every group a Rare rolls on, both cuts of clothing; a side effect the maker laid still buys its points; DFU\'s own magic and the artifacts stay out by DFU\'s refusal and a Legendary by its tier; a Rare whose rows are not its ladder\'s - one more, one its ladder never rolls, a magic or artifact mark forged on it - stays out (AUDIT MAKER-RARE C5); and with the ladder switched off the maker is DFU\'s (A2)', () => {
+test('MAKER-RARE: a found Rare is out while unidentified - the maker would show its rows and identify it for nothing - and on its tab once identified, of every group a Rare rolls on, both cuts of clothing; a side effect the maker laid still buys its points; DFU\'s own magic and the artifacts stay out by DFU\'s refusal; a Legendary is taken with its record\'s own enchantment; a Rare whose rows are not its ladder\'s - one more, one its ladder never rolls, a magic or artifact mark forged on it - stays out (AUDIT MAKER-RARE C5); and with the ladder switched off the maker is DFU\'s (A2)', () => {
   setPref('lootRarity', true);
   const find = () => applyRarity(armorOfMaterial(ARMOR_ENUM.Helm, ARMOR_MATERIAL.Ebony), 'rare', lcg(14));   // ARMOR-LEAN: seed 5 -> 14, the first that still rolls Water Breathing (5's is Repairs Objects on plate's lean)
   const helm = find();
@@ -81,17 +81,22 @@ test('MAKER-RARE: a found Rare is out while unidentified - the maker would show 
   const kimono = identified(applyRarity(mintCondition(setItemFields(createRandomClothing('male', lcg(8)))), 'rare', lcg(4)));
   assert.deepEqual([sword, ring, robe, kimono].map((it) => [it.group, it.enchantments.length, listedOn(it)]),
     [['Weapons', 1, ['WeaponsAndArmor']], ['Jewellery', 1, ['ClothingAndMisc']], ['WomensClothing', 1, ['ClothingAndMisc']], ['MensClothing', 1, ['ClothingAndMisc']]]);
-  // DFU's own refusal: its magic items and its artifacts, off DFU's table, identified - and a Legendary, by its tier
+  // DFU's own refusal: its magic items and its artifacts, off DFU's table, identified
   const magic = fakeMagicTemplates();
   const venom = identified(createRegularMagicItem(magic, 10, 'male', lcg(6)));
   const mail = identified(createArtifact(magic, 18, { gender: 'male' }));
   const base = armorOfMaterial(ARMOR_ENUM.Helm, ARMOR_MATERIAL.Ebony);
   const leg = identified(applyRarity(base, 'legendary', lcg(2), legendariesFor(base)));
-  // and a Legendary whose record carries a Rare's own flavour (Lysandus's Visor: Regens Health in darkness, a helm's) - its
-  // tier refuses it, not its row
   const visor = identified(applyRarity(armorOfMaterial(ARMOR_ENUM.Helm, ARMOR_MATERIAL.Ebony), 'legendary', lcg(2), legendariesFor(base).filter((l) => l.id === 'lysandus-visor')));
   assert.deepEqual([venom.magic, mail.name, mail.artifact, leg.rarity, leg.name, visor.legendary, visor.enchantments], [true, 'Ebony Mail', true, 'legendary', 'Titanheart', 'lysandus-visor', [{ type: T.RegensHealth, param: 2 }]]);
-  for (const it of [venom, mail, leg, visor]) assert.deepEqual([listedOn(it), keptEnchantments(it)], [[], null], it.name);
+  for (const it of [venom, mail]) assert.deepEqual([listedOn(it), keptEnchantments(it)], [[], null], it.name);
+  // a Legendary once identified, its record's own enchantment kept free - and no enchantment its record has not
+  for (const it of [leg, visor]) {
+    assert.deepEqual([listedOn(it), keptEnchantments(it).map((e) => [T[e.type], e.param, e.enchantCost, e.kept])], [['WeaponsAndArmor'], it.enchantments.map((e) => [e.type, e.param, 0, true])], it.name);
+    assert.deepEqual([listedOn({ ...it, isIdentified: undefined }), keptEnchantments({ ...it, enchantments: [...it.enchantments, { type: T.CastWhenHeld, param: 41 }] })], [[], null], it.name);
+    applyEnchantments(it, [ARMOR]);
+    assert.deepEqual([itemFindings(it), listedOn(it)], [[], ['WeaponsAndArmor']], `${it.name}: enchanted, lawful and taken again`);
+  }
   // forgeries of a Rare: a row more than its ladder rolls; a row its ladder never rolls (a blade's Vampiric Touch on a
   // helm, which costs 1,380 and would ride free); the marks of DFU's magic and of an artifact on it
   const forged = [

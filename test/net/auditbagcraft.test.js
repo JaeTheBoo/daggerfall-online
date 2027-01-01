@@ -23,6 +23,7 @@ import { heldOf, roomFor, mintCarried, takeCarried, giveCarried, bagTakesOf } fr
 import { setItemFields } from '../../src/systems/item/itemTemplates.js';
 import { BAG_TEMPLATE } from '../../src/net/bagLaw.js';
 import { sessionStorageOf } from '../accountDb.mjs';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 
 let _now = T0;
 const realNow = Date.now;
@@ -141,7 +142,7 @@ test('AUDIT BAG-CRAFT A1 service: a station spends the loose units first, and wh
   assert.deepEqual(s.stores(mac, 'ingot:iron'), [['loose', 2]], 'its products as walled as its goods');
   // a craft of them: the Repair Kit walled to gold
   s.give(mac, 'leather:cured', 'own', 3);
-  const kit = await s.ask(mac, '/v1/prof/craft', { recipe: 'kit:iron', clean: false, name: 'Mac' });
+  const kit = await s.ask(mac, '/v1/prof/craft', { recipe: 'kit:iron', clean: false, mint: MINT_VERSION, name: 'Mac' });
   assert.equal(kit.status, 200, JSON.stringify(kit.body));
   const pv = kit.body.pieces[0].provenance;
   assert.equal(s.raw.prepare('SELECT bought_with FROM products WHERE provenance = ?').get(pv).bought_with, 'gold');
@@ -149,19 +150,19 @@ test('AUDIT BAG-CRAFT A1 service: a station spends the loose units first, and wh
   const drakes = await s.ask(mac, '/v1/market/list', { region: DF, kind: 'piece', provenance: pv, wear: 1000, price: 50, hubs: HUBS, currency: 'marks' });
   assert.deepEqual(drakes.body, { error: 'market-gold-goods' }, 'never for Drakes - a pack\'s piece');
   // the second loose ingot is spent before any own one: walled too
-  const kit2 = await s.ask(mac, '/v1/prof/craft', { recipe: 'kit:iron', clean: false, name: 'Mac' });
+  const kit2 = await s.ask(mac, '/v1/prof/craft', { recipe: 'kit:iron', clean: false, mint: MINT_VERSION, name: 'Mac' });
   assert.equal(s.raw.prepare('SELECT bought_with FROM products WHERE provenance = ?').get(kit2.body.pieces[0].provenance).bought_with, 'gold');
   assert.deepEqual(s.stores(mac, 'ingot:iron'), []);
   // a craft of own goods: unmarked, as ever
   s.give(mac, 'ingot:iron', 'own', 1);
-  const own = await s.ask(mac, '/v1/prof/craft', { recipe: 'kit:iron', clean: false, name: 'Mac' });
+  const own = await s.ask(mac, '/v1/prof/craft', { recipe: 'kit:iron', clean: false, mint: MINT_VERSION, name: 'Mac' });
   assert.equal(own.status, 200, JSON.stringify(own.body));
   assert.equal(s.raw.prepare('SELECT bought_with FROM products WHERE provenance = ?').get(own.body.pieces[0].provenance).bought_with, null);
   // a temper of an own Steel Longsword with loose Steel: walled to gold
   s.give(mac, 'ingot:steel', 'own', 3);
   s.give(mac, 'metal:copper', 'own', 1);
   s.give(mac, 'leather:cured', 'own', 1);
-  const sword = await s.ask(mac, '/v1/prof/craft', { recipe: 'longsword:steel', clean: false, name: 'Mac' });
+  const sword = await s.ask(mac, '/v1/prof/craft', { recipe: 'longsword:steel', clean: false, mint: MINT_VERSION, name: 'Mac' });
   assert.equal(sword.status, 200, JSON.stringify(sword.body));
   const spv = sword.body.pieces[0].provenance;
   const q = Number(s.raw.prepare('SELECT quality FROM products WHERE provenance = ?').get(spv).quality);
@@ -175,7 +176,7 @@ test('AUDIT BAG-CRAFT A1 service: a station spends the loose units first, and wh
   s.give(mac, 'ingot:iron', 'own', 20);
   s.give(mac, 'hide:bear', 'own', 4);
   await s.loose(mac, 'plank:oak', 40);
-  const ram = await s.ask(mac, '/v1/prof/craft', { recipe: 'ramkit:oak', clean: false, name: 'Mac' });
+  const ram = await s.ask(mac, '/v1/prof/craft', { recipe: 'ramkit:oak', clean: false, mint: MINT_VERSION, name: 'Mac' });
   assert.equal(ram.status, 200, JSON.stringify(ram.body));
   assert.deepEqual(s.stores(mac, 'work:ram'), [['loose', 1]]);
   // the refusal counts the loose units as a station's

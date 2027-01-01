@@ -159,8 +159,8 @@
   {
     "name": "LV-renown-home-parties",
     "file": "server/src/characterHome.js",
-    "old": "      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties, regions);",
-    "new": "      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, [], regions);",
+    "old": "h, kills, parties, regions, shares);",
+    "new": "h, kills, [], regions, shares);",
     "tests": [
       "test/server/homerenown.test.js"
     ]
@@ -204,8 +204,8 @@
   {
     "name": "LV-renown-parties-shape",
     "file": "server-account/src/renownServed.js",
-    "old": "  if (!killPartiesOk(p, l.length) || !killRegionsOk(g, l.length)) return { error: 'body' };",
-    "new": "  if (!killRegionsOk(g, l.length)) return { error: 'body' };",
+    "old": "if (!killPartiesOk(p, l.length) || !killRegionsOk(g, l.length) ||",
+    "new": "if (!killRegionsOk(g, l.length) ||",
     "tests": [
       "test/server/homerenown.test.js"
     ]

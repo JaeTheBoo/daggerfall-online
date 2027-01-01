@@ -131,9 +131,9 @@
   },
   {
     "name": "OW6-B-warband-past-the-pool",
-    "file": "src/scenes/world.js",
-    "old": "  const campMembers = (types) => partyGroupMembers(types, partySize()).slice(0, encounterCap());",
-    "new": "  const campMembers = (types) => partyGroupMembers(types, partySize());",
+    "file": "src/scenes/wildPacks.js",
+    "old": "    ].slice(0, cap());",
+    "new": "    ];",
     "tests": [
       "test/systems/auditpscale1.test.js"
     ],

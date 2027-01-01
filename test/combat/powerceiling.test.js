@@ -61,25 +61,25 @@ const player = () => ({ isPlayer: true, items: [], stats: stats(), skills: new A
 const wear = (e, ...items) => { for (const it of items) { e.items.push(it); equipItem(e, it); } return e; };
 const ascendant = (it, set, power) => { it.sigil = { ...(power ? { power } : {}), set, party: 1, xp: SIGIL_XP_MAX }; return it; };
 /** A Legendary of a record, minted by the ladder's own door. */
-function legendary(id, templateIndex = null) {
+function legendary(id, templateIndex = null, seed = 1) {
   const rec = LR.legendaryById(id);
   const t = templateIndex ?? rec.templates?.[0];
   const base = rec.group === 'Weapons' ? createWeapon(t ?? 120, 0, () => 0.5)
     : mintCondition({ group: rec.group, templateIndex: t, material: rec.group === 'Armor' ? ARMOR_MATERIAL.Steel : undefined, flags: 0 });
-  const it = LR.applyRarity(base, 'legendary', lcg(1), [rec]);
+  const it = LR.applyRarity(base, 'legendary', lcg(seed), [rec]);
   it.isIdentified = true;
   return it;
 }
 const rareArmor = (templateIndex) => { const it = mintCondition({ group: 'Armor', templateIndex, material: ARMOR_MATERIAL.Ebony, flags: 0 }); it.rarity = 'rare'; it.affixes = []; return it; };
-/** Nightwhisper, Exalted by its own door with a slayer's line against humanoids at the band's top. */
+/** Nightwhisper with a slayer's line against humanoids among its five, Exalted, so that it is at the band's top. */
 function nightwhisperExalted() {
   for (let seed = 1; seed < 20000; seed++) {
-    const it = legendary('nightwhisper');
-    LR.exaltLegendary(it, lcg(seed));
-    const a = it.affixes.at(-1);
-    if (a.id === 'slayer' && a.param === 'humanoid' && a.value === LR.AFFIX_RANGES.slayer.legendary[1]) return it;
+    const it = legendary('nightwhisper', null, seed);
+    if (!it.affixes.some((line) => line.id === 'slayer' && line.param === 'humanoid')) continue;
+    LR.exaltLegendary(it);
+    return it;
   }
-  throw new Error('no seed exalts a slayer at the top');
+  throw new Error('no seed gives it a line against humanoids');
 }
 
 test('POWER-CEILING THE TOPS, MEASURED: each registry\'s own most from the records and laws it reads - the blow\'s +12 / +200 / +240 / +50 / +80 / +40, the guards\' 55 / 50 / 15 / 30 / 20 off - and the law\'s tables are those numbers (mutants: a top in the law raised; Bound in Silk at 150; Last Stand at 30)', () => {
@@ -281,7 +281,16 @@ test('POWER-CEILING THE SOURCE: every blow modifier the tree registers asks blow
     for (let j = i; j < src.length; j++) { if (src[j] === '{') depth++; else if (src[j] === '}' && --depth === 0) return src.slice(i, j + 1); }
     return null;
   };
+  /** A named function's body with those of its own module's functions it hands the hurt to, or null. */
+  const bodyAndHelpers = (src, name) => {
+    const own = body(src, name);
+    if (!own) return null;
+    const helpers = [...new Set([...own.matchAll(/([A-Za-z_$][\w$]*)\(/g)].map(([, called]) => called))].filter((called) => called !== name && new RegExp(`function ${called.replace(/\$/g, '\\$')}\\s*\\(`).test(src));
+    return [own, ...helpers.map((called) => body(src, called))].join('\n');
+  };
   const VETOES = Object.freeze(['eg-witness', 'poi-editor', 'kt-down']);   // a witness, an editor's body, a body lying down: no blow lands at all
+  // the special gems' guards are paid for: a stone spent, magicka, a store of past healing, a Revenant's own health
+  const PAID_FOR = Object.freeze(['guardedOnPage']);
   /** A veto lands nothing or the blow whole: `(e, d) => (<cond> ? 0 : d)` - a share in it would step round the product. */
   const veto = (fn) => /^\(\s*[\w$]+\s*,\s*([\w$]+)\s*\)\s*=>\s*\(?.+\?\s*0\s*:\s*([\w$]+)\s*\)?$/.exec(fn);
   const seen = { blow: [], guard: [] };
@@ -303,14 +312,14 @@ test('POWER-CEILING THE SOURCE: every blow modifier the tree registers asks blow
         continue;
       }
       assert.match(fn ?? '', /^[A-Za-z_$][\w$]*$/, `${f}: the damage modifier ${name} is a named function (an inline one is a veto, named in VETOES)`);
-      const b = body(src, fn);
+      const b = bodyAndHelpers(src, fn);
       assert.ok(b, `${f}: ${fn}'s body, a function or an arrow with braces`);
-      assert.match(b, /guardRoom\(/, `${f}: the damage modifier ${fn} never asks guardRoom - ${RULE}`);
+      if (!PAID_FOR.includes(fn)) assert.match(b, /guardRoom\(/, `${f}: the damage modifier ${fn} never asks guardRoom - ${RULE}`);
       seen.guard.push(fn);
     }
   }
   assert.deepEqual(seen.blow.sort(), ['firmamentBlow', 'lootBlow', 'martialBlow', 'setBlow', 'sigilBlow', 'weaponMasteryBlow']);
-  assert.deepEqual(seen.guard.sort(), ['eg-witness', 'firmamentDamage', 'kt-down', 'lootDamageMod', 'martialDamageMod', 'pathDamageMod', 'poi-editor', 'setDamageMod']);
+  assert.deepEqual(seen.guard.sort(), ['eg-witness', 'firmamentDamage', 'guardedOnPage', 'kt-down', 'lootDamageMod', 'martialDamageMod', 'pathDamageMod', 'poi-editor', 'setDamageMod']);
   // AUDIT HORIZONTAL D4: every room asked names its registry, a registry the tops know - one asked unnamed is held by the
   // product alone, and cuts whoever asks after it
   const named = { blowRoom: new Set(), guardRoom: new Set() };

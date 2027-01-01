@@ -56,6 +56,7 @@ import {
 } from './pcaao.js';
 import { SWING_MODS } from './playerWeapon.js';
 import { bowFastDamage, bowKindOf } from './bowBloom.js';
+import { attackSpeedPct } from '../systems/loot/attackSpeed.js';
 import { enchantChanceToHitMod } from '../systems/enchantments.js';
 import { weaponDamageMods, weaponBlowMods } from '../systems/entityMods.js';
 import { isHandWraps, fistWrapsOf } from '../characters/handWrapsIds.js'; // HAND-WRAPS
@@ -67,6 +68,8 @@ import { clawMetalDamage } from './clawMetal.js'; // BAL6-GAUNTLETS: the beast's
 import { backstabBonus } from './backstabLaw.js';
 import { weaponGearRoll } from '../systems/weaponMastery.js';
 import { dodgeChance, grazeChance } from './dodgeRoll.js';
+import { evasiveGraze } from './supportGuard.js';
+import { ruthlessShare } from './criticalMight.js';
 
 const int = Math.trunc;
 const clamp = (x) => Math.max(3, Math.min(97, x)); // CalculateSuccessfulHit / pcaaoSuccessfulHit: 3..97
@@ -167,15 +170,16 @@ const weightsOf = (table) => {
 /** The critical roll as the core in force plays it: its chance, what a success adds to the hit chance and to the damage. */
 export function criticalModel(entity, core) {
   const crit = skillValue(entity, SKILLS.CriticalStrike);
+  const ruthless = ruthlessShare(entity);
   const pct = (n) => Math.max(0, Math.min(100, n)) / 100;
-  if (!core.overhaul) return { chance: pct(crit), hitBonus: int(crit / 10), damageMult: 1, kind: 'hit' }; // CalculateSkillsToHit
+  if (!core.overhaul) return { chance: pct(crit), hitBonus: int(crit / 10), damageMult: 1 + ruthless, kind: 'hit' }; // CalculateSkillsToHit
   if (!core.modules.criticalStrikesIncreaseDamage)
-    return { chance: pct(int(crit / 3)), hitBonus: int(crit / 3), damageMult: 1, kind: 'hit' };
+    return { chance: pct(int(crit / 3)), hitBonus: int(crit / 3), damageMult: 1 + ruthless, kind: 'hit' };
   const luckTerm = Math.floor(Math.fround((steadyLuck(entity) - 50) / 25));
   return {
     chance: pct(int(crit / critLuckDivisor(luckTerm))),
     hitBonus: int(crit / 4),
-    damageMult: Math.fround(Math.fround(int(crit / 5) * Math.fround(0.05)) + 1),
+    damageMult: Math.fround(Math.fround(Math.fround(int(crit / 5) * Math.fround(0.05)) + 1) + ruthless),
     kind: 'damage',
   };
 }
@@ -357,6 +361,7 @@ export function computeCombatStats(entity, opts = {}) {
     byFoe: foes.map((f) => perFoe(s.key, f.entity)),
   }));
   const head = swings.find((s) => s.key === headlineKey) ?? swings[0];
+  const evasive = evasiveGraze(entity);
   const str = liveStat(entity, 'strength');
   const agi = liveStat(entity, 'agility');
   const spd = liveStat(entity, 'speed');
@@ -389,7 +394,7 @@ export function computeCombatStats(entity, opts = {}) {
     weaponName: weapon ? (weapon.name ?? 'Weapon') : null,
     isBow: ctx.isBow,
     // the seconds a bow's own shot waits after the last to land whole (bowBloom.js BOW-FAST), null for any other weapon
-    pace: ctx.isBow ? bowKindOf(ctx.weapon).within : null,
+    pace: ctx.isBow ? bowKindOf(ctx.weapon, attackSpeedPct(entity)).within : null,
     twoHanded: ctx.twoHanded,
     skillId: ctx.skillId,
     skill: ctx.skill,
@@ -401,9 +406,11 @@ export function computeCombatStats(entity, opts = {}) {
     // what it adds to a blow at a foe's back is each swing's own (damageModel `backstab`), before a critical strike
     backstab: { skill: ctx.backstabSkill },
     dodging: skillValue(entity, SKILLS.Dodging),
-    // what that Dodging gives against a foe's blow, in percent: the chance to dodge a hit, and to graze one that lands
+    // what that Dodging gives against a foe's blow, in percent: the chance to dodge a hit, and to graze one that lands,
+    // with what worn armour adds to the graze and the share of its damage a graze still deals
     dodge: dodgeChance(skillValue(entity, SKILLS.Dodging)),
-    graze: grazeChance(skillValue(entity, SKILLS.Dodging)),
+    graze: grazeChance(skillValue(entity, SKILLS.Dodging)) + evasive.chance,
+    grazeDeals: Math.round(evasive.keeps * 100),
     avoidHit: entity.biographyAvoidHitMod ?? 0,
     attributes,
     derived: {

@@ -2,8 +2,8 @@
   {
     "name": "REFORGE-STACK-press-in-track",
     "file": "src/ui/professions/profPages.js",
-    "old": "      presses.append(b);",
-    "new": "      row.append(b);",
+    "old": "presses.append(b, ...(odds ? [odds] : []));",
+    "new": "row.append(b, ...(odds ? [odds] : []));",
     "tests": [
       "test/ui/fb1017_reforgestack.test.js"
     ],
@@ -63,8 +63,8 @@
   {
     "name": "KEY-LAW-law-unmoved",
     "file": "src/systems/item/itemLaw.js",
-    "old": "export const ITEM_LAW_VERSION = 16;",
-    "new": "export const ITEM_LAW_VERSION = 6;",
+    "old": "export const ITEM_LAW_VERSION = 19;",
+    "new": "export const ITEM_LAW_VERSION = 7;",
     "tests": [
       "test/systems/item/int1_itemlaw.test.js",
       "test/server/fb1017_keylaw_lift.test.js"

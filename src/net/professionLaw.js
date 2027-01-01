@@ -3,8 +3,7 @@
 // PROF1 (2026-09-28, Mac: "Begin!"; "Life skills will utilize things
 // like tree chopping, picking up ingredients, fishing, etc. Active player
 // involvement and actual UI integration for life skills") - THE
-// PROFESSIONS' LAW: the ten (the thirteen until CRAFT3 merged eight crafts
-// into five), their ranks and XP, the tiers, the
+// PROFESSIONS' LAW: the twelve, their ranks and XP, the tiers, the
 // specialisations, the day (no cap since CAP-OFF), the Stores, Herbalism's
 // two acts, the materials the Stores hold, and the Court writs. The record is
 // bible/06-Systems/Professions-Arc.md (PROF0) 3, 5, 7, 11 and 22.
@@ -26,14 +25,17 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { REGION_RACES } from '../formats/mapsTables.js';
+import { GATHERING_TOOL } from '../characters/gatheringSlots.js';
 import { GROUP_TEMPLATE_INDICES, SHARED_PLANTS } from '../systems/item/itemTemplatesData.js';
 import { HERB_LANDS } from './herbLands.js';
 import { attributeBand } from '../systems/foraging/foragingCore.js'; // Foraging's bands, one home (FORAGE0 14.4)
 import { renownRate } from './renown.js'; // MERGE 2: a writ's Renown at every source's rate (RENOWN-ACCOUNT)
 import { ALCHEMY_RANK_XP, alchemyRankOfXp } from './alchemyRanks.js';
 import { MIX_INGREDIENTS } from './mixTables.js';
+import { GEM_PROSPECTOR, GEM_SURVEYOR, ORE_PROSPECTOR, ORE_SURVEYOR } from './miningPerks.js';
 import {
   GEM_IDS,
+  GEM_GRADES,
   GEM_ROW_GRADES,
   GEM_NAMES,
   gemId,
@@ -42,11 +44,11 @@ import {
   gradedGemPrice,
 } from '../systems/loot/gemGrades.js'; // CLOTH-GEMS: a gem's kind and grade, one home (a leaf)
 
-// ─── THE ELEVEN (PROF0 3.1; CRAFT3, Professions-Arc 41.6) ────────────
+// ─── THE TWELVE ──────────────────────────────────────────────────────
 
 /** Every profession - every TRACK a character holds - in the Professions tab's order: the five that gather, then the
- *  six that craft (Smithing with Jewelcrafting, Building of Carpentry and Masonry, Outfitting, Provisioning of Cooking,
- *  Alchemy, Enchanting). Alchemy is a craft of its own, on its own rank curve (trackXpForRank). */
+ *  seven that craft (Building is Carpentry and Masonry, Provisioning is Cooking). Alchemy climbs its own rank curve
+ *  (trackXpForRank); every other track shares one. */
 export const PROFESSIONS = Object.freeze([
   Object.freeze({ id: 'mining', name: 'Mining', kind: 'gathering' }),
   Object.freeze({ id: 'logging', name: 'Logging', kind: 'gathering' }),
@@ -54,6 +56,7 @@ export const PROFESSIONS = Object.freeze([
   Object.freeze({ id: 'hunting', name: 'Hunting', kind: 'gathering' }),
   Object.freeze({ id: 'fishing', name: 'Fishing', kind: 'gathering' }),
   Object.freeze({ id: 'smithing', name: 'Smithing', kind: 'crafting' }),
+  Object.freeze({ id: 'jewelcrafting', name: 'Jewelcrafting', kind: 'crafting' }),
   Object.freeze({ id: 'building', name: 'Building', kind: 'crafting' }),
   Object.freeze({ id: 'outfitting', name: 'Outfitting', kind: 'crafting' }),
   Object.freeze({ id: 'provisioning', name: 'Provisioning', kind: 'crafting' }),
@@ -61,14 +64,13 @@ export const PROFESSIONS = Object.freeze([
   Object.freeze({ id: 'enchanting', name: 'Enchanting', kind: 'crafting' }),
 ]);
 /**
- * CRAFT3: THE EIGHT DISCIPLINES - what a recipe, a work or a choice is OF (recipeLaw's `profession`, a work's `xp` and
- * `more.profession`, a choice's own), each the craft whose track it raises and reads. The disciplines stay as they
- * were - a Ring is Jewelcrafting's work, the Gemcutter Jewelcrafting's choice - and the track is the craft's: a Ring
- * made raises Smithing, and a Gemcutter stands under Smithing.
+ * THE EIGHT DISCIPLINES - what a recipe, a work or a choice is OF (recipeLaw's `profession`, a work's `xp` and
+ * `more.profession`, a choice's own), each with the craft whose track it raises and reads. Building alone holds two: a
+ * carpenter's table and a mason's cut both raise it. Every other discipline's track is its own craft's.
  */
 export const DISCIPLINES = Object.freeze([
   Object.freeze({ id: 'smithing', name: 'Smithing', craft: 'smithing' }),
-  Object.freeze({ id: 'jewelcrafting', name: 'Jewelcrafting', craft: 'smithing' }),
+  Object.freeze({ id: 'jewelcrafting', name: 'Jewelcrafting', craft: 'jewelcrafting' }),
   Object.freeze({ id: 'carpentry', name: 'Carpentry', craft: 'building' }),
   Object.freeze({ id: 'masonry', name: 'Masonry', craft: 'building' }),
   Object.freeze({ id: 'outfitting', name: 'Outfitting', craft: 'outfitting' }),
@@ -80,15 +82,15 @@ export const DISCIPLINES = Object.freeze([
 const BY_ID = new Map(PROFESSIONS.map((p) => [p.id, p]));
 /** @type {Map<string, { id: string, name: string, craft: string }>} */
 const DISCIPLINE_BY_ID = new Map(DISCIPLINES.map((d) => [d.id, d]));
-/** CRAFT3: the track a profession or a discipline is read and raised on - a discipline its craft's ('jewelcrafting'
- *  'smithing', 'masonry' 'building', 'cooking' 'provisioning'), every track its own. */
+/** The track a profession or a discipline is read and raised on - a discipline its craft's ('masonry' 'building',
+ *  'cooking' 'provisioning'), every track its own. */
 export const trackOf = (id) => DISCIPLINE_BY_ID.get(id)?.craft ?? id;
 /** CRAFT3: a craft's disciplines, in the table's order (`building` ['carpentry', 'masonry']); a gathering track none. */
 export const disciplinesOf = (craft) => DISCIPLINES.filter((d) => d.craft === craft).map((d) => d.id);
 /** CRAFT3: a discipline's own name ("Jewelcrafting"), or a track's. */
 export const disciplineName = (id) => DISCIPLINE_BY_ID.get(id)?.name ?? BY_ID.get(id)?.name ?? '';
 export const isProfession = (id) => typeof id === 'string' && BY_ID.has(id);
-/** A track's name - a discipline's its craft's (CRAFT3: "+60 Smithing XP" for a Ring). */
+/** A track's name - a discipline's its craft's ("+20 Building XP" for a Cut Stone). */
 export const professionName = (id) => BY_ID.get(trackOf(id))?.name ?? '';
 export const isGathering = (id) => BY_ID.get(trackOf(id))?.kind === 'gathering';
 
@@ -156,7 +158,7 @@ export function harvestXp(tier, rank, clean) {
 export const herbXpTier = (rank) => topTierOf(rank);
 /** A writ's XP: twice its Mark value - its pay (PROF0 3.2), to the profession its material is gathered by. */
 export const writXp = (pay) => 2 * pay;
-/** The crafter's limit: three crafts above Journeyman, of six. */
+/** The crafter's limit: three crafts above Journeyman, of seven. */
 export const CRAFTS_ABOVE_JOURNEYMAN = 3;
 export const JOURNEYMAN_RANK = 50;
 
@@ -189,43 +191,21 @@ export function respecLockUntil(row, nowS) {
   const at = Number(row?.respec_at ?? NaN);
   return Number.isSafeInteger(at) && at > nowS ? at : null;
 }
-/** MINE-PERKS (Professions-Arc 43): THE SURVEYOR's id - Mining 100's second choice, the Stonebreaker until MINE-PERKS,
- *  whose id the tracks that chose it still hold (`spec100`, `respec_to`), so the id stands and the choice is new. */
-export const SURVEYOR = 'stonebreaker';
 /** `later`: the slice the choice waits for - named on its card, never chosen until then (AUDIT 29 A17). */
 const spec = (id, name, text, later = null) => Object.freeze(later ? { id, name, text, later } : { id, name, text });
 const pair = (a, b) => Object.freeze([a, b]);
 /** Every profession's and discipline's two choices at 50 and at 100 - the record's words. PROF1 gives Herbalism's their
- *  effect; the others take effect with their professions' slices (a track there holds no XP until then). CRAFT3: a
- *  merged craft offers its disciplines' (SPECIALISATIONS, below). */
+ *  effect; the others take effect with their professions' slices (a track there holds no XP until then). Building
+ *  offers its two disciplines' (SPECIALISATIONS, below). */
 const OWN_CHOICES = Object.freeze({
   mining: Object.freeze({
-    // the four made worth a choice: the Prospector's compass 500 m, the Deep Delver's x2 and every vein of the dungeon
-    // on the compass, the day's Motherlodes on a Sense's map, and the Stonebreaker made the Surveyor (SURVEYOR); every
-    // node named on the Overworld is everyone's
     50: pair(
-      spec(
-        'prospector',
-        'Prospector',
-        "Surface veins within 500 m are marked on the compass (a dungeon's within 200 m); gems come twice as often.",
-      ),
-      spec(
-        'deep-delver',
-        'Deep Delver',
-        'Dungeon veins yield double, and every vein in the dungeon is marked on the compass.',
-      ),
+      spec(ORE_PROSPECTOR, 'Ore Prospector', 'You find ore veins twice as often, on the land and in dungeons.'),
+      spec(GEM_PROSPECTOR, 'Gem Prospector', 'You find gem veins twice as often, on the land and in dungeons.'),
     ),
     100: pair(
-      spec(
-        'motherlode-sense',
-        'Motherlode Sense',
-        "The day's Motherlodes are marked on your map from the day's start; warnings come 30 minutes ahead, not 10.",
-      ), // PROF2b: its Motherlodes built - chosen as any
-      spec(
-        SURVEYOR,
-        'Surveyor',
-        'Rare ores turn up twice as often in your veins. Quarrying yields Cut Stone directly.',
-      ),
+      spec(ORE_SURVEYOR, 'Ore Surveyor', 'Ore veins on the land are rare ores twice as often.'),
+      spec(GEM_SURVEYOR, 'Gem Surveyor', 'Gem veins give you Flawless and Perfect gems twice as often.'),
     ),
   }),
   logging: Object.freeze({
@@ -286,7 +266,7 @@ const OWN_CHOICES = Object.freeze({
   outfitting: Object.freeze({
     50: pair(
       spec('tailor', 'Tailor', 'Clothing +1 quality step.'),
-      spec('leatherworker', 'Leatherworker', 'Leather armor +1 quality step.'),
+      spec('leatherworker', 'Leatherworker', 'Leather armor and Brigandine +1 quality step.'),
     ),
     100: pair(
       spec('couturier', 'Couturier', 'Two-colour dyes.', 'two-colour'), // PROF7: DFU's cloth takes one dye
@@ -350,20 +330,26 @@ const OWN_CHOICES = Object.freeze({
   }),
   jewelcrafting: Object.freeze({
     50: pair(
-      spec('gemcutter', 'Gemcutter', 'A set gem adds +10% enchantment points.'),
-      spec('goldsmith', 'Goldsmith', 'Silver jewelry you make has the enchantment points and worth of Gold.'),
+      spec(
+        'gemcutter',
+        'Gemcutter',
+        'When a gem gives your jewelry a Minor affix, it rolls once more. This happens once a piece.',
+      ),
+      spec(
+        'goldsmith',
+        'Goldsmith',
+        'Silver jewelry you make has the enchantment points and worth of Gold. It still holds one gem.',
+      ),
     ), // RPT1026-PROGRESS: "Silver counts as Gold" read as Silver standing in for Gold in a recipe, which it never did (recipeLaw.js jewelHand)
     100: pair(
       spec('master-jeweller', 'Master Jeweler', 'Jewelry Masterwork chance +5%.'),
-      spec('lapidary', 'Lapidary', 'Siege-cracked Gems set as any gem.'),
+      spec('lapidary', 'Lapidary', 'A failed socket try keeps its gem, by hand or with a Socket Kit you made.'),
     ),
   }),
 });
 /**
- * EVERY TRACK'S CHOICES AT 50 AND AT 100. CRAFT3 (41.2: "its choices at 50 and at 100 are its parents' four, one
- * chosen"): a merged craft offers its two disciplines' - Smithing's Weaponsmith, Armoursmith, Gemcutter and Goldsmith at
- * 50 - one chosen, each acting on its own discipline's work as it did (a Gemcutter's gem, a Weaponsmith's weapons); a
- * track of one discipline offers its own two.
+ * Every track's choices at 50 and at 100. A craft of two disciplines (Building's carpentry and masonry) offers the
+ * choices of both, one chosen, each acting on its own discipline's work. A track of one discipline offers its own two.
  */
 export const SPECIALISATIONS = Object.freeze(
   Object.fromEntries(
@@ -411,8 +397,8 @@ export function specsAt(row, nowS) {
 // CAP-OFF (2026-10-07, Mac: "Remove the cap on life skills"): NO DAY'S CAP. A gathering profession gave a character 60
 // harvests a UTC day and an account 120 (AUDIT 29 A3), Fishing 40 hauls an account and Hunting 30 hides; none is counted
 // now. A day is bounded by the world - each node once a character a UTC day (PROF0 6), the travel between them - and by
-// the hour's writes (PROF_OPS_MAX). Two bounds stand, asked by Mac, because they bound a modified client's claim and no
-// player's progress: the veins of a dungeon the judge cannot confirm (below) and Hunting's rare hides (HIGH_HIDES_PER_DAY).
+// the hour's writes (PROF_OPS_MAX). One bound stands, because it bounds a modified client's claim and no player's
+// progress: the veins of a dungeon the judge cannot confirm (below).
 
 /** AUDIT 29 A5: the veins an account may work a UTC day in dungeons the judge cannot confirm - one dungeon's most. A
  *  dungeon's id is the client's word, and an unconfirmed dungeon's least (Silver, tier 3, at any hour) was worth more
@@ -573,7 +559,7 @@ const made = (key, family, tier, templateIndex, name, icon, dye) =>
   Object.freeze({ key, family, tier, templateIndex, name, icon, dye });
 
 /** DFU's metals (MetalIngredients, itemTemplatesData.js) at PROF0 4.1's tiers: Iron, Tin, Copper, Lead, Sulphur 1;
- *  Lodestone, Mercury 2; Silver 3; Gold 4; Platinum 5 - and Brass, smelted from Copper and Tin, 2. */
+ *  Lodestone, Mercury 2; Silver 3; Gold 4; Platinum 5 - and Brass, smelted from Copper and Zinc, 2. */
 export const METALS = Object.freeze([
   dfu('metal:iron', 'metals', 1, 'MetalIngredients', 71),
   dfu('metal:tin', 'metals', 1, 'MetalIngredients', 66),
@@ -599,6 +585,8 @@ export const ORES = Object.freeze([
   made('ore:ebony', 'metals', 6, 614, 'Ebony Ore', ICON_LODESTONE, 'Ebony'),
   made('ore:orichalcum', 'metals', 6, 615, 'Orichalcum Ore', ICON_LODESTONE, 'Orcish'),
 ]);
+/** Zinc (616): a raw metal of the port's own, as DFU has no item for it. The forge makes Brass of it and Copper. */
+export const ZINC = made('metal:zinc', 'metals', 1, 616, 'Zinc', ICON_LODESTONE, null);
 /** Raw Stalhrim (732), Skyrim's rarest vein at tier 5: Alchemy's ingredient, mined as an ore is. Its template is
  *  Alchemy's own (systems/professions/alchemyTemplates.js), so it is registered there and drawn by its found picture. */
 const STALHRIM_TEMPLATE = 732;
@@ -944,6 +932,16 @@ export const BEAR_HIDE = HIDES[2];
 /** The leathers (4.4: 665, 666): Cured the cure of tiers 1-3, their middle, tier 2; Hardened of tiers 4-6, tier 5. */
 export const CURED_LEATHER = made('leather:cured', 'hides', 2, 665, 'Cured Leather', ICON_GARMENT, null);
 export const HARDENED_LEATHER = made('leather:hardened', 'hides', 5, 666, 'Hardened Leather', ICON_GARMENT, null);
+/** The two leathers the loom makes from others, for the Brigandine of the best metals: Reinforced at the tier of Ebony,
+ *  Dragonscale at the tier of Daedric. Each is worth the goods in it, so the work itself makes no Marks. */
+export const REINFORCED_LEATHER = Object.freeze({
+  ...made('leather:reinforced', 'hides', 6, 1944, 'Reinforced Leather', ICON_GARMENT, null),
+  value: 22,
+});
+export const DRAGONSCALE_LEATHER = Object.freeze({
+  ...made('leather:dragonscale', 'hides', 7, 1945, 'Dragonscale Leather', ICON_SCALES, null),
+  value: 26,
+});
 /** The cloth (4.5, 668-671), each its step (9.3: Linen 1, Wool 2, Silk 4, Standard-bearer's Silk 5). Linen and Wool the
  *  Weavers' counter sells, and CLOTH-GEMS (Professions-Arc 4.5, 50) the loom makes of the world's goods: Linen woven from
  *  Root Tendrils, Wool spun from a fur (WEAVE_RECIPES, SPIN_RECIPES); a Silk Bolt is woven from Spider Silk;
@@ -954,19 +952,23 @@ export const SILK = made('cloth:silk', 'hides', 4, 670, 'Silk Bolt', ICON_GARMEN
 export const STANDARD_SILK = made('cloth:standard', 'hides', 5, 671, "Standard-bearer's Silk", ICON_GARMENT, null);
 export const CLOTHS = Object.freeze([LINEN, WOOL, SILK, STANDARD_SILK]);
 /** Every new template PROF7 registers, by template: the hides, the leathers, the cloth. */
-export const HIDE_TEMPLATES = Object.freeze([...HIDES, CURED_LEATHER, HARDENED_LEATHER, ...CLOTHS]);
+export const HIDE_TEMPLATES = Object.freeze([
+  ...HIDES,
+  CURED_LEATHER,
+  HARDENED_LEATHER,
+  REINFORCED_LEATHER,
+  DRAGONSCALE_LEATHER,
+  ...CLOTHS,
+]);
 
 // ─── HUNTING (PROF0 5.2, 6, 29) ──────────────────────────────────────
 
-/** The day's hides of tiers `HIGH_HIDE_TIER` and past it an ACCOUNT takes (PROF0 6: Hunting is bounded, not witnessed -
- *  the tier is the client's claim, and this is the defence of the rare). CAP-OFF: the day's thirty hides of any tier are
- *  gone - a hide below the rare is bounded by the hour's writes (PROF_OPS_MAX) alone. */
-export const HIGH_HIDES_PER_DAY = 3;
+/** The tier from which a body can give a Trophy Hunter's trophy. No tier has a day's limit: Hunting is bounded by the
+ *  hour's writes (PROF_OPS_MAX) alone. */
 export const HIGH_HIDE_TIER = 5;
 /** A body's DFU part (4.4): one body in four, lost with a torn pelt (PROF0 29). */
 export const PART_CHANCE = 0.25;
-/** HUNTERS-MARK (Professions-Arc 58): a Trophy Hunter's trophy - a CLEAN pelt of a body of HIGH_HIDE_TIER or past it, so
- *  inside the account's HIGH_HIDES_PER_DAY, its rare hides' own bound. */
+/** A Trophy Hunter's trophy: a clean pelt of a body of HIGH_HIDE_TIER or past it. */
 export const TROPHY_HUNTER = 'trophy-hunter';
 export const trophyHunted = ({ spec100, tier, clean }) =>
   spec100 === TROPHY_HUNTER && clean === true && tier >= HIGH_HIDE_TIER;
@@ -981,7 +983,7 @@ export const TRACKER_M = 100;
 /** THE SKINNING KNIFE (PROF0 4.8, FORAGE0 14.2): 603 - 0.5 kg, 50 uses, 100 gold, rarity 10, a group-9 tool on DFU's
  *  Dagger's picture (TEXTURE.207 record 5); online shelves only. */
 export const SKINNING_KNIFE = Object.freeze({
-  templateIndex: 603,
+  templateIndex: GATHERING_TOOL.SkinningKnife,
   name: 'Skinning Knife',
   weight: 0.5,
   hitPoints: 50,
@@ -1268,6 +1270,7 @@ const MINED = new Map(
   [
     ...METALS,
     ...ORES,
+    ZINC,
     STALHRIM,
     ...INGOTS,
     ...STONES,
@@ -1358,12 +1361,9 @@ export const MINE_ACT = Object.freeze({
 });
 /** The most strikes a finish can hold on the glint - every one of them, each counting two. */
 export const glintsMax = (tier) => Math.ceil(strikesFor(tier) / 2);
-/** A gem: 3% a strike on the glint (a Prospector's x2), on a confirmed pixel or dungeon only. */
+/** An ore vein's gem while gem veins are shut: 3% a strike on the glint (a Gem Prospector's x2), on read ground only. */
 export const GEM_CHANCE = 0.03;
 export const PROSPECTOR_GEM = 2;
-/** Deep Delver's dungeon veins, x2 - MINE-PERKS (Professions-Arc 43; it was x1.5: "50% more from the veins is kinda
- *  meh"). */
-export const DEEP_DELVER_MULT = 2;
 /** Rough Stone cut at the rock: two make one (PROF0 4.5; Quarryman's 1 : 1 is the bench's, not the rock's). */
 export const CUT_RATIO = 2;
 /** The Pick-Axe's attribute pair (FORAGE0 14.4): (INT + AGI) / 2 - Foraging's average, the IL's Agility. */
@@ -1511,7 +1511,7 @@ export const DAEDRIC_EMBERS = 1;
 export const workEmbers = (r, count) =>
   Number.isSafeInteger(r?.embers) && r.embers > 0 && Number.isSafeInteger(count) && count > 0 ? r.embers * count : 0;
 /** The forge's recipes, in the window's order: two of a raw metal an ingot; Steel an Iron Ingot and a Charcoal; Brass
- *  a Copper and a Tin; DAEDRIC-SMELT: Daedric an Ebony Ingot, a Daedra's Heart and a Deadlands Ember - the heart a catalyst
+ *  a Copper and a Zinc; DAEDRIC-SMELT: Daedric an Ebony Ingot, a Daedra's Heart and a Deadlands Ember - the heart a catalyst
  *  (loot's word, the loose door's: its origin never reaches the ingot, whose bound is the ember the service counts) and
  *  a Quartermaster's two ingots a unit, as every ingot's (3.3). */
 export const SMELT_RECIPES = Object.freeze([
@@ -1523,7 +1523,7 @@ export const SMELT_RECIPES = Object.freeze([
   ingot('ingot:silver', [['metal:silver', 2]]),
   recipe('metal:brass', 'metal:brass', [
     ['metal:copper', 1],
-    ['metal:tin', 1],
+    [ZINC.key, 1],
   ]), // Brass is a metal, not an ingot (PROF3)
   ingot('ingot:moonstone', [['ore:moonstone', 2]]),
   ingot('ingot:dwarven', [['ore:dwarven', 2]]),
@@ -1578,6 +1578,28 @@ export const CURE_RECIPES = Object.freeze(
       }),
     ),
 );
+/** What the loom makes of a leather: Hardened Leather sewn with Spider Silk is Reinforced, and one Dragonling Scale faces
+ *  three Reinforced as Dragonscale. No experience, as a cure gives none: each hide's was its skinning's. */
+export const LEATHER_RECIPES = Object.freeze([
+  recipe(
+    'sew:reinforced',
+    REINFORCED_LEATHER.key,
+    [
+      [HARDENED_LEATHER.key, 2],
+      ['hide:spider', 1],
+    ],
+    { station: 'loom', xp: null },
+  ),
+  recipe(
+    'sew:dragonscale',
+    DRAGONSCALE_LEATHER.key,
+    [
+      [REINFORCED_LEATHER.key, 3],
+      ['hide:dragonling', 1],
+    ],
+    { station: 'loom', per: 3, xp: null },
+  ),
+]);
 /**
  * CLOTH-GEMS (2026-10-25; the player SaberGGaming's "Profession oversights", the owner: "No band aids" and, of Linen and
  * Wool, craft them - Professions-Arc 4.5, 50): THE CLOTH THE LOOM MAKES. Daggerfall grows no flax and keeps no sheep, so
@@ -1684,6 +1706,27 @@ export const TRANSMUTE_RECIPES = Object.freeze(
 /** PROF12: whether a work's choice (`r.spec` - the Transmuter's) stands for a track's choices (specsAt's `{ 50, 100 }`) -
  *  every work that asks none is open. */
 export const workSpecOk = (r, specs) => !r?.spec || specs?.[r.spec.rank] === r.spec.id;
+/** How many gems of one kind and grade combine into one of the next grade. */
+export const COMBINE_IN = 3;
+/** The Jewelcrafting experience a gem combined gives, by its grade. A Perfect gem is only found, so none is combined. */
+const COMBINE_XP = Object.freeze({ flawed: 5, plain: 10, flawless: 15 });
+/** The works that combine gems at the jeweler's station, kind by kind and each from the grade below it. `unitXp` is the
+ *  experience a unit gives at any rank; the account service refuses them while gems are closed to crafting. */
+export const COMBINE_RECIPES = Object.freeze(
+  GEM_IDS.flatMap((kind) =>
+    Object.entries(COMBINE_XP).map(([grade, unitXp]) => {
+      const below = GEM_GRADES[GEM_GRADES.indexOf(grade) - 1];
+      const made = gemId(kind, grade);
+      return Object.freeze({
+        ...recipe(`combine:${made}`, `gem:${made}`, [[`gem:${gemId(kind, below)}`, COMBINE_IN]], {
+          station: 'jewel',
+          xp: 'jewelcrafting',
+        }),
+        unitXp,
+      });
+    }),
+  ),
+);
 /** Every work of the forge, the workbench and the loom - PROF11: and the mason's bench; PROF12: and the alchemy station's
  *  transmutations - by its id. */
 export const WORK_RECIPES = Object.freeze([
@@ -1691,10 +1734,12 @@ export const WORK_RECIPES = Object.freeze([
   ...BURN_RECIPES,
   ...SAW_RECIPES,
   ...CURE_RECIPES,
+  ...LEATHER_RECIPES,
   ...WEAVE_RECIPES,
   ...SPIN_RECIPES,
   ...MASON_RECIPES,
   ...TRANSMUTE_RECIPES,
+  ...COMBINE_RECIPES,
 ]); // CLOTH-GEMS: the loom's Linen and Wool
 /** The retired southern linen weave answers as the northern, so a kept ask of it still reads. */
 const RETIRED_WORKS = Object.freeze({ 'weave:linen-south': 'weave:linen-north' });
@@ -1739,7 +1784,7 @@ export function smeltOrigin(r, count, bought) {
 /** The XP the crafter's limit holds a craft at: one short of rank 51 on its track's own curve. @param {string} profession */
 export const journeymanHoldXp = (profession) => trackXpForRank(profession, JOURNEYMAN_RANK + 1) - 1;
 
-/** Whether `profession` is one of the six crafts, the tracks the crafter's limit holds. @param {string} profession */
+/** Whether `profession` is one of the seven crafts, the tracks the crafter's limit holds. @param {string} profession */
 export const isCraftTrack = (profession) => BY_ID.get(trackOf(profession))?.kind === 'crafting';
 
 /**

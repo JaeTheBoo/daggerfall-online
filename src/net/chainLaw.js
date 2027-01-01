@@ -65,8 +65,8 @@ import {
   professionName,
 } from './professionLaw.js';
 
-/** The deepest a chain plans. FACT: no product's works are more than two deep (the Iron Ingot and the Charcoal under the
- *  Steel), so the bound is a guard, never a limit a real recipe meets. */
+/** The deepest a chain plans. No product's works are more than three deep (the cure and the Reinforced Leather under the
+ *  Dragonscale), so the bound is a guard, never a limit a real recipe meets. */
 export const CHAIN_DEPTH = 4;
 
 /** A material's tier, the ladder's (professionLaw materialOf) - 0 for a key no table names. CLOTH-GEMS: and for an herb, read
@@ -75,9 +75,14 @@ export const CHAIN_DEPTH = 4;
 const tierOf = (/** @type {string} */ key) => materialOf(key, () => null)?.tier ?? 0;
 
 /** Whether a work never trades down: every input of a tier at most its product's (41.2) - and DAEDRIC-SMELT: spends no
- *  Deadlands Ember (the Daedric smelt's - the player's own press at the forge). */
+ *  Deadlands Ember (the Daedric smelt's - the player's own press at the forge). Nor does a chain combine gems (`unitXp`):
+ *  which gems a player gives up is theirs to choose. */
 export const chainWorkOk = (/** @type {any} */ r) =>
-  !!r && !r.spec && !r.embers && r.inputs.every((/** @type {any} */ inp) => tierOf(inp.key) <= tierOf(r.out));
+  !!r &&
+  !r.spec &&
+  !r.embers &&
+  !r.unitXp &&
+  r.inputs.every((/** @type {any} */ inp) => tierOf(inp.key) <= tierOf(r.out));
 
 /** The works a chain may plan - WORK_RECIPES less the transmutations, the works that trade down and the ember's. */
 export const CHAIN_WORKS = Object.freeze(WORK_RECIPES.filter(chainWorkOk));

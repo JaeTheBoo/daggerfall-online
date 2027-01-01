@@ -30,6 +30,8 @@ import { SIGIL_SET_IDS } from '../../../src/systems/sigil/sigil.js';
 import { applyRarity } from '../../../src/systems/loot/lootRarity.js';
 import { mintGilded } from '../../../src/systems/gilded.js';
 import { createWeapon } from '../../../src/combat/enemyEquipment.js';
+import { TRADEOFF } from '../../../src/systems/loot/tradeoffs.js';
+import { tradeoffPiece } from '../../tradeoffPieces.mjs';
 import { TOKEN_MIGHT_MIN, TOKEN_MIGHT_MAX, mightIssuable, mintToken, verifyToken } from '../../../src/net/identityToken.js';
 import { judgeSave } from '../../../server-account/src/judge.js';
 import { egHallOf, egFirstHallOf, egCirclePlan, EG_SEALED_MS } from '../../../src/net/eliteGates/egLaw.js';
@@ -66,6 +68,17 @@ test('EG-MIGHT THE LAW: a might is a whole per cent from 100 (none) to 1000 (ten
 // each power by what it adds, the sets together, a mastered skill's climb, the sky read from the tree - never the pack summed
 const BLOW_SIGIL_PCT = sigilPercent(BLOW_SIGIL, Number.MAX_SAFE_INTEGER);
 const legendOf = (id, group, templateIndex, o = {}) => ({ group, templateIndex, material: 0, rarity: 'legendary', legendary: id, ...o });
+
+test('a kit counts the trade-offs it wears: Glass Edge under the loot’s top, the Gambler’s most on a blow and a spell, Overchannel on a spell', () => {
+  const parts = (...items) => kitMightParts({ items, skills: skills() }, all);
+  const plain = parts(sword());
+  assert.equal(parts(sword(), tradeoffPiece('glassEdge')).loot, plain.loot + TRADEOFF.glassEdge.blow);
+  assert.equal(parts(sword(), tradeoffPiece('glassEdge', 133), tradeoffPiece('glassEdge', 135)).loot, plain.loot + TRADEOFF.glassEdge.blow, 'once, on however many pieces');
+  const gambler = parts(sword(), tradeoffPiece('gambler'));
+  assert.deepEqual([gambler.whole, gambler.spell], [50, plain.spell * 1.5]);
+  assert.equal(parts(tradeoffPiece('overchannel')).spell, 1 + TRADEOFF.overchannel.spell / 100);
+  assert.equal(parts(sword(), tradeoffPiece('heavySet')).loot, plain.loot, 'one that adds no damage counts for none');
+});
 
 test('EG-MIGHT THE KIT\'S PARTS, WORN AT ONCE: one weapon in hand - its damage lines, its slayer lines of one foe\'s kind and its power; every worn power by what it adds to a blow (a guard power none), each once; a place\'s best piece alone; a ledger key\'s copies once (mutants: the slayer\'s kinds summed; a guard power counted; a power twice; a bag of rings counted; copies counted)', () => {
   assert.equal(kitMightOf({ items: [sword()], skills: skills() }, all), 100, 'a plain sword');

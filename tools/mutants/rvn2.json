@@ -443,8 +443,8 @@
   {
     "name": "RVN2-the-speed-unread",
     "file": "src/characters/enemy/enemyMotor.js",
-    "old": "  get speed() { return enemyMoveSpeed(this._liveSpeed() + this._edgeSpeed()); }",
-    "new": "  get speed() { return enemyMoveSpeed(this._liveSpeed()); }",
+    "old": "enemyMoveSpeed(this._liveSpeed() + this._edgeSpeed()) *",
+    "new": "enemyMoveSpeed(this._liveSpeed()) *",
     "tests": [
       "test/systems/rvn2_adapt.test.js"
     ]

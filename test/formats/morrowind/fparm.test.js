@@ -1496,7 +1496,7 @@ test('MW-D28: the map is TOTAL - every DF equippable x material answers, or the 
   // population somebody had counted by hand.
   // MW-ASSIGN: and every weapon and armour template a MOD adds, every material of each - counted off their tables too
   assert.equal(cover.length, 19 * 10 + 11 * 13 + 76 + Object.keys(OWN_MW_MODELS).length + Object.keys(MOD_WEAPON_TO_MW).length * 10 + Object.keys(MOD_ARMOR_ROWS).length * 13);
-  assert.equal(cover.filter((c) => c.via === 'mod weapon' || c.via === 'mod armor').length, 2 * 10 + 12 * 13, 'Roleplay & Realism Items\' two weapons and twelve pieces are asked');
+  assert.equal(cover.filter((c) => c.via === 'mod weapon' || c.via === 'mod armor').length, 2 * 10 + 14 * 13, 'Roleplay & Realism Items\' two weapons and twelve pieces, the Coif and the Mail Gloves are asked');
   // FIELD-GUN-MW2: and the port's own weapons are IN it. The census
   // walked `WEAPONS` - DFU's frozen eighteen - so the Dwarven
   // Thunderlock (template 560, minted at runtime) was never asked

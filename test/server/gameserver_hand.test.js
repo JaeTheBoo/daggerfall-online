@@ -1,10 +1,11 @@
 // The piece a seat's melee blow rolls with (game-server/src/seatHand.js): the record's hand is the one it held when it
-// was read, so a melee `hit` names the piece its swing struck with (gsWire.js hitHand), and the server rolls with that
+// was read, so a melee `hit` names the piece its swing struck with (gsHand.js hitHand), and the server rolls with that
 // piece where the record's pack holds it. A blade drawn since the read rolls; a piece the pack does not hold does not.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readGsHit, hitHand } from '../../src/net/gsWire.js';
+import { readGsHit } from '../../src/net/gsWire.js';
+import { hitHand } from '../../src/net/gsHand.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';

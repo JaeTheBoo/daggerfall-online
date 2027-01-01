@@ -190,7 +190,7 @@ test('RVN-GEAR A STOOD BODY (makeEnemyEntity + equipEnemy, then applySwornStreng
   RC.applySwornStrength(e2, rec(r));
   assert.notEqual(equipTableOf(e2)[EQUIP_SLOTS.ChestArmor], cu, 'a broken piece is worn by nobody');
   // a live body: taken back, its slot emptied at once
-  RC.setRetinueBodies((id) => (id === r.id ? e : null));
+  RC.setRetinueBodies((id) => (id === r.id ? { entity: e } : null));
   RC.takeSwornGear(r.id, 'body');
   assert.equal(equipTableOf(e)[EQUIP_SLOTS.ChestArmor], null);
   assert.equal(e.armorValues[3], 60, 'its chest bare again: the clamp');
@@ -199,7 +199,7 @@ test('RVN-GEAR A STOOD BODY (makeEnemyEntity + equipEnemy, then applySwornStreng
 test('RVN-GEAR AUDIT RVN G4, G9 A LIVE BODY: a gift is worn at once by a body standing; a piece taken back comes off it BY IDENTITY - a rolled piece standing where a broken given one was is left it, and the taken blade leaves its hand; a given blade that breaks in a fight leaves its hand (DFU\'s EnemyAttack reads the right hand) and is swung no more; a charm taken back comes off (mutants: no re-fit on a gift; the slot cleared by its key; the broken blade swung on; the charm left on)', () => {
   const r = sworn({ rank: 3 });
   const e = stood(M.Warrior);
-  RC.setRetinueBodies((id) => (id === r.id ? e : null));
+  RC.setRetinueBodies((id) => (id === r.id ? { entity: e } : null));
   const a = blade(116, 1);
   me.items.push(a);
   assert.equal(RC.giveSwornGear(r.id, a), null);
@@ -214,7 +214,7 @@ test('RVN-GEAR AUDIT RVN G4, G9 A LIVE BODY: a gift is worn at once by a body st
   assert.ok(rolled && rolled !== a, 'its stand rolled its own blade');
   RC.applySwornStrength(e2, rec(r));
   assert.equal(e2.weapon, rolled, 'a broken gift is worn by nobody - its own blade stands');
-  RC.setRetinueBodies((id) => (id === r.id ? e2 : null));
+  RC.setRetinueBodies((id) => (id === r.id ? { entity: e2 } : null));
   assert.deepEqual(RC.takeSwornGear(r.id, 'weapon'), [a]);
   assert.deepEqual([e2.weapon, equipTableOf(e2)[EQUIP_SLOTS.RightHand]], [rolled, rolled], 'by identity: its own blade left it');
   const c = amulet();

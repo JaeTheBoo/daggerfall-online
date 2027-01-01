@@ -12,6 +12,7 @@
 // The law here; the meter and the stagger on the brain (ai/tactics.js windupStruck), the doors in the pools.
 // Outside a wind-up nothing here is asked: DFU's knockback, to the bit. The Enhanced AI switch off, no wind-up exists.
 
+import { foeAttackPace } from '../systems/specialGems/foeHolds.js';
 import { weaponSkillUsed } from '../characters/weapons.js';
 import { SKILLS } from '../systems/skills.js';
 import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';
@@ -327,8 +328,9 @@ export function blowCooldown(ent = null, roll = Math.random()) {
   const [lo, hi] = isElite(ent) ? C.elite : ent?.champion ? C.champion : C.ordinary;
   const rank = revenantRank(ent);
   return (
-    (lo + (hi - lo) * roll) *
-    (rank > 0 ? 1 - TELL.COOLDOWN_RANK * rank : 1) *
-    (ent?.revenant?.p2?.cooldown > 0 ? ent.revenant.p2.cooldown : 1)
+    ((lo + (hi - lo) * roll) *
+      (rank > 0 ? 1 - TELL.COOLDOWN_RANK * rank : 1) *
+      (ent?.revenant?.p2?.cooldown > 0 ? ent.revenant.p2.cooldown : 1)) /
+    foeAttackPace(ent)
   ); // Phase two's x0.7
 }

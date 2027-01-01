@@ -51,8 +51,8 @@
   {
     "name": "TRAVEL-a-moving-body-asks-no-more",
     "file": "game-server/src/restEncounters.js",
-    "old": "return ASKED_PER_WINDOW + Math.floor(sets * LED_ASKED_STANDING_MAX);",
-    "new": "return ASKED_PER_WINDOW;",
+    "old": "  return still + Math.floor(sets * LED_ASKED_STANDING_MAX);",
+    "new": "  return still;",
     "tests": ["test/server/gameserver_travel.test.js"]
   },
   {

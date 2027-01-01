@@ -14,6 +14,7 @@ import { ActGate, stateOf } from './acts.js';
 import { PlaceCauses, PLACE_LAW } from './placeCause.js';
 import { sheetPaceMemo } from './sheetPaceMemo.js';
 import { stepCeilings } from '../../src/net/realm/stepLaw.js';
+import { airJumpsOf } from '../../src/systems/skills.js';
 import { paceOfSheet } from '../../src/systems/sheetPace.js';
 
 // With `enforce` the server is the authority on where a body stands: a flag that says the body
@@ -146,7 +147,7 @@ export class MovementShadow {
     this.moved = moved;
     this.picked = picked;
     this.level = level;
-    this.motor = level ? new PlayerMotor(level.collider, stats, stats.jump ? { jumpBoost: () => stats.jump } : {}) : null;
+    this.motor = level ? new PlayerMotor(level.collider, { ...stats }, stats.jump ? { jumpBoost: () => stats.jump } : {}) : null;
     this.report = report;
     this.enforce = !!enforce;
     this.send = send;
@@ -353,6 +354,8 @@ export class MovementShadow {
     }
     const s0 = Array.from(m.pos);
     const told = b.jumps ? new Set(b.jumps) : null;
+    // what it wears may change in the room, so its sheet says how often the body jumps in mid-air
+    m.stats.airJumps = airJumpsOf(this.sheetOf?.());
     for (let i = 0; i < b.frames.length; i++) {
       const [dt, yaw, pitch, forward, strafe, bits] = b.frames[i];
       this._water(m, b.water);

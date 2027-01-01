@@ -41,6 +41,7 @@ const NAMED = {
   'src/systems/faction/factionStanding.js': 1,   // PROVINCE-COURTS: the Standing page's rows shown as GetFactionData shows a name
   'src/systems/faction/provinceFactions.js': 1,   // PROVINCE-COURTS: a province's court and people by the region's shown name
   'src/systems/frontWords.js': 1,   // FRONTS: a front's province named in the Timers and on the map card, in the player's language
+  'src/systems/gatheringWords.js': 1,   // a tool's name in the Gathering slots' words
   'src/systems/hunt/trophies.js': 1,   // HUNTERS-MARK: a trophy's beast, in the player's language
   'src/systems/item/itemInfo.js': 4,
   'src/systems/loot/loot.js': 1,
@@ -60,6 +61,7 @@ const NAMED = {
   'src/ui/bankWindow.js': 1,
   'src/ui/collections/gatheredPart.js': 1,   // HUNTERS-MARK: a fish's name on the Collections page's Fish part
   'src/ui/gambitTableWords.js': 1,   // KG3: a unit's name at The King's Gambit's table, through DFU's own list (Kings-Gambit.md 14.6)
+  'src/ui/native/gatheringPickers.js': 1,   // the kits' names in the classic Gathering list
   'src/ui/native/nativeInventory.js': 1,
   'src/ui/professions/potionMixer.js': 1,   // an apparatus' name among the Potion Maker's choices
   'src/ui/quest/questJournal.js': 2,

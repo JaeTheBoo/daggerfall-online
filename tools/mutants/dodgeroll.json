@@ -29,7 +29,7 @@
   {
     "name": "DODGE-nothing-grazes",
     "file": "src/combat/dodgeRoll.js",
-    "old": "  return rolled < lands * (1 - grazeChance(dodging) / WHOLE_CHANCE) ? BLOW_BANDS.hit : BLOW_BANDS.graze;",
+    "old": "  return rolled < lands * (1 - (grazeChance(dodging) + gearGraze) / WHOLE_CHANCE) ? BLOW_BANDS.hit : BLOW_BANDS.graze;",
     "new": "  return BLOW_BANDS.hit;",
     "tests": [
       "test/combat/dodgeRoll.test.js"
@@ -38,8 +38,8 @@
   {
     "name": "DODGE-every-landing-grazes",
     "file": "src/combat/dodgeRoll.js",
-    "old": "  if (notes && band === BLOW_BANDS.graze && !notes.hit) notes.grazed = true;",
-    "new": "  if (notes && band === BLOW_BANDS.graze) notes.grazed = true;",
+    "old": "  if (notes && band === BLOW_BANDS.graze && !notes.hit) {",
+    "new": "  if (notes && band === BLOW_BANDS.graze) {",
     "tests": [
       "test/combat/dodgeRoll.test.js"
     ]
@@ -47,7 +47,7 @@
   {
     "name": "DODGE-a-graze-keeps-all",
     "file": "src/combat/dodgeRoll.js",
-    "old": "Math.max(1, Math.round(damage * GRAZE_KEEPS))",
+    "old": "Math.max(1, Math.round(damage * (notes.grazeKeeps ?? GRAZE_KEEPS)))",
     "new": "damage",
     "tests": [
       "test/combat/dodgeRoll.test.js"
@@ -56,8 +56,8 @@
   {
     "name": "DODGE-a-graze-can-take-all",
     "file": "src/combat/dodgeRoll.js",
-    "old": "Math.max(1, Math.round(damage * GRAZE_KEEPS))",
-    "new": "Math.round(damage * GRAZE_KEEPS)",
+    "old": "Math.max(1, Math.round(damage * (notes.grazeKeeps ?? GRAZE_KEEPS)))",
+    "new": "Math.round(damage * (notes.grazeKeeps ?? GRAZE_KEEPS))",
     "tests": [
       "test/combat/dodgeRoll.test.js"
     ]
@@ -74,7 +74,7 @@
   {
     "name": "DODGE-the-stock-core-forgets",
     "file": "src/combat/formulas.js",
-    "old": "  if (isFoeBlowAtPlayer(attacker, target)) return landsPastDodging(chance, skillValue(target, SKILLS.Dodging), roll, notes);\n",
+    "old": "  if (isFoeBlowAtPlayer(attacker, target)) return landsPastDodging(chance, skillValue(target, SKILLS.Dodging), roll, notes, evasiveGraze(target));\n",
     "new": "",
     "tests": [
       "test/combat/dodgeRoll.test.js"
@@ -92,7 +92,7 @@
   {
     "name": "DODGE-the-overhaul-forgets",
     "file": "src/combat/pcaao.js",
-    "old": "  if (isFoeBlowAtPlayer(attacker, target))\n    return landsPastDodging(heroChance, skill(target, SKILLS.Dodging), roll, notes);\n",
+    "old": "  if (isFoeBlowAtPlayer(attacker, target))\n    return landsPastDodging(heroChance, skill(target, SKILLS.Dodging), roll, notes, evasiveGraze(target));\n",
     "new": "",
     "tests": [
       "test/combat/dodgeRoll.test.js"

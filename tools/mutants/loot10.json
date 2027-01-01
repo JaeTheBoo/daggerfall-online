@@ -180,113 +180,13 @@
     ]
   },
   {
-    "name": "LOOT10-imprint-any-group",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
-    "new": "    ? allLegendaries().filter((r) => imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ],
-    "note": "LOOT15 (RE-AIMED BY CONTENT): a record's group is read through recordFitsGroup now - the wardrobe's six land on either cut of clothing (bible/06-Systems/Loot-II-Arc.md section 7); the law it pins unmoved."
-  },
-  {
-    "name": "LOOT10-imprint-unfound",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
-    "new": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && powerFits(item, powerOf(r.id)))",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ],
-    "note": "LOOT15 (RE-AIMED BY CONTENT): a record's group is read through recordFitsGroup now - the wardrobe's six land on either cut of clothing (bible/06-Systems/Loot-II-Arc.md section 7); the law it pins unmoved."
-  },
-  {
-    "name": "LOOT10-imprint-unknown",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "  if (!itemIsIdentified(item)) return 'unknown';\n  if (isEquipped(item)) return 'worn';",
-    "new": "  if (isEquipped(item)) return 'worn';",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
-  },
-  {
-    "name": "LOOT10-imprint-worn",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "  if (isEquipped(item)) return 'worn';\n  if (typeof item.imprint === 'string') return 'imprinted';",
-    "new": "  if (typeof item.imprint === 'string') return 'imprinted';",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
-  },
-  {
-    "name": "LOOT10-imprint-twice",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "  if (typeof item.imprint === 'string') return 'imprinted';",
-    "new": "",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
-  },
-  {
-    "name": "LOOT10-imprint-short-of-shards",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "  if (shardsHeld(player?.items) < IMPRINT_PRICE.shards) return 'shards';",
-    "new": "",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
-  },
-  {
-    "name": "LOOT10-imprint-short-of-gold",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "  if (totalGoldAmount(player) < IMPRINT_PRICE.gold) return 'gold';",
-    "new": "",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
-  },
-  {
-    "name": "LOOT10-imprint-unpaid-shards",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "  spendShards(player.items, IMPRINT_PRICE.shards);\n  deductGold(player, IMPRINT_PRICE.gold);",
-    "new": "  deductGold(player, IMPRINT_PRICE.gold);",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
-  },
-  {
-    "name": "LOOT10-imprint-cheap",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "export const IMPRINT_PRICE = Object.freeze({ shards: 20, gold: 5000 });",
-    "new": "export const IMPRINT_PRICE = Object.freeze({ shards: 10, gold: 5000 });",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
-  },
-  {
-    "name": "LOOT10-imprint-a-magic",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "  if (item?.rarity !== 'rare') return 'not';",
-    "new": "",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
-  },
-  {
-    "name": "LOOT10-imprint-off",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "  if (!lootRarityOn()) return 'off';\n  if (item?.rarity !== 'rare') return 'not';",
-    "new": "  if (item?.rarity !== 'rare') return 'not';",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
-  },
-  {
     "name": "LOOT10-card-silent",
     "file": "src/systems/loot/lootRarity.js",
     "old": "  { const im = imprintLine(item); if (im) out.push(im); }   // LOOT10: a Rare's imprinted power\n",
     "new": "\n",
     "tests": [
-      "test/systems/loot10_codex.test.js"
+      "test/systems/loot10_codex.test.js",
+      "test/systems/imprint_gems.test.js"
     ]
   },
   {
@@ -302,7 +202,7 @@
   {
     "name": "LOOT10-wire-on-a-magic",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "|| (item.rarity === 'rare' && typeof item.imprint === 'string' &&",
+    "old": "|| (takesImprint(item) && typeof item.imprint === 'string' &&",
     "new": "|| (typeof item.imprint === 'string' &&",
     "tests": [
       "test/systems/loot10_codex.test.js"
@@ -320,10 +220,11 @@
   {
     "name": "LOOT10-power-sleeps",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "it?.rarity === 'rare' ? it.imprint : null, it?.rarity",
+    "old": "takesImprint(it) ? it.imprint : null, it?.rarity",
     "new": "null, it?.rarity",
     "tests": [
-      "test/systems/loot10_codex.test.js"
+      "test/systems/loot10_codex.test.js",
+      "test/systems/imprint_gems.test.js"
     ]
   },
   {
@@ -340,15 +241,6 @@
     "file": "src/ui/enhanced/enhancedInventory.js",
     "old": "    if (lootRarityOn()) {\n      const codex = el('button', 'act codexbtn', 'Codex');",
     "new": "    if (true) {\n      const codex = el('button', 'act codexbtn', 'Codex');",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
-  },
-  {
-    "name": "LOOT10-guild-no-imprint",
-    "file": "src/scenes/worldModes.js",
-    "old": "      imprint: (item, id) => imprintPiece(item, id, playerEntity),",
-    "new": "      imprint: null,",
     "tests": [
       "test/systems/loot10_codex.test.js"
     ]

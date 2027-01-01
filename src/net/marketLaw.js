@@ -22,8 +22,11 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { STORES_MAX, MATERIAL_FAMILIES, MINED_KEYS, FOOD_KEYS, HERB_STORE_KEYS } from './professionLaw.js'; // MARKET-ANY: and the Stores' forms
-import { PROVENANCE_RE, recipeById, takesQuality, MASTERWORK, RECIPES } from './recipeLaw.js'; // BOARD-SIFT: a search's recipes
+import { PROVENANCE_RE, recipeById, takesQuality, MASTERWORK, RECIPES_EVER, SOCKET_KIT_FAMILY } from './recipeLaw.js'; // BOARD-SIFT: a search's recipes
 import { MARKS_MAX } from './marksLaw.js';
+import { UNKNOWN_GEM_ROWS } from './unknownGemLaw.js';
+import { SPECIAL_GEM_ROWS } from './specialGemLaw.js';
+import { IMPRINT_GEM_TEMPLATE } from '../systems/loot/imprintGem.js';
 import { witnessedFact, factConfirmed, material, pixelOk } from './nodeLaw.js'; // WW7-5: a board's pixel the world's grid's
 import {
   tradeableRecord,
@@ -88,9 +91,10 @@ export const CRAFTED_FAMILIES = Object.freeze([
   Object.freeze(['bows', 'Bows']),
   Object.freeze(['tools', 'Tools']),
   Object.freeze(['kits', 'Repair Kits']),
+  Object.freeze([SOCKET_KIT_FAMILY, SOCKET_KIT_FAMILY]), // its words are the page's (ui/craftedFamilies.js)
   Object.freeze(['furniture', 'Furniture']),
-  // PROF7: the loom's - the leather armour, the clothing (its dye carried with the piece), the rugs, tapestries and skins
-  Object.freeze(['leather', 'Leather Armor']),
+  // PROF7: the loom's - the leather armour and the Brigandine, the clothing (its dye carried with the piece), the rugs, tapestries and skins
+  Object.freeze(['leather', 'Leather and Brigandine']),
   Object.freeze(['clothing', 'Clothing']),
   Object.freeze(['furnishings', 'Furnishings']),
   // PROF11: the mason's bench's - the Sculptor's column, bench, font and plinth (recipeLaw STONE_DECOR)
@@ -157,7 +161,7 @@ export const marketQualityOf = (n) => (Number.isSafeInteger(n) && n > 0 && n <= 
  */
 export function recipesNamed(query, families = null, shown = null) {
   const words = searchWords(query);
-  return RECIPES.filter(
+  return RECIPES_EVER.filter(
     (r) => (!families || families.includes(r.family)) && wordsIn(words, shown ? `${r.name} ${shown(r) ?? ''}` : r.name),
   ).map((r) => r.id);
 }
@@ -165,7 +169,9 @@ export function recipesNamed(query, families = null, shown = null) {
  *  empty list is a search that named none). */
 export function marketRecipesOf(list) {
   if (!Array.isArray(list)) return null;
-  return [...new Set(list.slice(0, 2 * RECIPES.length).filter((id) => typeof id === 'string' && !!recipeById(id)))];
+  return [
+    ...new Set(list.slice(0, 2 * RECIPES_EVER.length).filter((id) => typeof id === 'string' && !!recipeById(id))),
+  ];
 }
 /** A request id, as every account act's: 8-40 of [A-Za-z0-9_-]. A listing's or an order's id is the service's own
  *  (SOC1's id shape, minted by `mintId`). */
@@ -411,8 +417,15 @@ export const GOOD_GROUP_FAMILIES = Object.freeze([
   Object.freeze(['Jewellery', 'jewellery']),
   Object.freeze(['Gems', 'jewellery']),
 ]);
-/** A piece's family in the Goods view, by its DFU group. */
+/** The gems that are one of a kind, by template: each is filed with the ordinary gems, whatever its group. */
+export const GOOD_GEM_TEMPLATES = Object.freeze([
+  ...UNKNOWN_GEM_ROWS.map((row) => row.index),
+  IMPRINT_GEM_TEMPLATE,
+  ...SPECIAL_GEM_ROWS.map((row) => row.index),
+]);
+/** A piece's family in the Goods view: a gem's by its template, any other's by its DFU group. */
 export function goodFamily(rec) {
+  if (GOOD_GEM_TEMPLATES.includes(rec?.templateIndex)) return 'jewellery';
   return GOOD_GROUP_FAMILIES.find(([group]) => group === rec?.group)?.[1] ?? 'other';
 }
 let _storesForms = /** @type {Set<string>|null} */ (null);

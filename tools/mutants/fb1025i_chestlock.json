@@ -413,8 +413,8 @@
   {
     "name": "LF-KEEP-HOLDS-LAST-PRINT",
     "file": "server-account/src/staffRealm.js",
-    "old": "      all.find((it) => ledgerPrintOf(it) === prints.get(k)) ?? all[0];",
-    "new": "      all.findLast((it) => ledgerPrintOf(it) === prints.get(k)) ?? all.at(-1);",
+    "old": "      all.find((it) => printUnder(it, k) === prints.get(k)) ?? all[0];",
+    "new": "      all.findLast((it) => printUnder(it, k) === prints.get(k)) ?? all.at(-1);",
     "why": "the keep keeps the LAST copy - the chest's stale one, the pack's destroyed (AUDIT FB1025i lane F's survivor: the lift once asked the last copy's print while the keep kept the first; one keptOf answers both now)",
     "tests": [
       "test/server/staffpanel3realm.test.js",
@@ -567,8 +567,8 @@
   {
     "name": "LF-F1-LISTED-UNCOUNTED",
     "file": "server-account/src/staffRealm.js",
-    "old": "    if (inList) e.listed++;\n    out.set(k, e);",
-    "new": "    out.set(k, e);",
+    "old": "      if (inList) e.listed++;\n",
+    "new": "",
     "why": "AUDIT FB1025i F1: every copy said hidden, the record's own lists' among them",
     "tests": [
       "test/server/staffpanel3realm.test.js",
@@ -654,7 +654,7 @@
   {
     "name": "LF-F6-FIRST-WHATEVER-PRINT",
     "file": "server-account/src/staffRealm.js",
-    "old": "    const keptOf = (/** @type {string} */ k, /** @type {any[]} */ all) =>\n      all.find((it) => ledgerPrintOf(it) === prints.get(k)) ?? all[0];",
+    "old": "    const keptOf = (/** @type {string} */ k, /** @type {any[]} */ all) =>\n      all.find((it) => printUnder(it, k) === prints.get(k)) ?? all[0];",
     "new": "    const keptOf = (/** @type {string} */ k, /** @type {any[]} */ all) => all[0];",
     "why": "AUDIT FB1025i F6: the first copy kept whatever it is - a key shown first on another piece keeps that one, destroys the ledger's own, and its lift is refused",
     "tests": [

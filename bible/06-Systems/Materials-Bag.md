@@ -44,9 +44,8 @@ asked again by a build that did not ask so, names no meat (`server-account/src/p
 (Holdings tab) shows each material's Stores count and what is carried, with **Take out** (into bag, then pack), **Put
 in**, **Put everything in** (one press, naming each material refused), and **Empty your bag into your pack** anywhere.
 A material stores up to `STORES_MAX` (5,000). Units held but not counted by the service (looted, bought at a shop,
-traded) show as "N unstorable" and can be put in as **loose**. At a station the Crafting page draws **Put everything
-in** and **Your Stores** over the station worked there, and opening a station scrolls them into view
-(`src/ui/professions/profPages.js` `benchStoresBar`).
+traded) show as "N unstorable" and can be put in as **loose**. A craft's window has **Put everything in** and **Your
+Stores** over each station's page (`src/ui/professions/profPages.js` `drawStoresBar`).
 
 **The carried count** (`prof_carried`, `server-account/src/professions.js`). Per character and material, by origin
 (own, bought, gold): what the service handed to the save that has not come back. A carried harvest adds to it; a

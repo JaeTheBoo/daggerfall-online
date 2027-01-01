@@ -16,7 +16,8 @@ formulas. The vendored record is `vendor/pcaao/`.
   resolve as the mod resolves them. Offline the switches are the player's; online the room reads the defaults.
 - **The blow** (`pcaaoAttackDamage`): the enemy weapon-or-natural swap, the material gate or soft-material multiplier,
   the 150% skill, the critical, the swing, proficiency and racial terms, the struck part (`pcaaoStruckBodyPart`,
-  feet likelier than the head), the backstab's bonus on the roll before the critical's multiplier, then armour reduction by material, weapon kind and piece or shield, and the monsters'
+  feet likelier than the head), the backstab's bonus on the roll before the critical's multiplier, to which Ruthless gear
+  adds (`src/combat/criticalMight.js`), then armour reduction by material, weapon kind and piece or shield, and the monsters'
   hides, then the port's armour points. Seventeen monsters' blows count as the weapon their sprite carries (`SPECIAL_WEAPON_MONSTERS`).
 - **Shields.** A shield is DFU's `GetIsShield` (`isShield`); every read of the left hand goes through
   `leftHandShield`, so a weapon in the left hand never blocks as a shield.
@@ -49,7 +50,23 @@ formulas. The vendored record is `vendor/pcaao/`.
   one (`firstRowOf`). The mod reads a piece at the row of its own armour value, and its first two rows are plain
   leather's, strong against blunt weapons, and plain chain's, strong against blades. By those rows Brigandine Steel stops
   half of what Brigandine Iron does. So such a metal takes the best row from its plain material's to its own. Leather,
-  fur, chain and plate keep the mod's rows.
+  fur and chain keep the mod's rows.
+- An eleventh departure: on a player, plate stops the most in every metal, then mail, then Brigandine (`PLAYER_ROWS`).
+  By the mod's rows Iron plate stopped less than Iron Brigandine. The raises are in plate of Iron, Steel, Silver and
+  Elven and in mail of Iron to Dwarven. No piece lost protection, and against maces Iron and Steel Brigandine still
+  stop a little more than mail. A foe in the same armour keeps the mod's rows, so no foe got harder to hurt.
+
+| Worn by a player, average of the blows it meets | Plate | Mail | Brigandine |
+| --- | --- | --- | --- |
+| Iron | 28% | 26% | 24% |
+| Steel, Silver | 30% | 27% | 25% |
+| Elven | 33% | 30% | 28% |
+| Dwarven | 35% | 32% | 28% |
+| Mithril, Adamantium | 42% | 35% | 30% |
+| Ebony | 49% | 42% | 35% |
+| Orcish | 58% | 49% | 35% |
+| Daedric | 65% | 58% | 42% |
+
 - The port's armour points (an affix's, a set's) take a share off the damage, as the mod's armour does, and not off the
   chance to be hit (`Balance-Arc.md`).
 - The part of a foe's blow past 30 points, its critical strike with it, takes less of the foe's scale (heavy harm,
@@ -72,7 +89,8 @@ v1.40 source naming what the decompiler numbered.
 - `src/combat/pcaao.js` - every formula; `src/combat/pcaaoMeanerMonsters.js` - its monster table
 - `src/systems/enchantments.js`, `src/systems/conditionRepair.js` - Repairs Objects, weapon condition pools
 - `test/systems/pcaao.test.js` - the formulas, the departures, the shield
-- `test/systems/rri1_items.test.js` - the light and mail metals in order
+- `test/systems/rri1_items.test.js` - the light and mail metals in order; plate, mail and Brigandine in order on a
+  player, and a foe's armour as the mod has it
 - `test/systems/wear_vanilla.test.js` - the wear modules off
 - `test/systems/mend_worn.test.js`, `test/systems/weaponpool.test.js`, `test/systems/itemwalk.test.js` - repair, pools,
   save walks

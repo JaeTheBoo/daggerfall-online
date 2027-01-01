@@ -12,7 +12,7 @@ import { noteFighter, PARTY_FIGHT_WINDOW_MS } from '../../src/systems/party/part
 import { RENOWN_ASSIST_MS } from '../../src/net/renownTracker.js';
 import { RENOWN_PARTY_COUNT_MAX } from '../../src/net/renown.js';
 import { ownEventValid, applyOwn, ownOf } from '../../src/net/realm/ownedFields.js';
-import { killRenownOk, killRenownOf, killPartiesOk } from '../../src/net/realm/killRenown.js';
+import { killRenownOk, killRenownOf, killPartiesOk, killShareSaid, killSharesOk } from '../../src/net/realm/killRenown.js';
 import { openGsEvs, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
 
 const NONCE = '0123456789abcdef';
@@ -51,7 +51,30 @@ test('a kill names the partymates who fought the foe, and each other seat that s
     { ci: cid.ci, k: 'kill', t: 7, l: 12, as: 1 },
   ]);
   assert.ok(got.every(ownEventValid), 'each one the home applies');
-  assert.deepEqual(got.map(killRenownOf), [{ l: 12, p: 2, g: -1 }, { l: 12, p: 2, g: -1 }, { l: 12, p: 1, g: -1 }]);
+  assert.deepEqual(got.map(killRenownOf), [{ l: 12, p: 2, g: -1, s: 1000 }, { l: 12, p: 2, g: -1, s: 1000 }, { l: 12, p: 1, g: -1, s: 1000 }]);
+});
+
+test('a foe of a grown pack tells its share of the Renown in thousandths, to its killer and to each other seat that fought it, and a whole one tells none', () => {
+  const got = /** @type {any[]} */ ([]);
+  const ann = seated('acct-ann', 'a', got), cid = seated('acct-cid', 'c', got);
+  const now = 100_000;
+  const fell = (/** @type {number | undefined} */ packPay) => {
+    const f = { t: 7, entity: { level: 12, packPay } };
+    noteFighter(f, 'acct-ann', now);
+    noteFighter(f, 'acct-cid', now);
+    got.length = 0;
+    tellKill(ann, f, false, now);
+    tellAssists([{ seat: ann }, { seat: cid }], ann, f, now);
+    return got.map((ev) => [ev.ps, ownEventValid(ev), killRenownOf(ev)?.s]);
+  };
+  assert.deepEqual(fell(0.75), [[750, true, 750], [750, true, 750]]);
+  assert.deepEqual(fell(5 / 6), [[833, true, 833], [833, true, 833]]);
+  assert.deepEqual(fell(undefined), [[undefined, true, 1000], [undefined, true, 1000]]);
+  assert.deepEqual([killShareSaid(1), killShareSaid(0.00001)], [{}, { ps: 1 }]);
+  const kill = { ci: ann.ci, k: 'kill', t: 7, l: 12 };
+  for (const ps of [0, 1000, 750.5, -1, '750', null]) assert.equal(ownEventValid({ ...kill, ps }), false, `a share of ${ps}`);
+  assert.ok(killSharesOk(undefined, 2) && killSharesOk([1000, 750], 2));
+  for (const s of [[750], [750, 0], [750, 1001], [750, 1.5], 750, null]) assert.equal(killSharesOk(s, 2), false, JSON.stringify(s));
 });
 
 test('a party past its most pays for its most, and a foe no seat struck tells nobody', () => {

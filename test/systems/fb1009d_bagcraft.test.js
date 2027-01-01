@@ -198,7 +198,8 @@ test('BAG-CRAFT the stations read what may be worked: a Steel Longsword whose go
   for (const [m, n] of Object.entries({ 'ingot:steel': 3, 'metal:copper': 1, 'leather:cured': 1, 'log:pine': 2 })) mintCarried(e, m, n);
   const book = createProfBook({ door, storage: memStorage(), character: () => mac.character, sleep: noWait, carry: hands(e) });
   assert.equal((await book.refresh()).ok, true);
-  const { setProfessionsPages, drawStoresPage, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { drawStationPages, refinery } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   resetProfPages();
   setPref('gentleActs', true);
@@ -212,16 +213,18 @@ test('BAG-CRAFT the stations read what may be worked: a Steel Longsword whose go
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (word) => el('h3', null, word), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   try {
     draw();
     const buttons = () => [...root.querySelectorAll('button')];
-    assert.ok(buttons().some((b) => b.textContent === 'Burn'), 'the forge burns the bag\'s Pine Logs');
+    const forge = refinery(() => root, 'forge');
+    forge.pick('wood:charcoal');
+    assert.equal(forge.button('Refine').disabled, false, 'the forge burns the bag\'s Pine Logs');
     const sword = buttons().find((b) => b.className.includes('prof-recipe') && b.textContent.startsWith('Longsword'));
     assert.equal(sword?.textContent, 'Longswordcan make nowFirst-time bonus', 'the bag\'s goods, uncounted, held as they stand');   // PIN MOVED (CRAFT-HALL): its first-time bonus still to earn, starred
     sword.onclick();
     buttons().find((b) => b.textContent.startsWith('Steel')).onclick();
-    buttons().find((b) => b.textContent.startsWith('Quick craft')).onclick();
+    buttons().find((b) => b.textContent === 'Craft').onclick();
     await new Promise((r) => setTimeout(r, 5));
     assert.deepEqual(crafted, ['longsword:steel']);
   } finally { setProfessionsPages(null); setPref('gentleActs', false); resetProfPages(); root?.remove(); }

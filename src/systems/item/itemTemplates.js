@@ -14,11 +14,13 @@ import {
   WEAPON_CONDITION_POOL,
 } from '../../characters/weapons.js'; // AUDIT 23 (items-5); AUDIT 68 S27-weightForMaterial-dup: ItemBuilder's value ladder and the Weapons enum, one home each; WEAPON-POOL: the one pool
 import { GROUP_TEMPLATE_INDICES, plantItemGroup } from './itemTemplatesData.js';
+import { isGatheringSlot } from '../../characters/gatheringSlots.js';
 import { HAND_WRAPS_TEMPLATE } from '../../characters/handWrapsIds.js'; // HAND-WRAPS: minted cloth (a leaf)
 import { WAGON_KINDS, wagonKindOf } from '../wagon/wagonKinds.js'; // WAGONS1: a wagon's picture is Mac's wagon of its kind (read at call time - wagonKinds.js reads this module's TRANSPORT_SMALL_CART)
 import TEMPLATES_JSON from '../../characters/itemTemplates.json' with { type: 'json' };
 import { playerArchiveFor, resolvePaperdollRecord } from '../../characters/paperdoll/paperdollArt.js'; // AUDIT 17f: SetRace, one home; NT3 (F006): the record law too
 import { itemDyeColor, itemDyeTarget } from './itemDye.js';
+import { accessoryPicture } from '../../characters/pieceFinish.js';
 import { DYE_TARGETS } from '../../characters/dyes.js'; // PROF2: a new material's picture dyed on DFU's metal swatch
 import {
   customItemClass,
@@ -52,9 +54,13 @@ export const ITEM_TEMPLATES = Object.freeze(_rows);
 // same columns, marked `custom`; every reader that goes through
 // templateByIndex sees them and the frozen DFU table stays what it is.
 const _custom = new Map();
+/** Put rows on their numbers. Two different items on one number throw: the later would silently replace the earlier.
+ *  @param {readonly any[]} rows */
 export function registerCustomTemplates(rows) {
   for (const t of rows ?? []) {
     if (!Number.isFinite(t?.index) || t.index < ITEM_TEMPLATES.length) continue;
+    const taken = _custom.get(t.index);
+    if (taken && taken.name !== t.name) throw new RangeError(`template ${t.index} is ${taken.name}'s, not ${t.name}'s`);
     _custom.set(
       t.index,
       Object.freeze({
@@ -287,7 +293,8 @@ export const conditionPercentage = (item) =>
 
 /** A piece's condition as a share of its maximum - the mend order's key, and a kit's before and after. */
 export const conditionShare = (item) => item.currentCondition / item.maxCondition;
-const wornFirst = (item) => (item.equipSlot != null ? 1 : 0);
+/** An equipped gathering tool is no worn gear: it waits with the pack's. */
+const wornFirst = (item) => (item.equipSlot != null && !isGatheringSlot(item.equipSlot) ? 1 : 0);
 /** THE MEND ORDER. MEND-AIM's (2026-09-30, kurkku on Discord: "always repairing the most worn piece of equipment means
  *  fixing arrows or random loot you picked up most of the time"), one home since MEND-WORN gave Repairs Objects the
  *  same answer: what is WORN first - the player's own gear, never a piece of loot carried to sell - then the rest,
@@ -527,5 +534,7 @@ export function inventoryItemImage(item, identity = undefined) {
   // PROF3: a Repair Kit's picture is the Warhammer's, dyed by the metal it mends (the item's `kitMetal`, profTemplates.js kitDye)
   if (t.kitDye && Number.isFinite(_kitDye?.(item)))
     return { archive, record, dye: _kitDye(item), dyeTarget: DYE_TARGETS.WeaponsAndArmor };
+  const accessory = accessoryPicture(item, { archive, record }); // one a jeweler made shows its metal
+  if (accessory) return accessory;
   return { archive, record, dye: itemDyeColor(item), dyeTarget: itemDyeTarget(item) };
 }

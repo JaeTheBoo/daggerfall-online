@@ -22,6 +22,8 @@ import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../../src/systems/uiPrefs.js';
 import * as LR from '../../../src/systems/loot/lootRarity.js';
 import * as CX from '../../../src/systems/loot/lootCodex.js';
+import { makeImprintGem, setImprintGem } from '../../../src/systems/loot/lootImprint.js';
+import { mintGem } from '../../../src/systems/gems.js';
 import * as LP from '../../../src/systems/loot/lootPowers.js';
 import * as WM from '../../../src/systems/weaponMastery.js';
 import * as MP from '../../../src/systems/martialPaths.js';
@@ -76,6 +78,7 @@ import { newSerpentFight, joinSerpentFight, serpentStateOf } from '../../../src/
 import { validSerpentOut } from '../../../src/net/wire.js';
 import { numberFor } from '../../../src/ui/hitNumbers.js';   // AUDIT FB1018f L6-7: a turned blow's word
 import { HIT_KINDS } from '../../../src/net/gate/gateBrain.js';
+import { withRecordAffixes } from '../../recordLegendary.mjs';
 
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
@@ -91,20 +94,20 @@ const fresh = () => {
 const relayBody = (s) => bossStandIn({ mobile: 31 }, 'a body the relay runs', () => s);
 
 /** MY player wearing a Rare cuirass imprinted at the Reforge with The Night Mother's Embrace's power - the Legendary
- *  destroyed for one imprint (systems/loot/lootCodex.js imprintGain), the price paid, the power taken (imprintPiece), the
- *  piece put on. */
+ *  destroyed for a gem of its power, the price paid (systems/loot/lootImprint.js makeImprintGem), the gem set
+ *  (setImprintGem), the piece put on. */
 function imprinted() {
   const rec = LR.legendaryById('night-mothers-embrace');
   const legend = LR.applyRarity(cuirass(), 'legendary', lcg(1), [rec]);
   legend.isIdentified = true;
   const me = player();
-  me.items.push(legend);
-  assert.deepEqual(CX.imprintGain(legend, me), { ok: true, recordId: 'night-mothers-embrace' });
   const rare = LR.applyRarity(cuirass(), 'rare', lcg(7));
   rare.isIdentified = true;
-  me.items.push(rare, welkyndShards(40));
+  me.items.push(legend, rare, welkyndShards(40), mintGem('perfect-ruby'));
   addGoldPieces(me, 10_000);
-  assert.deepEqual(CX.imprintPiece(rare, 'night-mothers-embrace', me), { ok: true });
+  const made = makeImprintGem(legend, 'perfect-ruby', me);
+  assert.equal(made.ok, true);
+  assert.deepEqual(setImprintGem(rare, made.gem, me), { ok: true, recordId: 'night-mothers-embrace' });
   assert.equal(LR.imprintLine(rare), "Imprint: Sweet Mother's Kiss (of The Night Mother's Embrace) - +50% to foes under 25%", 'the line in the report');
   equipItem(me, rare);
   assert.deepEqual(LP.wornPowers(me).map((p) => [p.id, p.power.kind]), [['night-mothers-embrace', 'execute']], 'worn, its power awake');
@@ -270,7 +273,7 @@ test('RELAY-SHARE THE FAMILY on a body the relay runs: Serpent\'s Kiss doubles u
   fresh();
   // Serpent's Kiss (the Tsaesci Fang): 8 poison, twice under half - a Legendary's own power, as the imprint's
   const fangRec = LR.legendaryById('tsaesci-fang');
-  const fang = LR.applyRarity(createWeapon(fangRec.templates?.[0] ?? 120, 0, ROLL), 'legendary', lcg(1), [fangRec]);
+  const fang = withRecordAffixes(LR.applyRarity(createWeapon(fangRec.templates?.[0] ?? 120, 0, ROLL), 'legendary', lcg(1), [fangRec]), fangRec);
   fang.isIdentified = true;
   const me = player(); me.items.push(fang); equipItem(me, fang);
   assert.equal(LP.lootBlow(fang, 10, me, relayBody(0.6), {}), 18, 'over half: 8');

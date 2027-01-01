@@ -64,15 +64,21 @@ import { modSetting } from '../modSettings.js';
 import { hudText, popupMessage } from '../notify.js';
 import { addItem } from '../inventory.js';
 import { lowerCondition } from '../equip.js';
+import { equippedTool } from '../gatheringGear.js';
+import { gatheringSlotOf } from '../../characters/gatheringSlots.js';
+import { giftShare, toolGiftsOf, toolLasts } from '../../net/toolGifts.js';
+import { toolWornOutText } from '../gatheringWords.js';
 import { isOnlinePage } from '../online/onlineLane.js';
 import { liveStat, maxFatigue, FATIGUE_MULTIPLIER } from '../statMods.js';
 import { survivalOn } from '../survival/switch.js';
 import { createSurvivalItem } from '../survival/items.js';
+import { registerToolFind } from '../loot/toolFinds.js';
 import { SKINNING_KNIFE } from '../../net/professionLaw.js'; // TOUCH-HOLD: the knife's Use, a profession tool's
 import { registerContainerLootHandler } from '../containerLoot.js';
 import { registerTabledLootHandler } from '../loot/loot.js';
 import { registerEnemyDeathHandler } from '../../scenes/corpseMarker.js';
 import { itemUsed } from '../../net/gsItemUses.js'; // a game server that counts the pools credits the meal
+import { healLanding } from '../playerHeal.js';
 import { noteAct } from '../questlines/qlActs.js'; // QL11: the features' acts, heard by the running quests
 
 registerCustomTemplates(FORAGING_TEMPLATES);
@@ -176,8 +182,21 @@ const stats = (entity) => ({
   endurance: liveStat(entity, 'endurance'),
 });
 
-/** LowerCondition(1), then on a break "Your <Tool> broke." and the removal - after DFU's own popup. */
+/** A lasting tool's use (toolGifts.js toolLasts): Long Wear leaves some uses unspent, and at nothing the tool stays. */
+function wearLasting(tool) {
+  if (_random() * (1 + giftShare(toolGiftsOf(tool), 'longWear')) >= 1) return;
+  mintCondition(tool);
+  tool.currentCondition = Math.max(0, tool.currentCondition - 1);
+  if (tool.currentCondition === 0) popupMessage(toolWornOutText(tool));
+}
+
+/** LowerCondition(1), then on a break "Your <Tool> broke." and the removal - after DFU's own popup. A tool with affixes
+ *  wears its own way (wearLasting). */
 function wear(item, collection, entity) {
+  if (toolLasts(item)) {
+    wearLasting(item);
+    return;
+  }
   lowerCondition(item, 1, entity, (line) => popupMessage(line), collection);
   if ((item.currentCondition ?? 0) > 0) return;
   hudText(brokeMessage(item.templateIndex, item.name));
@@ -189,24 +208,40 @@ function wear(item, collection, entity) {
 
 // ---- the professions' acts borrow the tools (PROF1, FORAGE0 14) -------------
 
-/** PROF1 (FORAGE0 14.3): the checks a profession's act runs first, with Foraging's own line for `templateIndex` (the
- *  Sickle's, for an herb) - never asking Foraging's switch (law 6: the acts are the
- *  server's). Null where every check passes.
- *  ANY-HOUR (2026-10-01, Mac: "Remove the time limit for professions. Should be available at any time"): NEVER
- *  FORAGING'S DAYLIGHT - a profession's act keeps no hours, by night as by day (the service asks none either,
- *  server-account/src/professions.js harvestNode). Foraging's own Use (useForagingTool: offline, a guest's lane) keeps
- *  the mod's day. */
-const ACT_KEEPS_NO_HOURS = Object.freeze(['daylight']);
+/** Foraging's checks that a profession's act never asks. An act keeps no hours, by night as by day. It starts with enemies
+ *  near, and ends when one attacks (scenes/gatherHost.js). Foraging's own Use (useForagingTool: offline, a guest's lane,
+ *  the Spade) is done at once, with no act for an attack to end, so it keeps its own checks. */
+const ACT_NEVER_ASKS = Object.freeze(['daylight', 'enemies']);
+/**
+ * The checks a profession's act runs first, with Foraging's own line for the tool. Foraging's switch is never asked: the
+ * acts are the server's.
+ * @param {number} templateIndex the tool, or the Sickle for an herb
+ * @param {readonly string[] | null} [skip] more checks to leave out, as a dungeon vein does the surface's
+ * @returns {string | null} the refusal's line, or null where every check passes
+ */
 export const foragingActRefusal = (templateIndex, skip = null) =>
-  foragingRefusal(templateIndex, worldNow(), skip ? [...skip, ...ACT_KEEPS_NO_HOURS] : ACT_KEEPS_NO_HOURS); // PROF2: a dungeon vein skips the surface's checks
-/** PROF7 (FORAGE0 14.3): a tool not Foraging's asks the same checks of the same world, with its own lines. */
-export const actChecksRefusal = (order, lines) => checksRefusal(order, lines, worldNow());
-/** PROF1 (FORAGE0 14.1): which tool an act draws - the first of its kind in the pack, in the pack's order (as DFU's
- *  ItemCollection finds it), one not yet broken. */
-export const foragingToolIn = (entity, templateIndex) =>
-  (Array.isArray(entity?.items)
-    ? entity.items.find((it) => it?.templateIndex === templateIndex && (it.currentCondition ?? 1) > 0)
-    : null) ?? null;
+  foragingRefusal(templateIndex, worldNow(), skip ? [...skip, ...ACT_NEVER_ASKS] : ACT_NEVER_ASKS);
+/**
+ * The same checks for an act whose tool is not Foraging's, with lines of its own.
+ * @param {readonly string[]} order the checks in order; one an act never asks is passed over
+ * @param {Record<string, string>} lines each check's line
+ * @returns {string | null} the refusal's line, or null where every check passes
+ */
+export const actChecksRefusal = (order, lines) =>
+  checksRefusal(
+    order.filter((check) => !ACT_NEVER_ASKS.includes(check)),
+    lines,
+    worldNow(),
+  );
+/** PROF1 (FORAGE0 14.1): which tool an act draws - the equipped one of its kind, else the first of its kind in the pack,
+ *  in the pack's order (as DFU's ItemCollection finds it) - one not yet broken. */
+export function foragingToolIn(entity, templateIndex) {
+  const usable = (it) => it?.templateIndex === templateIndex && (it.currentCondition ?? 1) > 0;
+  const slot = gatheringSlotOf(templateIndex);
+  const equipped = slot === null ? null : equippedTool(entity, slot);
+  if (usable(equipped)) return equipped;
+  return (Array.isArray(entity?.items) ? entity.items.find(usable) : null) ?? null;
+}
 /** PROF1 (FORAGE0 14.1): a completed act wears its tool by one, as a Foraging use does - the break Foraging's two
  *  notices ("Your Sickle broke." after DFU's popup). */
 export const wearForagingTool = (item, entity) => {
@@ -332,7 +367,8 @@ export function eatForagingFood(item, collection, { entity } = {}) {
   if (!f) return null;
   hudText(f.text);
   entity.fatigue = Math.min(maxFatigue(entity), (entity.fatigue ?? 0) + f.fatigue * FATIGUE_MULTIPLIER); // IncreaseFatigue(n, true)
-  if (f.health) entity.health = Math.min(entity.maxHealth ?? Infinity, (entity.health ?? 0) + f.health); // IncreaseHealth
+  if (f.health)
+    entity.health = Math.min(entity.maxHealth ?? Infinity, (entity.health ?? 0) + healLanding(entity, f.health)); // IncreaseHealth
   if (f.magicka) entity.magicka = Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) + f.magicka); // IncreaseMagicka
   itemUsed(item);
   if (collection) {
@@ -430,6 +466,7 @@ export function installForaging({ fetchBytes = null } = {}) {
   registerCommand(FORAGING_COMMAND.name, FORAGING_COMMAND.description, FORAGING_COMMAND.usage, () =>
     foragingToolsCommand(),
   );
+  registerToolFind(createForagingItem); // tools with affixes, among what the doors of loot add
   gateConsoleCommand(FORAGING_COMMAND.name, foragingOn); // AUDIT 28 F7: off, the mod has no command - not even a HELP line
   // FORAGE3: Init's three subscriptions (IL_049a-IL_04f5), in its order - after every mod that loaded first (RRI's)
   registerContainerLootHandler(FORAGING_VENDOR, onForagingContainerLoot);

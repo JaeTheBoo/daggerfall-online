@@ -2,8 +2,8 @@
   {
     "name": "MAKER-RARE-no-rare-door",
     "file": "src/systems/enchanting.js",
-    "old": "  if (!jewel && !rareKeeps(item) && !gildedKeeps(item)) return null;",
-    "new": "  if (!jewel && !gildedKeeps(item)) return null;",
+    "old": "  if (!hasRecord && !jewel && !rareKeeps(item) && !gildedKeeps(item)) return null;",
+    "new": "  if (!hasRecord && !jewel && !gildedKeeps(item)) return null;",
     "note": "Re-aimed by content (GILDED-MAKER): the guard names the Gilded door beside the Rare's now; the mutant still shuts the Rare's alone.",
     "tests": [
       "test/systems/fb1026_makerrare.test.js"
@@ -132,8 +132,8 @@
   {
     "name": "AUDIT-MAKER-RARE-C4-two-rows-more",
     "file": "src/systems/enchanting.js",
-    "old": "    rest.length === 1 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param",
-    "new": "    rest.length <= 2 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param",
+    "old": "rows.length === 1 && isCursed(item) &&",
+    "new": "rows.length <= 2 && isCursed(item) &&",
     "tests": [
       "test/systems/fb1026_makerrare.test.js"
     ]
@@ -141,8 +141,8 @@
   {
     "name": "AUDIT-MAKER-RARE-C5-uncursed-second-row",
     "file": "src/systems/enchanting.js",
-    "old": "  return (\n    rest.length === 1 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param\n  );",
-    "new": "  return rest.length === 1;",
+    "old": "rows.length === 1 && isCursed(item) && rows[0]?.type === item.cursed.type && rows[0]?.param === item.cursed.param",
+    "new": "rows.length === 1",
     "tests": [
       "test/systems/fb1026_makerrare.test.js"
     ]
@@ -150,8 +150,8 @@
   {
     "name": "AUDIT-MAKER-RARE-C4-any-curse-row",
     "file": "src/systems/enchanting.js",
-    "old": "  return (\n    rest.length === 1 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param\n  );",
-    "new": "  return rest.length === 1 && isCursed(item);",
+    "old": "rows.length === 1 && isCursed(item) && rows[0]?.type === item.cursed.type && rows[0]?.param === item.cursed.param",
+    "new": "rows.length === 1 && isCursed(item)",
     "tests": [
       "test/systems/fb1026_makerrare.test.js"
     ]
@@ -168,8 +168,8 @@
   {
     "name": "AUDIT-MAKER-RARE-C3-no-curses",
     "file": "test/honestItems.mjs",
-    "old": "    for (const base of [...spread(rares.filter((it) => !LR.isCursed(it)), 400), ...rares.filter((it) => LR.isCursed(it))]) {",
-    "new": "    for (const base of [...spread(rares.filter((it) => !LR.isCursed(it)), 400)]) {",
+    "old": "    for (const base of [...spread(plain, 400), ...cursed, ...rares.filter((it) => LR.isCursed(it))]) {",
+    "new": "    for (const base of [...spread(plain, 400)]) {",
     "tests": [
       "test/systems/item/int1_itemlaw.test.js"
     ]
@@ -177,8 +177,8 @@
   {
     "name": "AUDIT-MAKER-RARE-C3-one-piece",
     "file": "test/honestItems.mjs",
-    "old": "spread(rares.filter((it) => !LR.isCursed(it)), 400)",
-    "new": "spread(rares.filter((it) => !LR.isCursed(it)), 1)",
+    "old": "[...spread(plain, 400), ...cursed",
+    "new": "[...spread(plain, 1), ...cursed",
     "tests": [
       "test/systems/item/int1_itemlaw.test.js"
     ]

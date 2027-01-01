@@ -1,8 +1,9 @@
 // What a dungeon room keeps past its drop. A room the server drops EMPTY_KEEP_MS after its last seat left would
 // otherwise forget its dead and its loot, and its next build would stand every foe and mint every pile again. So the
-// drop keeps the level and the day its roster stood at, each dead layout foe with its death on the wall clock and where
-// it lies, and the loot's containers (loot.js keep). The next build of the room stands as it stood and takes them back.
-// The keep lasts the dungeon's respawn time past the drop, since by then every foe and pile has come back on its own.
+// drop keeps the level, the day and the pack level its roster stood at, each dead layout foe with its death on the wall
+// clock and where it lies, and the loot's containers (loot.js keep). The next build of the room stands as it stood and
+// takes them back. The keep lasts the dungeon's respawn time past the drop, since by then every foe and pile has come
+// back on its own.
 // A room worker hands each keep to the main thread (pool.js), which hands it to the worker that next builds the room.
 
 /** The most dungeons kept at once; the least recently used goes first. */
@@ -52,7 +53,7 @@ export function keepRoom(foes) {
     .filter((f) => f.dead && !f.src?.abyssGone)
     .map((f) => [f.i, f.t, Number.isFinite(f.killedWall) ? f.killedWall : wall - Math.max(0, foes.nowMs - f.killedMs), [...f.ai.feet]]);
   // `w`: when it was kept, so a keep older than one the room's memory read is not taken over it (rooms.js offer)
-  return { level: foes.playerLevel, day: foes.rosterDay, until: wall + foes.respawnMs, w: wall, dead, boxes: foes.loot.keep() };
+  return { level: foes.playerLevel, day: foes.rosterDay, pack: foes.packLevel, until: wall + foes.respawnMs, w: wall, dead, boxes: foes.loot.keep() };
 }
 
 /**

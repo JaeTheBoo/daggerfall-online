@@ -23,8 +23,8 @@
     "name": "CRAFT-HOLD-fill-unheld",
     "file": "server-account/src/writs.js",
     "note": "INT19 (PIN MOVED): re-aimed by content - the craft's hold retired for the acting record's own; the fill's own record's hold (prepareRealmRecord's outbound one stands behind it, so its pin asks the word before the record moves)",
-    "old": "  const held = await realmHoldOf(db, me, character);\n  if (held) return held;\n  if (",
-    "new": "  if (",
+    "old": "  const held = await realmHoldOf(db, me, character);\n  if (held) return held;\n  const asked = gemsAsked(c);",
+    "new": "  const asked = gemsAsked(c);",
     "tests": [
       "test/server/crafthold.test.js"
     ],
@@ -33,9 +33,9 @@
   },
   {
     "name": "CRAFT-HOLD-disenchant-unheld",
-    "file": "server-account/src/alchemy.js",
-    "old": "  if (pieceHeld) return pieceHeld;\n  const r = recipeById(p.recipe);",
-    "new": "  const r = recipeById(p.recipe);",
+    "file": "server-account/src/disenchant.js",
+    "old": "    if (held) return [{ provenance, error: 'trade-held', held }];\n",
+    "new": "",
     "tests": [
       "test/server/crafthold.test.js"
     ]
@@ -43,8 +43,8 @@
   {
     "name": "CRAFT-HOLD-the-hold-read-off-the-owner",
     "file": "server-account/src/realm.js",
-    "old": "      `SELECT r.held FROM products p JOIN realm_characters r ON (r.id = p.char_id OR r.origin_id = p.char_id) AND r.player = ?2",
-    "new": "      `SELECT r.held FROM products p JOIN realm_characters r ON (r.id = p.owner OR r.origin_id = p.owner) AND r.player = ?2",
+    "old": "`SELECT p.provenance, r.held FROM products p JOIN realm_characters r ON (r.id = p.char_id OR r.origin_id = p.char_id) AND r.player = ?2\n",
+    "new": "`SELECT p.provenance, r.held FROM products p JOIN realm_characters r ON (r.id = p.owner OR r.origin_id = p.owner) AND r.player = ?2\n",
     "tests": [
       "test/server/crafthold.test.js"
     ]
@@ -62,8 +62,8 @@
     "name": "AUDIT-CRAFT-HOLD-record-unjudged-refused",
     "file": "server-account/src/realm.js",
     "note": "AUDIT AUTO-HOLD (PIN MOVED): re-aimed by content - the hold asked through realm.js holdStandsSql (a dead maker's timed hold run out stands no more)",
-    "old": "    WHERE p.provenance = ?1 AND ${holdStandsSql('r', '?3')}`,\n    )\n    .bind(provenance, playerId, Math.floor(Date.now() / 1000))\n    .first();\n  return row?.held ? { error: 'trade-held', held: row.held } : null;",
-    "new": "    WHERE p.provenance = ?1`,\n    )\n    .bind(provenance, playerId)\n    .first();\n  return row ? (row.held ? { error: 'trade-held', held: row.held } : { error: 'record-unjudged' }) : null;",
+    "old": "AND ${holdStandsSql('r', '?3')}`,\n    )\n    .bind(JSON.stringify(provenances), playerId, Math.floor(Date.now() / 1000))\n    .all();\n  return new Map(results.map((/** @type {{ provenance: string, held: string }} */ row) => [row.provenance, row.held]));",
+    "new": "`,\n    )\n    .bind(JSON.stringify(provenances), playerId)\n    .all();\n  return new Map(results.map((/** @type {{ provenance: string, held: string }} */ row) => [row.provenance, row.held ?? 'unjudged']));",
     "tests": [
       "test/server/crafthold.test.js"
     ]
@@ -71,8 +71,8 @@
   {
     "name": "AUDIT-CRAFT-HOLD-account-guard-dropped",
     "file": "server-account/src/realm.js",
-    "old": "      `SELECT r.held FROM products p JOIN realm_characters r ON (r.id = p.char_id OR r.origin_id = p.char_id) AND r.player = ?2",
-    "new": "      `SELECT r.held FROM products p JOIN realm_characters r ON (r.id = p.char_id OR r.origin_id = p.char_id)",
+    "old": "`SELECT p.provenance, r.held FROM products p JOIN realm_characters r ON (r.id = p.char_id OR r.origin_id = p.char_id) AND r.player = ?2\n",
+    "new": "`SELECT p.provenance, r.held FROM products p JOIN realm_characters r ON (r.id = p.char_id OR r.origin_id = p.char_id) AND ?2 IS NOT NULL\n",
     "tests": [
       "test/server/crafthold.test.js"
     ]
@@ -80,17 +80,17 @@
   {
     "name": "AUDIT-CRAFT-HOLD-origin-unread",
     "file": "server-account/src/realm.js",
-    "old": "      `SELECT r.held FROM products p JOIN realm_characters r ON (r.id = p.char_id OR r.origin_id = p.char_id) AND r.player = ?2",
-    "new": "      `SELECT r.held FROM products p JOIN realm_characters r ON r.id = p.char_id AND r.player = ?2",
+    "old": "`SELECT p.provenance, r.held FROM products p JOIN realm_characters r ON (r.id = p.char_id OR r.origin_id = p.char_id) AND r.player = ?2\n",
+    "new": "`SELECT p.provenance, r.held FROM products p JOIN realm_characters r ON r.id = p.char_id AND r.player = ?2\n",
     "tests": [
       "test/server/crafthold.test.js"
     ]
   },
   {
     "name": "AUDIT-CRAFT-HOLD-hold-asked-over-a-record",
-    "file": "server-account/src/alchemy.js",
-    "old": "  const pieceHeld = side.at ? null : await craftHoldOf(db, player.id, provenance);",
-    "new": "  const pieceHeld = await craftHoldOf(db, player.id, provenance);",
+    "file": "server-account/src/disenchant.js",
+    "old": "  const holds = hasRecord ? new Map() : await craftHoldsOf(db, player, provenances);",
+    "new": "  const holds = await craftHoldsOf(db, player, provenances);",
     "tests": [
       "test/server/crafthold.test.js"
     ]
@@ -127,8 +127,8 @@
   {
     "name": "CRAFT-HOLD-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct302'; // acct302: a Master's work spends 1,000 Arcane Essence, not 10 (src/net/masterLaw.js MASTER_ESSENCE). No migration. Deploy it before the site: an older page shows the old price, and its press is refused as short.",
-    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct302: a Master's work spends 1,000 Arcane Essence, not 10 (src/net/masterLaw.js MASTER_ESSENCE). No migration. Deploy it before the site: an older page shows the old price, and its press is refused as short.",
+    "old": "export const ACCOUNT_VERSION = 'acct309';",
+    "new": "export const ACCOUNT_VERSION = 'acct123';",
     "tests": [
       "test/server/legacy7_service.test.js",
       "test/server/founder5.test.js"
@@ -138,7 +138,7 @@
   {
     "name": "CRAFT-HOLD-wrangler-version-unmoved",
     "file": "server-account/wrangler.toml",
-    "old": "ACCOUNT_VERSION = \"acct302\"\n",
+    "old": "ACCOUNT_VERSION = \"acct309\"\n",
     "new": "ACCOUNT_VERSION = \"acct123\"\n",
     "tests": [
       "test/server/realm1.test.js",

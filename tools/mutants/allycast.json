@@ -19,7 +19,7 @@
   },
   {
     "name": "AC-transfer-is-a-gift",
-    "file": "src/systems/allyCast.js",
+    "file": "src/systems/spell/spellHelp.js",
     "old": "  new Set([3, 8, 9, 10, 13, 14, 15, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 35, 39, 44]),",
     "new": "  new Set([3, 8, 9, 10, 11, 13, 14, 15, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 35, 39, 44]),",
     "tests": [

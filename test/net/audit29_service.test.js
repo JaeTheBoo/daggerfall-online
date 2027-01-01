@@ -4,7 +4,7 @@
 // the pin turned to say so); the dungeons nobody vouched for four veins a
 // day; a rare ore one of a vein's draws; a region's ground by its pixels' facts;
 // the XP answered as credited; a paid change of specialisation one track's, asked as the client saw it; a free one
-// answered again after the switch; Motherlode Sense refused; a writ's same-id race and a writ one filled oneself.
+// answered again after the switch; a writ's same-id race and a writ one filled oneself.
 // Each pin failed on the code before its fix. bible/06-Systems/Online-Arc.md AUDIT 29.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -249,15 +249,6 @@ test('AUDIT 29 A13: a free first choice is a request like any other - asked agai
   assert.equal(again.status, 200, JSON.stringify(again.body));
   assert.equal(again.body.repeat, true);
   assert.deepEqual(again.body.track.specs, { 50: 'gardener', 100: null });
-});
-
-test('AUDIT 29 A17: Motherlode Sense was refused by the service until its Motherlodes - PIN MOVED (PROF2b, 2026-10-03): chosen at Mining 100 as any', async () => {
-  const s = await stand();
-  const mac = await s.seated('Mac');
-  s.setXp(mac, xpForRank(100));
-  const r = await s.call('/v1/prof/spec', { character: mac.character, profession: 'mining', rank: 100, spec: 'motherlode-sense', from: null, rid: rid() }, mac.secret);
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.body.track.specs[100], 'motherlode-sense');
 });
 
 // ─── A COURT WRIT ────────────────────────────────────────────────────

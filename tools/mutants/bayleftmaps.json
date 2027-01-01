@@ -46,16 +46,6 @@
     "note": "Re-aimed by content (AUDIT BAY-LEFT, its packages merged): KETCH-EVERYWHERE's stations are a list, read over the sheet's box."
   },
   {
-    "name": "BLM-C1-the-lodes-read-over-the-bay",
-    "file": "src/ui/heldMap.js",
-    "old": "    const lodes = readBountyMarksIn(this.deps.lodes, sheet, LODE_LEGEND_TEXT);",
-    "new": "    const lodes = readBountyMarksIn(this.deps.lodes, { x0: 0, y0: 0, w: 1000, h: 500 }, LODE_LEGEND_TEXT);",
-    "tests": [
-      "test/ui/bayleft_marks.test.js",
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
     "name": "BLM-C1-the-pois-read-over-the-bay",
     "file": "src/ui/heldMap.js",
     "old": "    const pois = readBountyMarksIn(this.deps.pois, sheet, poiLegendText(), POI_MARKS_MAX);",

@@ -61,6 +61,7 @@ import {
   ITEM_BROKEN_TEXT_ID,
   FORBIDDEN_EQUIPMENT_TEXT_ID,
 } from './equip.js';
+import { isGatheringTool } from '../characters/gatheringSlots.js';
 import { isShieldTemplate } from './armorMaterials.js';
 import { lanternAtWaist } from './playerTorch.js'; // BELT-WAIST: a lantern at the waist takes no hand
 import { itemLongName, conditionPercentage } from './item/itemInfo.js';
@@ -1250,6 +1251,7 @@ export function hotbarKindOf(item) {
   if (isLightSource(item)) return 'light';
   if (isShieldItem(item)) return 'shield'; // SHIELD1: a shield goes on the bar and a press straps it on
   if (item.group === 'Weapons' && item.templateIndex !== ARROW) return 'weapon';
+  if (isGatheringTool(item)) return 'use'; // a tool has a slot of its own, but a press gathers with it
   if (getEquipSlot({}, item) !== EQUIP_SLOTS.None) return castsWhenUsed(item) && !wornForMore(item) ? 'use' : 'wear'; // UI2: a throwaway table - the rule is the item's; RPT1026-PROGRESS: a power to use is used; AUDIT RPT1026 F2: unless wearing it is worth something too
   return 'use';
 }

@@ -39,19 +39,20 @@
 import { CHOP_ACT, chopsFor, ringBand } from '../net/professionLaw.js';
 import { MELEE_HIT_SHARE } from '../characters/weaponStates.js';
 
-/** AUDIT GATHER-FEEL LANDING: the swing still to run once its blow has landed (s) - the hit frame, MELEE_HIT_SHARE in. */
-const CHOP_REST_S = CHOP_ACT.swingS * (1 - MELEE_HIT_SHARE);
-
 /** The ring's radius, in the notch's radii, `t` seconds into a pass: ringFrom down to ringTo, one speed. */
 export const ringAt = (t) => CHOP_ACT.ringFrom - ((CHOP_ACT.ringFrom - 1) * t) / CHOP_ACT.ringS;
 /** How long a pass lasts before the ring starts again: from ringFrom to ringTo. */
 export const RING_PASS_S = (CHOP_ACT.ringS * (CHOP_ACT.ringFrom - CHOP_ACT.ringTo)) / (CHOP_ACT.ringFrom - 1);
 
 /**
- * @param {{ tier: number, rank?: number, band?: number, lumberjack?: boolean, gentle?: boolean }} o `band` the
- *   Wood-Axe's attribute band's widening (professionLaw woodAxeBand)
+ * @param {{ tier: number, rank?: number, band?: number, haste?: number, lumberjack?: boolean, gentle?: boolean }} o
+ *   `band` how much wider the ring's band is (the attribute band, professionLaw woodAxeBand, and the tool's Steady Hand);
+ *   `haste` the share of each swing the tool's Quick Work saves
  */
-export function createChopAct({ tier, rank = 0, band = 1, lumberjack = false, gentle = false }) {
+export function createChopAct({ tier, rank = 0, band = 1, haste = 0, lumberjack = false, gentle = false }) {
+  const swingS = CHOP_ACT.swingS * (1 - haste);
+  /** The swing still to run once its blow has landed (s): the hit frame is MELEE_HIT_SHARE in. */
+  const restS = swingS * (1 - MELEE_HIT_SHARE);
   const need = chopsFor(tier, lumberjack);
   const st = {
     kind: 'chop',
@@ -89,24 +90,24 @@ export function createChopAct({ tier, rank = 0, band = 1, lumberjack = false, ge
     },
     /** The swing's phase, 0 (none) to 1 (just struck) - the hand draws the chop's frames by it. */
     get swing() {
-      return st.swing > 0 ? st.swing / CHOP_ACT.swingS : 0;
+      return st.swing > 0 ? st.swing / swingS : 0;
     },
     /** GATHER-FEEL: seconds until the swing under way lands its blow - 0 once it has, or with none under way. */
     get landsIn() {
-      return Math.max(0, st.swing - CHOP_REST_S);
+      return Math.max(0, st.swing - restS);
     },
     /** One frame. `attack` - attack pressed this frame (an edge). @param {number} dt @param {{ attack?: boolean }} input */
     tick(dt, { attack = false } = {}) {
-      const aloft = st.swing > CHOP_REST_S;
+      const aloft = st.swing > restS;
       st.swing = Math.max(0, st.swing - dt); // GATHER-FEEL: past the end too - the last swing runs out, its blow lands
-      if (aloft && !(st.swing > CHOP_REST_S)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing
+      if (aloft && !(st.swing > restS)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing
       if (st.done || st.cancelled) return;
       if (Number.isFinite(dt) && dt > 0) {
         st.ring += dt;
         if (st.ring >= RING_PASS_S) st.ring -= RING_PASS_S;
       }
       if (!attack || st.swing > 0) return;
-      st.swing = CHOP_ACT.swingS;
+      st.swing = swingS;
       const clean = this.inBand;
       st.chops++;
       st.points += clean ? 2 : 1;

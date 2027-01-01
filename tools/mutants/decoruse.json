@@ -180,15 +180,6 @@
     ]
   },
   {
-    "name": "AUDITDECOR-D2-the-fire-unheaded",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  detail.append(stationHead(divider, t('prof.page.fire', 'The Fire'), 'fire'));",
-    "new": "  detail.append(divider(t('prof.page.fire', 'The Fire')));",
-    "tests": [
-      "test/systems/decor/decoruse.test.js"
-    ]
-  },
-  {
     "name": "AUDITDECOR-D4-the-fireplaces-unread",
     "file": "src/systems/decor/decorUse.js",
     "old": "  if (piece.model != null) return IIL_FIREPLACE_MODELS.has(classicModelIdOf(piece.model));",

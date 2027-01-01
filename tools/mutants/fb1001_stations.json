@@ -2,8 +2,8 @@
   {
     "name": "CHARCOAL-BUY-the-forge-offers-none",
     "file": "src/ui/professions/profPages.js",
-    "old": "    if (sale && forge.kind === 'shop') counterBuy(line, { el, p, state: _forge,",
-    "new": "    if (false) counterBuy(line, { el, p, state: _forge,",
+    "old": "    saleOf: (key) => (key === CHARCOAL ? { sale: stockOf(CHARCOAL), who: 'smith' } : null),",
+    "new": "    saleOf: () => null,",
     "tests": [
       "test/systems/fb1001_stations.test.js"
     ]

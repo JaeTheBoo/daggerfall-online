@@ -23,6 +23,8 @@ export const HARM_CAUSES = Object.freeze({
   dragon: 15,
   seaSerpent: 16,
   invasion: 17,
+  longFuse: 18,
+  bloodCasting: 19,
 });
 
 /** @typedef {keyof typeof HARM_CAUSES} HarmCause a cause's key in HARM_CAUSES */

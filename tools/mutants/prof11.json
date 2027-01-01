@@ -909,8 +909,8 @@
   },
   {
     "name": "PROF11-pages-fortifications-unsaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": " get SEAT2b() { return t('prof.page.later.seat2b', 'Comes with the fortifications'); },",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "  SEAT2b: () => t('prof.page.later.seat2b', 'Comes with the fortifications'),\n",
     "new": "",
     "tests": [
       "test/systems/prof11_client.test.js"
@@ -938,15 +938,6 @@
     "note": "PROF9 (RE-AIMED by content): the fire's code beside it."
   },
   {
-    "name": "PROF11-pages-escape-forgets-the-chisel",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  if (_mason.act) { _mason.act.cancel(); endChisel(); _mason.word = chiselDownLine(); return true; }   // PROF11\n",
-    "new": "",
-    "tests": [
-      "test/systems/prof11_client.test.js"
-    ]
-  },
-  {
     "name": "PROF11-pages-chisel-no-act",
     "file": "src/ui/professions/profPages.js",
     "old": "!!(_anvil.act || _bench.act || _loom.act || _mason.act || _cook.act || _jewel.act)",
@@ -959,8 +950,8 @@
   {
     "name": "PROF11-pages-bench-undrawn",
     "file": "src/ui/professions/profPages.js",
-    "old": "    ['mason', (d) => drawMasonBench(d, rerender, kit)],   // PROF11\n",
-    "new": "",
+    "old": "asks: ['mason', 'smelt']",
+    "new": "asks: ['mason', 'smelt', 'nothing']",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -968,8 +959,8 @@
   {
     "name": "PROF11-pages-never-clean",
     "file": "src/ui/professions/profPages.js",
-    "old": "    const c = clean === true && getPref('gentleActs') !== true;",
-    "new": "    const c = false;",
+    "old": "const clean = isClean === true && getPref('gentleActs') !== true;\n    if (what.kind === 'work') {",
+    "new": "const clean = false;\n    if (what.kind === 'work') {",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -977,8 +968,8 @@
   {
     "name": "PROF11-pages-gentle-clean",
     "file": "src/ui/professions/profPages.js",
-    "old": "    const c = clean === true && getPref('gentleActs') !== true;",
-    "new": "    const c = clean === true;",
+    "old": "const clean = isClean === true && getPref('gentleActs') !== true;\n    if (what.kind === 'work') {",
+    "new": "const clean = isClean === true;\n    if (what.kind === 'work') {",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -986,8 +977,8 @@
   {
     "name": "PROF11-pages-one-cut",
     "file": "src/ui/professions/profPages.js",
-    "old": "const res = await p.smelt(what.id, what.count, { clean: c });",
-    "new": "const res = await p.smelt(what.id, 1, { clean: c });",
+    "old": "p.smelt?.(what.id, what.count, { clean, told:",
+    "new": "p.smelt?.(what.id, 1, { clean, told:",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -995,7 +986,7 @@
   {
     "name": "PROF11-pages-gentle-chisels",
     "file": "src/ui/professions/profPages.js",
-    "old": "    if (gentle) { void finishFor(what)(false); return; }   // Gentle acts: a plain work, no chisel\n",
+    "old": "    if (getPref('gentleActs') === true) { void finishFor(what)(false); return; }   // Gentle acts: a plain work, no chisel\n",
     "new": "",
     "tests": [
       "test/systems/prof11_client.test.js"
@@ -1004,7 +995,7 @@
   {
     "name": "PROF11-pages-carving-four-strikes",
     "file": "src/ui/professions/profPages.js",
-    "old": "createChiselAct({ strikes: chiselStrikes(recipeOfWhat(what)),",
+    "old": "createChiselAct({ strikes: chiselStrikes(recipe),",
     "new": "createChiselAct({ strikes: CHISEL_ACT.strikes,",
     "tests": [
       "test/systems/prof11_client.test.js"
@@ -1013,8 +1004,8 @@
   {
     "name": "PROF11-pages-mix-under-rank",
     "file": "src/ui/professions/profPages.js",
-    "old": "    const most = open ? smeltable(r, held) : 0;",
-    "new": "    const most = smeltable(r, held);",
+    "old": "const most = () => (workOpen(work, rank) ? smeltable(work, held, embers()) : 0);",
+    "new": "const most = () => smeltable(work, held, embers());",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -1022,17 +1013,17 @@
   {
     "name": "PROF11-pages-quarryman-unsaid",
     "file": "src/ui/professions/profPages.js",
-    "old": "const per = workPer(r, r.more ? { [r.more.profession]: book.track(r.more.profession)?.specs?.[workSpecRank(r)] ?? null } : {});\n    const row = el('div', `prof-smelt prof-mason",
-    "new": "const per = r.per;\n    const row = el('div', `prof-smelt prof-mason",
+    "old": "const each = chainYield(work, (profession) => book.track(profession));",
+    "new": "const each = work.per;",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
   },
   {
-    "name": "PROF11-pages-works-while-striking",
+    "name": "PROF11-pages-another-card-while-striking",
     "file": "src/ui/professions/profPages.js",
-    "old": "const shut = _mason.busy || _mason.crafting || striking || most < 1",
-    "new": "const shut = _mason.busy || _mason.crafting || most < 1",
+    "old": "    stand, locked: isLocked,\n    word: (entry, s) =>",
+    "new": "    stand, locked: false,\n    word: (entry, s) =>",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -1040,8 +1031,8 @@
   {
     "name": "PROF11-pages-works-past-the-purse",
     "file": "src/ui/professions/profPages.js",
-    "old": "most < 1 || !!short || !!elsewhere;",
-    "new": "most < 1 || !!elsewhere;",
+    "old": "    isShut: state.busy || !!state.act || !!short || isHeld || chaining(),",
+    "new": "    isShut: state.busy || !!state.act || isHeld || chaining(),",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -1049,8 +1040,8 @@
   {
     "name": "PROF11-pages-works-two-acts",
     "file": "src/ui/professions/profPages.js",
-    "old": "most < 1 || !!short || !!elsewhere;",
-    "new": "most < 1 || !!short;",
+    "old": "isHeld: _mason.crafting || !!elsewhere,",
+    "new": "isHeld: _mason.crafting,",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -1058,8 +1049,8 @@
   {
     "name": "PROF11-pages-carving-open-to-all",
     "file": "src/ui/professions/profPages.js",
-    "old": "    const open = recipeOpen(r, rank, specs);\n    const can = open && craftable(r, held);",
-    "new": "    const open = recipeOpen(r, rank, { 100: SCULPTOR });\n    const can = open && craftable(r, held);",
+    "old": "const open = recipeOpen(entry, rank, specs), can = open && craftable(entry, held);",
+    "new": "const open = recipeOpen(entry, rank, { 100: SCULPTOR }), can = open && craftable(entry, held);",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -1067,8 +1058,8 @@
   {
     "name": "PROF11-pages-carving-box-open-to-all",
     "file": "src/ui/professions/profPages.js",
-    "old": "    const open = recipeOpen(r, rank, specs);\n    if (open) {",
-    "new": "    const open = recipeOpen(r, rank, { 100: SCULPTOR });\n    if (open) {",
+    "old": "    const { open } = stand(picked);\n    if (open) {\n      const odds = qualityOdds(rank - picked.rank",
+    "new": "    const open = true;\n    if (open) {\n      const odds = qualityOdds(rank - picked.rank",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -1076,8 +1067,8 @@
   {
     "name": "PROF11-pages-sculptor-unsaid",
     "file": "src/ui/professions/profPages.js",
-    "old": "detail.append(el('p', 'px-note', specs[100] === SCULPTOR ?",
-    "new": "detail.append(el('p', 'px-note', false ?",
+    "old": "  if (specs[100] !== SCULPTOR) detail.append(",
+    "new": "  if (false) detail.append(",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -1085,8 +1076,8 @@
   {
     "name": "PROF11-pages-carving-never-clean",
     "file": "src/ui/professions/profPages.js",
-    "old": "const res = p.craft ? await p.craft(what.id, { clean: c }) : null;",
-    "new": "const res = p.craft ? await p.craft(what.id, { clean: false }) : null;",
+    "old": "p.craft?.(what.id, { clean, told:",
+    "new": "p.craft?.(what.id, { clean: false, told:",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -1110,28 +1101,10 @@
     ]
   },
   {
-    "name": "PROF11-keys-digit-repeats",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  if (e.repeat) return;\n  if (d) {",
-    "new": "  if (d) {",
-    "tests": [
-      "test/systems/prof11_client.test.js"
-    ]
-  },
-  {
     "name": "PROF11-keys-ninth-line",
     "file": "src/ui/professions/profPages.js",
     "old": "if (!d && !(line >= 0 && line < CHISEL_ACT.lines))",
     "new": "if (!d && !(line >= 0 && line < 9))",
-    "tests": [
-      "test/systems/prof11_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF11-loop-stone-gone-unseen",
-    "file": "src/ui/professions/profPages.js",
-    "old": "if (!els?.stone || els.stone.isConnected === false) { _mason.act.cancel(); endChisel(); return; }",
-    "new": "if (!els?.stone) { _mason.act.cancel(); endChisel(); return; }",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
