@@ -146,7 +146,11 @@ export function createDisenchant({ playerEntity, book, fees, session, stationHer
       const { answer, taken } = missing ? { answer: missing, taken: [] } : await ask(left, press, pack, isHere);
       if (!isHere() || answer?.elsewhere) return stopped(switchedText());
       if (answer?.ok) {
-        Object.assign(came, { gone: left, gave: answer.data ?? null, paid: came.paid + pay(press, fee * taken.length) });
+        Object.assign(came, {
+          gone: left,
+          gave: answer.data ?? null,
+          paid: came.paid + pay(press, fee * taken.length),
+        });
         if (!answer.data) readAgain();
         changed();
         return came;

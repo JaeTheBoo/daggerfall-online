@@ -7,13 +7,7 @@ import assert from 'node:assert/strict';
 
 import { DISENCHANT_BODY_MAX } from '../../server-account/src/disenchant.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
-import {
-  ENCHANT_FEE,
-  STORES_MAX,
-  journeymanHoldXp,
-  trackXpForRank,
-  xpForRank,
-} from '../../src/net/professionLaw.js';
+import { ENCHANT_FEE, STORES_MAX, journeymanHoldXp, trackXpForRank, xpForRank } from '../../src/net/professionLaw.js';
 import { recipeById } from '../../src/net/recipeLaw.js';
 import { SPECIAL_GEMS } from '../../src/net/specialGemLaw.js';
 import {
@@ -153,7 +147,10 @@ test('a lot pays exactly what its pieces pay one at a time: each row, each origi
   const [rows, one] = [s.rows(lot.who), s.rows(singles.who)];
   assert.deepEqual(rows, one, 'each piece as it would be on its own');
   assert.ok(new Set(rows.filter(({ recipe }) => recipe === SILVER_RING).map(({ xp }) => xp)).size > 1, 'the rank rose');
-  assert.ok(rows.some(({ kept, essence }) => Number(kept) > 0 && Number(kept) < Number(essence)), 'and the Stores filled');
+  assert.ok(
+    rows.some(({ kept, essence }) => Number(kept) > 0 && Number(kept) < Number(essence)),
+    'and the Stores filled',
+  );
   const sum = (/** @type {string} */ what) => rows.reduce((total, row) => total + Number(row[what]), 0);
   const { seq, ...moved } = s.standing(lot.who);
   const { seq: seqOfOne, ...movedOne } = s.standing(singles.who);
@@ -175,10 +172,19 @@ test("a lot under the crafter's limit takes what is left of it, piece after piec
   const held = journeymanHoldXp('enchanting');
   s.track(mac, 'enchanting', held - 300);
   const pieces = [s.made(mac), s.made(mac), s.made(mac)];
-  s.carry(mac, pieces.map((piece) => itemOf(piece)));
-  const answer = await s.ask(mac, pieces.map(({ id }) => id));
+  s.carry(
+    mac,
+    pieces.map((piece) => itemOf(piece)),
+  );
+  const answer = await s.ask(
+    mac,
+    pieces.map(({ id }) => id),
+  );
   assert.equal(answer.status, 200, JSON.stringify(answer.body));
-  assert.deepEqual(s.rows(mac).map(({ xp }) => Number(xp)), [285, 15, 0]);
+  assert.deepEqual(
+    s.rows(mac).map(({ xp }) => Number(xp)),
+    [285, 15, 0],
+  );
   assert.deepEqual([answer.body.xp, s.standing(mac).xp], [300, held]);
 });
 
@@ -187,9 +193,15 @@ test('a lot with pieces that cannot go moves nothing, and names every one of the
   const [mac, ann] = [await s.seated('Mac'), await s.seated('Ann')];
   const [good, past, dish, hers] = [s.made(mac), s.made(mac), s.made(mac, DISH), s.made(ann)];
   const pieces = [good, past, dish, hers];
-  s.carry(mac, pieces.map((piece) => itemOf(piece)));
+  s.carry(
+    mac,
+    pieces.map((piece) => itemOf(piece)),
+  );
   assert.equal((await s.ask(mac, [past.id])).status, 200);
-  s.carry(mac, pieces.map((piece) => itemOf(piece))); // a save that kept the piece past its lost answer
+  s.carry(
+    mac,
+    pieces.map((piece) => itemOf(piece)),
+  ); // a save that kept the piece past its lost answer
   const before = s.standing(mac);
   const never = provenance();
 
@@ -217,7 +229,10 @@ test('what the record does not hold loose is named, and so is a piece listed, on
   const before = s.standing(mac);
   const gone = await s.ask(mac, [good.id, worn.id, sold.id, listed.id]);
   assert.deepEqual([gone.status, gone.body.error], [409, 'prof-piece-gone']);
-  assert.deepEqual(gone.body.refused.map((/** @type {any} */ one) => one.provenance), [worn.id, sold.id]);
+  assert.deepEqual(
+    gone.body.refused.map((/** @type {any} */ one) => one.provenance),
+    [worn.id, sold.id],
+  );
 
   s.raw.prepare('UPDATE products SET listed = 1 WHERE provenance = ?').run(listed.id);
   s.raw
@@ -240,7 +255,10 @@ test('what the record does not hold loose is named, and so is a piece listed, on
     .run(JSON.stringify({ pv: placed.id }));
   const busy = await s.ask(mac, [listed.id, good.id, sent.id, placed.id]);
   assert.deepEqual([busy.status, busy.body.error], [409, 'prof-piece-busy'], JSON.stringify(busy.body));
-  assert.deepEqual(busy.body.refused.map((/** @type {any} */ one) => one.provenance), [listed.id, sent.id, placed.id]);
+  assert.deepEqual(
+    busy.body.refused.map((/** @type {any} */ one) => one.provenance),
+    [listed.id, sent.id, placed.id],
+  );
   assert.deepEqual(s.standing(mac), before, 'nothing moved');
   assert.equal((await s.ask(mac, [good.id])).status, 200);
 });
@@ -264,7 +282,10 @@ test('a piece the record may not give is named: a known copy, one held twice, on
     .prepare("INSERT INTO item_dupes (uid, char_id, at, kind) VALUES (?, ?, 1, 'claim')")
     .run(copy.id, mac.character);
   const named = async (/** @type {{ id: string }[]} */ pieces) => {
-    const { body } = await s.ask(mac, pieces.map(({ id }) => id));
+    const { body } = await s.ask(
+      mac,
+      pieces.map(({ id }) => id),
+    );
     return [body.error, (body.refused ?? []).map((/** @type {any} */ one) => one.provenance)];
   };
   assert.deepEqual(await named([good, copy, twice]), ['piece-dupe', [copy.id, twice.id]]);
@@ -290,7 +311,10 @@ test('a lot asked again under its id is answered what it gave, and nothing moves
   const s = await stand();
   const mac = await s.seated('Mac');
   const pieces = Array.from({ length: 12 }, () => s.made(mac));
-  s.carry(mac, pieces.map((piece) => itemOf(piece)));
+  s.carry(
+    mac,
+    pieces.map((piece) => itemOf(piece)),
+  );
   const ids = pieces.map(({ id }) => id);
   const id = rid();
   const first = await s.ask(mac, ids.slice(0, 11), { rid: id });
@@ -307,7 +331,10 @@ test('one voucher pays for a lot only when it holds a fee for each of its pieces
   const s = await stand();
   const mac = await s.seated('Mac');
   const pieces = [s.made(mac), s.made(mac), s.made(mac)];
-  s.carry(mac, pieces.map((piece) => itemOf(piece)));
+  s.carry(
+    mac,
+    pieces.map((piece) => itemOf(piece)),
+  );
   const ids = pieces.map(({ id }) => id);
   const before = s.standing(mac);
   const voucher = async (/** @type {string} */ work, /** @type {number} */ gold) =>
@@ -340,8 +367,15 @@ test('one voucher pays for a lot only when it holds a fee for each of its pieces
   assert.deepEqual([paid.status, paid.body.count, made('00000000000000c1')], [200, 3, 1], JSON.stringify(paid.body));
   // a station of the character's own asks nothing, however many the pieces
   const own = [s.made(mac), s.made(mac)];
-  s.carry(mac, own.map((piece) => itemOf(piece)));
-  const free = await s.ask(mac, own.map(({ id }) => id), { v: await voucher('00000000000000c2', OWN_STATION_FEE) });
+  s.carry(
+    mac,
+    own.map((piece) => itemOf(piece)),
+  );
+  const free = await s.ask(
+    mac,
+    own.map(({ id }) => id),
+    { v: await voucher('00000000000000c2', OWN_STATION_FEE) },
+  );
   assert.deepEqual([free.status, free.body.count], [200, 2], JSON.stringify(free.body));
 });
 
@@ -349,7 +383,10 @@ test("a fault of the database's own leaves the lot and its voucher unspent, so t
   const s = await stand();
   const mac = await s.seated('Mac');
   const pieces = [s.made(mac), s.made(mac)];
-  s.carry(mac, pieces.map((piece) => itemOf(piece)));
+  s.carry(
+    mac,
+    pieces.map((piece) => itemOf(piece)),
+  );
   const before = s.standing(mac);
   const objects = s.env.SAVES._map.size;
   const gold = 2 * ENCHANT_FEE;
@@ -364,12 +401,22 @@ test("a fault of the database's own leaves the lot and its voucher unspent, so t
   s.env.DB.batch = async () => {
     throw new Error('D1_ERROR: the database is away');
   };
-  const lost = await s.ask(mac, pieces.map(({ id }) => id), ask).finally(() => {
-    s.env.DB.batch = batch;
-  });
+  const lost = await s
+    .ask(
+      mac,
+      pieces.map(({ id }) => id),
+      ask,
+    )
+    .finally(() => {
+      s.env.DB.batch = batch;
+    });
   assert.deepEqual([lost.status, lost.body.error, lost.body.rs], [500, 'server', undefined]);
   assert.deepEqual([s.standing(mac), s.env.SAVES._map.size], [before, objects], 'the save it wrote is dropped');
-  const landed = await s.ask(mac, pieces.map(({ id }) => id), ask);
+  const landed = await s.ask(
+    mac,
+    pieces.map(({ id }) => id),
+    ask,
+  );
   assert.deepEqual([landed.status, landed.body.count], [200, 2], JSON.stringify(landed.body));
 });
 
@@ -396,7 +443,10 @@ test('the most pieces one request takes: it fits the route, and the work of the 
   const s = await stand();
   const mac = await s.seated('Mac');
   const pieces = Array.from({ length: DISENCHANT_MOST }, () => s.made(mac));
-  s.carry(mac, pieces.map((piece) => itemOf(piece)));
+  s.carry(
+    mac,
+    pieces.map((piece) => itemOf(piece)),
+  );
   const ids = pieces.map(({ id }) => id);
   const body = { character: mac.character, provenances: ids, rid: 'r'.repeat(64), v: 'v'.repeat(VOUCHER_MAX) };
   const bytes = JSON.stringify({ ...body, realm: mac.at(), free: [-(2 ** 31), 2 ** 32 - 1] }).length;

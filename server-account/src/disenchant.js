@@ -47,10 +47,14 @@ const ENCHANTING = 'enchanting';
  *  @param {string} rid @param {number} place */
 const rowId = (rid, place) => (place === 0 ? rid : `${rid}.${String(place).padStart(3, '0')}`);
 /** A lot's rows by its request, in SQL: the range is '.' to the character after it. @param {string} player @param {string} rid */
-const lotSql = (player, rid) => `player = ${player} AND (rid = ${rid} OR (rid > ${rid} || '.' AND rid < ${rid} || '/'))`;
+const lotSql = (player, rid) =>
+  `player = ${player} AND (rid = ${rid} OR (rid > ${rid} || '.' AND rid < ${rid} || '/'))`;
 /** Whether piece `pv` of account `player` may go, in SQL: on no listing, on no road and in no home.
  *  @param {string} pv @param {string} player */
-const freeSql = (pv, player) => `EXISTS (SELECT 1 FROM products WHERE provenance = ${pv} AND owner = ${player} AND listed = 0)
+const freeSql = (
+  pv,
+  player,
+) => `EXISTS (SELECT 1 FROM products WHERE provenance = ${pv} AND owner = ${player} AND listed = 0)
         AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE provenance = ${pv} AND collected = 0)
         AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = ${pv})`;
 
@@ -331,13 +335,7 @@ async function takeApart(ctx, player, env, { character, provenances: asked, rid,
     throw fault; // the route says so with the voucher unspent, and the page's next ask of this same lot may land
   }
   const isMine = made[0].n === nonce;
-  return lotAnswer(
-    db,
-    player.id,
-    made,
-    nowS,
-    isMine ? (prep ? { realm: { seq: prep.seq } } : {}) : { repeat: true },
-  );
+  return lotAnswer(db, player.id, made, nowS, isMine ? (prep ? { realm: { seq: prep.seq } } : {}) : { repeat: true });
 }
 
 /**

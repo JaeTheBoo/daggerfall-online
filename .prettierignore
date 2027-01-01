@@ -37,6 +37,7 @@
 !/server-account/src/decorAccess.js
 !/server-account/src/discord.js
 !/server-account/src/discordCommands.js
+!/server-account/src/disenchant.js
 !/server-account/src/domains.js
 !/server-account/src/door.js
 !/server-account/src/dragons.js
@@ -55,6 +56,7 @@
 !/server-account/src/guildPowerSql.js
 !/server-account/src/guildShop.js
 !/server-account/src/heartbeat.js
+!/server-account/src/heldPieces.js
 !/server-account/src/homeVotes.js
 !/server-account/src/honours.js
 !/server-account/src/hunts.js
@@ -921,6 +923,7 @@
 /src/scenes/delve/*
 !/src/scenes/delve/*.js
 !/src/scenes/delve/*.mjs
+!/src/scenes/disenchantHost.js
 !/src/scenes/doorTokenHost.js
 !/src/scenes/dragonKeepHost.js
 !/src/scenes/dragonRewards.js
@@ -2778,8 +2781,12 @@
 !/test/render/
 /test/render/*
 !/test/render/grassthread.test.js
+!/test/scenes/
+/test/scenes/*
+!/test/scenes/disenchanthost.test.js
 !/test/server/
 /test/server/*
+!/test/server/disenchantlots.test.js
 !/test/server/gameserver_swornblows.test.js
 !/test/server/landrefunds.test.js
 !/test/server/landwitness.test.js

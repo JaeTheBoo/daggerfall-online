@@ -39,7 +39,10 @@ const memoryStorage = () => {
  * each may be a function of the pieces asked. `home` says whether a home takes the fees: its fee is refused inside the
  * hold, as a home answers no act while its lease is lent. `seen` is what happened, in order.
  */
-function stand(names, { answers = [gaveFor], at = HALL, isRealm = true, home = true, purse = GOLD, payRefusal = null } = {}) {
+function stand(
+  names,
+  { answers = [gaveFor], at = HALL, isRealm = true, home = true, purse = GOLD, payRefusal = null } = {},
+) {
   const playerEntity = { items: piecesOf(...names), goldPieces: purse };
   const seen = { asked: [], fees: [], checkpoints: 0, saves: 0, refreshes: 0, transacts: 0, packs: [] };
   const who = { name: 'A' };
@@ -203,10 +206,7 @@ test('a fee the home refuses is said, and the pieces, the record and the service
 
 test('a purse short of the whole fee and a player who left the station are refused before anything is asked', async () => {
   const short = stand(['a', 'b'], { purse: 2 * HALL_FEE - 1 });
-  assert.equal(
-    (await short.disenchant(['a', 'b'])).text,
-    'The enchanter asks 100 gold for them. You carry 99.',
-  );
+  assert.equal((await short.disenchant(['a', 'b'])).text, 'The enchanter asks 100 gold for them. You carry 99.');
   assert.deepEqual([short.seen.fees, short.seen.asked], [[], []]);
   const away = stand(['a'], { at: null });
   assert.equal((await away.disenchant(['a'])).text, 'You are not at an enchanting station.');
@@ -229,7 +229,10 @@ test('an offline character pays at the answer, and a refused request takes nothi
   assert.deepEqual(namesIn(made.playerEntity.items), ['keep']);
   assert.deepEqual([made.seen.transacts, made.seen.asked[0].realm], [0, null]);
 
-  const refused = stand(['a', 'b'], { ...offline, answers: [refusedFor(['a', 'prof-piece-busy'], ['b', 'prof-piece-busy'])] });
+  const refused = stand(['a', 'b'], {
+    ...offline,
+    answers: [refusedFor(['a', 'prof-piece-busy'], ['b', 'prof-piece-busy'])],
+  });
   assert.deepEqual((await refused.disenchant(['a', 'b'])).gone, []);
   assert.deepEqual([refused.playerEntity.goldPieces, namesIn(refused.playerEntity.items)], [GOLD, ['a', 'b']]);
 });
