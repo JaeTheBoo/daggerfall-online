@@ -227,9 +227,7 @@ test('LOOT16: each drawback bites through DFU\'s own payload walk - worn unknowi
   assert.equal(LR.rarityLines(r)[0], 'Cursed Rare');
   const leg = known(cursedWith(() => createWeapon(120, 1), T.UserTakesDamage, null, 'legendary'));
   assert.equal(LR.tierLabel(leg), 'Cursed Legendary');
-  const own = LR.legendaryById(leg.legendary).affixes.length;
-  assert.equal(LR.affixBand(leg, own - 1), null, 'a record\'s line has no band');
-  assert.deepEqual(LR.affixBand(leg, own), LR.AFFIX_RANGES[leg.affixes[own].id].legendary, 'the curse\'s line its band');
+  leg.affixes.forEach((line, at) => assert.deepEqual(LR.affixBand(leg, at), LR.AFFIX_RANGES[line.id].legendary, 'each line its band, the curse\'s too'));
   // a Perfect Rare cursed says both
   const perfect = known(cursedWith(amulet, T.BadReactionsFrom));
   perfect.affixes.forEach((a, i) => { a.value = LR.affixBand(perfect, i)[1]; });

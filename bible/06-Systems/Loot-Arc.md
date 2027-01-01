@@ -18,9 +18,10 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
   All the life steal of one strike heals at most 5% of maximum health (`05-Combat/Balance-Arc.md`).
 - **Armour affixes cut damage.** An armour line's points take points / (points + 100) off a blow on the piece's own part
   (`05-Combat/Balance-Arc.md`).
-- **Legendaries.** `LEGENDARIES` holds thirty records, each with a power (`lootPowers.js`). A Legendary rolls Exalted
-  `EXALTED_PER_MILLE` in a thousand: a variant with every affix at its range's top, its record's among them, and not a
-  new tier. A Legendary found before five affixes were the rule keeps what it has, and so does an Exalted.
+- **Legendaries.** `LEGENDARIES` holds thirty records, each with a power (`lootPowers.js`). Every piece of a record has
+  its name, power, enchantment and lore, and rolls its own affixes. A Legendary rolls Exalted `EXALTED_PER_MILLE` in a
+  thousand: a variant with every affix at its range's top, and not a new tier. An older piece keeps the affixes it has,
+  its record's own (`hasRecordLines`).
 - **The roll seen.** The item card shows each line's band and marks a perfect roll.
 
 ### The chase
@@ -58,7 +59,8 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
   sockets share the window (`src/ui/reforgeWindow.js`).
 - **The Imbue**, at the same window: a piece raised one tier for a flat price at any level, plain to Magic or Magic
   to Rare, never to Legendary (`IMBUE_PRICE`). The piece is marked `imbued` and sells as the piece it was (Dudey).
-- **The codex** (`src/systems/loot/lootCodex.js`) records each Legendary found.
+- **The codex** (`src/systems/loot/lootCodex.js`) records each Legendary found. Its card shows affixes only where every
+  piece of the record has the same ones (`codexLines`).
 - **Imprint gems**: at the Reforge a known Legendary becomes a gem that holds its power, for a socket of a Rare piece
   (`Imprint-Gems.md`).
 - **A line of light** stands over a body or pile holding Rare or better, in its tier's colour

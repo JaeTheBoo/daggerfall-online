@@ -1,0 +1,82 @@
+[
+  {
+    "name": "LEGENDARY-ROLLS-none-rolled",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "export const rollsItsLines = (record) => !!record && powerOf(record.id) !== null;",
+    "new": "export const rollsItsLines = (record) => false;",
+    "tests": [
+      "test/systems/loot/legendaryrolls.test.js"
+    ],
+    "why": "every piece of a record has the record's affixes"
+  },
+  {
+    "name": "LEGENDARY-ROLLS-a-tool-rolled",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "export const rollsItsLines = (record) => !!record && powerOf(record.id) !== null;",
+    "new": "export const rollsItsLines = (record) => !!record;",
+    "tests": [
+      "test/systems/loot/legendaryrolls.test.js"
+    ],
+    "why": "a gathering tool loses what its record gives it"
+  },
+  {
+    "name": "LEGENDARY-ROLLS-older-piece-read-as-rolled",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "  if (!record || !Array.isArray(item.affixes)) return false;\n",
+    "new": "  if (record || !Array.isArray(item.affixes)) return false;\n",
+    "tests": [
+      "test/systems/loot/legendaryrolls.test.js"
+    ],
+    "why": "a range shown on an affix no roll made"
+  },
+  {
+    "name": "LEGENDARY-ROLLS-range-not-held",
+    "file": "src/systems/item/itemLaw.js",
+    "old": "  return isCounted && isRisen && inBand(body, 'legendary') ? [] : ['affixes'];",
+    "new": "  return isCounted && isRisen ? [] : ['affixes'];",
+    "tests": [
+      "test/systems/loot/legendaryrolls.test.js"
+    ],
+    "why": "an affix below its range is lawful"
+  },
+  {
+    "name": "LEGENDARY-ROLLS-count-not-held",
+    "file": "src/systems/item/itemLaw.js",
+    "old": "  return isCounted && isRisen && inBand(body, 'legendary') ? [] : ['affixes'];",
+    "new": "  return isRisen && inBand(body, 'legendary') ? [] : ['affixes'];",
+    "tests": [
+      "test/systems/loot/legendaryrolls.test.js"
+    ],
+    "why": "any number of affixes is lawful"
+  },
+  {
+    "name": "LEGENDARY-ROLLS-exalted-not-held",
+    "file": "src/systems/item/itemLaw.js",
+    "old": "  return isCounted && isRisen && inBand(body, 'legendary') ? [] : ['affixes'];",
+    "new": "  return isCounted && inBand(body, 'legendary') ? [] : ['affixes'];",
+    "tests": [
+      "test/systems/loot/legendaryrolls.test.js"
+    ],
+    "why": "an Exalted below its top is lawful"
+  },
+  {
+    "name": "LEGENDARY-ROLLS-codex-shows-a-record",
+    "file": "src/systems/loot/lootCodex.js",
+    "old": "  if (!record || (!isGilded && rollsItsLines(record))) return [];",
+    "new": "  if (!record) return [];",
+    "tests": [
+      "test/systems/loot/legendaryrolls.test.js"
+    ],
+    "why": "the codex promises affixes a piece may not have"
+  },
+  {
+    "name": "AETHERICMAKER-renamed",
+    "file": "src/systems/enchanting.js",
+    "old": "export const makerKeepsName = (item) => ['legendary', 'aetheric', 'gilded'].includes(item?.rarity);",
+    "new": "export const makerKeepsName = (item) => ['legendary', 'gilded'].includes(item?.rarity);",
+    "tests": [
+      "test/systems/fb1003b_aethericmaker.test.js"
+    ],
+    "why": "an Aetheric piece loses its record's name"
+  }
+]

@@ -20,6 +20,7 @@ import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { PlayerWeapon } from '../../src/combat/playerWeapon.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { mountHitNumbers, unmountHitNumbers, showFollowUp } from '../../src/ui/hitNumbers.js';
+import { withRecordAffixes } from '../recordLegendary.mjs';
 
 const fresh = () => { _resetForTests(); setPref('lootRarity', true); LP._resetLootPowersForTests(); _resetSetPowersForTests(); setPlayerDoor(null); };
 const lcg = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >>> 8) / 0x800000; };
@@ -29,7 +30,7 @@ const foe = () => ({ careerIndex: 7, career: {}, health: 5000, maxHealth: 5000, 
 const wear = (e, it) => { e.items.push(it); equipItem(e, it); return it; };
 const legendary = (id, material) => {
   const rec = LR.legendaryById(id);
-  const it = LR.applyRarity(mintCondition({ group: rec.group, templateIndex: rec.templates[0], material, flags: 0 }), 'legendary', lcg(1), [rec]);
+  const it = withRecordAffixes(LR.applyRarity(mintCondition({ group: rec.group, templateIndex: rec.templates[0], material, flags: 0 }), 'legendary', lcg(1), [rec]), rec);
   it.isIdentified = true;
   return it;
 };

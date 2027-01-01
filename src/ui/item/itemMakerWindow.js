@@ -175,9 +175,9 @@ export const FORCED_TEXT_COLOR = [186 / 255, 207 / 255, 125 / 255, 1];
  *  roll); MAKER-RARE (FIELD BUGS 2026-10-26): and an identified Rare,
  *  loot's or a Masterwork's, its ladder's rows riding free
  *  (enchanting.js rareKeeps); GILDED-MAKER: and a Gilded piece with
- *  the maker's own rows (gildedKeeps), and an identified Legendary with
- *  its record's (recordKeeps); an Aetheric piece, and every other
- *  enchanted item, is refused as DFU refuses one. */
+ *  the maker's own rows (gildedKeeps), and an identified Legendary or
+ *  Aetheric piece with its record's (recordKeeps); every other
+ *  enchanted item is refused as DFU refuses it. */
 export function itemMakerFilter(item, tabPage, selected = null) {
   if (!item || item === selected) return false;
   if (!keptEnchantments(item) || item.group === 'UselessItems2') return false;

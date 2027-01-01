@@ -10,6 +10,7 @@
 
 import '../modsOff.js';
 import { test } from 'node:test';
+import { withRecordAffixes } from '../recordLegendary.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
@@ -51,8 +52,7 @@ function legendary(id) {
   const t = rec.templates?.[0];
   const base = rec.group === 'Weapons' ? createWeapon(t ?? 120, 0, () => 0.5)
     : mintCondition({ group: rec.group, templateIndex: t ?? (rec.group === 'Armor' ? 102 : 135), material: rec.group === 'Armor' ? ARMOR_MATERIAL.Steel : undefined, flags: 0 });
-  const it = LR.applyRarity(base, 'legendary', lcg(1), [rec]);
-  it.affixes = it.affixes.slice(0, rec.affixes.length);
+  const it = withRecordAffixes(LR.applyRarity(base, 'legendary', lcg(1), [rec]), rec);
   it.isIdentified = true;
   return it;
 }

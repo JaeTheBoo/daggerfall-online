@@ -263,8 +263,8 @@ test('LR2: applyRarity - the field, the affixes, the name, the value; a Rare\'s 
   const rec = LR.legendaryById(l.legendary);
   assert.ok(rec && rec.group === 'Weapons' && (!rec.templates || rec.templates.includes(120)), 'a record that fits a longsword');
   assert.equal(l.name, rec.name);
-  assert.deepEqual(l.affixes.slice(0, rec.affixes.length), rec.affixes);
-  assert.ok(l.affixes.length === LR.LEGENDARY_AFFIXES && l.affixes.slice(rec.affixes.length).every(LR.isProcAffix), 'and special affixes up to its five');
+  const numbers = l.affixes.filter((a) => !LR.isProcAffix(a)).length;
+  assert.ok(numbers >= 3 && numbers <= 4 && l.affixes.length === LR.LEGENDARY_AFFIXES, 'its own rolled affixes, as a Rare has them, and special ones up to its five');
   assert.deepEqual(l.enchantments, [rec.enchantment]);
   // a chosen record through the same door (the Test Room's way)
   const chosen = LR.applyRarity(ring(), 'legendary', rolls, [LR.legendaryById('foxglove')]);

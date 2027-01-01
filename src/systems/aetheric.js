@@ -13,7 +13,7 @@
 // pale blue-white - a pip, a frame, a price. NOTHING ROLLS IT: the
 // ladder's roll (applyRarity) takes the rolled tiers alone, so no drop,
 // pile or shelf ever lands on it. It is the boss's (the drop, below)
-// and the Broker's (SET7). An Aetheric piece carries no DFU enchantment
+// and the Broker's (SET7). An Aetheric piece drops with no enchantment
 // - its affixes and its sigil are the port's own - so it drops KNOWN,
 // and when it breaks it stays, repairable (PCAAO's fading module takes
 // only an enchanted piece: combat/pcaao.js pcaaoFades).

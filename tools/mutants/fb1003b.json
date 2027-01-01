@@ -1,10 +1,20 @@
 [
   {
-    "name": "AETHERICMAKER-predicate-false",
+    "name": "AETHERICMAKER-none-taken",
     "file": "src/systems/enchanting.js",
-    "old": "  if (isAetheric(item)) return null;\n",
-    "new": "",
-    "note": "Opens the item maker to an Aetheric piece.",
+    "old": "  if (isAetheric(item)) return own.length === 0;\n",
+    "new": "  if (isAetheric(item)) return false;\n",
+    "note": "Closes the item maker to an Aetheric piece.",
+    "tests": [
+      "test/systems/fb1003b_aethericmaker.test.js"
+    ]
+  },
+  {
+    "name": "AETHERICMAKER-a-found-row-taken",
+    "file": "src/systems/enchanting.js",
+    "old": "  if (isAetheric(item)) return own.length === 0;\n",
+    "new": "  if (isAetheric(item)) return true;\n",
+    "note": "The maker takes an Aetheric piece with an enchantment it never laid.",
     "tests": [
       "test/systems/fb1003b_aethericmaker.test.js"
     ]

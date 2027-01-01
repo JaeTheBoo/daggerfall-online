@@ -13,6 +13,7 @@
 
 import '../modsOff.js';
 import { test } from 'node:test';
+import { withRecordAffixes } from '../recordLegendary.mjs';
 import assert from 'node:assert/strict';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
@@ -47,7 +48,7 @@ const garment = (templateIndex, extra = {}) => ({
 const player = () => ({ isPlayer: true, items: [], stats: { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 }, skills: new Array(35).fill(30), level: 5, career: {}, activeEffects: [], reactionMods: [0, 0, 0, 0, 0], health: 100, maxHealth: 100, magicka: 100, maxMagicka: 100 });
 const wear = (e, ...pieces) => { for (const p of pieces) { e.items.push(p); equipItem(e, p); } computeEntityMods(e); return e; };
 const recOf = (id) => LR.WARDROBE_LEGENDARIES.find((r) => r.id === id);
-const legendary = (id, templateIndex = null) => LR.applyRarity(garment(templateIndex ?? recOf(id).templates[0]), 'legendary', () => 0, [recOf(id)]);
+const legendary = (id, templateIndex = null) => withRecordAffixes(LR.applyRarity(garment(templateIndex ?? recOf(id).templates[0]), 'legendary', () => 0, [recOf(id)]), recOf(id));
 const CLOTHING = new Set([...GROUP_TEMPLATE_INDICES.MensClothing, ...GROUP_TEMPLATE_INDICES.WomensClothing]);
 const POOL = new Set(['standing', 'warmth', 'dry', 'skill', 'stat']);
 
