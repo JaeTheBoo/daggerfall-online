@@ -451,7 +451,7 @@ export function eventTimerRows(src) {
     'Daily reset',
     (Math.floor(now / DAY_MS) + 1) * DAY_MS,
     '00:00 UTC',
-    `Gathering nodes come back. Daily limits reset for rare hides, silver and Court writs${src?.seatsOpen ? ', and the Watch' : ''}`,
+    `Gathering nodes come back. Daily limits reset for silver and Court writs${src?.seatsOpen ? ', and the Watch' : ''}`,
   ); // CAP-OFF: gathering, hides and hauls keep no day's limit
 
   // ── THE SEAT WEEK (Muster, Reckoning, the Turning - Sunday 18:00 UTC) ──

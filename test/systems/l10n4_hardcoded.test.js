@@ -337,7 +337,7 @@ const HARDCODED = {
   'src/scenes/homeYards.js': 7,
   'src/scenes/horseCartPool.js': 7,
   'src/scenes/hostMagic.js': 7,
-  'src/scenes/huntHost.js': 10,
+  'src/scenes/huntHost.js': 9,
   'src/scenes/iliacTableGame.js': 59,
   'src/scenes/interior.js': 1,
   'src/scenes/legacyHost.js': 66,

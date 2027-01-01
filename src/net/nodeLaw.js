@@ -169,8 +169,7 @@ export const dveinKey = ({ dungeon, day, slot }) => dungeonNodeKey('dvein', { du
 export const dungeonNodeKey = (kind, { dungeon, day, slot }) => `${kind}:${dungeon}:${day}:${slot}`;
 /** PROF7: a body's id - `body:<day>:<id>`, the UTC day of the kill and twelve hex digits the killer's client drew at it
  *  (scenes/huntHost.js). Hunting is bounded, not witnessed (PROF0 6): the id is the client's word and the hour's writes
- *  and the day's rare hides its bound (CAP-OFF) - so it names no pixel, no dungeon and no foe, and the service reads
- *  none of it but the day. */
+ *  its bound - so it names no pixel, no dungeon and no foe, and the service reads none of it but the day. */
 export const bodyKey = ({ day, id }) => `body:${day}:${id}`;
 export const BODY_ID_RE = /^[0-9a-f]{12}$/;
 const NODE_KEY_RE = /^(tree|herb|vein|boulder|gemvein|ambertree):(-?\d{1,4}):(-?\d{1,4}):(\d{1,6}):(\d{1,2})(?::(\d{1,2}))?$/;   // ETHER-NODES: the Eltheric's x to 8127 and its y north of the map's 0

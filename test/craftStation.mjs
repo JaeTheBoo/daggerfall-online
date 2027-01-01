@@ -58,7 +58,7 @@ export function hostStations({
       tracks: new Map(Object.keys(ranks).map((id) => [id, track(id)])),
       today: {},
       caps: {},
-      hunt: { hides: 0, high: 0 },
+      hunt: { hides: 0 },
     },
     stale: () => false,
     refresh: async () => ({ ok: true }),

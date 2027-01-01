@@ -123,7 +123,7 @@ test('HUNTERS-MARK THE TROPHY HUNTER on the real Worker: a clean pelt of a grade
       character: who.character, node: bodyKey({ day: utcDay(NOON), id: (++n).toString(16).padStart(12, '0') }), kind: 'hide', foe,
       act: { clean, torn: false }, at: NOON - 2, rid: `trophy-${String(n).padStart(6, '0')}`,
     }, who.secret);
-    assert.equal(r.body.ok, true, JSON.stringify(r.body));   // a harvest the service took - the rare hides' day not spent
+    assert.equal(r.body.ok, true, JSON.stringify(r.body));   // a harvest the service took
     return r.body;
   };
   spec(mac, TROPHY_HUNTER);

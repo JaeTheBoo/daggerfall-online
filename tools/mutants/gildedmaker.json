@@ -129,7 +129,7 @@
   {
     "name": "GMAKER-the-service-behind-the-law",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct308';",
+    "old": "export const ACCOUNT_VERSION = 'acct309';",
     "new": "export const ACCOUNT_VERSION = 'acct219';",
     "tests": [
       "test/systems/tech1_roster.test.js"

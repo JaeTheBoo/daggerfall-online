@@ -3824,11 +3824,6 @@
   "tr": "941e8ce55353",
   "by": "claude-in-session"
  },
- "account.refusal.profHuntHigh": {
-  "en": "54c74f4d80df",
-  "tr": "6443a7331ee5",
-  "by": "claude-in-session"
- },
  "account.refusal.profKind": {
   "en": "424ea54513f5",
   "tr": "fb326ffaaeb0",
@@ -41490,8 +41485,8 @@
   "by": "claude-in-session"
  },
  "prof.page.today.hides": {
-  "en": "3c6833a2a1b8",
-  "tr": "4319fb7b661f",
+  "en": "e61adeabe412",
+  "tr": "e6c104a62de1",
   "by": "claude-in-session"
  },
  "prof.page.unlocks": {

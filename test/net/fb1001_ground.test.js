@@ -197,7 +197,7 @@ function stubBook({ stores = [], answers = [] } = {}) {
   const asked = [];
   const door = {
     account: () => 'acct-1',
-    state: async () => ({ ok: true, data: { day: utcDay(_ms / 1000), character: 'c1', tracks: [{ profession: 'mining', xp: xpForRank(100), rank: 100, specs: { 50: null, 100: null } }], today: {}, taken: [], stores, caps: { stores: 5000, withdraw: 200, highHides: 3 } } }),
+    state: async () => ({ ok: true, data: { day: utcDay(_ms / 1000), character: 'c1', tracks: [{ profession: 'mining', xp: xpForRank(100), rank: 100, specs: { 50: null, 100: null } }], today: {}, taken: [], stores, caps: { stores: 5000, withdraw: 200 } } }),
     pixels: async () => ({ ok: true, data: { pixels: [], dungeons: [] } }),
     harvest: async (b) => { asked.push(b); return answers.shift() ?? { ok: false, error: 'offline' }; },
   };
@@ -275,7 +275,7 @@ test('GROUND-STALE underground, and REFUSALS-LEARNED\'s deep cap: a dungeon vein
   const answers = [];
   const door = {
     account: () => 'acct-1',
-    state: async () => ({ ok: true, data: { day, character: 'c1', tracks: [{ profession: 'mining', xp: xpForRank(100), rank: 100, specs: { 50: null, 100: null } }], today: {}, taken: [], stores: [], caps: { stores: 5000, withdraw: 200, highHides: 3 } } }),
+    state: async () => ({ ok: true, data: { day, character: 'c1', tracks: [{ profession: 'mining', xp: xpForRank(100), rank: 100, specs: { 50: null, 100: null } }], today: {}, taken: [], stores: [], caps: { stores: 5000, withdraw: 200 } } }),
     pixels: async (c, px, ds) => ({ ok: true, data: { pixels: [], dungeons: (ds ?? []).map((x) => ({ id: x, state: dstate, ...(dstate === 'confirmed' ? { climate: DEEP_WOODS, region: REGION } : {}) })) } }),
     harvest: async () => answers.shift() ?? { ok: false, error: 'offline' },
   };

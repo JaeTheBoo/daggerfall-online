@@ -2,22 +2,22 @@
   {
     "name": "PROF7-hides-per-day-exported-again",
     "file": "src/net/professionLaw.js",
-    "old": "export const HIGH_HIDES_PER_DAY = 3;",
-    "new": "export const HIDES_PER_DAY = 30;\nexport const HIGH_HIDES_PER_DAY = 3;",
+    "old": "export const HIGH_HIDE_TIER = 5;",
+    "new": "export const HIDES_PER_DAY = 30;\nexport const HIGH_HIDE_TIER = 5;",
     "tests": [
       "test/net/cap_off.test.js"
     ],
-    "note": "RETIRED by CAP-OFF (2026-10-07, Mac: \"Remove the cap on life skills\"): the law exports no day's thirty - the mutant exports it again. It was the mutant that made the day thirty-one."
+    "note": "The law exports no day's limit: the mutant exports the thirty of any tier."
   },
   {
-    "name": "PROF7-high-hides-four",
+    "name": "PROF7-high-hides-per-day-exported-again",
     "file": "src/net/professionLaw.js",
-    "old": "export const HIGH_HIDES_PER_DAY = 3;",
-    "new": "export const HIGH_HIDES_PER_DAY = 4;",
+    "old": "export const HIGH_HIDE_TIER = 5;",
+    "new": "export const HIGH_HIDES_PER_DAY = 3;\nexport const HIGH_HIDE_TIER = 5;",
     "tests": [
-      "test/net/prof7_law.test.js",
-      "test/net/prof7_service.test.js"
-    ]
+      "test/net/cap_off.test.js"
+    ],
+    "note": "The law exports no day's limit: the mutant exports the three rare hides."
   },
   {
     "name": "PROF7-high-tier-six",
@@ -25,8 +25,7 @@
     "old": "export const HIGH_HIDE_TIER = 5;",
     "new": "export const HIGH_HIDE_TIER = 6;",
     "tests": [
-      "test/net/prof7_law.test.js",
-      "test/net/prof7_service.test.js"
+      "test/net/prof7_law.test.js"
     ]
   },
   {
@@ -282,26 +281,26 @@
   {
     "name": "PROF7-svc-hunt-cap-again",
     "file": "server-account/src/professions.js",
-    "old": "        AND (?9 <> 'hunting' OR ?19 < ?20 OR ${huntedHigh} < ?21)\n",
-    "new": "        AND (?9 <> 'hunting' OR (COALESCE((SELECT SUM(qty) FROM node_harvests WHERE player = ?1 AND profession = 'hunting' AND day = ?6), 0) < 30 AND (?19 < ?20 OR ${huntedHigh} < ?21)))\n",
+    "old": "        AND ?11 - ${stored} >= 1`)\n",
+    "new": "        AND (?9 <> 'hunting' OR COALESCE((SELECT SUM(qty) FROM node_harvests WHERE player = ?1 AND profession = 'hunting' AND day = ?6), 0) < 30)\n        AND ?11 - ${stored} >= 1`)\n",
     "tests": [
       "test/net/prof7_service.test.js",
       "test/net/audit32_service.test.js",
       "test/net/cap_off.test.js"
     ],
-    "note": "RETIRED by CAP-OFF (2026-10-07, Mac: \"Remove the cap on life skills\"): the day's thirty hides are gone and the pins turned (the thirty-first credited) - the mutant decides the thirty in the INSERT again. It was the mutant that let a thirty-first through. It was recorded equivalent (\"AUDIT 32 L2: the day's thirty is kept by the hide's own cut to the day's room - at the cap the decision's qty is 0, and node_harvests' CHECK (qty >= 1) refuses the row under the INSERT OR IGNORE, so the WHERE's bound is belt-and-braces (kept: it says the law in the statement that decides it)\"); the inverse is not - it dies."
+    "note": "No day's limit is decided in the INSERT: the mutant refuses a thirty-first hide."
   },
   {
-    "name": "PROF7-svc-high-undecided",
+    "name": "PROF7-svc-rare-limit-again",
     "file": "server-account/src/professions.js",
-    "old": "?9 <> 'hunting' OR ?19 < ?20 OR",
-    "new": "?9 <> 'hunting' OR 1 OR",
+    "old": "        AND ?11 - ${stored} >= 1`)\n",
+    "new": "        AND (?9 <> 'hunting' OR ?19 < 5 OR COALESCE((SELECT SUM(qty) FROM node_harvests WHERE player = ?1 AND profession = 'hunting' AND day = ?6 AND tier >= 5), 0) < 3)\n        AND ?11 - ${stored} >= 1`)\n",
     "tests": [
-      "test/net/prof7_service.test.js"
+      "test/net/prof7_service.test.js",
+      "test/net/audit32_service.test.js",
+      "test/net/cap_off.test.js"
     ],
-    "equivalent": true,
-    "why": "AUDIT 32 L2: the rare three the same - the qty cut to the rare hides' room is 0 at their cap, and the CHECK (qty >= 1) refuses the row under the OR IGNORE; the WHERE's bound is belt-and-braces",
-    "note": "CAP-OFF (2026-10-07, Mac: \"Remove the cap on life skills\") (PIN MOVED, re-aimed by content): the rare hides' bound kept, ?19 to ?21 now."
+    "note": "No day's limit is decided in the INSERT: the mutant refuses a fourth rare hide."
   },
   {
     "name": "PROF7-svc-tier-unwritten",
@@ -368,16 +367,6 @@
     ]
   },
   {
-    "name": "PROF7-svc-high-post-check-gone",
-    "file": "server-account/src/professions.js",
-    "old": "    if (tier >= HIGH_HIDE_TIER && hunt.high >= HIGH_HIDES_PER_DAY) return { error: 'prof-hunt-high' };\n",
-    "new": "",
-    "tests": [
-      "test/net/prof7_service.test.js"
-    ],
-    "note": "CAP-OFF (2026-10-07, Mac: \"Remove the cap on life skills\") (re-aimed by content): the post-check that named the day's thirty is gone with it; the one that stands names the rare hides - without it a fourth rare hide's refusal says `stores-full`."
-  },
-  {
     "name": "PROF7-svc-dye-unchecked",
     "file": "server-account/src/professions.js",
     "old": "  if (!dyeOk(r, dye)) return { error: 'prof-dye' };",
@@ -435,15 +424,6 @@
     "note": "GATHER-SPEED/MARKET-SPEED (PIN MOVED): re-aimed by content - the reads batched."
   },
   {
-    "name": "PROF7-svc-high-counts-all",
-    "file": "server-account/src/professions.js",
-    "old": "COALESCE(SUM(CASE WHEN tier >= ?3 THEN qty ELSE 0 END), 0) AS high",
-    "new": "COALESCE(SUM(qty), 0) AS high",
-    "tests": [
-      "test/net/prof7_service.test.js"
-    ]
-  },
-  {
     "name": "PROF7-market-dye-unread",
     "file": "server-account/src/market.js",
     "old": "  ...(p.dye == null ? {} : { dye: Number(p.dye) }),",
@@ -471,16 +451,6 @@
       "test/net/prof7_service.test.js"
     ],
     "note": "PROF9 (RE-AIMED by content): the fire's code beside it."
-  },
-  {
-    "name": "PROF7-index-hunt-cap-400",
-    "file": "server-account/src/index.js",
-    "old": "'prof-hunt-high': 409, 'prof-foe': 400,",
-    "new": "'prof-hunt-high': 400, 'prof-foe': 400,",
-    "tests": [
-      "test/net/prof7_service.test.js"
-    ],
-    "note": "CAP-OFF (2026-10-07, Mac: \"Remove the cap on life skills\") (PIN MOVED, re-aimed by content): `prof-hunt-cap` has no status now - the rare hides' refusal alone."
   },
   {
     "name": "PROF7-leatherworker-armour",
@@ -755,15 +725,6 @@
     "file": "src/scenes/huntHost.js",
     "old": "rest: '', ready: false, loot: true };",
     "new": "rest: '', ready: true, loot: true };",
-    "tests": [
-      "test/systems/prof7_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF7-host-high-unread",
-    "file": "src/scenes/huntHost.js",
-    "old": "  if (body.tier >= HIGH_HIDE_TIER && high >= HIGH_HIDES_PER_DAY)",
-    "new": "  if (false)",
     "tests": [
       "test/systems/prof7_client.test.js"
     ]

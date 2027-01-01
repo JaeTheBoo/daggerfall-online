@@ -136,7 +136,7 @@ test('DEX-HIDES: the mod\'s Wolf, Bat and Mudcrab stood by the street\'s pool an
   await settle();
   const here = bodiesHere('exterior', { street }, stamps);
   assert.deepEqual(here.map((b) => [b.foe, b.hide, b.tier]), [[262, 'hide:wolf', 2], [260, 'hide:bat', 2], [281, 'hide:mudcrab', 1]], 'three bodies, each its hide');
-  const plan = (body, rank) => huntPlan({ body, taken: false, counting: false, rank, storesFull: () => false, high: 0 });
+  const plan = (body, rank) => huntPlan({ body, taken: false, counting: false, rank, storesFull: () => false });
   assert.deepEqual([plan(here[0], 0), plan(here[0], 10)].map((p) => [p.verb, p.rest, p.ready]),
     [['Skin the Wolf', `needs Hunting ${TIER_RANKS[1]}`, false], ['Skin the Wolf', 'Hunting 10', true]]);
   assert.deepEqual([plan(here[2], 0)].map((p) => [p.verb, p.ready]), [['Skin the Mudcrab', true]], 'a tier-1 chitin, open to a Novice');
@@ -156,7 +156,7 @@ async function steered(b, fn) {
   try { return await fn(); } finally { globalThis.crypto.getRandomValues = realRandom; }
 }
 
-test('DEX-HIDES: the account service skins the mod\'s animals - a Wolf\'s Wolf Pelt with its Big Tooth and Raw Meat, a Bat\'s Bat Leather, a Land Dreugh\'s Dreugh Shell counted among the day\'s rare hides - and refuses a Hell Hound\'s body as it refuses any no knife skins', async () => {
+test('DEX-HIDES: the account service skins the mod\'s animals - a Wolf\'s Wolf Pelt with its Big Tooth and Raw Meat, a Bat\'s Bat Leather, a Land Dreugh\'s Dreugh Shell - and refuses a Hell Hound\'s body as it refuses any no knife skins', async () => {
   const now = utcDay(T0) * DAY + 12 * 3600;
   Date.now = () => now * 1000;
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on', DEVELOPER_HANDLES: 'Mac' });
@@ -170,7 +170,7 @@ test('DEX-HIDES: the account service skins the mod\'s animals - a Wolf\'s Wolf P
   const bat = await s.call('/v1/prof/harvest', skin(260), mac.secret);
   assert.deepEqual([bat.status, bat.body.material, bat.body.extra], [200, 'hide:bat', 'food:meat']);
   const dreugh = await s.call('/v1/prof/harvest', skin(279), mac.secret);
-  assert.deepEqual([dreugh.status, dreugh.body.material, dreugh.body.hunt], [200, 'hide:dreugh', { hides: 3, high: 1 }], 'a tier-5 shell, one of the day\'s three rare');
+  assert.deepEqual([dreugh.status, dreugh.body.material, dreugh.body.hunt], [200, 'hide:dreugh', { hides: 3 }], 'a tier-5 shell');
   assert.deepEqual((await s.call('/v1/prof/harvest', skin(264), mac.secret)).body, { error: 'prof-foe' }, 'a Hell Hound is a daedra');
 });
 

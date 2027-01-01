@@ -30,7 +30,7 @@ const piece = (recipe) => craftedPiece(recipe);
 const bookOf = ({ rank = 0, spec50 = null } = {}) => {
   const tracks = new Map([['enchanting', { profession: 'enchanting', xp: xpForRank(rank), rank, specs: { 50: spec50, 100: null } }]]);
   return {
-    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0, high: 0 } },
+    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0 } },
     stale: () => false, refresh: async () => ({ ok: true }), held: () => 0, pendingWithdrawals: 0, pendingCrafts: 0, choose: async () => ({ ok: true }),
     track: (p) => tracks.get(trackOf(p)) ?? { profession: trackOf(p), xp: 0, rank: 0, specs: { 50: null, 100: null } },
   };

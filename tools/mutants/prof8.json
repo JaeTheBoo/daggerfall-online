@@ -128,8 +128,8 @@
   {
     "name": "PROF8-svc-cap-said-again",
     "file": "server-account/src/professions.js",
-    "old": "    if (tier >= HIGH_HIDE_TIER && hunt.high >= HIGH_HIDES_PER_DAY) return { error: 'prof-hunt-high' };\n  }\n",
-    "new": "    if (tier >= HIGH_HIDE_TIER && hunt.high >= HIGH_HIDES_PER_DAY) return { error: 'prof-hunt-high' };\n  }\n  if (isHaul && (await haulsToday(db, player.id, day)) >= 40) return { error: 'prof-fish-cap' };\n",
+    "old": "  if (deepUnconfirmed) {\n    const d = await",
+    "new": "  if (isHaul) return { error: 'prof-fish-cap' };\n  if (deepUnconfirmed) {\n    const d = await",
     "tests": [
       "test/net/cap_off.test.js"
     ],

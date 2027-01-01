@@ -2,8 +2,8 @@
   {
     "name": "CAP-OFF-state-caps-harvests",
     "file": "server-account/src/professions.js",
-    "old": "    caps: { stores: STORES_MAX, withdraw: WITHDRAW_MAX, highHides: HIGH_HIDES_PER_DAY },",
-    "new": "    caps: { harvests: 60, stores: STORES_MAX, withdraw: WITHDRAW_MAX, highHides: HIGH_HIDES_PER_DAY },",
+    "old": "    caps: { stores: STORES_MAX, withdraw: WITHDRAW_MAX },",
+    "new": "    caps: { harvests: 60, stores: STORES_MAX, withdraw: WITHDRAW_MAX },",
     "tests": [
       "test/net/cap_off.test.js",
       "test/net/prof1_service.test.js"
@@ -50,8 +50,8 @@
   {
     "name": "CAP-OFF-book-fish-cap-again",
     "file": "src/net/profBook.js",
-    "old": "    if (r?.error === 'prof-hunt-high') state.hunt",
-    "new": "    if (r?.error === 'prof-fish-cap') state.reread = true;\n    if (r?.error === 'prof-hunt-high') state.hunt",
+    "old": "    if (r?.error === 'prof-deep-cap') state.closed",
+    "new": "    if (r?.error === 'prof-fish-cap') state.reread = true;\n    if (r?.error === 'prof-deep-cap') state.closed",
     "tests": [
       "test/world/terrain/prof8_client.test.js"
     ]
@@ -87,8 +87,8 @@
   {
     "name": "CAP-OFF-pages-hides-of-thirty",
     "file": "src/ui/professions/professionsPage.js",
-    "old": "'Today: {hides, plural, one {# hide} other {# hides}}, ",
-    "new": "'Today: {hides} of 30 hides, ",
+    "old": "{# hides}} (shared by all your characters)",
+    "new": "{# hides}} of 30 (shared by all your characters)",
     "tests": [
       "test/net/cap_off.test.js",
       "test/systems/prof7_client.test.js"
@@ -97,7 +97,7 @@
   {
     "name": "CAP-OFF-timers-the-old-limits",
     "file": "src/systems/eventTimers.js",
-    "old": "    `Gathering nodes come back. Daily limits reset for rare hides, silver and Court writs${src?.seatsOpen ? ', and the Watch' : ''}`,",
+    "old": "    `Gathering nodes come back. Daily limits reset for silver and Court writs${src?.seatsOpen ? ', and the Watch' : ''}`,",
     "new": "    `Gathering, hides, hauls, silver and Court writs${src?.seatsOpen ? ', and the Watch' : ''}`,",
     "tests": [
       "test/net/cap_off.test.js"
