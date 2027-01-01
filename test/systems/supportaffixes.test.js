@@ -193,16 +193,18 @@ test('plate, chain and leather roll the affixes that suit them three times as of
   assert.equal(specialWeight('bracing', ring()), 1);
 });
 
-test('a Legendary holds five affixes: its record’s own, then special ones of its gear at the Legendary range', () => {
+test('a Legendary holds five affixes: the numbers it rolled, then special ones of its gear, all at the Legendary range', () => {
   for (const record of [LR.legendaryById('foxglove'), LR.legendaryById('wyrmbane')]) {
     const base = record.group === 'Weapons' ? createWeapon(record.templates?.[0] ?? 120, 1, () => 0.5) : ring();
     for (let seed = 1; seed <= 60; seed++) {
       const piece = LR.applyRarity({ ...base }, 'legendary', seededRng(seed), [record]);
       assert.equal(piece.affixes.length, LR.LEGENDARY_AFFIXES);
-      assert.deepEqual(piece.affixes.slice(0, record.affixes.length), record.affixes);
-      for (const line of piece.affixes.slice(record.affixes.length)) {
+      const special = piece.affixes.findIndex(LR.isProcAffix);
+      assert.ok(special >= LR.AFFIX_COUNTS.legendary[0] && special <= LR.AFFIX_COUNTS.legendary[1], `${special} numbers`);
+      assert.ok(piece.affixes.slice(special).every(LR.isProcAffix), 'the special ones after them');
+      for (const line of piece.affixes) {
         const [low, high] = LR.AFFIX_RANGES[line.id].legendary;
-        assert.ok(LR.isProcAffix(line) && line.value >= low && line.value <= high, JSON.stringify(line));
+        assert.ok(line.value >= low && line.value <= high, JSON.stringify(line));
       }
       assert.equal(
         new Set(piece.affixes.map((line) => `${line.id}:${line.param}`)).size,

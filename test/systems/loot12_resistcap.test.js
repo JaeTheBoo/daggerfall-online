@@ -13,6 +13,7 @@
 
 import '../modsOff.js';
 import { test } from 'node:test';
+import { withRecordAffixes } from '../recordLegendary.mjs';
 import assert from 'node:assert/strict';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
@@ -70,7 +71,7 @@ test('LOOT12: every Legendary record\'s own resistance line is whole on its own;
     const t = rec.templates?.[0] ?? (rec.group === 'Weapons' ? 120 : rec.group === 'Armor' ? 102 : 133);
     const base = rec.group === 'Weapons' ? createWeapon(t, 1)
       : mintCondition({ group: rec.group, templateIndex: t, material: rec.group === 'Armor' ? 0x0200 + 1 : 0, name: rec.name, flags: 0 });
-    const it = LR.applyRarity(base, 'legendary', () => 0, [rec]);
+    const it = withRecordAffixes(LR.applyRarity(base, 'legendary', () => 0, [rec]), rec);
     assert.equal(it.legendary, rec.id);
     const e = wear(entityOf(), it);
     for (const a of lines) {

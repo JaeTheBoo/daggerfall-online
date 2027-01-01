@@ -27,6 +27,7 @@ import { PART_NAMES, dollArmour, struckCounts, overallArmour, tenth, wearCompari
 import { mountEnhancedInventory } from '../../src/ui/enhanced/enhancedInventory.js';
 import { PAGE_IDS } from '../../src/ui/packPages.js';
 import { ARMOUR_CSS, PLUS_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
+import { withRecordAffixes } from '../recordLegendary.mjs';
 
 setPref(LOOT_RARITY_KEY, true);   // the ladder is on, as it ships (LR5): an armour affix is one of the doll's points
 
@@ -36,7 +37,10 @@ const jewel = (templateIndex) => mintCondition(setItemFields({ group: 'Jewellery
 const seq = (s) => { let i = 0; return () => s[i++ % s.length]; };
 /** lootRarity's own Magic roll, scripted so its first affix is the armour's own +6 (asserted where it is used). */
 const magic = (it) => applyRarity(it, 'magic', seq([0.99, 0, 0.99, 0.2, 0.9, 0.3]));
-const legendary = (it, id) => applyRarity(it, 'legendary', () => 0, [LEGENDARIES.find((r) => r.id === id)]);
+const legendary = (it, id) => {
+  const record = LEGENDARIES.find((r) => r.id === id);
+  return withRecordAffixes(applyRarity(it, 'legendary', () => 0, [record]), record);
+};
 const hero = () => ({
   isPlayer: true, name: 'Aelwyn', career: { name: 'Spellsword' }, level: 5,
   stats: { strength: 50, endurance: 48, agility: 50, speed: 50, luck: 50, willpower: 50, intelligence: 50, personality: 50 },

@@ -23,7 +23,6 @@ import {
   tierLabel,
   powerLine,
   powerOf,
-  legendaryById,
   curseLine,
   honeableLines,
 } from '../systems/loot/lootRarity.js';
@@ -48,8 +47,7 @@ import {
   extractPrice,
   socketsTakeGems,
 } from '../systems/reforge.js'; // GEM1: and the extraction
-import { codexRows, codexSets, codexCount, codexGilded } from '../systems/loot/lootCodex.js'; // LOOT10: the codex's page - GILDED1: and the Gilded rung's rows
-import { gildedById } from '../systems/gilded.js';
+import { codexRows, codexSets, codexCount, codexGilded, codexLines } from '../systems/loot/lootCodex.js'; // LOOT10: the codex's page - GILDED1: and the Gilded rung's rows
 import { setById } from '../systems/sigil/sigilSets.js';
 import { itemIsIdentified } from '../systems/tradeModes.js';
 import {
@@ -812,11 +810,7 @@ export function mountReforgeWindow(host, deps) {
     const ul = el('ul', 'rarity');
     ul.append(el('li', null, `${RARITIES[r.kind]?.label ?? 'Legendary'} · ${r.group}`));
     if (r.found) {
-      const rec = r.kind === 'gilded' ? gildedById(r.id) : legendaryById(r.id);
-      for (const a of rec?.affixes ?? []) {
-        const line = affixLine({ rarity: r.kind, affixes: [a] }, 0);
-        if (line) ul.append(el('li', null, line));
-      }
+      for (const line of codexLines(r)) ul.append(el('li', null, line));
       if (r.power) ul.append(el('li', null, powerLine(r.power)));
       if (r.lore) ul.append(el('li', null, r.lore));
       ul.append(el('li', null, `First found on day ${r.day}`));

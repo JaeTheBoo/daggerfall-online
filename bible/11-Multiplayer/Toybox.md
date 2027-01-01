@@ -40,13 +40,13 @@ mints the piece, holds it to the item law and sends it as server post; a grant t
 account's waits in its mailbox. Offline the piece goes straight into the pack, and another account is refused. The
 found-item banner shows with a moving rainbow border and the delve puzzle's fanfare.
 
-**Special Effects** (`src/systems/toybox/toyboxSpecial.js`) stands above Enchantments. Set bonuses: any set's
-membership at a chosen stage; an Aetheric set whose record is this template makes that record. Special moves: the
-family's techniques, and the Legendary and Gilded records the piece may be. Special effects: the bonuses a found Rare
-of its group can roll, at a Rare's range, and a weapon's Sigil. A piece with them and no record is a Rare. Its own
-enchantment is the first Enchantments row a found Rare carries; with none, the law refuses it online. Each is laid as
-the loot doors lay it. The stats and the law's findings show live: a row the law refuses is marked Offline only.
-Online it blocks the grant; offline the piece goes in as made.
+**Special Effects** (`src/systems/toybox/toyboxSpecial.js`) stands above Enchantments. Set bonuses: any set's membership
+at a chosen stage; an Aetheric set whose record is this template makes that record. Special moves: the family's
+techniques, and the Legendary and Gilded records the piece may be, each with its record's own affixes. Special effects:
+the bonuses a found Rare of its group can roll, at a Rare's range, and a weapon's Sigil. A piece with them and no record
+is a Rare. Its own enchantment is the first Enchantments row a found Rare carries; with none, the law refuses it online.
+Each is laid as the loot doors lay it. The stats and the law's findings show live: a row the law refuses is marked
+Offline only. Online it blocks the grant; offline the piece goes in as made.
 
 **Invasion and Dragon Attack** are staff events the toybox stages through `/v1/dev/event`
 (`server-account/src/devEvents.js`), or through the local runner offline (`src/systems/toybox/localToyboxEvents.js`).

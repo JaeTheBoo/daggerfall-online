@@ -26,9 +26,8 @@
 // comes from and how it is had, worn from here), then this character's Codex and Cards. The switch is a row of tiles,
 // each its part's name over its count and a meter of it, so the page opens on how much of everything is collected.
 
-import { codexRows, codexSets, codexCount, codexGilded } from '../systems/loot/lootCodex.js'; // AUDIT WORLD-REWARDS A5: and the Gilded rung's rows
-import { lootRarityOn, powerLine, legendaryById, affixLine, RARITIES } from '../systems/loot/lootRarity.js';
-import { gildedById } from '../systems/gilded.js';
+import { codexRows, codexSets, codexCount, codexGilded, codexLines } from '../systems/loot/lootCodex.js'; // AUDIT WORLD-REWARDS A5: and the Gilded rung's rows
+import { lootRarityOn, powerLine, RARITIES } from '../systems/loot/lootRarity.js';
 import { setById } from '../systems/sigil/sigilSets.js';
 import { cardsPartShown, drawCardsPart, resetCardsPart, disarmCardsPart, deckCards } from './card/cardBinderPage.js';
 import { collectionOf } from '../systems/iliac/iliacItems.js'; // COLLECTIONS-II: the Cards tile's count
@@ -293,11 +292,7 @@ function codexWhole(el, r) {
   const ul = el('ul', 'codex-whole');
   ul.append(el('li', null, `${RARITIES[r.kind]?.label ?? 'Legendary'} · ${r.group}`)); // AUDIT CARDS-5 D12: the Reforge's own lines, in its order
   if (r.found) {
-    const rec = r.kind === 'gilded' ? gildedById(r.id) : legendaryById(r.id); // AUDIT WORLD-REWARDS A5: a Gilded record's lines, as the Reforge's
-    for (const a of rec?.affixes ?? []) {
-      const line = affixLine({ rarity: r.kind ?? 'legendary', affixes: [a] }, 0);
-      if (line) ul.append(el('li', null, line));
-    }
+    for (const line of codexLines(r)) ul.append(el('li', null, line));
     if (r.power) ul.append(el('li', null, powerLine(r.power)));
     if (r.lore) ul.append(el('li', null, r.lore));
     ul.append(el('li', null, t('coll.codex.firstFound', 'First found on day {day}', { day: r.day })));
