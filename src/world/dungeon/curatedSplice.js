@@ -19,9 +19,10 @@ export const CURATED_LANE = 0xd1f5;
 /** A dungeon the game lays out itself: a spawn (world/spawnedDungeons.js) or a lair (world/tamrielDungeons.js). */
 export const gameMade = (loc) => !!loc?.spawned || loc?.country?.dungeon === true;
 /** AUDIT DLV5-6 M7: one that takes a curated block - never a Hollow (its encounters stand none, Super-Dungeons.md) nor a
- *  zone hall (its room is its lane's law: the relay's reset, its PvP - net/wire.js wdunHallOfRoom). */
+ *  zone hall (its room is its lane's law: the relay's reset, its PvP - net/wire.js wdunHallOfRoom), nor a dungeon laid
+ *  of a pack's cells (world/dungeonPacks/), which are none of Daggerfall's a curated block is made to stand among. */
 export const curatedTakes = (loc) =>
-  gameMade(loc) && dungeonTier(loc) !== 'super' && !isHallMapId(loc?.mapTableData?.mapId);
+  gameMade(loc) && !loc.pack && dungeonTier(loc) !== 'super' && !isHallMapId(loc?.mapTableData?.mapId);
 const border = (b) => /^b/i.test(b?.blockName ?? '');
 /** The draw: a share of the lane, and a pick among `n`. */
 const share = (id, k) => hash32(id, CURATED_LANE, k) / 4294967296;

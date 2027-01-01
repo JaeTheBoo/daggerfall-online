@@ -11,7 +11,7 @@ import { layoutRdbBlock, MOVE_ACTION_FLAGS, ACTION_FLAGS } from '../../src/world
 import { activationTargets, pickActivatableHit, STATIC_NPC_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { composeActivationTargets } from '../../src/systems/worldHover.js';
 import { TextureFile } from '../../src/formats/textureFile.js';
-import { billboardSize } from '../../src/world/rmbFlats.js';
+import { billboardSize, flatBoxAt } from '../../src/world/rmbFlats.js';
 import { castleBlockOf, castleBlockName, CASTLE_BLOCK_INDEX, CAPITAL_CASTLE_HALLS, BAY_CASTLE_HALLS } from '../../src/world/capitalCastles.js';
 import { skipReal, game, ARENA2 } from '../lwRealTown.mjs';
 
@@ -33,7 +33,7 @@ const personAabb = (pn) => ({ min: [pn.x - pn.width / 2, pn.y, pn.z - pn.width /
  *  context registers it (`person`). */
 async function pressAt(f, person, t) {
   const actions = new ActionSystem(null);
-  const reg = registerFlatActionOf({ actions, getTexture: async () => t, billboardSize, EFFECT_ACTION_FLAGS, MOVE_ACTION_FLAGS, moveFlats: [] });
+  const reg = registerFlatActionOf({ actions, getTexture: async () => t, flatBoxAt, EFFECT_ACTION_FLAGS, MOVE_ACTION_FLAGS, moveFlats: [] });
   await reg(0, f.position, f.action, f.x, f.y, f.z, f.archive, f.record, true, person);
   const size = billboardSize(t, f.record);
   const pn = { x: f.x, y: f.y - size.h / 2, z: f.z, width: size.w, height: size.h };

@@ -6,22 +6,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { lairCellOfId, LAIR_STEP, madeDungeonId, madeDungeonWhole, isSpawnWorldId, capitalOfCastleId } from '../../src/net/madeDungeonIds.js';
-import { LAIR_LANE, countryPlaceId, countryTemplates, countryCounts } from '../../src/world/tamrielCountry.js';
-import { lairPlaceId, lairPixelOfId, lairSite, lairCellOf, lairTemplates, lairPools, LAIR_COLS, LAIR_ROWS } from '../../src/world/tamrielDungeons.js';
+import { LAIR_LANE, countryPlaceId, countryCounts } from '../../src/world/tamrielCountry.js';
+import { lairPlaceId, lairPixelOfId, lairSite, lairCellOf, LAIR_COLS, LAIR_ROWS } from '../../src/world/tamrielDungeons.js';
 import { capitalPlaceId } from '../../src/world/tamrielCapitals.js';
 import { spawnedMapId, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
-import { MapsFile } from '../../src/formats/mapsFile.js';
-import { WoodsFile } from '../../src/formats/woodsFile.js';
 import { buildMapDict } from '../../src/systems/map/mapDirectory.js';
-import { dilateCoastalClimate, smoothLocationNeighbourhood } from '../../src/world/terrain/terrainHelper.js';
+import { smoothLocationNeighbourhood } from '../../src/world/terrain/terrainHelper.js';
 import { groundWoods, groundMaps } from '../../src/world/tamriel/tamrielGround.js';
 import { etherWoods, etherClimateIndex, etherPoliticIndex } from '../../src/world/ethericSea.js';
 import { ETHER_REGION } from '../../src/world/etherPlaces.js';
 import { filedClimate } from '../../src/world/land/landLayer.js';
-import { isMainStoryDungeon } from '../../src/world/dungeon/dungeonTextures.js';
-import { createTamrielPlaces } from '../../src/scenes/tamrielPlacesHost.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { gsRunsLayout } from '../../server/src/gsDungeons.js';
 import { roomKeyFor } from '../../src/net/online.js';
@@ -32,6 +27,7 @@ import { lairAt, pageGround } from '../../game-server/src/pastTheBayLairs.js';
 import { tamrielReady } from '../../game-server/src/serverTamriel.js';
 import { rollLairDay, rolledDayOf, DEFAULT_DAY_ODDS } from '../../src/world/dungeon/dungeonDayRoll.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
+import { pageLairHost } from './pageLairs.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -42,49 +38,6 @@ const keyOf = (loc, deps = { online: true }) =>
   roomKeyFor({ mode: 'dungeon', mapId: loc.mapTableData.mapId, size: dungeonRoomSize(dungeonLocationFor(loc, deps)), day: rolledDayOf(loc) });
 /** A day the lairs' rolls are laid for in these tests. */
 const DAY = 20437;
-
-/**
- * The page's place host as its world host makes it at boot (scenes/world.js), step for step: the maps and WOODS.WLD
- * read, the map dictionary, the coasts dilated, each location's neighbourhood smoothed, the continent's ground and
- * the Eltheric Ocean's round both, the game's own rows as MAPS.BSA holds them, and the lairs' templates, count and
- * pools off them under the countryside's.
- */
-function pageLairHost() {
-  const bytes = (name) => new Uint8Array(readFileSync(join(ARENA2, name)));
-  const maps = new MapsFile();
-  maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
-  let woods = new WoodsFile();
-  woods.load(bytes('WOODS.WLD'));
-  const mapDict = buildMapDict(maps);
-  dilateCoastalClimate(maps, 2);
-  smoothLocationNeighbourhood(mapDict, woods);
-  woods = groundWoods(woods);
-  groundMaps(maps);
-  woods = etherWoods(woods);
-  maps.getClimateIndex = etherClimateIndex(maps.getClimateIndex.bind(maps));
-  maps.getPoliticIndex = etherPoliticIndex(maps.getPoliticIndex.bind(maps), ETHER_REGION);
-  const hub = [];
-  for (let r = 0; r < maps.regionCount; r++) {
-    const region = maps.getRegion(r);
-    if (!region) continue;
-    for (let l = 0; l < region.locationCount; l++) {
-      const loc = maps.getLocation(r, l);
-      if (loc?.exterior?.exteriorData && l < maps.baseLocationCount(r)) hub.push(loc);
-    }
-  }
-  const rows = hub.map((row) => (maps.locationReplaced(row.regionIndex, row.locationIndex) ? maps.readClassicLocation(row.regionIndex, row.locationIndex) : row)).filter(Boolean);
-  const climate = (x, y) => filedClimate(x, y, maps.getClimateIndex(x, y));
-  const _countryTemplates = countryTemplates(rows, isMainStoryDungeon);
-  const _lairTemplates = lairTemplates(rows, isMainStoryDungeon);
-  let gen = 0;
-  const places = createTamrielPlaces({
-    _arenaTemplates: null, _capitalBase: null, _capitalNames: null, _countryTemplates, _countryCounts: countryCounts(_countryTemplates, climate),
-    _lairTemplates, _lairCounts: countryCounts(_lairTemplates, climate), _lairPools: lairPools(_lairTemplates),
-    arenaJoinLand: null, arenaRoadsLanded: null, blocks: game().blocks, locationIndex: new Map(), maps, tamrielLand: null, terrainGen: null, woodsBytes: null,
-    get _locIndexGen() { return gen; }, set _locIndexGen(v) { gen = v; }, get woods() { return woods; },
-  });
-  return { maps, woods, places };
-}
 
 test('lairs: a lair\'s id is the lairs\' lane over its cell, every cell one, and no other id the port makes is one', () => {
   assert.equal(LAIR_STEP, LAIR_LANE, 'the lane is the lairs\' own');
@@ -111,7 +64,7 @@ test('lairs: the server\'s lair is the one its page\'s place host stands, cell f
   const asked = 'dungeon:m873087279';
   assert.equal((await createLevelSource(ARENA2, undefined, { reach: 'all', loaded: game() })(asked))?.roomKey, asked, 'the level source builds it');
   assert.equal(await tamrielReady(game()), true);
-  const { maps, woods, places: page } = pageLairHost();
+  const { maps, woods, places: page } = pageLairHost(game(), ARENA2);
   // the server's maps and heights are the page's: on every Bay pixel, and on a sweep past it
   const ground = pageGround(game());
   const differ = [];
@@ -147,7 +100,7 @@ test('lairs: the server\'s lair is the one its page\'s place host stands, cell f
 
 test("lairs: a day's room is laid from the roll its page laid it from and keyed by its day; the server builds that lair from the roll it reads, and none without one", { skip, timeout: 300_000 }, async () => {
   assert.equal(await tamrielReady(game()), true);
-  const { places: page } = pageLairHost();
+  const { places: page } = pageLairHost(game(), ARENA2);
   const cells = [];
   for (let py = -600; py < 1400 && cells.length < 8; py += 8 * 13) for (let px = -900; px < 3300 && cells.length < 8; px += 8 * 17) {
     if (!inBay(px, py) && lairAt(game(), lairCellOf(px, py))) cells.push(lairCellOf(px, py));

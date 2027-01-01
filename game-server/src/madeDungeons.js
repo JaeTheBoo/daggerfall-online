@@ -18,6 +18,7 @@ import { spawnBayPixel, capitalOfCastleId, isSpawnWorldId, lairCellOfId, UNDERCR
 import { abyssPitOfId, onlineAbyssTemplate, cloneDungeon, buildDungeonName } from '../../src/world/oceanHoles.js';
 import { undercroftLocation, ARENA_REGION, ARENA_LOCATION } from '../../src/world/arena/arenaCity.js';
 import { lairAt } from './pastTheBayLairs.js';
+import { openServerPacks } from './dungeonPacks.js';
 import { worldLanePixel } from '../../src/world/worldWide/worldLanes.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { groundMaps } from '../../src/world/tamriel/tamrielGround.js';
@@ -202,6 +203,7 @@ export function madeBlocks(files) {
     bindWorldDataBlocks(files.blocks);
   }
   if (blocksMade) return;
+  openServerPacks();
   installCuratedBlocks();
   registerCastleBlocks(registerPortBlockOf);
   blocksMade = true;
@@ -216,6 +218,7 @@ export function madeBlocks(files) {
  * @param {?object} [dayRoll] the day's roll a page laid the dungeon from (src/world/dungeon/dungeonDayRoll.js)
  */
 export function madeDungeonLocation(files, mapId, dayRoll = null) {
+  if (dayRoll) openServerPacks(); // a pack may take the day's dungeon (src/world/dungeonPacks/packDraw.js)
   const bay = spawnBayPixel(mapId);
   const world = isSpawnWorldId(mapId) ? worldLanePixel(mapId) : null;
   const lair = lairCellOfId(mapId);

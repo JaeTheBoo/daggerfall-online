@@ -130,7 +130,7 @@ test('MUSIC-BOX the hosts: the interior host opens a box after a piece\'s own us
   assert.match(modes, /if \(piece\?\.station === MUSIC_STATION\) return void openMusicBox\(piece\.id \?\? id, \{ show: mountInterior, say \}\);/);
   assert.ok(modes.indexOf('openMusicBox(piece.id') < modes.indexOf('if (piece?.station) { useDecorStation(piece); return; }'));
   assert.match(modes, /musicBoxHere: \(id\) => mode === 'interior' && interiorDecor\.pieceOf\(id\)\?\.station === MUSIC_STATION/);
-  assert.match(world, /!soundscape\.scoreFrame\(\) && !musicBoxScore\.frame\(\)\) musicDirector\.update\(/);
+  assert.match(world, /!soundscape\.scoreFrame\(\) && !packScore\.frame\(\) && !musicBoxScore\.frame\(\)\) musicDirector\.update\(/);
   assert.ok(GATHERED_PARTS.some(([id]) => id === 'tunes'));
   _resetMusicBoxForTests({ tunes: { FOLK1: 1 } });
   assert.deepEqual(gatheredCount('tunes', null), { held: 1, total: 62 });

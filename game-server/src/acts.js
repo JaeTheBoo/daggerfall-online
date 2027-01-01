@@ -34,7 +34,7 @@ const setOffByPlayer = (o) => (TRIGGER_GATE[o.triggerFlag ?? TRIGGER_FLAGS.None]
 const UPS = new WeakMap();
 
 /**
- * The objects whose chain's next link is each object, built once per action graph and again if the graph grows.
+ * The objects that set each object off, by their chain or as a switch, built once per action graph and again if the graph grows.
  * @param {any} actions @returns {Map<any, any[]>}
  */
 function upsOf(actions) {
@@ -42,8 +42,7 @@ function upsOf(actions) {
   if (built && built.size === actions.objects.size) return built.ups;
   const ups = new Map();
   for (const o of actions.objects.values()) {
-    const next = actions.nextOf(o);
-    if (next) ups.set(next, [...(ups.get(next) ?? []), o]);
+    for (const next of actions.reachedBy(o)) ups.set(next, [...(ups.get(next) ?? []), o]);
   }
   UPS.set(actions, { size: actions.objects.size, ups });
   return ups;
@@ -185,12 +184,15 @@ export class ActGate {
     return false;
   }
 
-  /** Arms everything down an opened object's chain. */
+  /** Arms everything down an opened object's chain, and what a switch in it turns on. */
   _arm(o, nowMs) {
     const seen = new Set([o]);
-    for (let next = this.actions.nextOf(o); next && !seen.has(next); next = this.actions.nextOf(next)) {
-      seen.add(next);
-      this.armed.set(next.key, nowMs + ACT_CHAIN_MS);
-    }
+    // a set is walked in the order it grows, so what each one reaches is walked too
+    for (const from of seen)
+      for (const next of this.actions.reachedBy(from)) {
+        if (seen.has(next)) continue;
+        seen.add(next);
+        this.armed.set(next.key, nowMs + ACT_CHAIN_MS);
+      }
   }
 }

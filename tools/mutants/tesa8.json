@@ -561,7 +561,7 @@
   {
     "name": "TESA8-host-bank-clamp",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "bank = provinceNameBank(provinceKeyBeyondBay(px, py)) ?? getNameBankOfRegion(regionIndex);",
+    "old": "bank = provinceNameBank(province) ?? getNameBankOfRegion(regionIndex);",
     "new": "bank = getNameBankOfRegion(regionIndex);",
     "tests": [
       "test/tesa8_lairs.test.js"

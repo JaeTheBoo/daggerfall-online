@@ -369,22 +369,25 @@ export function openWorldDataPack(pack, env) {
   });
 }
 
-/** A pack's text from its bytes: gzip (the file as vendored) inflated - DecompressionStream in the browser, zlib under
+/** A pack's text from its bytes (inflatedPackBytes). */
+export const readPackText = async (bytes) => new TextDecoder().decode(await inflatedPackBytes(bytes));
+
+/** A pack's file from its bytes: gzip (the file as vendored) inflated - DecompressionStream in the browser, zlib under
  *  node - or the bytes as they came, when a server already inflated them (Vite's dev server answers a `.gz` with
  *  Content-Encoding: gzip). */
-export async function readPackText(bytes) {
+export async function inflatedPackBytes(bytes) {
   if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
     if (typeof globalThis.DecompressionStream === 'function') {
       const stream = new Blob([bytes]).stream().pipeThrough(new globalThis.DecompressionStream('gzip'));
-      return await new Response(stream).text();
+      return new Uint8Array(await new Response(stream).arrayBuffer());
     }
     // under node only - a browser without DecompressionStream says so, and the pack's towns stand as Daggerfall's
     if (typeof globalThis.process === 'undefined' || !globalThis.process.versions?.node)
       throw new Error('this browser cannot inflate the pack (no DecompressionStream)');
     const zlib = await import(/* @vite-ignore */ 'node:zlib');
-    return zlib.gunzipSync(bytes).toString('utf8');
+    return zlib.gunzipSync(bytes);
   }
-  return new TextDecoder().decode(bytes);
+  return bytes;
 }
 
 /** AUDIT WD3 P5: every classic block index a pack's `$c` references name - its files' entries and its nodes, read

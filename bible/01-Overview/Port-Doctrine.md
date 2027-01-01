@@ -68,6 +68,9 @@ byte-exact. Structure may be simpler; behaviour may not change unless the change
   **THE FOURTH EXCEPTION - THE ENEMIES' AND THE CLASS SKINS' REPAINTED SPRITES (Mac: "Approve 3rd exception", "Yes, cover all of them").** Daggerfall Enemy Expansion's repaints ship under `public/art/daggerfall-enemy-expansion-repainted/`; the class skins stay under `vendor/class-skins/Textures/`. `tools/dexExtract.mjs` refuses any picture that is a TEXTURE record exactly (those are rebuilt from the player's files by `src/formats/derivedTexture.js`) or follows a record's outline outside these directories. Those two directories only.
   `test/tooling/doctrine.test.js` holds every row in each directory to its own exception's mark, so a new pack needs
   its own approval written here.
+
+  **THE FIFTH EXCEPTION - THE DWEMER RUINS' FOUR REPAINTS (the owner: "yes, approve the four repainted textures as an exception").** Four textures of the Dungeons of Daggerfall models are TEXTURE.004, .041 and .347 under Kamer and Diema's paint. They ship as `vendor/dwemer-ruin/DungeonPack/pictures/0.png`, `vendor/dwemer-ruin/DungeonPack/pictures/2.png`, `vendor/dwemer-ruin/DungeonPack/pictures/3.png` and `vendor/dwemer-ruin/DungeonPack/pictures/7.png`. The other pictures of that directory follow no record. Those four files only, each held to its sha256 by the same test.
+
 - **Arena's data (TESA1).** The Elder Scrolls: Arena is freeware and not redistributable either. The player attaches
   their own ARENA folder (the owner) and the game keeps only the files it reads (`src/scenes/dataSource.js`
   `ARENA_FILES`), in the browser. Arena's formats are translated from OpenTESArena with constants byte-exact. Online,

@@ -380,8 +380,8 @@
   {
     "name": "dayspawns-roll-unkept",
     "file": "src/world/dungeon/spawnOfDay.js",
-    "old": "  return { ...clone, dungeon: { ...clone.dungeon, ...(header ? { header } : {}), blocks }, dayRoll };",
-    "new": "  return { ...clone, dungeon: { ...clone.dungeon, ...(header ? { header } : {}), blocks } };",
+    "old": "  const spawn = { ...clone, dungeon: { ...clone.dungeon, ...(header ? { header } : {}), blocks }, dayRoll };",
+    "new": "  const spawn = { ...clone, dungeon: { ...clone.dungeon, ...(header ? { header } : {}), blocks } };",
     "tests": [
       "test/world/spawnofday.test.js"
     ]

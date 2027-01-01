@@ -28,7 +28,7 @@ function doors() {
   const door = (key, lock, x) => ({ key, state: 'start', aabb: { min: [x - 1, 0, -1], max: [x + 1, 3, 1] }, currentLockValue: lock });
   const objects = new Map([door('locked', 5, 1), door('far', 5, 100), door('open', 0, 1), door('magic', MAGIC_LOCK_THRESHOLD, 1), door('act:0:5', 5, 1)].map((o) => [o.key, o]));
   for (let i = 0; i < PICKS_DUE_MAX + 1; i++) objects.set(`d${i}`, door(`d${i}`, 5, 1));
-  return { objects, nextOf: () => null, applyRemote() {} };
+  return { objects, reachedBy: () => [], applyRemote() {} };
 }
 const off = (key) => [{ key, state: 'start', t: 1, lock: 0 }];
 const lockOn = (key) => [{ key, state: 'start', t: 1, lock: 5 }];

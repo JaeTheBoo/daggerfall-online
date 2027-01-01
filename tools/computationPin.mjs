@@ -194,7 +194,7 @@ export const FIRST_VISIT_COMPUTATIONS = Object.freeze({
       ['src/world/terrain/groundTilesKept.js', 'pack'],
       ['src/world/terrain/groundTilesKept.js', 'unpack'],
     ],
-    files: [['vendor', /\/WorldData(Patches)?\/[^/]+\.json$|\.pack\.json\.gz$/]],
+    files: [['vendor', /\/WorldData(Patches)?\/[^/]+\.json$|\.pack\.json\.gz$|\/DungeonPack\/blocks\.json\.gz$/]],
     skip: [
       'src/world/terrain/terrainTiles.js',
       'src/world/terrain/groundTilesKept.js',
@@ -219,7 +219,7 @@ export const FIRST_VISIT_COMPUTATIONS = Object.freeze({
       ['src/world/terrain/locationRectsKept.js', 'packRect'],
       ['src/world/terrain/locationRectsKept.js', 'unpackRect'],
     ],
-    files: [['vendor', /\/WorldData(Patches)?\/[^/]+\.json$|\.pack\.json\.gz$/]],
+    files: [['vendor', /\/WorldData(Patches)?\/[^/]+\.json$|\.pack\.json\.gz$|\/DungeonPack\/blocks\.json\.gz$/]],
     skip: [
       'src/world/terrain/groundTilesKept.js',
       'src/world/terrain/locationRectsKept.js',

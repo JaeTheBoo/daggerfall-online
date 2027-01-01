@@ -262,8 +262,8 @@
   {
     "name": "AUDIT-TW-DTEST-the-lairs-region-0",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "const { c } = at, regionIndex = maps.getRegionIndexAt(px, py), bank",
-    "new": "const { c } = at, regionIndex = 0, bank",
+    "old": "const { c } = at, regionIndex = maps.getRegionIndexAt(px, py), province",
+    "new": "const { c } = at, regionIndex = 0, province",
     "tests": [
       "test/server/gameserver_lairs.test.js"
     ],

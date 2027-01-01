@@ -12,6 +12,8 @@ import { getWorldClimateSettings, REGION_NAMES, LOCATION_TYPES } from '../format
 import { isWaterPixel } from '../ui/overworldModel.js';
 import { LAIR_TYPES, lairBlockCount, lairCellOf, lairLayout, lairMayStandAt, lairName, lairNameSeed, lairOfDayRoll, lairPlaceId, lairSite, lairStandsAt, synthesizeLairLocation } from '../world/tamrielDungeons.js';
 import { isLaidOn, isLairDayRoll } from '../world/dungeon/dungeonDayRoll.js';
+import { packNameOfDay, withDayPack } from '../world/dungeonPacks/packDraw.js';   // a day's lair a dungeon pack takes
+import { openedPacks } from '../world/dungeonPacks/openPacks.js';
 import { provinceKeyBeyondBay, tamrielLandVersion, PROVINCE_OF_ID } from '../world/tamriel/tamrielLand.js';
 import { regionOfTheatre } from '../formats/mapsTables.js';
 import { THEATRE_KEYS } from '../world/worldWide/worldGrid.js';   // AUDIT FOUNDATION A1: a capital's province's theatre
@@ -132,9 +134,9 @@ export function createTamrielPlaces(host) {
     if (!_lairTemplates) return null;
     const at = lairStandsAt(_pastBay.lairRoll ??= { ..._pastBayAt, rates: lairRatesNow(), templates: _lairTemplates }, px, py);
     if (!at) return null;
-    const { c } = at, regionIndex = maps.getRegionIndexAt(px, py), bank = provinceNameBank(provinceKeyBeyondBay(px, py)) ?? getNameBankOfRegion(regionIndex);
+    const { c } = at, regionIndex = maps.getRegionIndexAt(px, py), province = provinceKeyBeyondBay(px, py), bank = provinceNameBank(province) ?? getNameBankOfRegion(regionIndex);
     const inForce = held !== undefined ? held : (dungeonDayBook?.inForce(lairPlaceId(c)) ?? null), laid = inForce ? dayLairOf(inForce.roll) : null;
-    if (laid) return { c, pick: laid.pick, regionIndex, dungeonType: laid.dungeonType, blocks: laid.blocks, dayRoll: inForce, name: lairName(laid.pick.type, laid.dungeonType, bank, inForce.roll.nameSeed) };
+    if (laid) return { c, pick: laid.pick, regionIndex, dungeonType: laid.dungeonType, blocks: laid.blocks, dayRoll: inForce, name: packNameOfDay(inForce, laid.pick.type, province, openedPacks()) ?? lairName(laid.pick.type, laid.dungeonType, bank, inForce.roll.nameSeed) };
     // no roll, or one no template lays: the map id's own layout, kept as that day's (a save or quest holds it so)
     const { pick } = at, dungeonType = pick.template.mapTableData?.dungeonType, dayRoll = inForce && { day: inForce.day, roll: null };
     return { c, pick, regionIndex, dungeonType, dayRoll, name: lairName(pick.type, dungeonType, bank, lairNameSeed(c)) };
@@ -174,7 +176,8 @@ export function createTamrielPlaces(host) {
     const blocks = lairBlocksOf(at);
     if (!blocks) return null;
     const { c, pick, regionIndex, name, dayRoll } = at;
-    return synthesizeLairLocation(pick.template, { c, px, py, type: pick.type, name, blocks, dayRoll }, { regionIndex, regionName: REGION_NAMES[regionIndex], politic: 128 + regionIndex, climate: getWorldClimateSettings(maps.getClimateIndex(px, py)) });
+    const lair = synthesizeLairLocation(pick.template, { c, px, py, type: pick.type, name, blocks, dayRoll }, { regionIndex, regionName: REGION_NAMES[regionIndex], politic: 128 + regionIndex, climate: getWorldClimateSettings(maps.getClimateIndex(px, py)) });
+    return withDayPack(lair, provinceKeyBeyondBay(px, py), openedPacks());
   }
   /** A pixel a lair may stand on as the build stands it: no capital, Arena place or countryside place first (world.js
    *  _locationToBuild) - the quest lairs past the Bay. */

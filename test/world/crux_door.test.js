@@ -52,7 +52,8 @@ test('CRUX-DOOR: the dungeon host takes a block\'s DungeonExit doors alone as it
   const loop = src.slice(src.indexOf('for (const door of b.layout.exitDoors)'), src.indexOf('exitDoors.push({ ...door, matrix: multiply(originMatrix, door.matrix) });'));
   assert.ok(loop.length > 0 && loop.length < 600, 'the copy loop was found');
   assert.match(loop, /if \(!isDungeonExitDoor\(door\)\) continue;/, 'a door that is not a DungeonExit is the model\'s, not a way out');
-  assert.match(src, /import \{ layoutDungeon, isDungeonExitDoor \} from '\.\.\/world\/dungeon\/dungeonLayout\.js';/);
+  // the layout itself comes through dungeonPacksPage.js, which waits for the models of a dungeon pack
+  assert.match(src, /import \{ isDungeonExitDoor \} from '\.\.\/world\/dungeon\/dungeonLayout\.js';/);
   // the overlap registry reads the one law too - no second literal
   const dl = rd('src/world/dungeon/dungeonLayout.js');
   assert.equal((dl.match(/DOOR_TYPE\.DUNGEON_EXIT/g) ?? []).length, 1, 'isDungeonExitDoor is the one reading of the type');

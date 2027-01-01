@@ -47,6 +47,7 @@
 // collided.
 
 import { trs, multiply } from './mat4.js';
+import { advanceAnimation, animatedMatrix, animationClock, clockAtPart, roundPart, SAME_USE_S } from './dungeonPacks/packAnimation.js'; // a dungeon pack's animated models
 import { ACTION_FLAGS, TRIGGER_FLAGS, MOVE_ACTION_FLAGS } from './rdbLayout.js';
 import { CASTSPELL_COOLDOWN_TICK } from '../systems/spellcast.js';   // single source (DaggerfallAction 45.454546)
 import { flashPlayerDamage } from '../ui/damageFlash.js';   // AUDIT 24 (wave 39): ShowPlayerDamage
@@ -446,6 +447,7 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
     this.objects = new Map(); // key -> runtime object
     this._links = new Map();  // `${ns}:${position}` -> object (the chain graph)
     this._doorCount = 0;
+    this._seconds = 0;   // how long this graph has run: a pack's switches tell one long step from two by it
     // HOME-DOORS (AUDIT): a placed door's record that came before its door - a save's, the room's memory's or a peer's,
     // read while the door was still being hung (its model is fetched, scenes/decor/decorRoom.js) - kept by its key until the
     // door is added, and written with the scene's records meanwhile, so a visit that never hung it keeps its state
@@ -616,6 +618,12 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
     return this._next(o);
   }
 
+  /** Every object using `o` reaches: its chain's next, and the animation it switches (a dungeon pack's). @returns {any[]} */
+  reachedBy(o) {
+    const switched = o.toggles == null ? null : this.objectAt(o.ns, o.toggles);
+    return [this._next(o), switched].filter(Boolean);
+  }
+
   /** SENSE1 (the delve arc): every object some OTHER object's chain reaches - the keys `_next` resolves to. The look
    *  round's secrets tier asks it which movers only a chain moves (systems/dungeon/dungeonSense.js isSecretMover). A read of
    *  the graph DFU only ever walks forward - not a DFU member. */
@@ -697,6 +705,7 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
    *  OTHER relay flag is a verbatim no-op whose cascade is the
    *  behavior. */
   _runRelay(o) {
+    if (o.toggles != null) this._switchAnimation(o);
     const F = ACTION_FLAGS;
     if (o.actionFlag === F.Teleport) {
       // DaggerfallAction.Teleport: player transform = NextObject's;
@@ -797,6 +806,7 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
       isFlat: action.isFlat === true,
       activationCount: 0,
       state: 'start',
+      toggles: action.toggles ?? null,   // a dungeon pack's switch: the animated object it turns on and off
       nextKey: action.nextObject,
       triggerFlag: action.triggerFlag ?? TRIGGER_FLAGS.None,
       aabb,
@@ -937,6 +947,61 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
     this._register(ns, positionKey, o);
     this.collider.addMesh(key, cpu.positions, cpu.indices, baseMatrix);
     return o;
+  }
+
+  /** A dungeon pack's animated model (dungeonPacks/packAnimation.js): it goes through its steps over and over while it
+   *  runs, its walls with it, and carries the body it meets as any mover does. `state` is 'end' while a switch has it
+   *  turned about from how it was made, and `t` how far through its round it is, so a save and a room hold both. An
+   *  action of its own makes it a relay or an effect besides. `solid` false: it is walked through.
+   *  @param {number|string} ns @param {number} positionKey @param {any} cpu @param {any} baseMatrix
+   *  @param {{ animation: import('./dungeonPacks/packFormat.js').PackAnimation, action?: any, solid?: boolean }} made */
+  addAnimated(ns, positionKey, cpu, baseMatrix, { animation, action = null, solid = true }) {
+    const o = {
+      ...{ actionFlag: ACTION_FLAGS.None, index: 0, magnitude: 0, axisRaw: 0, triggerFlag: TRIGGER_FLAGS.None, toggles: null },
+      ...action,
+      key: `act:${ns}:${positionKey}`, ns, positionKey, kind: 'animated', cpu, modelIdNum: cpu?.modelIdNum ?? null,
+      base: baseMatrix, matrix: baseMatrix, origin: [baseMatrix[12], baseMatrix[13], baseMatrix[14]], solid,
+      animation, clock: animationClock(), running: animation.active, state: 'start', t: 0,
+      activationCount: 0, isFlat: false, nextKey: action?.nextObject ?? -1,
+    };
+    this._register(ns, positionKey, o);
+    if (solid) this.collider.addMesh(o.key, cpu.positions, cpu.indices, baseMatrix);
+    return o;
+  }
+
+  /** A switch was used: the animation it names stops, or goes on. Uses that closely follow each other count as one, as
+   *  a plate is used every moment somebody stands on it. */
+  _switchAnimation(o) {
+    const target = this.objectAt(o.ns, o.toggles);
+    const again = this._seconds - (o.usedAt ?? -Infinity) < SAME_USE_S;
+    o.usedAt = this._seconds;
+    if (again || target?.kind !== 'animated') return;
+    target.state = target.state === 'end' ? 'start' : 'end';
+    target.running = !target.running;
+  }
+
+  /** An animated model's frame: its clock on by `dt`, its walls stood where that brings it, the body met on the way. A
+   *  body pinned against the world holds the model where it is, its clock with it, as _standMover holds a tween. */
+  _tickAnimated(o, dt, body) {
+    const after = (seconds) => {
+      const clock = { ...o.clock };
+      advanceAnimation(o.animation, clock, seconds);
+      return { clock, matrix: animatedMatrix(o.animation, clock, o.base) };
+    };
+    const place = (m) => { if (o.solid) standBucket(this.collider, o, m); };
+    const from = o.matrix, end = after(dt);
+    place(end.matrix);
+    const steps = body && o.solid ? moverSteps(this.collider, o.key, from, end.matrix, body) : 0;
+    let held = null, last = { clock: o.clock, matrix: from };
+    for (let k = 1; k <= steps && !held; k++) {
+      const next = k === steps ? end : after((dt * k) / steps);
+      place(next.matrix);
+      if (meetBody(this.collider, o.key, last.matrix, next.matrix, body, place)) last = next;
+      else held = last;
+    }
+    if (held) place(held.matrix);
+    ({ clock: o.clock, matrix: o.matrix } = held ?? end);
+    o.t = roundPart(o.animation, o.clock);
   }
 
   /** A MOVE-flag acting FLAT (wave D). DFU gives a flat the SAME
@@ -1131,6 +1196,7 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
     if (o.index > 0) this.onActionSound?.(o);
     if (o.kind === 'effect') { this._runEffect(o); return; }
     if (o.kind === 'relay') { this._runRelay(o); return; }
+    if (o.kind === 'animated') { if (EFFECT_ACTION_FLAGS.has(o.actionFlag)) this._runEffect(o); else this._runRelay(o); return; }
     if (o.kind === 'door') { this._dispatchDoor(o, selfToggle); return; }
     if (o.duration <= 0) {
       // Instant flip, still honoring the state cycle. (iTween with
@@ -1532,6 +1598,14 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
       this._applyFlat(o);
       return;
     }
+    if (o.kind === 'animated') {
+      o.state = o.state === 'end' ? 'end' : 'start';   // the only two it has, whatever a record says
+      o.running = o.animation.active !== (o.state === 'end');
+      clockAtPart(o.animation, o.clock, Math.min(o.t ?? 0, 1));
+      o.matrix = animatedMatrix(o.animation, o.clock, o.base);
+      if (o.solid) standBucket(this.collider, o, o.matrix);
+      return;
+    }
     if (o.kind !== 'door' && o.kind !== 'action') return;
     if (o.kind === 'door' && o.state === 'start') { o.t = 0; }
     if (o.kind === 'door') {
@@ -1596,8 +1670,10 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
   /** The frame's tweens. `body` is the player's motor where the scene has one walking this graph's collider: the movers
    *  meet it (MOVER-BODY, _standMover). */
   update(dt, body = null) {
+    this._seconds += dt;
     for (const o of this.objects.values()) {
       if (o.kind === 'door') { this._tickDoor(o, dt); continue; }
+      if (o.kind === 'animated') { if (o.running && dt > 0) this._tickAnimated(o, dt, body); continue; }
       if (o.state !== 'forward' && o.state !== 'reverse') continue;
       const dir = o.state === 'forward' ? 1 : -1;
       const t0 = o.t, m0 = o.matrix;

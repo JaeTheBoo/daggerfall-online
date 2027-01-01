@@ -20,7 +20,7 @@ import { effectiveLevel } from '../systems/mentorMode.js';   // SOFTCAP1
 import { heroThreatOf } from '../systems/heroThreat.js';   // BAL11: the hero's threat
 import { quickslotHand } from '../ui/quickslotTags.js';   // DISC21-C: an empty quickslot press reads the hand   // PX30
 import { lycanthropeAttackVoice, lycanthropeMoveSound } from '../systems/lycanthropy.js';   // V4: the beast's attack voice; LM1: the 4-20s move-sound loop; DISC10-E L3: the inventory refusal moved INTO the window door
-import { layoutDungeon, isDungeonExitDoor } from '../world/dungeon/dungeonLayout.js';
+import { isDungeonExitDoor } from '../world/dungeon/dungeonLayout.js';
 import { isGateArena } from '../world/gate/gateArena.js';   // EG-H2: the court's refusals are the made level's law's (systems/madeLevel.js)
 import { isArenaFloor } from '../world/arena/arenaFloor.js';
 import { isArenaUndercroft } from '../world/arena/arenaCity.js';   // ARENA-FIX 4: the fighters' hall
@@ -46,11 +46,13 @@ import { remapSubMeshes } from '../world/texRemap.js';   // WM3: the one climate
 import { collectDungeonLights, dungeonAmbientFor, DUNGEON_AMBIENT, SPECIAL_AREA_BLOCK } from '../world/dungeon/dungeonLights.js';   // AUDIT 26 F183: the castle / special-area ambients
 import { isHearthFlat } from '../systems/survival/hearth.js';   // HEARTH1: a bowl of fire down a corridor is a fire you can cook on
 import { CityLightAnimator, MINUTES_PER_DAY } from '../world/worldClock.js';
-import { billboardSize, mobileBillboardSize, centredBase, classicBillboardSize } from '../world/rmbFlats.js';
+import { billboardSize, flatBoxAt, mobileBillboardSize, centredBase, classicBillboardSize } from '../world/rmbFlats.js';
 import { WATER_SCROLL_TILES_PER_SEC } from '../render/waterSurface.js';   // WATER-D1: the classic texel's flow, one home - the dungeon water draw lives here now
 import { enemyControllerHeight, idleSpriteHeight, flyerStandFeet, centreFromFeet, spriteOriginY, keepRebuiltSpawn } from '../characters/enemy/enemyAnchor.js';   // INCIDENT 2026-09-04 (ceiling bats): SetupDemoEnemy.cs:103-115 capsule + DaggerfallMobileUnit.cs:398-411 anchor
 import { MobileUnit, MOBILE_DAEDRA_SEDUCER, SeducerTransformBehaviour } from '../characters/mobile/mobileUnit.js';   // C11: classic sprite monsters   // A5: the Seducer transform pair + its trigger
 import { dfMeshToModel, GLOBAL_SCALE } from '../world/meshReader.js';
+import { layoutDungeonReady } from './dungeonPacksPage.js';   // a dungeon pack's cells, and what stands in them that Daggerfall has no such thing as
+import { packFlatKey, packFlatSize, standPackAnimated } from './dungeonPackStand.js';
 import { customModelFor, customAliasFor, emptyModel, isClimateFreeModel, NO_CLIMATE_REMAP } from '../world/customModels.js';   // DS1: models no ARCH3D carries, and GetModelData's false; WD3: a classic model under another id; AUDIT PRE-MERGE 1003 W4: and one that wears its own pictures
 import { RDB_SIDE, MOVE_ACTION_FLAGS, ACTION_FLAGS, TRIGGER_FLAGS } from '../world/rdbLayout.js';
 import { stopsOf } from '../systems/livingWorld/deepRoute.js';   // LW14: a company's stops, and what it left   // WAVE D: the move family - an acting FLAT tweens like the model beside it
@@ -492,7 +494,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     return preModels.get(id);
   };
 
-  const dungeon = layoutDungeon(dfLocation, blocks, getModelPre);
+  const dungeon = await layoutDungeonReady(dfLocation, blocks, getModelPre);   // layoutDungeon, once a dungeon pack's models are here
   // ARENA-FIX 4: THE ARENA UNDERCROFT IS THE FIGHTERS' HALL (world/arena/arenaUndercroft.js): its people, the training pit's
   // dummy, the Hall of Champions' trophies and the beasts' chains stood at the layout's own markers, as flats of the
   // block they stand in (a copy of the layout - the laid block is shared); its beasts below, and no random foe in the
@@ -706,15 +708,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // acting MARKER (archive 199), which has no billboard in this port
   // at all - its chain and its state machine are the whole of it.
   const registerFlatAction = async (ns, position, action, x, y, z, archive, record, drawn = true, person = false) => {
-    let aabb = null;
-    const t = await getTexture(archive);
-    if (t && record < t.recordCount) {
-      const size = billboardSize(t, record);
-      aabb = {
-        min: [x - size.w / 2, y - size.h / 2, z - size.w / 2],
-        max: [x + size.w / 2, y + size.h / 2, z + size.w / 2],
-      };
-    }
+    const aabb = flatBoxAt(await getTexture(archive), record, x, y, z);
     // CASTLE-TALK (FIELD BUGS 2026-10-30b): a person's own Dialogue is no target of its own - its box was the person's,
     // and it won every tie within 3.2 m, so the court said nothing. DFU's ladder fires both on one hit; none of the
     // game's 80 person relays chains on - 28 rang a sound byte (their faction's high byte), lost (AUDIT FB1030 D2).
@@ -783,6 +777,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (b.layout.castleBlock && isShopShelfModel(p.modelIdNum)) castleShelves.push({ aabb });   // AUDIT-SEATS: a crown's Hall of Records
       if (!p.action && isBedModel(p.modelIdNum) && !palace) dungeonBeds.push({ aabb });   // FIELD BUGS 2026-10-05 DUNGEON-BEDS: a bed is a rest point - AUDIT FB1005 B3: not a palace's (AUDIT REST II F2: a court, never a camp)
       meshTopY = Math.max(meshTopY, boundsTopY(cpu.positions, matrix));   // OH-D
+      if (standPackAnimated(actions, bi, p, matrix, aabb, cpu, gpu, dynamicDraws, automapEntries, amapRow)) continue;   // a dungeon pack's animated model
       let standable = null;   // DISC29-A: the effect or relay this model is, for triggerSurfaces below
       if (p.action) {
         // Verbatim AddActionModelHelper classification (audit
@@ -842,7 +837,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // PERF5: the remap for this model is in the map (ensureRemap above); the entry stays in drawList for the automap
       if (cpu.normals && cpu.uvs) { staticBuilder.add(cpu, matrix, climateFree ? ownTexKey : resolveTexKey); drawList[drawList.length - 1]._batched = true; }   // AUDIT PRE-MERGE 1003 W4
       automapEntries.push(amapRow(`${bi}:${p.position}`, aabb, !!p.action, cpu, matrix));
-      collider.addMesh('dungeon', cpu.positions, cpu.indices, matrix);
+      if (!p.pack?.passable) collider.addMesh('dungeon', cpu.positions, cpu.indices, matrix);   // a dungeon pack's banner is walked through
       if (standable && hasActionCollision(standable)) triggerSurfaces.addMesh(standable.key, cpu.positions, cpu.indices, matrix);   // DISC29-A; AUDIT PRE-MERGE 0929 D1/D2: every collision-trigger model's, for its contact
       colliderTris += cpu.indices.length / 3;
     }
@@ -941,7 +936,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // shared batch could not be.
         if (setup === false) continue;
       }
-      const key = `${f.archive}_${f.record}`;
+      const key = packFlatKey(f);
       // WAVE D: a MOVE-flag flat is drawn by its OWN single-flat batch
       // (registerFlatAction mints it) - a member of a grouped batch
       // cannot be moved on its own, and this is the one flat in the
@@ -3995,12 +3990,12 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   });
   const coverItems = [];   // TACT1: the solid flats' proxies, stood once the batches are
   for (const [key, centers] of flatGroups) {
-    const [bornArchive, bornRecord] = key.split('_').map(Number);
+    const [bornArchive, bornRecord, wide, tall] = key.split('_').map(Number);
     // Flats keep their original archives (the table remaps walls);
     // RDB AddFlat pivots at the raw position - shift to base-centered.
     const bornT = await getTexture(bornArchive);
     if (!bornT || bornRecord >= bornT.recordCount) continue;
-    let size = billboardSize(bornT, bornRecord);
+    let size = packFlatSize(billboardSize(bornT, bornRecord), wide, tall);
     const based = centers.map((p) => Object.assign([p[0], p[1] - size.h / 2, p[2]], { noCover: !!p.noCover }));
     // NUDE-FLATS: a nude figure draws its clothed stand-in while Show Nudity is off, on the figure's own feet: the
     // pivot is the BORN sprite's centre, so the base above is the born size's, and the picture's size the drawn's.
@@ -4008,7 +4003,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const t = archive === bornArchive ? bornT : await getTexture(archive);
     if (!t || record >= t.recordCount) continue;
     uploadRecord(archive, record);
-    size = billboardSize(t, record);
+    size = packFlatSize(billboardSize(t, record), wide, tall);
     const batch = renderer.createBillboardBatch(archive, record, size, based);
     armFlatAnim(batch, t, archive, record, flatAnims, uploadRecordFrame);
     billboardBatches.push(batch);

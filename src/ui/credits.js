@@ -175,6 +175,22 @@ export const CREDITS = Object.freeze({
       link: 'https://opengameart.org/content/skull-game-icons',
     }),
     Object.freeze({
+      title: 'Dungeons of Daggerfall',
+      author: 'Kamer & Diema',
+      what: 'The walls, floors and stairs of the Dwemer ruins past the Iliac Bay: 49 models of the mod, and the brass of the turning rings.',
+      terms: 'The models stay their authors\u2019 own work (vendor/dwemer-ruin/README.md).',
+      vendor: Object.freeze(['dwemer-ruin']),
+    }),
+    Object.freeze({
+      title: 'Furnishings of the Dwemer ruins',
+      author:
+        'Oxygen3D, Goblinatron, Drops, LibreQuake, Kenney, valsekamerplant, Daniel Andersson, Paul Wortmann, _Creature_, Yughues',
+      what: 'The machinery, furniture, traps, goods and rocks that stand in and around the Dwemer ruins: 134 models of nine free packs and the stone of a tenth, edited to fit.',
+      terms:
+        'Creative Commons Attribution 4.0 (Oxygen3D, Goblinatron, Drops), BSD 3-Clause (LibreQuake) and public domain (the others). Each pack\u2019s page is named in vendor/dwemer-ruin/README.md.',
+      vendor: Object.freeze(['dwemer-ruin']),
+    }),
+    Object.freeze({
       get title() {
         return t('credits.vorbis.title', 'Vorbis setup headers for FSB5');
       },

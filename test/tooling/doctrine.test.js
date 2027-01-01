@@ -18,6 +18,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -974,6 +975,17 @@ const ENVIRONS_DERIVED = "Port-Doctrine's second exception (Mac, 2026-10-08): Da
 const LAYERED_DERIVED = "Port-Doctrine's third exception (the owner, 2026-10-19): the Layered Gearing look's armor, drawn for the game from Daggerfall's own class and enemy sprites, carried on the owner's approval";
 /** DEX0: the fourth exception's mark (the third on its branch, renumbered past LAYERED-GEAR's at the merge) - Daggerfall's own enemy and class sprites under the authors' paint, its own approval. */
 const DEX_DERIVED = "Port-Doctrine's fourth exception (Mac, 2026-10-19): Daggerfall's own enemy and enemy-class sprites, repainted by the mods' authors, carried on Mac's approval";
+/** The fifth exception's: repaints named one by one with their sha256, as their directory holds their makers' own pictures
+ *  too. A new export that gives one of these names to another picture is not what was approved. */
+const REPAINTED_FILES = new Map([
+  ['vendor/dwemer-ruin/DungeonPack/pictures/0.png', '97789c2b3e5eb8a40ae98bf9db468f1dcb3e3d3d3af1923d7b15452bf2ffc0e9'],   // TEXTURE.004 record 1
+  ['vendor/dwemer-ruin/DungeonPack/pictures/2.png', '9d6270139fdcda703a83a190d2cff6a70afd0298c48225da6f22a47af98bde61'],   // TEXTURE.347 record 2
+  ['vendor/dwemer-ruin/DungeonPack/pictures/3.png', '720332b4b4062faf7062b0ece63fb9955db6a3747b52c0dcd9eb89d0d83a08fd'],   // TEXTURE.041 record 3
+  ['vendor/dwemer-ruin/DungeonPack/pictures/7.png', '69a43231d367d5eaddb59b60c98cae9a02cda9991e83dae2c7ff15e7a30ed0de'],   // TEXTURE.041 record 0
+]);
+const sha256Of = (f) => createHash('sha256').update(readFileSync(join(root, f))).digest('hex');
+/** Is this tracked raster one of them, as it was approved? */
+const approvedRepaint = (f, approved = REPAINTED_FILES) => approved.has(f) && approved.get(f) === sha256Of(f);
 const BUNDLE_ART = new Map([
   // FORAGE1 (2026-09-28): Foraging's seven pictures - the author's own
   // pixel art (tools, a wood bundle, an egg), no Daggerfall record - taken
@@ -1123,6 +1135,11 @@ const BUNDLE_ART = new Map([
     { manifest: 'vendor/daggerfall-enemy-expansion/repainted.files.json', derived: DEX_DERIVED,
       why: "THIRD-PARTY - Daggerfall Enemy Expansion 1.3.4 (Kamer & Kab), carried on Mac's word of the authors' permission; Daggerfall's own sprites under the authors' paint - the Bounty Hunter, the Royal Knight, the Druid, the Necromancer Acolyte, the Rogue Druid, the four riders' new sets and King Lysandus - byte for byte from the bundle (see vendor/daggerfall-enemy-expansion/README.md)" }],
   // WINDFALL1: the mod's own three pictures - leaves and a snowflake, the author's pixels (no Daggerfall record).
+  // A dungeon pack's pictures, on the models its cells place. Those that are Daggerfall's own are in no file: pack.json
+  // names their records, and the page reads them from the player's data.
+  ['vendor/dwemer-ruin/DungeonPack/pictures/',
+    { manifest: 'vendor/dwemer-ruin/dwemer-ruin.files.json',
+      why: "THIRD-PARTY - the Dwemer Ruin dungeon pack; the textures of Dungeons of Daggerfall 1.0 (Kamer and Diema), carried on their permission, and of nine free packs (CC BY 4.0, BSD 3-Clause and CC0), with two drawn for the game - the 65 its listing names, none of them a picture any TEXTURE record covers or lies under; the four that are repaints are REPAINTED_FILES' (see vendor/dwemer-ruin/README.md)" }],
   ['vendor/windfall/Textures/',
     { manifest: 'vendor/windfall/windfall.files.json',
       why: "THIRD-PARTY - Windfall 1.0.0 (demifiend000), carried on Mac's word of the author's permission; the mod's own leaf sheets and snowflake, RGBA32 with one mip in the bundle - each PNG is the texture exactly (see vendor/windfall/README.md)" }],
@@ -1164,7 +1181,7 @@ test('doctrine STUDIO1: the studio arm admits only what the studio wears (AUDIT 
 /** Is this tracked raster a vendored bundle's own art? */
 function bundleArt(f) {
   for (const dir of BUNDLE_ART.keys()) {
-    if (f.startsWith(dir)) return bundleNames(dir).has(f.split('/').pop().toLowerCase());
+    if (f.startsWith(dir)) return bundleNames(dir).has(f.split('/').pop().toLowerCase()) || approvedRepaint(f);
   }
   return false;
 }
@@ -1179,7 +1196,7 @@ test('doctrine EOTB0: a vendored bundle\u2019s art is the art its own manifest n
     // Nothing under the directory that the bundle did not ship. This is
     // the arm that makes the directory row safe: it is not "anything
     // here is fine", it is "anything here came out of that bundle".
-    const strangers = here.filter((f) => !names.has(f.split('/').pop().toLowerCase()));
+    const strangers = here.filter((f) => !names.has(f.split('/').pop().toLowerCase()) && !approvedRepaint(f));
     assert.deepEqual(strangers, [],
       `files under ${dir} that the bundle's own manifest does not name:\n${strangers.join('\n')}`);
 
@@ -1241,6 +1258,18 @@ test('doctrine VE4: a derived row stands inside the exception Port-Doctrine reco
   // and inside it nothing passes as the port's own: every row there says what it is
   for (const [dir, r] of BUNDLE_ART) if (dirs.some((d) => dir.startsWith(d))) assert.equal(r.derived, markFor(dir), `${dir} sits in the exception and does not say so - in its own approval's words`);
   for (const f of PUBLIC_ALLOWLIST.keys()) assert.ok(!dirs.some((d) => f.startsWith(d)), `${f}: an allow-list row inside the exception`);
+});
+
+test('doctrine: the repaints approved file by file are the ones Port-Doctrine names, as they were approved, and no list calls one its maker\'s own', () => {
+  const line = readFileSync(join(root, DOCTRINE), 'utf8').split('\n').find((l) => /^\s+\*\*THE FIFTH EXCEPTION\b/.test(l)) ?? '';
+  assert.deepEqual([...line.matchAll(/`(vendor\/[^`]+\.png)`/g)].map((m) => m[1]), [...REPAINTED_FILES.keys()]);
+  for (const f of REPAINTED_FILES.keys()) {
+    assert.ok(approvedRepaint(f) && tracked('vendor').includes(f), `${f} is not the picture that was approved`);
+    const dir = [...BUNDLE_ART.keys()].find((d) => f.startsWith(d));
+    assert.ok(!bundleNames(dir).has(f.split('/').pop()), `${f} is listed as its maker's own`);
+    assert.equal(approvedRepaint(f, new Map([[f, '0'.repeat(64)]])), false, 'another picture under its name is refused');
+  }
+  assert.equal(approvedRepaint('vendor/dwemer-ruin/DungeonPack/pictures/1.png'), false, 'the approval stops at the files it names');
 });
 
 test('doctrine STUDIO1: a picture is the studio\'s own by its roster and its listing alone - a stranger\'s, a file that is no picture and a link are not (AUDIT STUDIO1 C12: the arm is not vacuous)', () => {

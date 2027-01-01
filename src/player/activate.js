@@ -205,6 +205,7 @@ export function objectAabb(o) {
 export function activationTargets(objects, distance = DOOR_ACTIVATION_DISTANCE) {
   const targets = [];
   for (const o of objects.values()) {
+    if (o.kind === 'animated' && !o.triggerFlag) continue; // a dungeon pack's moving scenery: no click is for it
     const aabb = objectAabb(o);
     if (!aabb) continue;
     if (isActionDoorObject(o))
@@ -226,6 +227,7 @@ export function activationTargets(objects, distance = DOOR_ACTIVATION_DISTANCE) 
 export const hasMeshCollider = (o) =>
   !!o &&
   (o.kind === 'action' ||
+    o.kind === 'animated' ||
     (o.kind === 'door' && o.special === true) ||
     ((o.kind === 'relay' || o.kind === 'effect') && o.modelIdNum != null));
 

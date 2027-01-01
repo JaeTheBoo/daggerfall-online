@@ -110,7 +110,7 @@
   {
     "name": "NUDEFLATS-dungeon-stretched-to-born-box",
     "file": "src/scenes/dungeonContext.js",
-    "old": "    size = billboardSize(t, record);\n",
+    "old": "    size = packFlatSize(billboardSize(t, record), wide, tall);\n",
     "new": "",
     "tests": [
       "test/formats/nudeflats.test.js"
