@@ -130,10 +130,10 @@ import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed } from '../
  *  Volendrung's Echo, a gilded Dwarven Thunderlock, and the Ketchmaster's Word, a gilded Dwarven Pistolet) are lawful from
  *  it on, so a finding a law of 12 made against either is a finding to ask again. AFFIX-LINES and REFORGE-REPLACE moved it
  *  to 14 (2026-10-25): the Reforge's count (`reforges`, systems/loot/lootRarity.js reforgeCount) is a mark of the tiers
- *  the Reforge takes alone - on a Legendary no Exalted, or a piece of no tier, a finding from it on (a law of 13 knew no
- *  such field). 16 takes a maker's row on a Gilded piece, and 17 a piece made with gems, a found one's trade-off, chaos
- *  mark or special affixes, and a maker's row on a Legendary. 18 takes a Legendary's own rolls, and rows on Aetheric armour. */
-export const ITEM_LAW_VERSION = 18;   // 15, DRAGON5: the Dwarven Dragon (1820) a template the law knows - law 14 found every one 'template'; HAND-WRAPS left it: no pair existed for a law to find against (acct224 carries the row)
+ *  the Reforge takes alone - on a Legendary no Exalted, or a piece of no tier, a finding from it on. 16 takes a maker's
+ *  row on a Gilded piece, 17 a piece made with gems, a found one's trade-off, chaos mark or special affixes, and a maker's
+ *  row on a Legendary, 18 a Legendary's own rolls and rows on Aetheric armour, and 19 an Overcharged piece's flat points. */
+export const ITEM_LAW_VERSION = 19;   // 15, DRAGON5: the Dwarven Dragon (1820) a template the law knows - law 14 found every one 'template'; HAND-WRAPS left it: no pair existed for a law to find against (acct224 carries the row)
 
 const T = ENCHANTMENT_TYPES;
 const TYPE_KEY = Object.freeze(Object.fromEntries(Object.entries(T).map(([k, v]) => [v, k])));

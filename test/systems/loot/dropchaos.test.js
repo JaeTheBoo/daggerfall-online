@@ -130,7 +130,9 @@ test('the card says what chaos left on a piece’s enchantment points', () => {
   const plain = LR.rarityLines(sword);
   const added = (/** @type {string[]} */ chaos) =>
     LR.rarityLines({ ...sword, chaos }).filter((line) => !plain.includes(line));
-  assert.deepEqual(added([OVERCHARGED]), ['Overcharged: 10% more enchantment points, no limit on enchantments']);
+  assert.deepEqual(added([OVERCHARGED]), [
+    'Overcharged: 2,700 more enchantment points. Past ten enchantments, one drawback or bound soul.',
+  ]);
   assert.deepEqual(added(['cracked', 'setting']), ['Cracked: a quarter of its enchantment points lost']);
   assert.deepEqual(
     LR.rarityLines({ ...sword, isIdentified: false, chaos: [OVERCHARGED] }).length,

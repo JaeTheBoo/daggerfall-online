@@ -45,6 +45,9 @@ export const STRONGER = Object.freeze({ minor: 'good', good: 'strong' });
 /** The chaos results that stay with a piece: fewer points, a drawback, more points and no limit on its enchantments, or an
  *  open socket. A cursed piece keeps its mark when a temple lifts the drawback, so the two can be told apart. */
 export const CHAOS_MARKS = Object.freeze(['cracked', 'cursed', 'overcharged', 'setting']);
+/** The enchantment points each Overcharged mark adds to a piece, whatever it is made of: three of the item maker's Enhances
+ *  Skill. A share of the piece's own points would be worth nothing on armour, which has few. */
+export const OVERCHARGED_POINTS = 2700;
 
 // ── The rows of the lists ────────────────────────────────────────────
 

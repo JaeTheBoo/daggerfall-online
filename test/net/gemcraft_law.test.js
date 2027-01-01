@@ -1,7 +1,7 @@
 // The law of a craft with gems: the lists, the odds, the strengths, the chaos roll and what a record signs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAOS_MARKS } from '../../src/systems/loot/gemAffixes.js';
+import { CHAOS_MARKS, OVERCHARGED_POINTS } from '../../src/systems/loot/gemAffixes.js';
 import { TRADEOFF_IDS } from '../../src/systems/loot/tradeoffPicks.js';
 import {
   AFFIXES_A_PIECE,
@@ -314,13 +314,15 @@ test('a weapon and gauntlets may roll a technique beside their three affixes, ne
   assert.equal(share('ring:gold:set'), 0);
 });
 
-test('chaos changes the points: a tenth of the base for each Overcharged gem, then a quarter off for each Cracked one', () => {
-  assert.equal(chaosPoints(2880, 1800, undefined), 2880);
-  assert.equal(chaosPoints(2880, 1800, ['overcharged']), 3060);
-  assert.equal(chaosPoints(2880, 1800, ['overcharged', 'overcharged']), 3240);
-  assert.equal(chaosPoints(2880, 1800, ['cracked']), 2160);
-  assert.equal(chaosPoints(2880, 1800, ['cracked', 'overcharged']), 2295);
-  assert.equal(chaosPoints(2880, 1800, ['setting']), 2880);
+test('chaos changes the points: 2,700 more for each Overcharged gem, then a quarter off for each Cracked one', () => {
+  assert.equal(OVERCHARGED_POINTS, 2700);
+  assert.equal(chaosPoints(2880, undefined), 2880);
+  assert.equal(chaosPoints(2880, ['overcharged']), 5580);
+  assert.equal(chaosPoints(120, ['overcharged']), 2820, 'the same on a piece with few points of its own');
+  assert.equal(chaosPoints(2880, ['overcharged', 'overcharged']), 8280);
+  assert.equal(chaosPoints(2880, ['cracked']), 2160);
+  assert.equal(chaosPoints(2880, ['cracked', 'overcharged']), 4185);
+  assert.equal(chaosPoints(2880, ['setting']), 2880);
 });
 
 test('a record signs every affix as rolled, and reads back the same; a line of no shape is refused', () => {

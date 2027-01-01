@@ -21,7 +21,7 @@ const enchanted = (r, rows = [enchantmentSettings('FeatherWeight', -1), enchantm
 /** The Aetheric weapons the item maker took before, by record. */
 const ONCE_TAKEN = ['ruhn-gatecleaver', 'oath-longsword', 'thieftaker-saber', 'orcsbane-mace'];
 test('MAKER-KEPT: Aetheric armour, a shield and a weapon the maker once took, enchanted, carry no finding in the save or on the market (mutant: the maker\'s rows refused)', () => {
-  assert.equal(ITEM_LAW_VERSION, 18);
+  assert.equal(ITEM_LAW_VERSION, 19);
   assert.deepEqual([...REGALIA, ...RAID_SET_PIECES].filter((r) => r.group === 'Weapons').map((r) => r.id), ONCE_TAKEN);
   for (const r of AETHERIC_RECORDS) {
     if (r.group === 'Weapons' && !ONCE_TAKEN.includes(r.id)) {

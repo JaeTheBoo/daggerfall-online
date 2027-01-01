@@ -244,7 +244,7 @@ function setJewel(item, r, hand) {
   item.name =
     word && typeof item.name === 'string' && item.name.includes(word) ? item.name.replace(word, r.name) : r.name;
   const basePoints = base?.enchantmentPoints ?? 0;
-  item.enchantmentPoints = chaosPoints(jewelPoints(r, basePoints, hand), basePoints, item.chaos);
+  item.enchantmentPoints = chaosPoints(jewelPoints(r, basePoints, hand), item.chaos);
   if (jewelHandOk(r, hand)) item.hand = hand; // AUDIT PROF-541 J6: the jeweller's hand kept on the piece - its points' cap its own (enchanting.js craftedJewelPoints)
   const gem = r.gem ? (templateByIndex(minedMaterial(r.gem)?.templateIndex ?? -1)?.basePrice ?? 0) : 0;
   item.value = Math.max(

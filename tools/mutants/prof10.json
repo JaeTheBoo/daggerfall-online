@@ -671,7 +671,7 @@
   {
     "name": "AUDIT-PROF10-J1-no-cap",
     "file": "src/systems/enchanting.js",
-    "old": "Math.min(item.enchantmentPoints, chaosPoints(jewelPoints(r, tpl, item.hand ?? null), tpl, item.chaos))",
+    "old": "isOvercharged(item) ? most : Math.min(item.enchantmentPoints, most)",
     "new": "item.enchantmentPoints",
     "tests": [
       "test/systems/prof10_client.test.js"
@@ -680,8 +680,8 @@
   {
     "name": "AUDIT-PROF10-J1-cap-max",
     "file": "src/systems/enchanting.js",
-    "old": "  return Math.min(item.enchantmentPoints, chaosPoints(jewelPoints(r, tpl, item.hand ?? null), tpl, item.chaos));",
-    "new": "  return Math.max(item.enchantmentPoints, chaosPoints(jewelPoints(r, tpl, item.hand ?? null), tpl, item.chaos));",
+    "old": "isOvercharged(item) ? most : Math.min(item.enchantmentPoints, most)",
+    "new": "isOvercharged(item) ? most : Math.max(item.enchantmentPoints, most)",
     "tests": [
       "test/systems/prof10_client.test.js"
     ]
@@ -689,8 +689,8 @@
   {
     "name": "AUDIT-PROF-541-J6-hand-ignored",
     "file": "src/systems/enchanting.js",
-    "old": "  return Math.min(item.enchantmentPoints, chaosPoints(jewelPoints(r, tpl, item.hand ?? null), tpl, item.chaos));",
-    "new": "  return Math.min(item.enchantmentPoints, chaosPoints(jewelPoints(r, tpl,  null), tpl, item.chaos));",
+    "old": "chaosPoints(jewelPoints(r, tpl, item.hand ?? null), item.chaos)",
+    "new": "chaosPoints(jewelPoints(r, tpl, null), item.chaos)",
     "tests": [
       "test/systems/prof10_client.test.js"
     ]
@@ -698,8 +698,8 @@
   {
     "name": "AUDIT-PROF-541-J6-goldsmith-assumed",
     "file": "src/systems/enchanting.js",
-    "old": "  return Math.min(item.enchantmentPoints, chaosPoints(jewelPoints(r, tpl, item.hand ?? null), tpl, item.chaos));",
-    "new": "  return Math.min(item.enchantmentPoints, chaosPoints(jewelPoints(r, tpl, item.hand ?? 1), tpl, item.chaos));",
+    "old": "chaosPoints(jewelPoints(r, tpl, item.hand ?? null), item.chaos)",
+    "new": "chaosPoints(jewelPoints(r, tpl, item.hand ?? 1), item.chaos)",
     "tests": [
       "test/systems/prof10_client.test.js"
     ]

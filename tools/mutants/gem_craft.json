@@ -115,13 +115,23 @@
   {
     "name": "GEM-CRAFT-overcharged-of-no-worth",
     "file": "src/net/gemCraftLaw.js",
-    "old": "  let left = points + Math.floor((base * OVERCHARGED_PERCENT * count('overcharged')) / 100);",
+    "old": "  let left = points + OVERCHARGED_POINTS * count('overcharged');",
     "new": "  let left = points;",
     "tests": [
       "test/net/gemcraft_law.test.js",
       "test/net/gemcraft_piece.test.js"
     ],
-    "why": "An Overcharged gem adds a tenth of the piece's own points."
+    "why": "An Overcharged gem adds its flat points."
+  },
+  {
+    "name": "GEM-CRAFT-overcharged-by-its-stored-points",
+    "file": "src/systems/enchanting.js",
+    "old": "  return isOvercharged(item) ? most : Math.min(item.enchantmentPoints, most);",
+    "new": "  return Math.min(item.enchantmentPoints, most);",
+    "tests": [
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "An Overcharged accessory made before the bonus grew has the new one too."
   },
   {
     "name": "GEM-CRAFT-cracked-of-no-cost",
