@@ -1181,6 +1181,7 @@ import { drawEnhancedStatusLine } from '../ui/enhanced/enhancedHudText.js';   //
 import { rrRidingOn, rrRidingSetting, BED_MODELS, bedSleepingOn } from '../systems/roleplayRealism/rrRealism.js';   // RR2: EnhancedRiding's switches; CSA-G: the boat's bed is RR1's BedActivation
 import { createRrRidingContacts } from '../systems/roleplayRealism/rrRidingHost.js';   // RR2 / AUDIT-RR F15: the trample and the charge, one home for both outdoor hosts
 import { LETHAL_HIT, bloodHit } from '../combat/blood/bloodDecals.js';   // the trample's splash hands its blow over - a civilian, from the player, gone in one contact
+import { tellEnemyAttack } from '../combat/enemyAttackNotice.js';
 import { RIDING_VOLUME_SCALE } from '../systems/riding.js';   // AUDIT-RR F16: the trample clip at RidingVolumeScale
 import { setRrHostSeams, rrEnabled } from '../systems/roleplayRealism/rrInstall.js';   // RR2: what the riding component reads off the scene
 import { rrFortProximityLines, rrMasterArmorerDiscovery } from '../systems/roleplayRealism/rrQuestLine.js';   // RR3: the two PlayerGPS subscribers
@@ -20455,6 +20456,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       }
       return;
     }
+    if (g.to === (online?.id ?? '')) tellEnemyAttack();
     if (g.to === (online?.id ?? '') && g.d > 0) {
       if (g.r !== DUEL_REF_KIND.Spell) audio.playOneShot(hitSoundFor(null), PLAYER_HIT_VOLUME);
       flashPlayerDamage(g.d);
@@ -20742,6 +20744,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  let land - the duel's own); a blow on me - its flash, its sound and my voice. */
   const wildHpIn = (g) => {
     const me = online?.id ?? '';
+    if (g.to === me && g.by !== me) tellEnemyAttack();   // an evaded blow too
     if ((g.by !== me && g.to !== me) || (g.ev && pvpEvadeHeard(g.by === me))) return;   // PVP-EVADE: a blow evaded is said, no more
     noteWildBlow();   // AUDIT PVP-EASE L2-1: a blow landed, mine or on me - storing locked (wildZone.js WILD_STORE_LOCK_MS)
     const foeId = g.by === me ? g.to : g.by;
@@ -22173,6 +22176,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     maxHealth: () => playerEntity.maxHealth ?? 0,
     hurt: (n) => {
       if (!(playerEntity.health > 0) || !(n > 0)) return;
+      tellEnemyAttack();
       hurtPlayer(playerEntity, n, { cause: 'seaSerpent' });
       betterAmbience.weaponKick(0.5);
       playPlayerVoice(audio, playerPainVoice(playerEntity, n));

@@ -145,6 +145,13 @@ force at the day's start. With no version saved, the code's own tables stand. Th
 | Hunting | Skinning Knife | trace the cut along a body the player's own blow felled |
 | Fishing | Fishing-Net | throw, wait, pull in the tug window |
 
+**Enemies near.** An act starts whoever stands by, and an attack on the player ends it (`src/scenes/gatherHost.js`).
+Any attack counts, harm or none: a blow, a shaft or a spell that hits, misses, is dodged, is blocked or is resisted, from
+a foe, a watchman, a boss or another player. Nothing is taken, the tool does not wear, the node stays and the act can be
+started again. Poison, bleeding, a spell's later rounds, traps and falls are no attack and end nothing. The code that
+lands each attack tells it (`src/combat/enemyAttackNotice.js`). The relay tells a player of another player's blow only
+when it lands or is evaded, so a plain miss in the open zone or a duel ends no act.
+
 The tools are equipment: each has a slot, and its affixes help the harvest from there (`Gathering-Tools.md`).
 
 Each station has its own act too: heat at the anvil, plane at the workbench, stitch at the loom, chisel at the mason's
@@ -461,6 +468,8 @@ This is a departure.
   `src/systems/fishAct.js` - the gathering acts
 - `src/scenes/gatherHost.js`, `src/ui/professions/profPages.js`, `src/ui/professions/craftHall.js` - gathering in the
   world, the Stores and the station pages, what raises a track
+- `src/combat/enemyAttackNotice.js`, `test/scenes/gatherattack.test.js` - an enemy's attack on the player told, and the
+  act it ends
 - `src/ui/professions/professionsPage.js`, `src/ui/professions/craftWindow.js`, `src/ui/professions/craftOverlay.js`,
   `src/ui/clickPairs.js`, `test/ui/professions/professionspage.test.js`, `test/ui/professions/craftwindow.test.js` -
   the Professions page, a craft's window over a page and over the game, the double click

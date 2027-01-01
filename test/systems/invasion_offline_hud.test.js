@@ -19,6 +19,7 @@ import { INVASION_WAVES, INVASION_FAMILIES } from '../../src/systems/toybox/toyb
 import { INVASION_BOSS_HP } from '../../src/net/staffEvent/toyboxEvent.js';
 import { PIXEL_UNITS } from '../../src/net/wire.js';
 import { playerBody, inSuit, DAEDRIC } from '../armouredBody.mjs';
+import { hearEnemyAttacks } from '../enemyAttacks.mjs';
 
 afterEach(() => {
   _resetToyboxNews();
@@ -122,7 +123,8 @@ test('INVASION OFFLINE READOUTS: the panel counts the waves; the bar comes up wa
   assert.equal(r.log.trackers.at(-1), null, 'the panel gone a while after the fall');
 });
 
-test('INVASION ARMOUR: my armour takes its part of a wave foe\'s swing and of the boss\'s heavy blow', async () => {
+test('INVASION ARMOUR: my armour takes its part of a wave foe\'s swing and of the boss\'s heavy blow', async (t) => {
+  const attacks = hearEnemyAttacks(t);
   const me = Object.assign(inSuit(playerBody(50), DAEDRIC), { health: 1000, maxHealth: 1000 });
   const r = rig(me);
   const landed = (share) => armouredBlow(strikeDamage(share, 1000), ordinaryHitKept(me));
@@ -143,6 +145,7 @@ test('INVASION ARMOUR: my armour takes its part of a wave foe\'s swing and of th
   const share = (await swings()).find((blow) => blow.a === INVASION_BLOW.swing).p;
   assert.ok(landed(share) < strikeDamage(share, 1000));
   assert.ok(r.log.hurt.length > 0 && r.log.hurt.every((n) => n === landed(share)), String(r.log.hurt));
+  assert.equal(attacks.count, r.log.hurt.length, 'each is told as an attack on me');
   Object.assign(r.fight(), { wave: INVASION_WAVES, foes: [], nextWaveAt: r.clock.t });
   await r.run(Math.ceil(INVASION_RISE_MS / 250) + 4);
   r.log.hurt.length = 0;

@@ -112,6 +112,7 @@ import { placeFoeFreely } from '../systems/quest/sceneMount.js';   // RVN6: Plac
 import { validSites, validSiteTags, isRiteSite, isStarSite, isColossusSite, WOD_CAMP_PUPPETS_MAX, WOD_STAR_PUPPETS_MAX, WOD_SITES_MAX, WOD_AGE_MAX } from '../world/worldOfDaggerfall/wodShared.js';   // WOD7: a World of Daggerfall camp's foes, shared
 import { validRaidTags, validAlliedIds, validStaffBossTags, RAID_PUPPETS_MAX } from '../world/raidShared.js';   // RAID2: a town's raid, shared
 import { isShipmate, sparedBySwing } from '../combat/friendlyFire.js';   // SHIPMATES: my crew named on the wire, and never the swing's; AUDIT WORLD-EVENTS L4-5: nor a raid's refugees
+import { tellEnemyAttack } from '../combat/enemyAttackNotice.js';
 import { campTagsOf, validCampTags } from '../world/campShared.js';   // OW6: a camp rides tagged, and an heir takes it as a camp
 import { CAMP_SIGHT_RADIUS, CAMP_ALERT_RADIUS, PACK_ALERT_RADIUS } from '../systems/campEncounters.js';   // OW6: a camp taken over sees and wakes as it did
 import { combatVisualsOn, foeDraw, markConcealedHit } from '../systems/combatVisuals.js';   // ECV1: what the enhanced skin draws for a concealed foe
@@ -1306,6 +1307,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   const OWN_BLOW = { blowConnects, calculateAttackDamage, partyHit, blowScaled, tallySkill };
   // The blow's rules come in by the names the body reads them by, so the body is the one text for both.
   function foeBlowAtMe(f, playerFeet, { blowConnects, calculateAttackDamage, partyHit, blowScaled, tallySkill }) {
+    tellEnemyAttack();
     const hdx = playerFeet[0] - f.ai.feet[0], hdz = playerFeet[2] - f.ai.feet[2];
     const wpn = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.mobileType]);
     const mid = [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]];

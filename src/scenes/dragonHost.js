@@ -16,6 +16,7 @@ import { cellRoomOfWire, mapPixelOfWire } from '../net/wire.js';
 import { bossStandIn, bossFrame, bossReach, hostCue, gateHitFlash, standInBlowCap } from '../world/gate/gateBoss.js';
 import { wordShare } from '../combat/healthShare.js';
 import { calculateAttackDamage } from '../combat/formulas.js';
+import { tellEnemyAttack } from '../combat/enemyAttackNotice.js';
 import { setRelayBodies } from '../combat/technique/relayBodies.js';
 import { shaftLanding, shaftOnRelayBody } from '../combat/arrowFlight.js';
 import { setBatchHitFlash, setBatchGlint } from '../systems/hitFlash.js';
@@ -239,6 +240,7 @@ export function createDragonHost(deps) {
   function landOnMe(B) {
     const e = player();
     if (!e || !(e.health > 0)) return;
+    tellEnemyAttack();
     const raw = strikeDamage(B.p, e.maxHealth ?? 1, 0), w = SAVES[B.el];
     const n = w ? savedShare(raw, deps.save ? deps.save(e, B.el) : savingThrow(w[0], w[1], e)) : throughMyArmour(e, raw);
     if (!(n > 0)) return;

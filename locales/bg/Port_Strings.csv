@@ -3472,6 +3472,7 @@ gather.slot.pick.work,"руда, камък и жили със скъпоцен�
 gather.slot.row,"{slot}: {tool}"
 gather.slot.takes,"Приема: {tool}. За: {work}."
 gather.slot.takesEither,"Приема: {tool} или {other}. За: {work}."
+gather.stop.attacked,"Враг ви нападна, затова събирането спря. Нищо не беше взето."
 gather.stop.gone,"Това място засега го няма, затова събирането спря. Нищо не беше взето."
 gather.tool.equipped,"екипиран"
 gather.tool.look,"Разгледайте го"
