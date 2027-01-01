@@ -2,7 +2,7 @@
   {
     "name": "AETHERICMAKER-none-taken",
     "file": "src/systems/enchanting.js",
-    "old": "  if (isAetheric(item)) return own.length === 0;\n",
+    "old": "  if (isAetheric(item)) return isMakerAetheric(item) && own.length === 0;\n",
     "new": "  if (isAetheric(item)) return false;\n",
     "note": "Closes the item maker to an Aetheric piece.",
     "tests": [
@@ -12,9 +12,19 @@
   {
     "name": "AETHERICMAKER-a-found-row-taken",
     "file": "src/systems/enchanting.js",
-    "old": "  if (isAetheric(item)) return own.length === 0;\n",
-    "new": "  if (isAetheric(item)) return true;\n",
+    "old": "  if (isAetheric(item)) return isMakerAetheric(item) && own.length === 0;\n",
+    "new": "  if (isAetheric(item)) return isMakerAetheric(item);\n",
     "note": "The maker takes an Aetheric piece with an enchantment it never laid.",
+    "tests": [
+      "test/systems/fb1003b_aethericmaker.test.js"
+    ]
+  },
+  {
+    "name": "AETHERICMAKER-a-weapon-taken",
+    "file": "src/systems/enchanting.js",
+    "old": "  if (isAetheric(item)) return isMakerAetheric(item) && own.length === 0;\n",
+    "new": "  if (isAetheric(item)) return own.length === 0;\n",
+    "note": "The maker takes an Aetheric weapon.",
     "tests": [
       "test/systems/fb1003b_aethericmaker.test.js"
     ]

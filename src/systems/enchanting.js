@@ -51,7 +51,7 @@ import { recipeById, jewelPoints } from '../net/recipeLaw.js'; // AUDIT PROF10 J
 import { chaosPoints } from '../net/gemCraftLaw.js'; // what a craft's chaos did to a piece's points
 import { enchantmentSettings, forcedEnchantments } from './enchantmentCatalogue.js'; // AUDIT PROF10 J2: a crafted piece's own enchantments, costed as the maker costs a row
 import { ENCHANTMENT_TYPES } from '../formats/magicDef.js'; // and their classic type back to the catalogue's key
-import { isAetheric } from './aetheric.js';
+import { isAetheric, isMakerAetheric } from './aetheric.js';
 import {
   isCursed,
   legendaryById,
@@ -231,14 +231,14 @@ export function rareKeeps(item) {
   return isCurseAlone(rest, item);
 }
 /**
- * Whether the item maker takes a Legendary or an Aetheric piece, by a Rare's rules: once it is identified, with the
- * enchantments its record gave it, its curse's drawback and the maker's own rows, and no other. An Aetheric piece and a
+ * Whether the item maker takes a Legendary, or Aetheric armour or a shield, by a Rare's rules: once it is identified, with
+ * the enchantments its record gave it, its curse's drawback and the maker's own rows, and no other. An Aetheric piece and a
  * Master's work, a Legendary with no record, have only the maker's. @param {any} item @returns {boolean}
  */
 export function recordKeeps(item) {
   if (!lootRarityOn() || item?.isIdentified !== true || item.magic === true || item.artifact === true) return false;
   const own = (item.enchantments ?? []).filter((row) => !makerLaid(row));
-  if (isAetheric(item)) return own.length === 0;
+  if (isAetheric(item)) return isMakerAetheric(item) && own.length === 0;
   if (item.rarity !== 'legendary') return false;
   const given = legendaryById(item.legendary)?.enchantment;
   const isGiven = !!given && own[0]?.type === given.type && own[0]?.param === given.param;
@@ -281,10 +281,10 @@ export const keepsNameText = () => t('enchant.ownName', 'This piece keeps its ow
  *   whatever the points and many would start over budget; the maker's own cost as ever. The item law counts the same way
  *   (itemLaw.js makerFindings).
  * - GILDED-MAKER: a Gilded piece (gildedKeeps), whose rows are all the maker's own, each costing as ever.
- * - An identified Legendary or Aetheric piece (recordKeeps), its record's own rows free as a Rare's are.
+ * - An identified Legendary, or Aetheric armour or shield (recordKeeps), its record's own rows free as a Rare's are.
  * A piece made with gems, an accessory too, is taken as a Rare is: the enchantments its gems gave are free.
  * Answers [] for an item with none, the rows as EnchantmentSettings for any of the doors, and null for any other
- * enchanted item (DFU's refusal), a Legendary or Aetheric piece not yet identified, or a row the catalogue cannot cost.
+ * enchanted item (DFU's refusal), a Legendary or Aetheric piece recordKeeps refuses, or a row the catalogue cannot cost.
  */
 export function keptEnchantments(item) {
   const list = item?.enchantments ?? [];

@@ -55,7 +55,7 @@ test('MAKER-KEPT judge: a checkpoint carrying an enchanted Regalia piece, or a S
     const late = mintAetheric(SERPENT_SET_PIECES[0]);
     applyEnchantments(late, [enchantmentSettings('FeatherWeight', -1), enchantmentSettings('BadReactionsFrom', 1)]);
     await s.put(B, [late]);
-    assert.deepEqual([s.row(B.R.id).held, s.findings(B.R.id, 'law')], [null, []], 'every set is the maker\'s to take');
+    assert.deepEqual([s.row(B.R.id).held, s.findings(B.R.id, 'law')], [null, []], 'every set\'s armour is the maker\'s to take');
     const forged = mintAetheric(SERPENT_SET_PIECES[0]);
     forged.enchantments = [{ type: late.enchantments[0].type, param: late.enchantments[0].param }];
     const C = await s.seat('forged');

@@ -1,6 +1,6 @@
-// The item maker's rows on an Aetheric piece by the item law: lawful on every record, held to the maker's own law, and no
-// other enchantment is. The pieces are the real producers': aetheric.js mintAetheric, and enchanting.js applyEnchantments,
-// the item maker's write.
+// The item maker's rows on an Aetheric piece by the item law: lawful on armour and shields, and on the four weapons the
+// maker once took, held to the maker's own law; on any other weapon, and any other enchantment, a finding. The pieces are
+// the real producers': aetheric.js mintAetheric, and enchanting.js applyEnchantments, the item maker's write.
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,9 +18,16 @@ const enchanted = (r, rows = [enchantmentSettings('FeatherWeight', -1), enchantm
   applyEnchantments(item, rows);
   return item;
 };
-test('MAKER-KEPT: every Aetheric piece, enchanted at the item maker, carries no finding in the save or on the market (mutant: the maker\'s rows refused)', () => {
+/** The Aetheric weapons the item maker took before, by record. */
+const ONCE_TAKEN = ['ruhn-gatecleaver', 'oath-longsword', 'thieftaker-saber', 'orcsbane-mace'];
+test('MAKER-KEPT: Aetheric armour, a shield and a weapon the maker once took, enchanted, carry no finding in the save or on the market (mutant: the maker\'s rows refused)', () => {
   assert.equal(ITEM_LAW_VERSION, 18);
+  assert.deepEqual([...REGALIA, ...RAID_SET_PIECES].filter((r) => r.group === 'Weapons').map((r) => r.id), ONCE_TAKEN);
   for (const r of AETHERIC_RECORDS) {
+    if (r.group === 'Weapons' && !ONCE_TAKEN.includes(r.id)) {
+      assert.deepEqual([itemFindings(mintAetheric(r)), itemFindings(enchanted(r))], [[], ['aetheric', 'enchantments']], `${r.id}: no maker took it`);
+      continue;
+    }
     assert.deepEqual(itemFindings(mintAetheric(r)), [], `${r.id}: fresh`);
     const item = enchanted(r);
     assert.ok(item.enchantments.length && item.enchantments.every((e) => e.enchantCost !== undefined), `${r.id}: the maker's rows`);

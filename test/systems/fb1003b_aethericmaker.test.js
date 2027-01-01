@@ -1,5 +1,6 @@
-// An Aetheric piece at the item maker: taken as a Rare is, with its own points, its lines and its name its record's.
-// Every fixture is its real producer's: the gate boss's spoils, the Sigil Broker's ware, a raid's thanks.
+// An Aetheric piece at the item maker: armour and a shield are taken as a Rare is, with their own points, their lines and
+// name their record's; a weapon never is. Every fixture is its real producer's: the gate boss's spoils, the Sigil
+// Broker's ware, a raid's thanks.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,53 +20,58 @@ import { seededRolls } from '../../src/systems/seededRolls.js';
 import { itemFindings } from '../../src/systems/item/itemLaw.js';
 import { enchantmentSettings } from '../../src/systems/enchantmentCatalogue.js';
 
-test('the item maker takes an Aetheric piece - the gate boss\'s Regalia, the Broker\'s and a town\'s raid set - by its own points, and leaves its lines and its name alone; one still unknown it refuses', () => {
+test('the item maker takes Aetheric armour - the gate boss\'s Regalia, the Broker\'s and a town\'s raid set - by its own points, and leaves its lines and its name alone; one still unknown, and a weapon, it refuses', () => {
   setPref('lootRarity', true);
-  let seed = 1;
-  while (!rollSpoils(seed, 12).pieces.some((p) => p.item.aetheric === 'ruhn-gatecleaver')) seed++;
-  const axe = rollSpoils(seed, 12).pieces.find((p) => p.item.aetheric === 'ruhn-gatecleaver').item;
-  const ware = brokerStock(20000).find((o) => o.kind === 'regalia').item;
-  let raid = null;
-  for (let s = 1; s < 5000 && !raid; s++) raid = rollRaidSpoils(s, 12, 1).pieces?.find((p) => p.item?.rarity === 'aetheric')?.item ?? null;
-  assert.ok(raid, 'a raid set piece off a real receipt');
+  const isArmour = (item) => item?.rarity === 'aetheric' && item.group === 'Armor';
+  const firstOf = (roll, wanted) => Array.from({ length: 5000 }, (_, at) => at + 1).reduce((got, seed) => got ?? roll(seed).pieces?.find((p) => wanted(p.item))?.item ?? null, null);
+  const axe = firstOf((seed) => rollSpoils(seed, 12), (item) => item?.aetheric === 'ruhn-gatecleaver');
+  const plate = firstOf((seed) => rollSpoils(seed, 12), (item) => item?.aetheric === 'ruhn-warden-plate');
+  const raid = firstOf((seed) => rollRaidSpoils(seed, 12, 1), isArmour);
+  const ware = Array.from({ length: 50 }, (_, at) => brokerStock(20000 + at).find((o) => o.kind === 'regalia')?.item).find(isArmour);
+  assert.ok(axe && plate && raid && ware, 'each off a real receipt');
   const plain = createWeapon(127, WEAPON_MATERIALS.Daedric);
-  for (const it of [axe, ware, raid]) assert.deepEqual(TAB_PAGES.filter((tab) => itemMakerFilter(it, tab)), ['WeaponsAndArmor'], it.name);
-  const player = { goldPieces: 10_000_000, items: [axe, ware, raid, plain] };
+  for (const it of [plate, ware, raid]) assert.deepEqual(TAB_PAGES.filter((tab) => itemMakerFilter(it, tab)), ['WeaponsAndArmor'], it.name);
+  const player = { goldPieces: 10_000_000, items: [axe, plate, ware, raid, plain] };
   const w = new ItemMakerWindow({ player, entity: player, packItems: () => player.items });
-  assert.deepEqual(w.items(), [axe, ware, raid, plain]);
-  // one not yet identified: refused in words, on the list and on the commit path alike
-  const potent = enchantmentSettings('PotentVs', 1);
-  const unknown = { ...axe, isIdentified: undefined };
+  assert.deepEqual(w.items(), [plate, ware, raid, plain], 'the axe is not on the list');
+  // a weapon, and a piece not yet identified: refused in words on the commit path too
+  const potent = enchantmentSettings('FeatherWeight', -1);
+  assert.deepEqual(enchantDecision(axe, [potent], [], { gold: 10_000_000 }), { kind: 'refused', text: makerRefusesText() });
+  const unknown = { ...plate, isIdentified: undefined };
   assert.equal(itemMakerFilter(unknown, 'WeaponsAndArmor'), false);
   assert.deepEqual(enchantDecision(unknown, [potent], [], { gold: 10_000_000 }), { kind: 'refused', text: makerRefusesText() });
   // and one that holds an enchantment the maker never laid
-  const foreign = { ...axe, enchantments: [{ type: potent.type, param: potent.param }] };
+  const foreign = { ...plate, enchantments: [{ type: potent.type, param: potent.param }] };
   assert.equal(itemMakerFilter(foreign, 'WeaponsAndArmor'), false);
   // enchanted as a player does it
-  const lines = structuredClone(axe.affixes);
-  assert.ok(itemEnchantmentPower(axe) >= potent.enchantCost);
-  w._selectItem(axe);
+  const lines = structuredClone(plate.affixes);
+  assert.ok(itemEnchantmentPower(plate) >= potent.enchantCost);
+  w._selectItem(plate);
   w._openRename();
   assert.deepEqual([w.renameBox, w.box.rows.map((r) => r.text)], [null, [keepsNameText()]], 'never renamed');
   w.box = null;
   w.itemName = 'Choppy';
   w.powers = [potent];
   w._enchant();
-  assert.deepEqual([axe.name, axe.affixes, axe.enchantments.length], ["Ruhn's Gatecleaver", lines, 1]);
+  assert.deepEqual([plate.name, plate.affixes, plate.enchantments.length], ["Ruhn's Warden-Plate", lines, 1]);
   assert.equal(player.goldPieces, 10_000_000 - potent.enchantCost * 10, 'paid as for any piece');
-  assert.deepEqual(itemFindings(axe), [], 'lawful');
-  assert.equal(itemMakerFilter(axe, 'WeaponsAndArmor'), true, 'and taken again');
+  assert.deepEqual(itemFindings(plate), [], 'lawful');
+  assert.equal(itemMakerFilter(plate, 'WeaponsAndArmor'), true, 'and taken again');
   // with loot rarity off the maker is Daggerfall's, and no enchanted piece goes back in
   setPref('lootRarity', false);
-  assert.equal(itemMakerFilter(axe, 'WeaponsAndArmor'), false);
+  assert.equal(itemMakerFilter(plate, 'WeaponsAndArmor'), false);
   setPref('lootRarity', true);
 });
 
-test('the item maker takes every piece with a set bonus: each Aetheric record, and a Magic, a Rare and a Legendary piece with each world set\'s sigil', () => {
+test('the item maker takes every Aetheric record\'s armour and shield and no Aetheric weapon, and a Magic, a Rare and a Legendary weapon with each world set\'s sigil', () => {
   setPref('lootRarity', true);
   const rows = () => [enchantmentSettings('FeatherWeight', -1), enchantmentSettings('BadReactionsFrom', 1)];
   for (const record of AETHERIC_RECORDS) {
     const piece = mintAetheric(record);
+    if (record.group === 'Weapons') {
+      assert.deepEqual([keptEnchantments(piece), itemMakerFilter(piece, 'WeaponsAndArmor')], [null, false], record.id);
+      continue;
+    }
     assert.deepEqual(keptEnchantments(piece), [], record.id);
     applyEnchantments(piece, rows());
     assert.deepEqual([piece.name, itemFindings(piece)], [record.name, []], record.id);

@@ -73,8 +73,8 @@
   {
     "name": "MAKER-KEPT-rows-refused",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  if (TIER_MARKS.some((k) => has(item, k)) || !rows.every(isMakerRow)) return ['aetheric'];",
-    "new": "  if (TIER_MARKS.some((k) => has(item, k)) || rows.length) return ['aetheric'];",
+    "old": "  const isKept = rows.length === 0 || (mayHoldMakerRows(item) && rows.every(isMakerRow));\n",
+    "new": "  const isKept = rows.length === 0;\n",
     "tests": [
       "test/systems/item/fb1016c_makerkept.test.js",
       "test/server/fb1016c_makerkept_lift.test.js"
@@ -84,12 +84,32 @@
   {
     "name": "MAKER-KEPT-a-found-row",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  if (TIER_MARKS.some((k) => has(item, k)) || !rows.every(isMakerRow)) return ['aetheric'];",
-    "new": "  if (TIER_MARKS.some((k) => has(item, k)) || (rows.length && !rows.some(isMakerRow))) return ['aetheric'];",
+    "old": "  const isKept = rows.length === 0 || (mayHoldMakerRows(item) && rows.every(isMakerRow));\n",
+    "new": "  const isKept = rows.length === 0 || (mayHoldMakerRows(item) && rows.some(isMakerRow));\n",
     "tests": [
       "test/systems/item/fb1016c_makerkept.test.js"
     ],
     "why": "a row no maker laid kept beside the maker's"
+  },
+  {
+    "name": "MAKER-KEPT-any-weapon",
+    "file": "src/systems/item/itemLaw.js",
+    "old": "const mayHoldMakerRows = (item) => isMakerAetheric(item) || ONCE_MAKER_WEAPONS.has(item.aetheric);\n",
+    "new": "const mayHoldMakerRows = (item) => true;\n",
+    "tests": [
+      "test/systems/item/fb1016c_makerkept.test.js"
+    ],
+    "why": "a weapon no maker took, lawful with the maker's rows"
+  },
+  {
+    "name": "MAKER-KEPT-once-taken-dropped",
+    "file": "src/systems/item/itemLaw.js",
+    "old": "const mayHoldMakerRows = (item) => isMakerAetheric(item) || ONCE_MAKER_WEAPONS.has(item.aetheric);\n",
+    "new": "const mayHoldMakerRows = (item) => isMakerAetheric(item);\n",
+    "tests": [
+      "test/systems/item/fb1016c_makerkept.test.js"
+    ],
+    "why": "a weapon enchanted when the maker took it, held"
   },
   {
     "name": "MAKER-KEPT-lift-template-dropped",

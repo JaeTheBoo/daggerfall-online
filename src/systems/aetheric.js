@@ -445,6 +445,8 @@ registerAethericLore((item) => aethericById(item?.aetheric)?.lore ?? null);   //
 export const aethericMaterial = (r) => (r.group === 'Weapons' ? WEAPON_MATERIALS[r.make] : ARMOR_MATERIAL[r.make]);
 /** Is this an Aetheric piece (its tier's own field)? */
 export const isAetheric = (item) => item?.rarity === AETHERIC;
+/** Whether an Aetheric piece is of a kind the item maker takes: armour or a shield, never a weapon. @param {any} item */
+export const isMakerAetheric = (item) => isAetheric(item) && item.group !== 'Weapons';
 
 /**
  * Mint a record as an item: its make (the Regalia's Daedric; RAID4b a raid set's own) through the game's own minters
