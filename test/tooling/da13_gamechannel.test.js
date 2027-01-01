@@ -381,7 +381,7 @@ test('DA13: which path a release takes - the channel for the same shell and gene
   assert.equal(G.routeFor({ seed, manifest: m, failed: ['0.1.10'] }).route, 'game');
   assert.equal(G.routeFor({ seed: null, manifest: m }).route, 'installer');
   // the release's game, as the release lists it - its own download links, and the pack's size
-  const base = 'https://github.com/JaeTheBoo/dfo-online-releases/releases/download/app-v0.1.11/';
+  const base = 'https://github.com/JaeTheBoo/daggerfall-online/releases/download/app-v0.1.11/';
   const rel = { assets: [{ name: G.GAME_FILES.manifest, size: 9, browser_download_url: base + G.GAME_FILES.manifest }, { name: G.GAME_FILES.pack, size: 99, browser_download_url: base + G.GAME_FILES.pack }] };
   assert.deepEqual(G.gameAssetsOf(rel), { manifest: base + G.GAME_FILES.manifest, pack: base + G.GAME_FILES.pack, packSize: 99 });
   assert.equal(G.gameAssetsOf({ assets: rel.assets.slice(0, 1) }), null, 'a release with no pack carries no game');
