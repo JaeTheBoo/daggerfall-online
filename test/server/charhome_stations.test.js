@@ -13,8 +13,8 @@ import { ACT_KINDS, SEAT_OF, actFrameMax, homeKind } from '../../src/net/realm/a
 import { STATION_KEPT_MAX, heldOf } from '../../src/net/realm/heldClock.js';
 import { REALM_LETTER_TEMPLATE, realmLetterOfCredit } from '../../src/net/realm/realmGoldLaw.js';
 import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
-import { FORGE_FEE, ALCHEMY_FEE } from '../../src/net/professionLaw.js';
-import { refusalSig, voucherTrue } from '../../src/net/stationLaw.js';
+import { ALCHEMY_FEE, ENCHANT_FEE, FORGE_FEE } from '../../src/net/professionLaw.js';
+import { DISENCHANT_MOST, refusalSig, voucherTrue } from '../../src/net/stationLaw.js';
 import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { stationTries, judgeRun, freeSaidOne } from '../../tools/gsCheatBots.mjs';
 import { standService, sessionStorageOf } from '../accountDb.mjs';
@@ -130,6 +130,7 @@ test('home stations: both acts are the home\'s own, money acts by id, and the fe
   // each frame as a page sends it, with the longest number and its mark, fits its bound
   const cases = [
     ['stationFee', { w: W1, f: 'workbench', own: 1, cv: 'f'.repeat(24), i: I1 }],
+    ['stationFee', { w: W1, f: 'enchant', n: DISENCHANT_MOST, own: 1, cv: 'f'.repeat(24), i: I1 }],
     ['stationRefund', { w: W1, sig: 'ab'.repeat(32), i: I1 }],
   ];
   for (const [k, a] of cases) {
@@ -139,6 +140,8 @@ test('home stations: both acts are the home\'s own, money acts by id, and the fe
     assert.equal(actFrameOk(raw, m), true);
   }
   assert.equal(ACT_KINDS.stationFee.ok({ w: W1, f: 'fire' }), false);
+  assert.equal(ACT_KINDS.stationFee.ok({ w: W1, f: 'enchant', n: DISENCHANT_MOST + 1 }), false);
+  assert.equal(ACT_KINDS.stationFee.ok({ w: W1, f: 'forge', n: 2 }), false, 'many fees only for a disenchant');
   assert.equal(ACT_KINDS.stationRefund.ok({ w: W1, sig: 'AB'.repeat(32) }), false);
 });
 
@@ -165,6 +168,27 @@ test('home stations: a fee is paid once by its id, answers a voucher for its one
   assert.equal(kept().goldPieces, 100 - FORGE_FEE);
   assert.deepEqual(heldOf(kept().held).sv, [{ i: I1, w: W1, f: 'forge', c: FORGE_FEE }]);
   assert.deepEqual(heldOf(kept().held).ma.map((e) => e.i), [I1]);
+});
+
+test('home stations: a disenchant of many pieces pays a fee for each in one act, coin first, and a refusal gives all of it back (mutants: one fee for them all)', async () => {
+  const pieces = 3;
+  const whole = pieces * ENCHANT_FEE;
+  const { a, ws, act, kept } = await stood({ goldPieces: ENCHANT_FEE, items: [realmLetterOfCredit(whole)] });
+  await act(2, 'stationFee', { w: W1, f: 'enchant', n: pieces, i: I1 });
+  const paid = ws.did();
+  assert.deepEqual([paid.ok, paid.own.c, paid.own.p], [true, -ENCHANT_FEE, -(whole - ENCHANT_FEE)], JSON.stringify(paid));
+  const parts = await voucherTrue(KEY, a.character, paid.v);
+  assert.deepEqual([parts?.w, parts?.f, parts?.g], [W1, 'enchant', whole], 'the voucher names all of it');
+  // asked again by its id: the same voucher, signed again from what the home kept
+  await act(3, 'stationFee', { w: W1, f: 'enchant', n: pieces, i: I1 });
+  assert.equal(ws.did().v, paid.v);
+  await act(4, 'stationRefund', { w: W1, sig: await refusalSig(KEY, a.character, W1), i: I2 });
+  assert.deepEqual([ws.did().own.c, ws.did().own.p], [ENCHANT_FEE, whole - ENCHANT_FEE]);
+  assert.equal(kept().goldPieces, ENCHANT_FEE);
+  // a purse that holds fewer fees than pieces pays none of them
+  await act(5, 'stationFee', { w: W2, f: 'enchant', n: pieces + 2, i: I3 });
+  assert.deepEqual([ws.did().ok, ws.did().why], [false, 'short']);
+  assert.equal(kept().goldPieces, ENCHANT_FEE);
 });
 
 test('home stations: the fee takes coin first and then the pack\'s letters, and a refund gives back each as it was taken (mutants: coin before paper)', async () => {

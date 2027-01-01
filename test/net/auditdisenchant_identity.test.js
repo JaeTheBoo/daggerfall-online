@@ -18,7 +18,7 @@ const success = () => ({ ok: true, data: { store: { material: 'essence:arcane', 
 for (const kind of ['character', 'account']) {
   test(`late disenchant success cannot alter the next ${kind}'s state and is marked elsewhere`, async () => {
     const d = deferred(); const f = fixture({ answer: () => d.promise }); await f.book.refresh();
-    const pending = f.book.disenchant('aaaaaaaaaaaaaaaa');
+    const pending = f.book.disenchant(['aaaaaaaaaaaaaaaa']);
     if (kind === 'character') f.setCharacter('character-B'); else f.setAccount('account-B');
     await f.book.refresh({ force: true }); d.resolve(success()); const result = await pending;
     assert.equal(f.book.held('essence:arcane'), 1);
@@ -28,24 +28,24 @@ for (const kind of ['character', 'account']) {
 }
 test('late disenchant refusal cannot close the next character professions page', async () => {
   const d=deferred(); const f=fixture({answer:()=>d.promise}); await f.book.refresh();
-  const pending=f.book.disenchant('aaaaaaaaaaaaaaaa'); f.setCharacter('character-B'); await f.book.refresh({force:true});
+  const pending=f.book.disenchant(['aaaaaaaaaaaaaaaa']); f.setCharacter('character-B'); await f.book.refresh({force:true});
   d.resolve({ok:false,error:'prof-closed'}); await pending; assert.equal(f.book.state.open,true);
 });
 test('disenchant retry stops before asking under a different account', async () => {
   const pause=deferred(); const f=fixture({answer:async()=>({ok:false,error:'offline'}),sleep:()=>pause.promise});
-  await f.book.refresh(); const pending=f.book.disenchant('aaaaaaaaaaaaaaaa');
+  await f.book.refresh(); const pending=f.book.disenchant(['aaaaaaaaaaaaaaaa']);
   await new Promise(r=>setImmediate(r)); f.setAccount('account-B'); pause.resolve();
   const r=await pending; assert.equal(f.calls(),1); assert.equal(r.elsewhere,true);
 });
 test('same identity success still updates Essence and Enchanting once for duplicate concurrent presses', async () => {
   const d=deferred();const f=fixture({answer:()=>d.promise});await f.book.refresh();
-  const a=f.book.disenchant('aaaaaaaaaaaaaaaa'),b=f.book.disenchant('aaaaaaaaaaaaaaaa');d.resolve(success());
+  const a=f.book.disenchant(['aaaaaaaaaaaaaaaa']),b=f.book.disenchant(['aaaaaaaaaaaaaaaa']);d.resolve(success());
   const results=await Promise.all([a,b]);assert.equal(f.calls(),1);assert.ok(results.every(r=>r.ok));
   assert.equal(f.book.held('essence:arcane'),99);assert.equal(f.book.track('enchanting').rank,80);
 });
 test('realm disenchant response is also scoped to its initiating identity', async () => {
   const d=deferred();const f=fixture({answer:()=>d.promise});await f.book.refresh();
-  const pending=f.book.disenchant('aaaaaaaaaaaaaaaa',{id:'realm-record',seq:1});
+  const pending=f.book.disenchant(['aaaaaaaaaaaaaaaa'],{id:'realm-record',seq:1});
   await new Promise(r=>setImmediate(r));f.setCharacter('character-B');await f.book.refresh({force:true});
   d.resolve(success());const r=await pending;assert.equal(f.book.held('essence:arcane'),1);assert.equal(r.ok,true);assert.equal(r.elsewhere,true);
 });

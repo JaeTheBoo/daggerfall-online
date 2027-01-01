@@ -73,7 +73,7 @@ import { createChipping } from './gemCraft/chipPanel.js';
 import { drawUnknownTab, refinePicksOf, resetRefinePicks } from './gemCraft/unknownTab.js';
 import { chooseWild } from './gemCraft/wildWindow.js';
 import { drawDisenchantBench } from './disenchant/disenchantBench.js';
-import { freshDisenchant, letPicksGo, resetDisenchant, stopRun } from './disenchant/disenchantPicks.js';
+import { freshDisenchant, letPicksGo, resetDisenchant } from './disenchant/disenchantPicks.js';
 import { createStitchAct } from '../../systems/stitchAct.js';
 import { createChiselAct } from '../../systems/chiselAct.js';   // PROF11
 import { createPanAct } from '../../systems/panAct.js';   // PROF9
@@ -142,8 +142,8 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  *   pack's crafted pieces the enchanting station lists (disenchantableOf), each its points and its Essence (AUDIT PROF12 E2:
  *   and its recipe, the XP's tier) - the pieces it may take apart, and (DISENCHANT-SAID) those whose points make no
  *   Essence, `essence` 0, which the page greys with the reason and the station never takes apart
- * @property {(provenance: string, told?: (text: string) => void) => Promise<import('./disenchant/disenchantRun.js').PieceAnswer>} [disenchant]   PROF12: a piece taken apart;
- *   `told` hears that it waits for the station's fee
+ * @property {import('./disenchant/disenchantRun.js').Disenchant} [disenchant]   PROF12: pieces taken apart; `told` hears that
+ *   they wait for the station's fee
  * @property {(where: 'anvil'|'loom') => Array<{ item: any, name: string, recipe: string, quality: number, provenance: string|null }>} [temperable]
  *   CRAFT4: the pack's pieces the station's craft tempers (the smith's at the anvil, the tailor's at the loom), each its
  *   recipe and its quality
@@ -311,7 +311,7 @@ const _mason = craftPage();
 const _cook = craftPage();
 /** The alchemy station keeps its transmutations. @type {any} */
 const _alchemy = craftPage();
-/** PROF12: the enchanting station - the pieces chosen, the run through them and its words. */
+/** PROF12: the enchanting station - the pieces chosen, the press under way and its words. */
 const _enchant = freshDisenchant();
 /** CRAFT4: the temper - the piece in flight, the station its word is (the anvil's or the loom's) and the word; the
  *  Reforge with Essence's piece in flight and its word. */
@@ -393,10 +393,10 @@ export function setDownProfAct() {
     setGameDown(state, said());
     return true;
   }
-  return stopRun(_enchant);   // a run at the enchanting station ends after the piece it is at
+  return false;
 }
 /** Whether an act is under way on the Stores page (the back stack's question). */
-export const profActUnderWay = () => !!(_anvil.act || _bench.act || _loom.act || _mason.act || _cook.act || _jewel.act || _enchant.run);   // PROF11: the chisel; PROF9: the pan; PROF10: the facet
+export const profActUnderWay = () => !!(_anvil.act || _bench.act || _loom.act || _mason.act || _cook.act || _jewel.act);   // PROF11: the chisel; PROF9: the pan; PROF10: the facet
 /** A fresh visit starts plain (the menu calls it with its own reset). */
 export function resetProfPages() {
   _stores.word = null; _stores.benchWord = null; _stores.picked = null;
@@ -2839,9 +2839,8 @@ function drawDisenchants(parts, update, { el, divider }, station, short) {
     isDoubled: specs[50] === DISENCHANTER,
     isShut: !!short,
     rerender: update,
-    disenchant: (provenance, told) => new Promise((resolve) => { pressHost(() => /** @type {any} */ (p.disenchant)(provenance, told), resolve); }),
+    disenchant: (provenances, told) => new Promise((resolve) => { pressHost(() => /** @type {any} */ (p.disenchant)(provenances, told), resolve); }),
   });
-  parts.word.replaceChildren(...(_enchant.word ?? []).map((line) => el('p', 'prof-word', line)));
 }
 /** A button's words, set only where they change. @param {HTMLElement} button @param {string} words */
 function setWords(button, words) {

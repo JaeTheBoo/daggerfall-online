@@ -5,7 +5,7 @@
 // the account service signed gives back exactly what its work's fee took, once. A station the page reads as the
 // character's own is free where the save holds it in one of the character's own rooms, or, for a visitor, where the
 // caravan's room it names says the character sits there with that station.
-import { OWN_STATION_FEE, STATION_FEES, decorStationOf, feeSplit, refusalTrue, voucherSig, voucherText } from '../../src/net/stationLaw.js';
+import { OWN_STATION_FEE, decorStationOf, feeSplit, refusalTrue, stationFeeOf, voucherSig, voucherText } from '../../src/net/stationLaw.js';
 import { STATION_KEPT_MAX, heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { DECOR_ROOM_RE } from '../../src/net/realm/actKinds.js';
 import { caravanHoldsStation } from './caravanStations.js';
@@ -33,8 +33,9 @@ export function ownRoomHoldsStation(save, f) {
 
 /**
  * The home's answer to station act `k` with arguments `a`, for character `id` on save `save` and held clock `clock`:
- * `{ ok: true, set: {}, own, v? }` (a fee answers its voucher, `v`) or `{ ok: false, why }`. A work pays one fee; a
- * refund needs the service's refusal of a work this home took a fee for and has not refunded.
+ * `{ ok: true, set: {}, own, v? }` (a fee answers its voucher, `v`) or `{ ok: false, why }`. A work pays once, a
+ * disenchant of many pieces a fee for each (`n`). A refund needs the service's refusal of a work this home took a fee
+ * for and has not refunded.
  * @param {any} env @param {string} id @param {string} k @param {any} a @param {any} save @param {unknown} clock
  * @returns {Promise<{ ok: true, set: Record<string, unknown>, own: { c?: number, p?: number }, v?: string } | { ok: false, why: string }>}
  */
@@ -44,7 +45,7 @@ export async function stationAnswer(env, id, k, a, save, clock) {
     if (kept.some((e) => e.w === a.w)) return { ok: false, why: 'paid' };
     const isOwnStation =
       a.own === 1 && (ownRoomHoldsStation(save, a.f) || (a.cv !== undefined && (await caravanHoldsStation(env, a.cv, id, a.f))));
-    const g = isOwnStation ? OWN_STATION_FEE : STATION_FEES[/** @type {keyof typeof STATION_FEES} */ (a.f)];
+    const g = isOwnStation ? OWN_STATION_FEE : stationFeeOf(a.f, a.n);
     const split = feeSplit(save, g);
     if (!split) return { ok: false, why: 'short' };
     const sig = await voucherSig(env?.VAULT_KEY, id, a.w, a.f, g);

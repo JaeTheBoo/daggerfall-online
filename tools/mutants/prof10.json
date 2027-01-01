@@ -580,8 +580,8 @@
   {
     "name": "PROF10-pages-facet-no-act",
     "file": "src/ui/professions/profPages.js",
-    "old": "_cook.act || _jewel.act || _enchant.run);",
-    "new": "_cook.act || _enchant.run);",
+    "old": "_cook.act || _jewel.act);",
+    "new": "_cook.act);",
     "tests": [
       "test/systems/prof10_client.test.js"
     ]

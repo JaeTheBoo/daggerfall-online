@@ -17,7 +17,7 @@ import {
   chooseShown,
   chosenOf,
   givesEssence,
-  stopRun,
+  letPicksGo,
   sweptPieces,
   tierWords,
   togglePiece,
@@ -107,7 +107,7 @@ function pieceCard(piece, bench) {
 
 /**
  * The grid of cards. A long pack draws only the cards near what is on screen. `fill` draws those the sift leaves, `shown`
- * are they, and `paint` marks the ones chosen and the ones gone.
+ * are they, and `paint` marks the ones chosen.
  * @param {Bench} bench @param {(provenance: string) => void} press
  */
 function cardGrid(bench, press) {
@@ -123,7 +123,6 @@ function cardGrid(bench, press) {
   const mark = (provenance, card) => {
     const isChosen = state.chosen.has(provenance);
     card.classList.toggle('on', isChosen);
-    card.classList.toggle('gone', state.run?.gone.has(provenance) ?? false);
     card.setAttribute('aria-pressed', String(isChosen));
   };
   const build = (/** @type {BenchPiece} */ piece) => {
@@ -198,33 +197,41 @@ function cardGrid(bench, press) {
   };
 }
 
-/** The lines over the button: what is chosen and what it comes to, or what the run is at. @param {Bench} bench
+/** What the last press came to. @param {Bench['state']} state */
+const wordLines = ({ word }) => (word ?? []).map((line) => element('p', 'prof-word', line));
+
+/** The lines beside the button: what the last press came to, what is chosen now and what it gives, or what is under way.
+ *  @param {Bench} bench
  *  @param {readonly BenchPiece[]} chosen @param {readonly BenchPiece[]} shown @returns {HTMLElement[]} */
 function footLines({ state, room, xpRoom, fee, purse }, chosen, shown) {
   const line = (/** @type {string} */ words, look = '') => element('p', `px-note${look}`, words);
   const { run } = state;
-  if (run) {
-    const progress = element('progress', 'dis-progress');
-    Object.assign(progress, { max: run.of, value: run.gone.size });
+  if (run)
     return [
       line(
-        t('prof.page.enchant.running', 'Taking apart {at} of {of}: {name}', { at: run.at, of: run.of, name: run.name }),
+        t('prof.page.enchant.working', 'Taking apart {n, plural, one {# piece} other {# pieces}}...', { n: run.of }),
+        ' dis-total',
       ),
-      progress,
       ...(run.waits ? [line(run.waits)] : []),
     ];
-  }
+  const last = wordLines(state);
   if (!chosen.length)
-    return [
-      line(
-        t('prof.page.enchant.hint', 'Choose the pieces to take apart. Pieces you wear or have locked are not listed.'),
-      ),
-    ];
+    return last.length
+      ? last
+      : [
+          line(
+            t(
+              'prof.page.enchant.hint',
+              'Choose the pieces to take apart. Pieces you wear or have locked are not listed.',
+            ),
+          ),
+        ];
   const totals = totalsOf(chosen, { room, xpRoom, fee });
   const tiers = tierWords(chosen);
   const hidden = chosen.filter((piece) => !shown.includes(piece)).length;
   const isShort = purse !== null && totals.gold > purse;
   return [
+    ...last,
     line(
       t(
         'prof.page.enchant.chosen',
@@ -289,7 +296,7 @@ export function drawDisenchantBench(part, bench) {
   const { state, pieces, fee, purse, isShut } = bench;
   state.letListGo();
   if (!pieces.length) {
-    part.replaceChildren();
+    part.replaceChildren(...wordLines(state));
     return;
   }
   const offered = pieces.filter(givesEssence);
@@ -309,8 +316,7 @@ export function drawDisenchantBench(part, bench) {
     paint();
   });
   const none = actButton('act', t('prof.page.enchant.clear', 'Choose none'), 'none', () => {
-    state.chosen.clear();
-    state.armedAt = null;
+    letPicksGo(state);
     paint();
   });
   // Two presses, the second no sooner than a double click could bring it: what is taken apart never comes back.
@@ -322,7 +328,6 @@ export function drawDisenchantBench(part, bench) {
       paint();
     } else if (performance.now() - state.armedAt >= SETTLE_MS) runDisenchant(state, chosen, bench.disenchant);
   });
-  const stop = actButton('act', '', 'stop', () => stopRun(state));
 
   function paint() {
     const chosen = chosenOf(state, pieces);
@@ -337,17 +342,11 @@ export function drawDisenchantBench(part, bench) {
     said.replaceChildren(...footLines(bench, chosen, shown));
     all.disabled = isRunning || sweptPieces(shown).every(({ provenance }) => state.chosen.has(provenance));
     none.disabled = isRunning || !chosen.length;
-    go.hidden = isRunning;
-    go.disabled = isShut || !chosen.length || !isPaid;
+    go.disabled = isShut || isRunning || !chosen.length || !isPaid;
     go.textContent = goWords(state, chosen.length);
-    stop.hidden = !isRunning;
-    stop.disabled = state.run?.isStopping ?? false;
-    stop.textContent = stop.disabled
-      ? t('prof.page.enchant.stopping', 'Stopping after this piece...')
-      : t('prof.page.enchant.stop', 'Stop');
   }
 
-  if (!offered.length) box.append(cards.grid);
+  if (!offered.length) box.append(cards.grid, ...wordLines(state));
   else {
     const refill = () => {
       state.sift.top = 0;
@@ -374,15 +373,13 @@ export function drawDisenchantBench(part, bench) {
           ),
         ),
       );
-    const acts = element('div', 'dis-acts');
-    acts.append(go, stop);
     const foot = element('div', 'dis-foot');
-    foot.append(said, acts);
+    foot.append(said, go);
     box.append(sift, choose, cards.grid, foot);
   }
   state.redraw = bench.rerender;
   state.paint = paint;
-  // painted first, so the focus never goes to a button that the run hides
+  // painted first, so the focus never goes to a button that the press shuts
   paint();
   repaintKeepingScroll(part, () => part.replaceChildren(box), { focus: true });
 }

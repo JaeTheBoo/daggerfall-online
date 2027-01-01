@@ -755,17 +755,17 @@
   },
   {
     "name": "PROF12-svc-dis-listed",
-    "file": "server-account/src/alchemy.js",
-    "old": "      WHERE EXISTS (SELECT 1 FROM products WHERE provenance = ?4 AND owner = ?1 AND listed = 0)",
-    "new": "      WHERE EXISTS (SELECT 1 FROM products WHERE provenance = ?4 AND owner = ?1)",
+    "file": "server-account/src/disenchant.js",
+    "old": "WHERE provenance = ${pv} AND owner = ${player} AND listed = 0)",
+    "new": "WHERE provenance = ${pv} AND owner = ${player})",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
   },
   {
     "name": "PROF12-svc-dis-kept",
-    "file": "server-account/src/alchemy.js",
-    "old": "    db.prepare(`DELETE FROM products WHERE provenance = ?4 AND ${decided}`).bind(player.id, rid, nonce, provenance),\n",
+    "file": "server-account/src/disenchant.js",
+    "old": "    db\n      .prepare(`DELETE FROM products WHERE provenance IN (SELECT provenance FROM prof_disenchants WHERE ${ofLot})`)\n      .bind(player, rid, nonce),\n",
     "new": "",
     "tests": [
       "test/net/prof12_service.test.js"
@@ -773,27 +773,27 @@
   },
   {
     "name": "PROF12-svc-dis-no-hand",
-    "file": "server-account/src/alchemy.js",
-    "old": "const points = piecePoints(r, p.hand == null ? null : Number(p.hand));",
-    "new": "const points = piecePoints(r, null);",
+    "file": "server-account/src/disenchant.js",
+    "old": "piecePoints(recipeById(piece.recipe), piece.hand == null ? null : Number(piece.hand))",
+    "new": "piecePoints(recipeById(piece.recipe), null)",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
   },
   {
     "name": "PROF12-svc-dis-disenchanter",
-    "file": "server-account/src/alchemy.js",
-    "old": "const essence = essenceOf(points, specs[50] === DISENCHANTER);",
-    "new": "const essence = essenceOf(points, false);",
+    "file": "server-account/src/disenchant.js",
+    "old": "      isDoubled: specs[50] === DISENCHANTER,",
+    "new": "      isDoubled: false,",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
   },
   {
     "name": "PROF12-svc-dis-xp-doubled",
-    "file": "server-account/src/alchemy.js",
-    "old": "  const xp = scaleXp(disenchantXp(r, rank, base, p.bought_with == null),",
-    "new": "  const xp = scaleXp(disenchantXp(r, rank, essence, p.bought_with == null),",
+    "file": "server-account/src/disenchant.js",
+    "old": "disenchantXp(recipeById(piece.recipe), rank, essenceOf(points), ",
+    "new": "disenchantXp(recipeById(piece.recipe), rank, essence, ",
     "tests": [
       "test/net/prof12_service.test.js"
     ],
@@ -801,9 +801,9 @@
   },
   {
     "name": "PROF12-svc-dis-empty",
-    "file": "server-account/src/alchemy.js",
-    "old": "  if (essence < 1) return { error: 'prof-no-essence' };",
-    "new": "  if (essence < 0) return { error: 'prof-no-essence' };",
+    "file": "server-account/src/disenchant.js",
+    "old": "essenceOf(pointsOf(piece)) >= 1",
+    "new": "essenceOf(pointsOf(piece)) >= 0",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
@@ -829,27 +829,27 @@
   },
   {
     "name": "PROF12-svc-dis-bad-id",
-    "file": "server-account/src/alchemy.js",
-    "old": "  if (typeof provenance !== 'string' || !PROVENANCE_RE.test(provenance)) return { error: 'bad-piece' };",
-    "new": "  if (typeof provenance !== 'string') return { error: 'bad-piece' };",
+    "file": "server-account/src/disenchant.js",
+    "old": "provenances.every((one) => typeof one === 'string' && PROVENANCE_RE.test(one))",
+    "new": "provenances.every((one) => typeof one === 'string')",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
   },
   {
     "name": "PROF12-svc-dis-repeat",
-    "file": "server-account/src/alchemy.js",
-    "old": "  if (prior) return disenchantAnswer(db, player, prior, nowS, { repeat: true });",
-    "new": "  if (prior && false) return disenchantAnswer(db, player, prior, nowS, { repeat: true });",
+    "file": "server-account/src/disenchant.js",
+    "old": "  if (prior.length) return lotAnswer(",
+    "new": "  if (prior.length < 0) return lotAnswer(",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
   },
   {
     "name": "PROF12-svc-dis-no-xp",
-    "file": "server-account/src/alchemy.js",
-    "old": "SELECT ?1, ?2, 'enchanting', MIN(${cap}, xp), ?4 FROM prof_disenchants",
-    "new": "SELECT ?1, ?2, 'enchanting', 0, ?4 FROM prof_disenchants",
+    "file": "server-account/src/disenchant.js",
+    "old": "'${ENCHANTING}', MIN(${cap}, SUM(xp)), ?5 FROM prof_disenchants",
+    "new": "'${ENCHANTING}', 0, ?5 FROM prof_disenchants",
     "tests": [
       "test/net/prof12_service.test.js",
       "test/systems/prof12_client.test.js"
@@ -1106,8 +1106,8 @@
   {
     "name": "PROF12-book-brew-unkept",
     "file": "src/net/profBook.js",
-    "old": "        const kept = keptOf(key);\n        kept.crafts.push(w);\n        writeKept(kept, key);\n        return craftOne(w, key, mint);\n      })().finally(() => { _craftBusy = null; });\n      return _craftBusy;\n    },\n    /** A crafted piece DISENCHANTED",
-    "new": "        return craftOne(w, key, mint);\n      })().finally(() => { _craftBusy = null; });\n      return _craftBusy;\n    },\n    /** A crafted piece DISENCHANTED",
+    "old": "        const kept = keptOf(key);\n        kept.crafts.push(w);\n        writeKept(kept, key);\n        return craftOne(w, key, mint);\n      })().finally(() => { _craftBusy = null; });\n      return _craftBusy;\n    },\n    /** Crafted pieces disenchanted",
+    "new": "        return craftOne(w, key, mint);\n      })().finally(() => { _craftBusy = null; });\n      return _craftBusy;\n    },\n    /** Crafted pieces disenchanted",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1169,11 +1169,11 @@
   },
   {
     "name": "PROF12-world-dis-kept-piece",
-    "file": "src/scenes/professionsHost.js",
-    "old": "if (at >= 0) out = { piece: playerEntity.items.splice(at, 1)[0], at };",
-    "new": "if (at < 0) out = { piece: playerEntity.items.splice(at, 1)[0], at };",
+    "file": "src/scenes/disenchantHost.js",
+    "old": "  pack.splice(0, pack.length, ...kept);\n",
+    "new": "",
     "tests": [
-      "test/systems/prof12_client.test.js"
+      "test/scenes/disenchanthost.test.js"
     ],
     "note": "AUDIT PROF-541 (RE-AIMED by content): the piece taken by takeOut."
   },
@@ -1536,34 +1536,35 @@
   },
   {
     "name": "PROF-541-B2-take",
-    "file": "server-account/src/alchemy.js",
-    "old": "return at >= 0 && tradeableRecord(items[at]) && takeTradeGoods(save, { items: [items[at]], gold: 0 }, [at]) ? null : 'prof-piece-gone';",
-    "new": "return null;",
+    "file": "server-account/src/disenchant.js",
+    "old": "      return takeTradeGoods(save, { items: move.items, gold: 0 }, picks) ? null : 'prof-piece-gone';",
+    "new": "      return null;",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
   },
   {
     "name": "PROF-541-B2-guard",
-    "file": "server-account/src/alchemy.js",
-    "old": "...(prep ? [mustChange(db)] : []),",
-    "new": "...([]),",
+    "file": "server-account/src/disenchant.js",
+    "old": "    mustChange(db, pieces.length), // one piece that may not go, and nothing of the lot goes\n",
+    "new": "",
     "tests": [
-      "test/net/prof12_service.test.js"
+      "test/net/prof12_service.test.js",
+      "test/server/disenchantlots.test.js"
     ]
   },
   {
     "name": "PROF-541-B2-first",
-    "file": "server-account/src/alchemy.js",
-    "old": "const side = await realmActFirst(db, player.id, character, realm);   // AUDIT PROF-541 B2",
-    "new": "const side = { at: null };   // AUDIT PROF-541 B2",
+    "file": "server-account/src/disenchant.js",
+    "old": "  const side = await realmActFirst(db, player.id, character, realm);",
+    "new": "  const side = /** @type {any} */ ({ at: null });",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
   },
   {
     "name": "PROF-541-B2-why",
-    "file": "server-account/src/alchemy.js",
+    "file": "server-account/src/disenchant.js",
     "old": "? { why: 'disenchanted' } : {}",
     "new": "? {} : {}",
     "tests": [
@@ -1591,8 +1592,8 @@
   {
     "name": "PROF-541-B2-bucket",
     "file": "server-account/src/index.js",
-    "old": "disenchantPiece({ ...ctx, bucket: env.SAVES }, who.player",
-    "new": "disenchantPiece(ctx, who.player",
+    "old": "disenchant({ ...ctx, bucket: env.SAVES }, who.player",
+    "new": "disenchant(ctx, who.player",
     "tests": [
       "test/net/prof12_service.test.js",
       "test/systems/prof12_client.test.js"
@@ -1619,19 +1620,19 @@
   {
     "name": "PROF-541-B2-wire",
     "file": "src/net/accountClient.js",
-    "old": "post('/v1/prof/disenchant', { character, provenance, rid, ...(realm ? { realm } : {}), ...stationWord(st) })",
-    "new": "post('/v1/prof/disenchant', { character, provenance, rid, ...stationWord(st) })",
+    "old": "post('/v1/prof/disenchant', { character, provenances, rid, ...(realm ? { realm } : {}), ...stationWord(st) })",
+    "new": "post('/v1/prof/disenchant', { character, provenances, rid, ...stationWord(st) })",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
   },
   {
     "name": "PROF-541-B2-world-gone",
-    "file": "src/scenes/professionsHost.js",
-    "old": "r?.error === 'prof-no-piece' && r?.why === 'disenchanted' && takeOut()",
-    "new": "r?.error === 'prof-no-piece' && r?.why === 'never' && takeOut()",
+    "file": "src/scenes/disenchantHost.js",
+    "old": "saidOf.get(provenance)?.why === 'disenchanted'",
+    "new": "saidOf.get(provenance)?.why === 'never'",
     "tests": [
-      "test/systems/prof12_client.test.js"
+      "test/scenes/disenchanthost.test.js"
     ]
   },
   {
@@ -1654,29 +1655,29 @@
   },
   {
     "name": "PROF-541-R2-C1-landed-unread",
-    "file": "src/scenes/professionsHost.js",
-    "old": "          if (!r.data) profBook.refresh({ force: true }).catch(() => {});\n",
+    "file": "src/scenes/disenchantHost.js",
+    "old": "        if (!answer.data) readAgain();\n",
     "new": "",
     "tests": [
-      "test/systems/prof12_client.test.js"
+      "test/scenes/disenchanthost.test.js"
     ]
   },
   {
     "name": "PROF-541-R2-C1-gone-unread",
-    "file": "src/scenes/professionsHost.js",
-    "old": "              profBook.refresh({ force: true }).catch(() => {});\n              saveSoon.changed();",
-    "new": "              saveSoon.changed();",
+    "file": "src/scenes/disenchantHost.js",
+    "old": "        readAgain();\n        changed();\n      }\n",
+    "new": "        changed();\n      }\n",
     "tests": [
-      "test/systems/prof12_client.test.js"
+      "test/scenes/disenchanthost.test.js"
     ]
   },
   {
     "name": "PROF-541-R2-N1-gone-unpaid",
-    "file": "src/scenes/professionsHost.js",
-    "old": "if (owed > 0) deductGold(playerEntity, owed);",
-    "new": "if (owed < 0) deductGold(playerEntity, owed);",
+    "file": "src/scenes/disenchantHost.js",
+    "old": "        came.paid += press.home ? 0 : pay(press, fee * copies);\n",
+    "new": "",
     "tests": [
-      "test/systems/prof12_client.test.js"
+      "test/scenes/disenchanthost.test.js"
     ]
   },
   {
@@ -1702,9 +1703,9 @@
   },
   {
     "name": "PROF541-R2-S6-no-arrows",
-    "file": "server-account/src/alchemy.js",
-    "old": "  if (!pieceListable(p.recipe)) return { error: 'prof-no-essence' };",
-    "new": "  if (false) return { error: 'prof-no-essence' };",
+    "file": "server-account/src/disenchant.js",
+    "old": "    return pieceListable(piece.recipe) && essenceOf(",
+    "new": "    return essenceOf(",
     "tests": [
       "test/net/prof12_service.test.js"
     ],
@@ -1731,26 +1732,26 @@
   {
     "name": "PROF-541-B8-full-shuts-the-press",
     "file": "src/ui/professions/disenchant/disenchantBench.js",
-    "old": "    go.disabled = isShut || !chosen.length || !isPaid;\n",
-    "new": "    go.disabled = isShut || !chosen.length || !isPaid || totalsOf(chosen, bench).lost > 0;\n",
+    "old": "    go.disabled = isShut || isRunning || !chosen.length || !isPaid;\n",
+    "new": "    go.disabled = isShut || isRunning || !chosen.length || !isPaid || totalsOf(chosen, bench).lost > 0;\n",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
   },
   {
     "name": "PROF12-svc-dis-full-refused",
-    "file": "server-account/src/alchemy.js",
-    "old": "        AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = ?4)${sv.held}`)",
-    "new": "        AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = ?4)\n        AND COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?12), 0) + ?7 <= ?13${sv.held}`)",
+    "file": "server-account/src/disenchant.js",
+    "old": "      WHERE ${freeSql(part('provenance'), '?1')}${voucher.held}`,",
+    "new": "      WHERE ${freeSql(part('provenance'), '?1')}\n        AND COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?5), 0) + ${part('essence')} <= ?6${voucher.held}`,",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
   },
   {
     "name": "PROF12-svc-dis-full-stores-all",
-    "file": "server-account/src/alchemy.js",
-    "old": "SELECT player, char_id, ?4, origin, kept FROM prof_disenchants",
-    "new": "SELECT player, char_id, ?4, origin, essence FROM prof_disenchants",
+    "file": "server-account/src/disenchant.js",
+    "old": "?4, origin, SUM(kept) FROM prof_disenchants",
+    "new": "?4, origin, SUM(essence) FROM prof_disenchants",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
@@ -1776,10 +1777,10 @@
   {
     "name": "PROF12-E2-lost-unsaid",
     "file": "src/ui/professions/disenchant/disenchantRun.js",
-    "old": "  const lost = answer.essence - answer.kept;\n",
-    "new": "  const lost = 0;\n",
+    "old": "  const lost = sum((answer) => essenceIn(answer) - (answer.gave?.kept ?? essenceIn(answer)));",
+    "new": "  const lost = 0;",
     "tests": [
-      "test/systems/prof12_client.test.js"
+      "test/ui/professions/disenchantbench.test.js"
     ]
   }
 ]

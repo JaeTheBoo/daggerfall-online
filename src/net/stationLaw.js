@@ -1,8 +1,9 @@
 // @ts-check
 // A crafting station's fee for a realm character a home holds. The home debits the fee, coin first and then paper, and
-// signs a one-use voucher for one work (`w`). The account service checks the voucher and spends it in the work's own
-// batch. A work the service refuses gets a signed refusal, and the home refunds the fee once on it. Both signatures use
-// a key derived from the vault's key, kept apart from its other uses by the derivation's own words.
+// signs a one-use voucher for one work (`w`); a disenchant's pays a fee for each of its pieces. The account service
+// checks the voucher and spends it in the work's own batch. A work the service refuses gets a signed refusal, and the
+// home refunds the fee once on it. Both signatures use a key derived from the vault's key, kept apart from its other
+// uses by the derivation's own words.
 import { ALCHEMY_FEE, ENCHANT_FEE, FORGE_FEE, JEWEL_FEE, LOOM_FEE, MASON_FEE, WORKBENCH_FEE, smeltRecipe, trackOf } from './professionLaw.js';
 import { SOCKET_KIT_KIND, recipeById } from './recipeLaw.js';
 import { countGold } from './realm/homeChange.js';
@@ -32,6 +33,16 @@ const whole = (v, least, most) => Number.isSafeInteger(v) && /** @type {number} 
  * (the account's home, its guild's hall, its guild's palace). @param {unknown} v
  */
 export const freeRoomOk = (v) => Array.isArray(v) && v.length === 2 && whole(v[0], -(2 ** 31), 2 ** 32 - 1) && whole(v[1], 0, 2 ** 32 - 1);
+/** The most pieces one disenchant takes apart, and so the most fees one voucher pays at once. */
+export const DISENCHANT_MOST = 500;
+/** Whether one voucher may pay `n` fees at station `f`: one at any, and at the Enchanting Station one for each piece of a
+ *  disenchant. @param {string} f @param {unknown} n */
+export const feeWorksOk = (f, n) => n === 1 || (f === 'enchant' && whole(n, 1, DISENCHANT_MOST));
+/** What `n` fees at station `f` come to. @param {string} f @param {number} [n] */
+export const stationFeeOf = (f, n = 1) => STATION_FEES[/** @type {keyof typeof STATION_FEES} */ (f)] * n;
+/** How many fees work `kind` with body `b` costs: a disenchant one for each piece, any other work one.
+ *  @param {string} kind @param {any} b @returns {number} */
+export const feesOf = (kind, b) => (kind === 'disenchant' && Array.isArray(b?.provenances) ? b.provenances.length : 1);
 /** A work's id, which the page mints: 16 hex digits. */
 export const WORK_ID_RE = /^[0-9a-f]{16}$/;
 /** A voucher's or a refusal's signature: a hex HMAC. */
@@ -100,15 +111,15 @@ export function feeSplit(who, g) {
 export const OWN_STATION_FEE = 0;
 
 /**
- * A voucher's parts, or null when it is no voucher: the fee must be its station's, or OWN_STATION_FEE where the home
- * found the station the character's own. @param {unknown} v
+ * A voucher's parts, or null when it is no voucher: the fee must be its station's, once or as often as one voucher may pay
+ * it there, or OWN_STATION_FEE where the home found the station the character's own. @param {unknown} v
  */
 export function voucherParts(v) {
   if (typeof v !== 'string' || v.length > VOUCHER_MAX) return null;
   const m = VOUCHER_RE.exec(v);
   if (!m || !stationOk(m[2])) return null;
   const g = Number(m[3]);
-  if (g !== OWN_STATION_FEE && g !== STATION_FEES[/** @type {keyof typeof STATION_FEES} */ (m[2])]) return null;
+  if (g !== OWN_STATION_FEE && !feeWorksOk(m[2], g / stationFeeOf(m[2]))) return null;
   return { w: m[1], f: m[2], g, sig: m[4] };
 }
 /** A voucher as the wire carries it. @param {string} w @param {string} f @param {number} g @param {string} sig */

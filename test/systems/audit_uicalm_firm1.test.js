@@ -534,10 +534,11 @@ test('AUDIT UICALM-FIRM1 L5 H4: every craft route takes the tree\'s hand on its 
   const after = await plainSmelt(p);
   assert.equal(after.body.xp, scaleXp(before.body.xp, xpPct(treeStats(best), 'smithing')));
   assert.ok(after.body.xp > before.body.xp);
-  const prof = read('server-account/src/professions.js'), alch = read('server-account/src/alchemy.js'), mix = read('server-account/src/mixing.js');
+  const prof = read('server-account/src/professions.js'), apart = read('server-account/src/disenchant.js'), mix = read('server-account/src/mixing.js');
   assert.match(prof, /\n {4}xpPct\(await firmStatsOf\(db, player, env, character\), craft\)\);   \/\/ FIRM1: the Firmament's hand on the craft's XP/);
   assert.match(mix, /const firm = xpPct\(await firmStatsOf\(db, player, env, character\), ALCHEMY\);\n {2}const xp = scaleXp\(mixXp\(\{ effects: record\.e\.length, templates, rank \}\) \* cameOut, firm\);/);   // the mix's XP scaled, its discoveries never
-  assert.match(alch, /const xp = scaleXp\(disenchantXp\(r, rank, base, p\.bought_with == null\), xpPct\(await firmStatsOf\(db, player, env, character\), 'enchanting'\)\);/);   // PIN MOVED (CLOTH-GEMS): the piece's own origin read
+  assert.match(apart, /\n {6}percent: xpPct\(await firmStatsOf\(db, player, env, character\), ENCHANTING\),/);
+  assert.match(apart, /const xp = scaleXp\(\n\s*disenchantXp\([^;]*\),\n\s*percent,\n\s*\);/);
 });
 
 test('AUDIT UICALM-FIRM1 L5 M3: the budget\'s numbers as the design page says them, and every price small, whichever way its channel reads', () => {

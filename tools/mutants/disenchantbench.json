@@ -38,8 +38,8 @@
   {
     "name": "DISENCHANT-MANY-a-change-keeps-the-first-press",
     "file": "src/ui/professions/disenchant/disenchantPicks.js",
-    "old": "state.chosen.add(provenance);\n  state.armedAt = null;\n",
-    "new": "state.chosen.add(provenance);\n",
+    "old": "state.chosen.add(provenance);\n  choiceChanged(state);\n",
+    "new": "state.chosen.add(provenance);\n  state.word = null;\n",
     "tests": [
       "test/ui/professions/disenchantbench.test.js"
     ]
@@ -99,28 +99,19 @@
     ]
   },
   {
-    "name": "DISENCHANT-MANY-the-run-stops-at-one-refusal",
+    "name": "DISENCHANT-MANY-more-asked-after-a-refused-press",
     "file": "src/ui/professions/disenchant/disenchantRun.js",
-    "old": "    const isPieceDone = answer.ok || ONE_PIECE_REFUSALS.includes(answer.error ?? '');\n",
-    "new": "    const isPieceDone = answer.ok;\n",
+    "old": "    if (answer.text) break;\n",
+    "new": "",
     "tests": [
       "test/ui/professions/disenchantbench.test.js"
     ]
   },
   {
-    "name": "DISENCHANT-MANY-the-run-meets-every-refusal",
+    "name": "DISENCHANT-MANY-a-closed-page-asks-on",
     "file": "src/ui/professions/disenchant/disenchantRun.js",
-    "old": "    if (!isPieceDone || run.isStopping) break;\n",
-    "new": "    if (run.isStopping) break;\n",
-    "tests": [
-      "test/ui/professions/disenchantbench.test.js"
-    ]
-  },
-  {
-    "name": "DISENCHANT-MANY-the-stop-unheard",
-    "file": "src/ui/professions/disenchant/disenchantRun.js",
-    "old": "    if (!isPieceDone || run.isStopping) break;\n",
-    "new": "    if (!isPieceDone) break;\n",
+    "old": "    if (state.run !== run) return;\n",
+    "new": "",
     "tests": [
       "test/ui/professions/disenchantbench.test.js"
     ]
@@ -155,8 +146,8 @@
   {
     "name": "DISENCHANT-MANY-a-lost-answer-counts-none",
     "file": "src/ui/professions/disenchant/disenchantRun.js",
-    "old": "answer.gave?.essence ?? piece.essence);\n  const kept",
-    "new": "answer.gave?.essence ?? 0);\n  const kept",
+    "old": "answer.gave?.essence ?? listed(answer, 'essence');",
+    "new": "answer.gave?.essence ?? 0;",
     "tests": [
       "test/ui/professions/disenchantbench.test.js"
     ]
@@ -164,26 +155,8 @@
   {
     "name": "DISENCHANT-MANY-the-refused-unnamed",
     "file": "src/ui/professions/disenchant/disenchantRun.js",
-    "old": "(names.length ? `${names.join(', ')}: ${text}` : text)",
-    "new": "text",
-    "tests": [
-      "test/ui/professions/disenchantbench.test.js"
-    ]
-  },
-  {
-    "name": "DISENCHANT-MANY-escape-leaves-the-run",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  return stopRun(_enchant);   // a run",
-    "new": "  return false;   // a run",
-    "tests": [
-      "test/ui/professions/disenchantbench.test.js"
-    ]
-  },
-  {
-    "name": "DISENCHANT-MANY-the-run-is-no-act",
-    "file": "src/ui/professions/profPages.js",
-    "old": "_jewel.act || _enchant.run);",
-    "new": "_jewel.act);",
+    "old": "(isOne ? text : `${namesLine(names)}: ${text}`)",
+    "new": "(isOne ? text : text)",
     "tests": [
       "test/ui/professions/disenchantbench.test.js"
     ]
@@ -220,6 +193,24 @@
     "file": "src/ui/professions/disenchant/disenchantPicks.js",
     "old": "    xp: Math.min(\n      xpRoom,\n      sum(",
     "new": "    xp: Math.min(\n      Infinity,\n      sum(",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-the-words-outlive-the-choice",
+    "file": "src/ui/professions/disenchant/disenchantPicks.js",
+    "old": "Object.assign(state, { armedAt: null, word: null });",
+    "new": "Object.assign(state, { armedAt: null });",
+    "tests": [
+      "test/ui/professions/disenchantbench.test.js"
+    ]
+  },
+  {
+    "name": "DISENCHANT-MANY-the-last-words-lost",
+    "file": "src/ui/professions/disenchant/disenchantBench.js",
+    "old": "    part.replaceChildren(...wordLines(state));\n",
+    "new": "    part.replaceChildren();\n",
     "tests": [
       "test/ui/professions/disenchantbench.test.js"
     ]

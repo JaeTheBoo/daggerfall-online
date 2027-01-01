@@ -20,6 +20,18 @@ export function craftedPiece(recipe, provenance) {
   return mintPiece({ recipe, quality: 1, seed: minted, maker: 'Ysolde' }, id);
 }
 
+/** What the host answers a press that took `gone` apart, or anything `more` says of it (scenes/disenchantHost.js).
+ *  @param {readonly string[]} gone @param {Partial<import('../src/scenes/disenchantHost.js').DisenchantAnswer>} [more] */
+export const pressAnswer = (gone, more = {}) => ({
+  gone: [...gone],
+  already: [],
+  refused: [],
+  paid: 0,
+  gave: null,
+  text: null,
+  ...more,
+});
+
 /** Waits until the station's run is over. */
 export async function runDone() {
   for (let looks = 0; looks < LOOKS && _enchantForTests().run; looks++) await later(LOOK_MS);

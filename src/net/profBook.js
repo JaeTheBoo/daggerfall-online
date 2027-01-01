@@ -387,6 +387,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
     if (!v) ids.set(key, v = { id: rid(), promise: null, at: now() });
     return v;
   };
+  /** The name a disenchant of these pieces keeps its id under. @param {readonly string[]} provenances */
+  const disenchantKey = (provenances) => `disenchant|${slot()}|${provenances.join()}`;
   /** AUDIT 29 C1: the state's one read on the wire, and the last one's answer */
   let _refresh = null;
   let _lastRead = { at: -Infinity, key: '', r: null };
@@ -1014,16 +1016,16 @@ export function createProfBook({ door, storage = null, character = () => null, n
       })().finally(() => { _craftBusy = null; });
       return _craftBusy;
     },
-    /** A crafted piece DISENCHANTED (PROF12) at an enchanting station - into Arcane Essence in the Stores, the piece gone. The
-     *  id is the piece's own until an answer comes, so a press after a lost answer is the same disenchant. Answers the
-     *  service's answer; the Stores and Enchanting's track moved with it - the caller takes the piece out of the pack.
-     *  AUDIT PROF-541 B2: `realm` a realm character's record where it stands (the host's realm act, realmSaves.js
-     *  realmGoldAct) - the service takes the piece out of it in the disenchant's own batch. */
-    async disenchant(provenance, realm = null, { pay = null } = {}) {
+    /** Crafted pieces disenchanted at an enchanting station, all of them or none: into Arcane Essence in the Stores. The id
+     *  is these pieces' own until an answer comes, so a press after a lost answer is the same disenchant. Answers the
+     *  service's answer, the Stores and Enchanting's track moved with it; the caller takes the pieces out of the pack.
+     *  `realm` is a realm character's record where it stands (realmSaves.js realmGoldAct), which the service takes the
+     *  pieces out of in the disenchant's own batch. @param {readonly string[]} provenances */
+    async disenchant(provenances, realm = null, { pay = null } = {}) {
       const c = character();
       if (!c) return { ok: false, error: 'prof-character' };
       const origin = slot();
-      const key = `disenchant|${origin}|${provenance}`;
+      const key = disenchantKey(provenances);
       const m = idFor(key, PROF_QUEUE_MS);
       if (m.promise) return m.promise;
       m.promise = (async () => {
@@ -1035,7 +1037,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         }
         // AUDIT PROF-541 B2: a realm act asks once - the realm act asks again itself, reading a record one on as the act landed
         const once = () => origin === slot()
-          ? door.disenchant(c, provenance, m.id, realm, m.st ?? null)
+          ? door.disenchant(c, provenances, m.id, realm, m.st ?? null)
           : Promise.resolve({ ok: false, error: 'elsewhere', elsewhere: true });
         const r = realm ? await Promise.resolve().then(once).catch(() => ({ ok: false, error: 'offline' })) : await ask(once);
         m.promise = null;
@@ -1050,10 +1052,11 @@ export function createProfBook({ door, storage = null, character = () => null, n
     /** A realm disenchant's station fee, paid before the realm act's hold begins. The home answers no act while its
      *  lease is lent, so a fee asked inside the hold never goes. It is kept under the disenchant's own id, so the
      *  disenchant asked inside the hold carries this voucher and asks `pay` nothing, and a press after a lost answer
-     *  pays nothing again. Answers `{ ok: true }`, or the fee's refusal as `disenchant` words it. */
-    async payDisenchantFee(provenance, pay) {
+     *  pays nothing again. Answers `{ ok: true }`, or the fee's refusal as `disenchant` words it.
+     *  @param {readonly string[]} provenances @param {any} pay */
+    async payDisenchantFee(provenances, pay) {
       if (!character()) return { ok: false, error: 'prof-character' };
-      const press = idFor(`disenchant|${slot()}|${provenance}`, PROF_QUEUE_MS);
+      const press = idFor(disenchantKey(provenances), PROF_QUEUE_MS);
       if (press.st || press.promise || !pay) return { ok: true };
       const paid = await pay();
       if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text };

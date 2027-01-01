@@ -20,7 +20,7 @@ import { setProfessionsPages, resetProfPages } from '../../src/ui/professions/pr
 import { disenchantableOf } from '../../src/ui/professions/disenchant/disenchantPieces.js';
 import { underOneLine } from '../../src/ui/professions/disenchant/disenchantBench.js';
 import { drawStationPages } from '../craftStation.mjs';
-import { craftedPiece, disenchantBench, runDone } from '../disenchantStation.mjs';
+import { craftedPiece, disenchantBench, pressAnswer, runDone } from '../disenchantStation.mjs';
 import { hostText } from '../hostText.mjs';
 
 /** A crafted piece of `recipe` alone, as the tests' lists of recipes hand it. */
@@ -45,7 +45,7 @@ function station(pack, book = bookOf()) {
     book, name: (k) => k, withdraw: async () => ({ ok: true, text: '' }), purse: () => 1000,
     enchanter: () => ({ kind: 'shop', fee: ENCHANT_FEE }),
     disenchantable: () => disenchantableOf(pack, { book }),
-    disenchant: async (pv) => { calls.push(pv); return { ok: true, text: 'apart' }; },
+    disenchant: async (provenances) => { calls.push(...provenances); return pressAnswer(provenances); },
   });
   let root = null;
   const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };

@@ -901,7 +901,7 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
       ORDER BY state = 'open' DESC, at DESC LIMIT ${MARKET_SHOWN}`).bind(me, nowS - RECENT_S),
       // PROF5b: this account's auctions and its bids (the standing ones, and a week of the rest), each with its piece -
       // AUDIT PROF-541 R2-S4: its row LEFT joined, as the listings' are: a piece disenchanted since (its products row
-      // deleted - alchemy.js disenchantPiece) keeps its history, named by its disenchant's recipe
+      // deleted - disenchant.js lotBatch) keeps its history, named by its disenchant's recipe
       db.prepare(`SELECT a.*, ${GONE_RECIPE_SQL}, p.quality, p.seed, p.maker, p.marked, p.dye, p.hand, p.record, p.template, p.material AS dfu_material
       FROM market_auctions a LEFT JOIN products p ON p.provenance = a.provenance
       WHERE a.seller = ?1 AND (a.state = 'open' OR a.closed_at > ?2) ORDER BY a.state = 'open' DESC, a.at DESC LIMIT ${MARKET_SHOWN}`).bind(me, nowS - RECENT_S),
@@ -1097,7 +1097,7 @@ export async function marketList(ctx, player, env, { character, region, kind, ma
   const held = await realmHoldOf(db, me, character);   // INT3 (AUDIT INT): a held character lists nothing - its craft, its Stores
   if (held) return held;
   // INT19: a crafted piece's record proves it the acting record's own (CRAFT-HOLD's maker's hold asked where no record
-  // was - retired here, as alchemy.js disenchantPiece retired it for a realm actor)
+  // was - retired here, as disenchant.js notToTake asks it of no realm actor)
   if (await overRate(ctx, `market-post:${me}`, MARKET_POSTS_MAX, MARKET_WINDOW_S)) return { error: 'market-rate' };
   await settle(ctx, player);
   // INT19: THE RECORD'S OWN PIECE, out of it in the listing's own batch (GUARDED: no listing, no piece out), its wear the

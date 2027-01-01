@@ -5,7 +5,7 @@
 // filled (writs.js) - decided on the craft's own record (`products`) alone, and the client took the piece out of its
 // pack only locally: a tab that had lost its seat to a second device listed a piece the live record still held. Each
 // crafted act now takes the piece out of the record where the tab says it stands, in the act's own batch - the shape
-// alchemy.js disenchantPiece had ("the maker's record says where the piece is, never the products row").
+// the disenchant had first ("the maker's record says where the piece is, never the products row").
 // ═══════════════════════════════════════════════════════════════════
 
 import { prepareRealmRecord } from './realm.js';

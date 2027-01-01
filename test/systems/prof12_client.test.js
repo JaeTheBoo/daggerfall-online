@@ -41,10 +41,9 @@ import {
 } from '../../src/ui/professions/profPages.js';
 import { disenchantableOf } from '../../src/ui/professions/disenchant/disenchantPieces.js';
 import { storesFullLine } from '../../src/ui/professions/disenchant/disenchantBench.js';
-import { disenchantLostText } from '../../src/ui/professions/disenchant/disenchantRun.js';
 import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
 import { drawStationPages, refinery } from '../craftStation.mjs';
-import { craftedPiece, disenchantBench, runDone } from '../disenchantStation.mjs';
+import { craftedPiece, disenchantBench, pressAnswer, runDone } from '../disenchantStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
@@ -92,10 +91,11 @@ test('PROF12 DONE WHEN: a crafted Gold Ring disenchanted at a Mages Guild hall -
     // PIN MOVED (INT16, Integrity-Arc section 7): a disenchant is a progression claim, asked of the account's SEATED realm
     // character - and a realm character's disenchant names where its record stands, as world.js's realmGoldAct hands it
     // (AUDIT PROF-541 B2), the piece taken out of that record in the disenchant's own batch
-    disenchant: async (pv) => {
-      const r = await book.disenchant(pv, mac.at());
-      if (r.ok) player.items = player.items.filter((it) => it.provenance !== pv);
-      return r.ok ? { ok: true, text: `Into ${r.data.essence} Arcane Essence (+${r.data.xp} Enchanting experience).` } : { ok: false, text: accountRefusalText(r.error) };
+    disenchant: async (provenances) => {
+      const answer = await book.disenchant(provenances, mac.at());
+      if (!answer.ok) return pressAnswer([], { text: accountRefusalText(answer.error) });
+      player.items = player.items.filter((it) => !provenances.includes(it.provenance));
+      return pressAnswer(provenances, { gave: answer.data });
     },
   });
   const page = pageOf();
@@ -138,7 +138,7 @@ function stubPages({ alchemy = null, enchanter = null, alchemyTrack = { rank: 0,
     alchemy: () => alchemy, mix: async (k, n, name) => { calls.push(['mix', k, n, name]); return { ok: true, text: 'mixed' }; },
     smelt: async (id, n) => { calls.push(['smelt', id, n]); return { ok: true, text: 'turned' }; },
     enchanter: () => enchanter, disenchantable: () => [{ provenance: 'aaaaaaaaaaaaaaaa', name: 'Iron Longsword', item: craftedPiece('longsword:iron', 'aaaaaaaaaaaaaaaa'), points: 600, essence: 6, recipe: 'longsword:iron' }],
-    disenchant: async (pv) => { calls.push(['disenchant', pv]); return { ok: true, text: 'apart' }; },
+    disenchant: async (provenances) => { calls.push(['disenchant', provenances]); return pressAnswer(provenances); },
     ...over,
   });
   return { calls, held };
@@ -217,7 +217,7 @@ test('PROF12 pages: The Enchanting Station - away, the word; at a Mages Guild ha
   bench.choose('Iron Longsword');
   bench.pressTwice();
   await runDone();
-  assert.deepEqual(calls, [['disenchant', 'aaaaaaaaaaaaaaaa']]);
+  assert.deepEqual(calls, [['disenchant', ['aaaaaaaaaaaaaaaa']]]);
   page.done();
   stubPages({ enchantingTrack: { rank: 100, specs: { 50: 'efficient', 100: null } } });
   _shutForTests();
@@ -313,7 +313,7 @@ test('PROF12 goods: the Apothecaries\' sixteen withdraw as DFU\'s own ingredient
 
 // ─── THE BOOK ────────────────────────────────────────────────────────
 
-test('PROF12 book: a mix is kept as a craft - a lost answer asked again with the same id is the same mix, its potions bottled once on the answer; a disenchant\'s id the piece\'s until an answer comes', async () => {
+test('PROF12 book: a mix is kept as a craft - a lost answer asked again with the same id is the same mix, its potions bottled once on the answer; a disenchant\'s id its pieces\' until an answer comes', async () => {
   const asked = [];
   let lose = 1;
   const record = { e: [['restoreHealth', 41, 0]] };
@@ -335,10 +335,11 @@ test('PROF12 book: a mix is kept as a craft - a lost answer asked again with the
   assert.deepEqual(asked[1].slice(0, 3), [[], 2, 'Second Wind']);
   assert.deepEqual(minted, [[record, 50], [record, 50]], 'two potions, the fee with them - once');
   assert.equal(book.pendingCrafts, 0);
-  const d1 = await book.disenchant('aaaaaaaaaaaaaaaa');
+  const d1 = await book.disenchant(['aaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbb']);
   assert.equal(d1.ok, true, 'the book\'s own retry');
   const ds = asked.filter((a) => a[0] === 'disenchant');
   assert.equal(ds[0][2], ds[1][2], 'the same id');
+  assert.deepEqual(ds[0][1], ['aaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbb'], 'every piece in the one request');
   assert.equal(book.held('essence:arcane'), 6);
   assert.match(src('src/net/accountClient.js'), /mix: \(character, keys, tries, name, rid, st = null, away = false, use = null\) =>\s+post\('\/v1\/prof\/mix', \{ character, keys, tries, rid, \.\.\.\(name \? \{ name \} : \{\}\), \.\.\.\(away \? \{ away: true \} : \{\}\), \.\.\.\(use \? \{ use \} : \{\}\), \.\.\.stationWord\(st\) \}\),/);
   assert.match(accountRefusalText('prof-transmuter'), /Only a Transmuter/);
@@ -366,11 +367,9 @@ test('PROF12 wiring: the alchemy station an Alchemist\'s (open for trade) or a h
   assert.doesNotMatch(w, /alchemyHall|alchemySteps|profBook\.brew\(/, 'no brew, and no hall step for a mix');
   assert.match(w, /const potions = potionsMadeOf\(data\);\n\s*if \(potions\) \{/);
   assert.equal(workStationOf(smeltRecipe('transmute:tin')).here, 'alchemyHere', 'a transmutation asks the alchemy station');
-  assert.match(w, /r = await profBook\.disenchant\(provenance, null, \{ pay: press\.pay \}\);\n\s*if \(r\?\.ok && here\(\) && !r\.elsewhere\) takeOut\(\);/);
-  assert.match(w, /if \(at >= 0\) out = \{ piece: playerEntity\.items\.splice\(at, 1\)\[0\], at \};/);
   const idx = src('server-account/src/index.js');
   assert.match(idx, /'\/v1\/prof\/brew': \(\) => stationWork\(ctx, who\.player, env, 'brew', body, \(c\) => brewAtStation\(ctx, who\.player, env, body, c\)\),/);
-  assert.match(idx, /'\/v1\/prof\/disenchant': \(\) => stationWork\(ctx, who\.player, env, 'disenchant', body, \(c\) => disenchantPiece\(\{ \.\.\.ctx, bucket: env\.SAVES \}, who\.player, env, body, c\)\),/);
+  assert.match(idx, /'\/v1\/prof\/disenchant': \(\) => stationWork\(ctx, who\.player, env, 'disenchant', body, \(c\) => disenchant\(\{ \.\.\.ctx, bucket: env\.SAVES \}, who\.player, env, body, c\)\),/);
   assert.match(src('server-account/src/service.js'), /'\/v1\/prof\/brew',\n\s*'\/v1\/prof\/disenchant',/);
   assert.equal(POTENT.pct, 25);
 });
@@ -479,7 +478,7 @@ test('AUDIT PROF12 P1: the Apothecary\'s words say each profession\'s step as th
 // ─── AUDIT PROF-541 (2026-10-03): B2, B8 ─────────────────────
 
 
-test('AUDIT PROF-541 B8 client: past the Stores\' room the Disenchant button stays open and says what will be lost - every origin counted, as the service counts it; the answer says what was lost (mutants: the line unsaid; the press shut; the loss unsaid)', () => {
+test('AUDIT PROF-541 B8 client: past the Stores\' room the Disenchant button stays open and says what will be lost - every origin counted, as the service counts it (mutants: the line unsaid; the press shut)', () => {
   stubPages({ enchanter: { kind: 'home', fee: 0 }, held: { 'essence:arcane': 4996 } });
   let page = pageOf();
   const bench = disenchantBench(() => page.root());
@@ -488,9 +487,6 @@ test('AUDIT PROF-541 B8 client: past the Stores\' room the Disenchant button sta
     assert.equal(bench.button('go').disabled, false, 'pressed: the rest is lost, the XP comes');
     assert.ok(bench.said().includes(storesFullLine(4, 2)));
   } finally { page.done(); }
-  assert.equal(disenchantLostText({ essence: 21, kept: 4 }), ' Your Stores were full, so 17 of it was lost.');
-  assert.equal(disenchantLostText({ essence: 21, kept: 21 }), '', 'all of it kept');
-  assert.equal(disenchantLostText({ essence: 21 }), '', 'an older service names no kept');
   stubPages({ enchanter: { kind: 'home', fee: 0 }, held: { 'essence:arcane': 4994 } });
   page = pageOf();
   try {
@@ -508,20 +504,23 @@ test('AUDIT PROF-541 B2 client: a realm character\'s disenchant names where its 
   };
   const book = createProfBook({ door, storage: memStorage(), character: () => 'char-1', now: () => NOON * 1000, sleep: noWait });
   const at = { id: 'r0123456789abcdef0123', lease: 'f'.repeat(32), seq: 4 };
-  await book.disenchant('aaaaaaaaaaaaaaaa', at);
-  assert.deepEqual(asked, [['aaaaaaaaaaaaaaaa', at]], 'once, with the record');
+  await book.disenchant(['aaaaaaaaaaaaaaaa'], at);
+  assert.deepEqual(asked, [[['aaaaaaaaaaaaaaaa'], at]], 'once, with the record');
   asked.length = 0;
-  await book.disenchant('bbbbbbbbbbbbbbbb');
+  await book.disenchant(['bbbbbbbbbbbbbbbb']);
   assert.ok(asked.length > 1 && asked.every(([, r]) => r === null), 'offline: the book asks again');
   assert.match(accountRefusalText('prof-piece-gone'), /^That piece is not loose in your pack, so it cannot be disenchanted\.$/);
   const bodies = [];
   const wire = accountProf({ fetch: async (u, i) => { bodies.push(JSON.parse(i.body)); return new Response('{}', { status: 200 }); }, storage: sessionStorageOf(SESSION_KEY, { secret: 's'.repeat(43), id: 'acc' }) });
-  await wire.disenchant('char-1', 'aaaaaaaaaaaaaaaa', 'rid-1', at);
-  await wire.disenchant('char-1', 'aaaaaaaaaaaaaaaa', 'rid-2');
+  await wire.disenchant('char-1', ['aaaaaaaaaaaaaaaa'], 'rid-1', at);
+  await wire.disenchant('char-1', ['aaaaaaaaaaaaaaaa'], 'rid-2');
   assert.deepEqual(bodies.map((b) => b.realm ?? null), [at, null], 'the record where it stands, on the wire - and none for another character');
-  const w = hostText('src/scenes/world.js');
-  assert.match(w, /call: \(at\) => \{ if \(!here\(\)\) return Promise\.resolve\(\{ ok: false, error: 'elsewhere', elsewhere: true \}\); if \(!asked\) \{ asked = true; takeOut\(\); \} return out \? profBook\.disenchant\(provenance, at, \{ pay: press\.pay \}\) : Promise\.resolve\(\{ ok: false, error: 'prof-piece-gone' \}\); \},/);
-  assert.match(w, /if \(r\?\.error === 'prof-no-piece' && r\?\.why === 'disenchanted' && takeOut\(\)\)/);
+  assert.deepEqual(bodies.map((b) => b.provenances), [['aaaaaaaaaaaaaaaa'], ['aaaaaaaaaaaaaaaa']], 'the pieces, as a list');
+  // a refused request names each piece that cannot go, and what is no such name is left out
+  const named = [{ provenance: 'aaaaaaaaaaaaaaaa', error: 'prof-piece-busy' }, { provenance: 'bbbbbbbbbbbbbbbb', error: 'prof-no-piece', why: 'disenchanted' }];
+  const refusing = accountProf({ fetch: async () => Response.json({ error: 'prof-piece-busy', refused: [...named, null, { provenance: 7 }] }, { status: 409 }), storage: sessionStorageOf(SESSION_KEY, { secret: 's'.repeat(43), id: 'acc' }) });
+  const refusal = await refusing.disenchant('char-1', named.map((one) => one.provenance), 'rid-3');
+  assert.deepEqual([refusal.ok, refusal.error, refusal.refused], [false, 'prof-piece-busy', named]);
 });
 
 test("a realm disenchant's station fee is paid before the hold, under the disenchant's own id: the disenchant carries that voucher, asks the fee of nobody again, and a refused fee is the fee's words (mutants: the fee asked inside the hold; paid twice)", async () => {
@@ -537,25 +536,28 @@ test("a realm disenchant's station fee is paid before the hold, under the disenc
   const record = { id: 'r0123456789abcdef0123', lease: 'f'.repeat(32), seq: 4 };
   let feesPaid = 0;
   const pay = async () => { feesPaid++; return { ok: true, st: { v: `voucher-${feesPaid}` } }; };
-  assert.deepEqual(await book.payDisenchantFee('aaaaaaaaaaaaaaaa', pay), { ok: true });
+  assert.deepEqual(await book.payDisenchantFee(['aaaaaaaaaaaaaaaa'], pay), { ok: true });
   assert.equal(feesPaid, 1);
   // the first answer lost: the press after it pays nothing, and both asks are the same disenchant with the same voucher
-  const lost = await book.disenchant('aaaaaaaaaaaaaaaa', record, { pay: () => assert.fail('no fee inside the hold') });
+  const lost = await book.disenchant(['aaaaaaaaaaaaaaaa'], record, { pay: () => assert.fail('no fee inside the hold') });
   assert.equal(lost.ok, false);
-  assert.deepEqual(await book.payDisenchantFee('aaaaaaaaaaaaaaaa', pay), { ok: true });
-  const made = await book.disenchant('aaaaaaaaaaaaaaaa', record, { pay: () => assert.fail('no fee inside the hold') });
+  assert.deepEqual(await book.payDisenchantFee(['aaaaaaaaaaaaaaaa'], pay), { ok: true });
+  const made = await book.disenchant(['aaaaaaaaaaaaaaaa'], record, { pay: () => assert.fail('no fee inside the hold') });
   assert.equal(made.ok, true, JSON.stringify(made));
   assert.equal(feesPaid, 1, 'paid once');
   assert.deepEqual(doorAsked.map((ask) => ask.station), [{ v: 'voucher-1' }, { v: 'voucher-1' }]);
   assert.equal(doorAsked[0].requestId, doorAsked[1].requestId);
   // a fee the home refuses: its words, nothing asked of the service, and the next press asks the fee again
-  const refused = await book.payDisenchantFee('bbbbbbbbbbbbbbbb', async () => ({ ok: false, text: 'You do not have enough gold for the fee.' }));
+  const refused = await book.payDisenchantFee(['bbbbbbbbbbbbbbbb'], async () => ({ ok: false, text: 'You do not have enough gold for the fee.' }));
   assert.deepEqual(refused, { ok: false, error: 'station-fee', text: 'You do not have enough gold for the fee.' });
   assert.equal(doorAsked.length, 2);
-  assert.deepEqual(await book.payDisenchantFee('bbbbbbbbbbbbbbbb', pay), { ok: true });
+  assert.deepEqual(await book.payDisenchantFee(['bbbbbbbbbbbbbbbb'], pay), { ok: true });
   assert.equal(feesPaid, 2);
+  // other pieces beside the one a fee is paid for are another disenchant, with a fee and an id of its own
+  assert.deepEqual(await book.payDisenchantFee(['bbbbbbbbbbbbbbbb', 'dddddddddddddddd'], pay), { ok: true });
+  assert.equal(feesPaid, 3);
   // a station that asks no fee of the home: nothing kept, so the disenchant's own `pay` answers as before
-  assert.deepEqual(await book.payDisenchantFee('cccccccccccccccc', null), { ok: true });
+  assert.deepEqual(await book.payDisenchantFee(['cccccccccccccccc'], null), { ok: true });
 });
 
 // ─── AUDIT PROF-541 ROUND 2 (2026-10-03) ─────────────────────────────
@@ -566,12 +568,8 @@ test('AUDIT PROF-541 R2-C1/N1: a realm disenchant that LANDED (its first answer 
   const door = { account: () => 'acc', disenchant: async () => { n++; if (n === 1) { seq++; return { ok: false, error: 'offline' }; } return { ok: false, error: 'seq', seq }; } };
   const book = createProfBook({ door, storage: memStorage(), character: () => 'r0123456789abcdef0123', now: () => NOON * 1000, sleep: noWait });
   const session = { async transact(call) { const r = await call({ id: 'r0123456789abcdef0123', lease: 'f'.repeat(32), seq: 5 }); return r; } };
-  const r = await realmGoldAct({ session, checkpoint: () => {}, wait: noWait, call: (at) => book.disenchant('aaaaaaaaaaaaaaaa', at) });
+  const r = await realmGoldAct({ session, checkpoint: () => {}, wait: noWait, call: (at) => book.disenchant(['aaaaaaaaaaaaaaaa'], at) });
   assert.deepEqual([r.ok, r.landed, r.data], [true, true, undefined], 'landed, its Essence and XP unsaid');
-  const w = hostText('src/scenes/world.js');
-  assert.match(w, /if \(paid && !press\.home\) deductGold\(playerEntity, Math\.min\(f\.fee, totalGoldAmount\(playerEntity\)\)\);\n(?:\s*\/\/[^\n]*\n)*\s*if \(!r\.data\) profBook\.refresh\(\{ force: true \}\)\.catch\(\(\) => \{\}\);/, 'a landed act: the state read again');
-  assert.match(w, /if \(r\?\.error === 'prof-no-piece' && r\?\.why === 'disenchanted' && takeOut\(\)\) \{\n\s*const owed = f\.fee > 0 && !press\.home \? Math\.min\(f\.fee, totalGoldAmount\(playerEntity\)\) : 0;\n\s*if \(owed > 0\) deductGold\(playerEntity, owed\);\n\s*profBook\.refresh\(\{ force: true \}\)\.catch\(\(\) => \{\}\);/, 'disenchanted already: the fee paid, the state read again');
-  assert.match(w, /and it leaves your pack\$\{owed > 0 \? `; you paid the enchanter \$\{owed\} gold` : ''\}\./);
 });
 
 test('AUDIT PROF-541 R2-C2: one latch holds every craft and mix (profBook _craftBusy), so the busy word names no station - not the anvil at the fire, nor the fire at the loom', async () => {

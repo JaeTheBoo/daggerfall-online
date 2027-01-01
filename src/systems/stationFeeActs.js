@@ -2,7 +2,7 @@
 // A station's fee as a realm act (net/realm/actKinds.js stationFee, stationRefund). The home works both out itself
 // (server/src/stationActs.js), and the page runs the same rule as its half of the answer: the home's change is the gold
 // that stands. The fee comes off the coin first, then the pack's letters. A refund moves only what the home gives back.
-import { OWN_STATION_FEE, STATION_FEES, feeSplit, stationOk } from '../net/stationLaw.js';
+import { OWN_STATION_FEE, feeSplit, stationFeeOf, stationOk } from '../net/stationLaw.js';
 import { placeChange } from '../net/realm/homeChange.js';
 import { t } from './textManager.js';
 
@@ -12,11 +12,10 @@ export const feeShortText = () => t('station.fee.short', 'You do not have enough
 /**
  * The fee station act `act` asks of the page's purse. A station the page reads as the character's own (`own`) asks
  * none: the home takes none where its save holds that station in one of the character's own rooms, so the page must
- * not refuse the act before the home is asked. Any other station asks its own fee.
- * @param {{ f: string, own?: number }} act
+ * not refuse the act before the home is asked. Any other station asks its own fee, `n` times for `n` pieces.
+ * @param {{ f: string, own?: number, n?: number }} act
  */
-const feeAskedOf = (act) =>
-  act.own === 1 ? OWN_STATION_FEE : STATION_FEES[/** @type {keyof typeof STATION_FEES} */ (act.f)];
+const feeAskedOf = (act) => (act.own === 1 ? OWN_STATION_FEE : stationFeeOf(act.f, act.n));
 
 /** Why a fee at station `act.f` would be refused now, or null. @param {any} entity @param {any} act */
 export const stationFeeRefusal = (entity, act) =>

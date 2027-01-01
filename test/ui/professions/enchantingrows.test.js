@@ -5,7 +5,7 @@ import '../../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { hostStations, later } from '../../craftStation.mjs';
-import { disenchantBench, runDone } from '../../disenchantStation.mjs';
+import { disenchantBench, pressAnswer, runDone } from '../../disenchantStation.mjs';
 import { pieceOf, recordOf, rolledWith } from '../../gemPieces.mjs';
 import { ARCANE_ESSENCE, STORES_MAX } from '../../../src/net/professionLaw.js';
 import { recipeById } from '../../../src/net/recipeLaw.js';
@@ -29,6 +29,9 @@ const ringsOf = (count) =>
     provenance: `${place}`.padStart(16, '0'),
     isIdentified: true,
   }));
+
+/** What the service gives for a ring. */
+const GAVE = Object.freeze({ essence: 9, xp: 45 });
 
 const { body } = globalThis.document;
 const craftWindow = () => body.children.find((node) => node.className?.includes('craft-win'));
@@ -58,14 +61,11 @@ function enchanter(t, { count = 4, rank = 60, essence = 500, onDisenchant = () =
     over: {
       enchanter: () => station.here,
       disenchantable: () => disenchantableOf(pack),
-      disenchant: async (provenance) => {
+      disenchant: async (provenances) => {
         await waiting();
-        pack.splice(
-          pack.findIndex((piece) => piece.provenance === provenance),
-          1,
-        );
+        pack.splice(0, pack.length, ...pack.filter((piece) => !provenances.includes(piece.provenance)));
         onDisenchant({ held, ranks });
-        return { ok: true, text: 'It comes apart.' };
+        return pressAnswer(provenances, { gave: GAVE });
       },
       reforgeable: () =>
         pack.map((item) => ({
@@ -109,7 +109,7 @@ test('a disenchant takes its piece out of both lists and leaves every other row 
   assert.equal(bench.button('go').textContent, 'Press again to destroy 1 piece');
   assert.ok(same(bench.cards(), cards) && same(reforgeRows(), reforge), 'the first press draws no piece again');
   bench.pressTwice();
-  assert.match(bench.said()[0], /^Taking apart 1 of 1: /);
+  assert.equal(bench.said()[0], 'Taking apart 1 piece...');
   assert.ok(same(reforgeRows(), reforge), 'nor the second, before the answer');
   assert.ok(reforge.every((row) => [...row.querySelectorAll('button')].every((press) => press.disabled)));
 
@@ -118,7 +118,7 @@ test('a disenchant takes its piece out of both lists and leaves every other row 
   assert.ok(same(reforgeRows(), left), 'nor the answer');
   assert.ok(left.every((row) => [...row.querySelectorAll('button')].every((press) => !press.disabled)));
   assert.equal(bench.cards().length, 3);
-  assert.deepEqual(bench.words(), ['It comes apart.']);
+  assert.match(bench.words()[0], / came apart into 9 Arcane Essence and \+45 Enchanting experience\.$/);
 });
 
 test('the answer moves the rank over the page, and a row whose words it changes says them', async (t) => {

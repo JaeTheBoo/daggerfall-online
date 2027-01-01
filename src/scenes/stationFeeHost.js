@@ -123,16 +123,17 @@ export function createStationFees({
      * which the book asks once for the work's word. Through the home it answers the free room, the voucher, or the
      * refusal's words. A free station in a room the service cannot find is asked of the home as the character's own: a
      * caravan, a cabin or a deed's house, whose pieces the save keeps, or another player's caravan the player visits.
-     * `told` hears that the work waits for its fee.
-     * @param {string} f @param {number} fee @param {(text: string) => void} [told]
+     * `told` hears that the work waits for its fee; `fees` is how many it pays at once, a disenchant's one a piece.
+     * @param {string} f @param {number} fee @param {(text: string) => void} [told] @param {number} [fees]
      */
-    press(f, fee, told = say) {
+    press(f, fee, told = say, fees = 1) {
       const home = viaHome();
       const pay = async () => {
         if (!home || !stationOk(f)) return { ok: true, st: null };
         const room = fee > 0 ? null : freeRoom(f);
         if (room) return { ok: true, st: { free: room } };
-        const r = await feeAnswer(() => ({ w: workId(), f, ...(fee > 0 ? {} : ownStationAsk()) }), told);
+        const many = fees > 1 ? { n: fees } : {};
+        const r = await feeAnswer(() => ({ w: workId(), f, ...many, ...(fee > 0 ? {} : ownStationAsk()) }), told);
         if (r.ok && typeof r.v === 'string') return { ok: true, st: { v: r.v } };
         return { ok: false, text: r.text || t('realm.act.refused', 'The realm refused this change. Try again later.') };
       };

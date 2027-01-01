@@ -1,16 +1,14 @@
 // @ts-check
 // What the Enchanting Station's page keeps between its drawings: the pieces chosen to be taken apart, how the list is
-// sifted, and the run under way. It touches no page, so it is tested on its own.
+// sifted, and the press under way. It touches no page, so it is tested on its own.
 import { RARITY_ORDER, RARITIES, rarityAttr } from '../../../systems/loot/lootRarity.js';
 import { sweepSpares } from '../../../systems/loot/sweepSpares.js';
 import { freshPackSift } from '../../packPicker.js';
 
 /** A listed piece with the Enchanting experience the service would pay for it.
  *  @typedef {import('./disenchantPieces.js').CraftedPiece & { xp: number }} BenchPiece */
-/** A run through the chosen pieces: how many it has asked for, of how many, the one it is at, what it waits for, and the
- * pieces already `gone`. `isStopping` ends it once the piece it is at is answered.
- * @typedef {{ at: number, of: number, name: string, waits: string | null, gone: Set<string>, isStopping: boolean }} Run
- */
+/** A press under way: how many pieces it takes apart, and what it waits for.
+ *  @typedef {{ of: number, waits: string | null }} Run */
 
 /** The page's state. `armedAt` is when the first of the two presses came, or null. `redraw` draws the page again and
  *  `paint` only what changes under it; each is the page's that stands now. */
@@ -30,34 +28,26 @@ export const freshDisenchant = () => ({
 /** Whether the station can take a piece apart: one under one Essence, the service refuses. @param {BenchPiece} piece */
 export const givesEssence = (piece) => piece.essence >= 1;
 
-/** Ends the run once the piece it is at is answered. Answers whether there was one to end. @param {DisenchantState} state */
-export function stopRun(state) {
-  if (!state.run || state.run.isStopping) return false;
-  state.run.isStopping = true;
-  state.paint();
-  return true;
-}
-
-/** Lets go of what was chosen and said: a page opened again never holds pieces chosen on an earlier visit.
- *  @param {DisenchantState} state */
-export function letPicksGo(state) {
-  state.chosen.clear();
-  state.armedAt = null;
-  state.word = null;
-}
-
 /** Starts the page plain. @param {DisenchantState} state */
 export function resetDisenchant(state) {
-  stopRun(state);
   state.letListGo();
   Object.assign(state, freshDisenchant());
 }
 
-/** Chooses a piece, or lets it go. Any change asks for both presses again. @param {DisenchantState} state
- *  @param {string} provenance */
+/** A changed choice asks for both presses again, and the words of the last press go. @param {DisenchantState} state */
+const choiceChanged = (state) => Object.assign(state, { armedAt: null, word: null });
+
+/** Chooses a piece, or lets it go. @param {DisenchantState} state @param {string} provenance */
 export function togglePiece(state, provenance) {
   if (!state.chosen.delete(provenance)) state.chosen.add(provenance);
-  state.armedAt = null;
+  choiceChanged(state);
+}
+
+/** Lets go of what was chosen and said. A page opened again never holds pieces chosen on an earlier visit.
+ *  @param {DisenchantState} state */
+export function letPicksGo(state) {
+  state.chosen.clear();
+  choiceChanged(state);
 }
 
 /** The pieces one press chooses among those shown: all that give Essence, but what a sweep spares.
@@ -68,7 +58,7 @@ export const sweptPieces = (shown) => shown.filter((piece) => givesEssence(piece
  *  @param {readonly BenchPiece[]} shown */
 export function chooseShown(state, shown) {
   for (const piece of sweptPieces(shown)) state.chosen.add(piece.provenance);
-  state.armedAt = null;
+  choiceChanged(state);
 }
 
 /** The pieces chosen that the pack still holds, in the pack's order. @param {DisenchantState} state

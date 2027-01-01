@@ -9,7 +9,7 @@ import { JOB_ID_RE } from './saveOwners.js';
 import { OWN_HELD_GROUPS } from './ownedFields.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 import { worldPixelOk } from '../wire.js';
-import { STATION_SIG_RE, WORK_ID_RE, stationOk } from '../stationLaw.js';
+import { STATION_SIG_RE, WORK_ID_RE, feeWorksOk, stationOk } from '../stationLaw.js';
 import { caravanRoomOf } from '../privateInterior.js';
 import { SCROLL_READ_ID_RE, SCROLL_SIG_RE } from '../scrollVoucher.js';
 import { PIECE_UID_RE } from './pieceBookShape.js';
@@ -384,13 +384,15 @@ export const ACT_KINDS = Object.freeze({
       (a.h === undefined || whole(a.h, 0, MINUTES_MOST)) &&
       seedOk(a.r),
   ),
-  // a station's fee (net/stationLaw.js): `w` the work it is paid for, `f` the station, `own` 1 where the page reads the
-  // station as the character's own, and with it `cv`, the park key of another player's caravan the page stands in; a
-  // refund names the work and carries the service's signed refusal of it (`sig`). The home works both out itself
+  // a station's fee (net/stationLaw.js): `w` the work it is paid for, `f` the station, `n` the fees a disenchant of many
+  // pieces pays at once, `own` 1 where the page reads the station as the character's own, and with it `cv`, the park key
+  // of another player's caravan the page stands in; a refund names the work and carries the service's signed refusal of
+  // it (`sig`). The home works both out itself
   stationFee: homeWorked(
     (a) =>
       WORK_ID_RE.test(a?.w) &&
       stationOk(a.f) &&
+      (a.n === undefined || feeWorksOk(a.f, a.n)) &&
       (a.own === undefined || a.own === 1) &&
       (a.cv === undefined || (a.own === 1 && caravanRoomOf(a.cv) !== null)),
     ACT_FRAME_MAX,

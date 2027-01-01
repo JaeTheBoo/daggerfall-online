@@ -1,23 +1,19 @@
-// The Enchanting Station's cards: what each shows, choosing any number of them, what they come to, and the run that takes
-// them apart one after another.
+// The Enchanting Station's cards: what each shows, choosing any number of them, what they come to, and the one request
+// that takes them all apart.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hostStations, later, openPage } from '../../craftStation.mjs';
-import { craftedPiece, disenchantBench, runDone } from '../../disenchantStation.mjs';
+import { craftedPiece, disenchantBench, pressAnswer, runDone } from '../../disenchantStation.mjs';
 import { keydown } from '../../chargenDom.mjs';
 import { STORES_MAX } from '../../../src/net/professionLaw.js';
+import { DISENCHANT_MOST } from '../../../src/net/stationLaw.js';
 import { LEGENDARIES } from '../../../src/systems/loot/lootRarity.js';
 import { imprintLostLine } from '../../../src/systems/loot/imprintGemWords.js';
 import { storesFullLine } from '../../../src/ui/professions/disenchant/disenchantBench.js';
 import { disenchantableOf } from '../../../src/ui/professions/disenchant/disenchantPieces.js';
-import { totalsOf } from '../../../src/ui/professions/disenchant/disenchantPicks.js';
-import { runWords } from '../../../src/ui/professions/disenchant/disenchantRun.js';
-import {
-  forgetStationWords,
-  profActUnderWay,
-  resetProfPages,
-  setDownProfAct,
-} from '../../../src/ui/professions/profPages.js';
+import { freshDisenchant, totalsOf } from '../../../src/ui/professions/disenchant/disenchantPicks.js';
+import { runDisenchant, runWords } from '../../../src/ui/professions/disenchant/disenchantRun.js';
+import { forgetStationWords, resetProfPages } from '../../../src/ui/professions/profPages.js';
 
 const HALL_FEE = 50;
 const HOME = Object.freeze({ kind: 'home', fee: 0 });
@@ -37,36 +33,43 @@ const GIVES = Object.freeze({ 'cuirass:iron': 4, 'boots:iron': 1, 'longsword:iro
 const XP_A_PIECE = 10;
 
 /**
- * The station's page over a pack that loses each piece taken apart. `answer` may refuse a piece, answering null to let it
- * go as the service would; `hold` waits before each answer.
+ * The station's page over a pack that loses the pieces taken apart. `refuse` names why a piece stays, null to let it go as
+ * the service would; `stop` is why the press itself is refused; `hold` waits before the answer. `asked` holds the recipes of
+ * each request.
  */
-function station(pack, { at = HOME, purse = 1000, held = {}, answer = () => null, hold = async () => {} } = {}) {
+function station(
+  pack,
+  { at = HOME, purse = 1000, held = {}, refuse = () => null, stop = null, hold = async () => {} } = {},
+) {
   const asked = [];
-  let underWay = 0;
-  let mostAtOnce = 0;
   const host = hostStations({
     held,
     stations: { enchanter: at },
     over: {
       purse: () => purse,
       disenchantable: () => disenchantableOf(pack, { book: host?.book }),
-      disenchant: async (provenance, told) => {
-        const piece = pack.find((one) => one.provenance === provenance);
-        asked.push(piece.recipe);
-        underWay += 1;
-        mostAtOnce = Math.max(mostAtOnce, underWay);
+      disenchant: async (provenances, told) => {
+        const pieces = pack.filter((one) => provenances.includes(one.provenance));
+        asked.push(pieces.map(({ recipe }) => recipe));
         await hold(told);
-        underWay -= 1;
-        const refusal = answer(piece);
-        if (refusal) return { ok: false, text: 'refused', ...refusal };
-        pack.splice(pack.indexOf(piece), 1);
-        const essence = GIVES[piece.recipe];
-        return { ok: true, text: `${piece.recipe} apart`, gave: { essence, xp: XP_A_PIECE }, paid: at.fee };
+        if (stop) return pressAnswer([], { text: stop });
+        const gone = pieces.filter((piece) => !refuse(piece));
+        const stays = pieces.filter((piece) => refuse(piece));
+        pack.splice(0, pack.length, ...pack.filter((piece) => !gone.includes(piece)));
+        const essence = gone.reduce((total, { recipe }) => total + GIVES[recipe], 0);
+        return pressAnswer(
+          gone.map(({ provenance }) => provenance),
+          {
+            gave: gone.length ? { essence, xp: gone.length * XP_A_PIECE } : null,
+            paid: gone.length * at.fee,
+            refused: stays.map((piece) => ({ provenance: piece.provenance, text: refuse(piece) })),
+          },
+        );
       },
     },
   });
   const page = openPage();
-  return { page, bench: disenchantBench(page.root), asked, mostAtOnce: () => mostAtOnce };
+  return { page, bench: disenchantBench(page.root), asked };
 }
 
 test('a card shows the piece its picture, name, stats, affixes and what it gives, in the colour of its tier', () => {
@@ -153,11 +156,11 @@ test('the chosen pieces are destroyed on a second press alone, and never by a do
   assert.equal(bench.button('go').textContent, 'Disenchant 2 pieces', 'the choice changed: both presses again');
   bench.pressTwice();
   await runDone();
-  assert.deepEqual(asked, ['cuirass:iron', 'boots:iron']);
+  assert.deepEqual(asked, [['cuirass:iron', 'boots:iron']]);
   page.close();
 });
 
-test('a run asks for one piece at a time, says where it is, and then what all of it came to', async () => {
+test('all the chosen pieces go in one request, and the page says so meanwhile and then what all of it came to', async () => {
   const pack = [cuirass(), boots(), sword()];
   const seen = [];
   let bench = null;
@@ -165,108 +168,88 @@ test('a run asks for one piece at a time, says where it is, and then what all of
     at: HALL,
     hold: async () => {
       await later(1);
-      seen.push([bench.said()[0], bench.button('go').hidden, bench.button('all').disabled, profActUnderWay()]);
+      seen.push([bench.said(), bench.button('go').disabled, bench.button('all').disabled]);
     },
   });
   bench = stand.bench;
   bench.choose('Iron Cuirass', 'Iron Boots', 'Iron Longsword');
   bench.pressTwice();
   bench.choose('Iron Longsword');
-  assert.equal(bench.isChosen('Iron Longsword'), true, 'a card pressed during the run changes nothing');
+  assert.equal(bench.isChosen('Iron Longsword'), true, 'a card pressed during the press changes nothing');
+  bench.press('go');
   await runDone();
-  assert.deepEqual(seen, [
-    ['Taking apart 1 of 3: Iron Cuirass', true, true, true],
-    ['Taking apart 2 of 3: Iron Boots', true, true, true],
-    ['Taking apart 3 of 3: Iron Longsword', true, true, true],
-  ]);
-  assert.equal(stand.mostAtOnce(), 1);
+  assert.deepEqual(stand.asked, [['cuirass:iron', 'boots:iron', 'longsword:iron']]);
+  assert.deepEqual(seen, [[['Taking apart 3 pieces...'], true, true]]);
   assert.deepEqual(pack, []);
   assert.deepEqual(bench.words(), [
     'Took apart 3 of 3 pieces for 11 Arcane Essence and +30 Enchanting experience.',
     'You paid the enchanter 150 gold.',
   ]);
-  assert.equal(profActUnderWay(), false);
   stand.page.close();
 });
 
-test("one piece taken apart says the station's own word", async () => {
+test('one piece taken apart is named', async () => {
   const { page, bench } = station([cuirass()]);
   bench.choose('Iron Cuirass');
   bench.pressTwice();
   await runDone();
-  assert.deepEqual(bench.words(), ['cuirass:iron apart']);
+  assert.deepEqual(bench.words(), ['Iron Cuirass came apart into 4 Arcane Essence and +10 Enchanting experience.']);
   page.close();
 });
 
-test('a piece refused for itself is passed over and named, and the rest are taken apart', async () => {
-  const { page, bench, asked } = station([cuirass(), boots(), sword()], {
-    answer: (piece) => (piece.recipe === 'boots:iron' ? { error: 'prof-piece-busy', text: 'It is for sale.' } : null),
+test('a piece refused for itself is named, and the rest are taken apart', async () => {
+  const { page, bench } = station([cuirass(), boots(), sword()], {
+    refuse: (piece) => (piece.recipe === 'boots:iron' ? 'It is for sale.' : null),
   });
   bench.press('all');
   bench.pressTwice();
   await runDone();
-  assert.equal(asked.length, 3);
   assert.deepEqual(bench.words(), [
     'Took apart 2 of 3 pieces for 10 Arcane Essence and +20 Enchanting experience.',
     'Iron Boots: It is for sale.',
   ]);
   assert.equal(bench.button('go').disabled, true, 'the refused piece is let go');
+  assert.deepEqual(bench.said(), bench.words(), 'said beside the button, in the place of the hint');
+  bench.choose('Iron Boots');
+  assert.deepEqual(bench.words(), [], 'the next choice takes the words away');
+  assert.match(bench.said()[0], /^1 piece chosen: /);
   page.close();
 });
 
-test('a refusal every piece would meet ends the run, and what was not taken apart stays chosen', async () => {
-  const { page, bench, asked } = station([cuirass(), boots(), sword()], {
-    answer: (piece) => (piece.recipe === 'boots:iron' ? { error: 'offline', text: 'The realm did not answer.' } : null),
-  });
+test('a refusal of the press itself is said, and every piece stays chosen', async () => {
+  const pack = [cuirass(), boots()];
+  const { page, bench } = station(pack, { stop: 'The realm did not answer.' });
   bench.press('all');
   bench.pressTwice();
   await runDone();
-  assert.deepEqual(asked, ['cuirass:iron', 'boots:iron']);
-  assert.deepEqual(bench.words(), [
-    'Took apart 1 of 3 pieces for 4 Arcane Essence and +10 Enchanting experience.',
-    'The realm did not answer.',
-  ]);
-  assert.deepEqual([bench.isChosen('Iron Boots'), bench.isChosen('Iron Longsword')], [true, true]);
+  assert.equal(pack.length, 2);
+  assert.deepEqual(bench.words(), ['The realm did not answer.']);
+  assert.deepEqual([bench.isChosen('Iron Cuirass'), bench.isChosen('Iron Boots')], [true, true]);
   page.close();
 });
 
-for (const [how, stop] of [
-  ['its button', ({ bench }) => bench.press('stop')],
-  ['Escape', () => assert.equal(setDownProfAct(), true)],
-])
-  test(`a run stopped by ${how} ends after the piece it is at`, async () => {
-    let stand = null;
-    const pack = [cuirass(), boots(), sword()];
-    const hold = async () => {
-      if (stand.asked.length < 2) return;
-      stop(stand);
-      assert.equal(stand.bench.button('stop').textContent, 'Stopping after this piece...');
-      assert.equal(stand.bench.button('stop').disabled, true);
-    };
-    stand = station(pack, { hold });
-    stand.bench.press('all');
-    stand.bench.pressTwice();
-    await runDone();
-    assert.deepEqual(stand.asked, ['cuirass:iron', 'boots:iron']);
-    assert.match(stand.bench.words()[0], /^Took apart 2 of 3 pieces/);
-    assert.equal(stand.bench.isChosen('Iron Longsword'), true);
-    assert.equal(setDownProfAct(), false, 'nothing left to stop');
-    stand.page.close();
-  });
-
-test('a page closed in the middle of a run asks for no more pieces, and says nothing on the next visit', async () => {
-  const { page, bench, asked } = station([cuirass(), boots()], {
+test('a page closed before the answer says nothing of it on the next visit', async () => {
+  const { page, bench } = station([cuirass(), boots()], {
     hold: async () => {
       resetProfPages();
     },
   });
-  bench.press('all');
+  bench.choose('Iron Cuirass');
   bench.pressTwice();
   await later(1);
   page.draw();
-  assert.deepEqual(asked, ['cuirass:iron']);
   assert.deepEqual(bench.words(), []);
   assert.equal(bench.button('go').textContent, 'Disenchant', 'nothing chosen');
+  page.close();
+});
+
+test('the last piece taken apart leaves its words on a page with no cards', async () => {
+  const { page, bench } = station([cuirass()]);
+  bench.choose('Iron Cuirass');
+  bench.pressTwice();
+  await runDone();
+  assert.equal(bench.cards().length, 0);
+  assert.equal(bench.words().length, 1);
   page.close();
 });
 
@@ -348,31 +331,66 @@ test('the totals stop at the room the Stores and the track have', () => {
   });
 });
 
-test('the words of a run count a lost answer at what the list said, the Essence the Stores lost, and a refusal once', () => {
-  const piece = (name) => ({ name, essence: 4, xp: 40 });
-  const refusal = { ok: false, text: 'It is for sale.', error: 'prof-piece-busy' };
-  const words = runWords(
-    [
-      { piece: piece('A'), answer: { ok: true, text: '', gave: null } },
-      { piece: piece('B'), answer: { ok: true, text: '', gave: { essence: 4, kept: 1, xp: 20 } } },
-      { piece: piece('C'), answer: refusal },
-      { piece: piece('D'), answer: refusal },
-    ],
-    4,
-  );
-  assert.deepEqual(words, [
-    'Took apart 2 of 4 pieces for 8 Arcane Essence and +60 Enchanting experience.',
-    'Your Stores were full, so 3 of it was lost.',
-    'C, D: It is for sale.',
-  ]);
+/** Some pieces of the list, named and worth the same. @param {...string} names */
+const listed = (...names) => names.map((name) => ({ provenance: name, name, essence: 4, xp: 40, item: {} }));
+
+test('the words of a press count a lost answer at what the list said, the Essence the Stores lost, and a refusal once', () => {
+  const text = 'It is for sale.';
+  const pieces = listed('A', 'B', 'C', 'D');
+  const refused = [
+    { provenance: 'C', text },
+    { provenance: 'D', text },
+  ];
   assert.deepEqual(
-    runWords(
-      [
-        { piece: piece('A'), answer: refusal },
-        { piece: piece('B'), answer: refusal },
-      ],
-      2,
-    ),
-    ['A, B: It is for sale.'],
+    runWords(pieces, [pressAnswer(['A']), pressAnswer(['B'], { gave: { essence: 4, kept: 1, xp: 20 }, refused })]),
+    [
+      'Took apart 2 of 4 pieces for 8 Arcane Essence and +60 Enchanting experience.',
+      'Your Stores were full, so 3 of it was lost.',
+      'C, D: It is for sale.',
+    ],
   );
+  assert.deepEqual(runWords(listed('C', 'D'), [pressAnswer([], { refused })]), ['C, D: It is for sale.']);
+  assert.deepEqual(runWords(listed('C'), [pressAnswer([], { refused: refused.slice(0, 1) })]), [text], 'one: no name');
+});
+
+test('a piece an earlier press took is said so, and a long line of names is cut short', () => {
+  const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  assert.deepEqual(runWords(listed(...names), [pressAnswer([], { already: names, paid: 350 })]), [
+    'You paid the enchanter 350 gold.',
+    'A, B, C, D, E and 2 more: Already disenchanted. The Essence is in your Stores.',
+  ]);
+});
+
+test('a pack past what one request holds goes in several, one after another, and a refused press stops them', async () => {
+  const pieces = listed(...Array.from({ length: 2 * DISENCHANT_MOST + 1 }, (_, place) => `piece ${place}`));
+  const sizes = [];
+  const state = freshDisenchant();
+  const choose = () => pieces.forEach(({ provenance }) => state.chosen.add(provenance));
+  choose();
+  await runDisenchant(state, pieces, async (provenances) => {
+    sizes.push(provenances.length);
+    return pressAnswer(provenances);
+  });
+  assert.deepEqual(sizes, [DISENCHANT_MOST, DISENCHANT_MOST, 1]);
+  assert.equal(state.chosen.size, 0);
+  assert.match(state.word[0], /^Took apart 1001 of 1001 pieces/);
+
+  choose();
+  let requests = 0;
+  await runDisenchant(state, pieces, async (provenances) => {
+    requests += 1;
+    return requests === 1 ? pressAnswer(provenances) : pressAnswer([], { text: 'The realm did not answer.' });
+  });
+  assert.equal(requests, 2, 'nothing asked after the refusal');
+  assert.equal(state.chosen.size, DISENCHANT_MOST + 1, 'what was not taken apart stays chosen');
+  assert.equal(state.word.at(-1), 'The realm did not answer.');
+
+  requests = 0;
+  state.word = null;
+  await runDisenchant(state, pieces, async (provenances) => {
+    requests += 1;
+    state.run = null;
+    return pressAnswer(provenances);
+  });
+  assert.deepEqual([requests, state.word], [1, null], 'the page closed meanwhile: nothing more asked, nothing said');
 });

@@ -93,13 +93,13 @@ hover card of its own, so the Reforge lays the rules there (`reforgeSkinCss`).
 - `src/ui/enhanced/enhancedTrade.js` - the counter
 - `src/ui/identifyAll.js` - which pieces Identify all takes, for both skins' counters
 - `src/ui/professions/professionsPage.js`, `src/ui/professions/craftWindow.js` - the professions' tiles, the stations' tabs
-- `src/ui/professions/disenchant/` - the Enchanting Station's cards, what is chosen, and the run through them
+- `src/ui/professions/disenchant/` - the Enchanting Station's cards, what is chosen, and the press that takes them apart
 - `src/ui/gridWalk.js` - the arrow keys' walk through a grid of tiles
 - `src/ui/brokerPanes.js` - the rows and the card of the Broker's windows, held in place, and the card's box
 - `src/ui/imprintTip.js` - what a held imprint gem does, in a hover card
 - `src/scenes/shipPortraits.js`, `src/scenes/panelPicture.js` - ship and model portraits
 - `test/ui/menuorder.test.js` - glyphs, tiles, prices, stations, refused presses, portraits
-- `test/ui/professions/disenchantbench.test.js` - choosing cards, their totals, the run, its stop and its refusals
+- `test/ui/professions/disenchantbench.test.js` - choosing cards, their totals, the press and its refusals
 - `test/ui/identifyall.test.js` - Identify all on both skins, and the realm's limits on its lot
 - `test/ui/brokerpanes.test.js` - a press leaves the view where it was, and the box beside the Reforge
 - `test/ui/imprinttip.test.js` - a held imprint gem's hover card
