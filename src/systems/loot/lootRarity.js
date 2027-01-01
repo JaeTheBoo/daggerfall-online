@@ -111,7 +111,7 @@ import { validSetGems } from '../specialGems/gemFit.js';
 import { isImprintGem } from './imprintGem.js';
 import { takesImprint } from './imprintHome.js';
 import { imprintFillsSocket, socketFailsLine, socketMost, validSocketFails } from './socketGear.js';   // how many sockets a piece can have, found and made
-import { strengthRange, isStrength, openGemLists, gemAffixKey, gemPlaceKey, isSpellAffix, enchantmentOfKey, GEM_ENCHANTMENT_KEYS } from './gemAffixes.js';   // what a gem gave a crafted piece, and what a reroll of it may become
+import { strengthRange, isStrength, openGemLists, gemAffixKey, gemPlaceKey, isSpellAffix, enchantmentOfKey, GEM_ENCHANTMENT_KEYS, OVERCHARGED_POINTS } from './gemAffixes.js';   // what a gem gave a crafted piece, and what a reroll of it may become
 import { tradeoffWords } from './tradeoffWords.js';
 import { pickByWeight } from '../../net/commonDraws.js';
 import { TECHNIQUE_IDS, TECHNIQUE_BANDS, TECHNIQUE_PER_MILLE, techniqueById, techniquesFor, techniqueBrief, techniqueParts } from '../../combat/technique/techniqueRoster.js';   // TECH1: a weapon's technique - the roster's one table (a leaf)
@@ -1874,7 +1874,12 @@ export function affixLine(item, i) {
 }
 /** What chaos left on a piece's enchantment points, in words (net/gemCraftLaw.js chaosPoints). */
 const CHAOS_LINES = Object.freeze({
-  overcharged: () => t('loot.chaos.overcharged', 'Overcharged: 10% more enchantment points, no limit on enchantments'),
+  overcharged: () =>
+    t(
+      'loot.chaos.overcharged',
+      'Overcharged: {points} more enchantment points. Past ten enchantments, one drawback or bound soul.',
+      { points: OVERCHARGED_POINTS.toLocaleString('en-US') },
+    ),
   cracked: () => t('loot.chaos.cracked', 'Cracked: a quarter of its enchantment points lost'),
 });
 /** The card's lines for a piece's chaos marks, one for each. @param {any} item @returns {string[]} */

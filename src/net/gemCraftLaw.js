@@ -14,6 +14,7 @@ import {
   STRONGER,
   enchantmentOfKey,
   CHAOS_MARKS,
+  OVERCHARGED_POINTS,
 } from '../systems/loot/gemAffixes.js';
 import { TRADEOFF_IDS } from '../systems/loot/tradeoffPicks.js';
 import { AFFIX_RANGES, CURSE_DRAWBACKS, curseParams } from '../systems/loot/lootRarity.js';
@@ -335,20 +336,17 @@ export const withWildChoice = (affixes, wild, choice) =>
 
 // ── What chaos leaves on the piece ───────────────────────────────────
 
-/** What each Overcharged gem adds of the piece's base points, in percent. */
-export const OVERCHARGED_PERCENT = 10;
 /** The share of its points a Cracked gem leaves a piece. */
 export const CRACKED_SHARE = 0.75;
 
 /**
- * A piece's enchantment points after chaos: a share of its base for each Overcharged gem, then a quarter off for each
- * Cracked one.
- * @param {number} points the points its material gives @param {number} base the points of its kind @param {unknown} marks
+ * A piece's enchantment points after chaos: more for each Overcharged gem, then a quarter off for each Cracked one.
+ * @param {number} points the points its kind and its material give @param {unknown} marks
  */
-export function chaosPoints(points, base, marks) {
+export function chaosPoints(points, marks) {
   if (!Array.isArray(marks)) return points;
   const count = (/** @type {string} */ mark) => marks.filter((entry) => entry === mark).length;
-  let left = points + Math.floor((base * OVERCHARGED_PERCENT * count('overcharged')) / 100);
+  let left = points + OVERCHARGED_POINTS * count('overcharged');
   for (let crack = 0; crack < count('cracked'); crack += 1) left = Math.floor(left * CRACKED_SHARE);
   return left;
 }

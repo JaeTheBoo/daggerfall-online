@@ -2,6 +2,7 @@
 // The words of a craft with gems, as the four stations' pages, the finished-pieces window and the affix screens say them:
 // a gem's strengths, what it gives on each kind of gear, and the nine results of chaos.
 import { affixRangeAt } from '../../../net/gemCraftLaw.js';
+import { OVERCHARGED_POINTS } from '../../../systems/loot/gemAffixes.js';
 import { AFFIX_KINDS } from '../../../systems/loot/lootRarity.js';
 import { t } from '../../../systems/textManager.js';
 
@@ -73,7 +74,12 @@ const CHAOS_WORDS = Object.freeze({
   },
   overcharged: {
     name: () => t('prof.gem.chaos.overcharged', 'Overcharged'),
-    does: () => t('prof.gem.chaos.overcharged.does', 'a Minor affix, 10% more points and no enchantment limit'),
+    does: () =>
+      t(
+        'prof.gem.chaos.overcharged.does',
+        'a Minor affix, {points} more points, and room past ten enchantments with one drawback or bound soul',
+        { points: OVERCHARGED_POINTS.toLocaleString('en-US') },
+      ),
   },
   twinned: {
     name: () => t('prof.gem.chaos.twinned', 'Twinned'),

@@ -135,6 +135,9 @@ No older line, band or rung moves for them, and no composite ceiling.
   own make. Its rows are Daggerfall's own.
 - Trade-offs and a chaos roll on what elites and bosses drop (`06-Systems/Loot-Rarity.md`; the owner approved the
   chances). Each result stays inside the bands. No line, band or rung moves.
+- An Overcharged piece's 2,700 more enchantment points (`06-Systems/Gem-Crafting.md`; the owner approved the number), in
+  place of a tenth of its base: about three Enhances Skill more a piece. Past ten enchantments it still takes one
+  drawback or bound soul. No line, band or rung moves.
 
 The affixes that add damage (`06-Systems/Damage-Affixes.md`; the owner approved each value and each top). None works in
 a fight between players. After each stand the most one Legendary line gives and the most all worn gear gives:
