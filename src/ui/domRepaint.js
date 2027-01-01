@@ -69,6 +69,11 @@ function findPath(host, { path, at }) {
   return pathOf(host, n).path === path ? n : null;
 }
 
+/** Whether a closed `<details>` hides `el`. Nothing in it is on the page, so it has no scroll to keep, and the browser
+ *  lays hidden content out again for each element whose scroll is read: thousands of them stop the game for seconds.
+ *  @param {any} el @returns {boolean} */
+const isFoldedAway = (el) => !!el.parentNode?.closest?.('details:not([open])');
+
 /**
  * Rebuild `host` through `rebuild`, keeping whatever was scrolled.
  *
@@ -81,6 +86,7 @@ export function repaintKeepingScroll(host, rebuild, { focus = false } = {}) {
   const saved = [];
   if (host) {
     for (const el of host.querySelectorAll('*')) {
+      if (isFoldedAway(el)) continue;
       if (el.scrollTop > 0 || el.scrollLeft > 0) {
         saved.push([pathOf(host, el), el.scrollTop, el.scrollLeft]);
       }
