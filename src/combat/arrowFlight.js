@@ -40,6 +40,7 @@ import { bowShotStamp, bowFastDamage, bowFastTimes, whileShaftLands } from './bo
 import { orbArchiveFor, ORB_RECORD, noteOrbColour, ORB_SCALE } from '../characters/thunderlockIds.js';   // FIELD-GUN14: what this weapon's shot LOOKS like - the leaf, so no cycle   // FIELD-GUN17: ...and what colour it is, sampled the one moment the texture is in hand   // FIELD-GUN18: ...and how big it is drawn
 import { playerWeaponHitEntity } from '../systems/worldTick.js';   // DISC10-D H1: OnWeaponHitEntity's one dispatcher (worldTick never reaches this module - no cycle)
 import { sparedByPlayer } from './friendlyFire.js';   // SHIPMATES: the player's shaft passes their own crew by
+import { tellEnemyAttack } from './enemyAttackNotice.js';
 import { coverDistance, coverStep } from '../ai/cover.js';   // TACT1: billboards are cover; AUDIT TACT B5: met by touch
 import { blowMult, scaleBlowDamage, playerBody, tellTechniqueLanded } from './technique/techniqueBlow.js';   // TECH1: a technique's shaft - its weight, and never a player's body
 import { StruckBodies } from './technique/struckBodies.js';
@@ -322,7 +323,10 @@ export class ArrowFlight {
           // deals nothing - no BowDamage, no Dodging tally, no
           // recovered Arrow. `aimFoe` is that Target, snapshotted at
           // the loose as the dungeon flight's is (null = the player).
-          if (!m.aimFoe) onPlayerHit(m);
+          if (!m.aimFoe) {
+            tellEnemyAttack();
+            onPlayerHit(m);
+          }
           m.dead = true;
           continue;
         }

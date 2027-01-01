@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { setForagingHost, createForagingItem, foragingActRefusal, PROFESSION_TOOL_HOW } from '../../src/systems/foraging/foragingInstall.js';
-import { FT } from '../../src/systems/foraging/foragingLaw.js';
+import { FT, FORAGING_REFUSALS } from '../../src/systems/foraging/foragingLaw.js';
 import { CLIMATES, LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 import { createGatherHost, aimAt } from '../../src/scenes/gatherHost.js';
 import { herbKind } from '../../src/scenes/herbHost.js';
@@ -120,9 +120,11 @@ test('ANY-HOUR: the instruction - at 21:00 and at 03:00 every gathering act star
       // the net: Foraging's checks for its act, in the water
       setForagingHost({ world: () => ({ ...wild(hour), swimming: true, exteriorWater: 'Swimming' }), monthValue: () => 5, entity: () => null, professionsOpen: () => true });
       assert.equal(foragingActRefusal(FT.FishingNet), null, `${hour}:00 - the net's act`);
-      // and what the act still asks: a foe near, at any hour
+      // enemies near refuse no act, and what the act still asks stands at any hour
       setForagingHost({ world: () => ({ ...wild(hour), enemiesNear: true }), monthValue: () => 5, entity: () => null, professionsOpen: () => true });
-      assert.equal(foragingActRefusal(FT.PickAxe), 'You cannot mine with enemies nearby!', 'the other checks stand');
+      assert.equal(foragingActRefusal(FT.PickAxe), null, 'enemies near');
+      setForagingHost({ world: () => ({ ...wild(hour), inside: true }), monthValue: () => 5, entity: () => null, professionsOpen: () => true });
+      assert.equal(foragingActRefusal(FT.PickAxe), FORAGING_REFUSALS[FT.PickAxe].inside, 'the other checks stand');
     } finally { s.done(); }
   }
 });

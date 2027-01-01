@@ -26,6 +26,7 @@ import { hurtPlayer } from '../characters/playerEntity.js';
 import { flashPlayerDamage } from '../ui/damageFlash.js';
 import { strikeDamage } from '../net/gate/gateStrike.js';
 import { throughMyArmour } from './plainBlowOnMe.js';
+import { tellEnemyAttack } from '../combat/enemyAttackNotice.js';
 
 /** `in` is said again this often while I stand in it, and sooner when the cell has said nothing this long (ms). */
 export const INVASION_IN_EVERY_MS = 10_000;
@@ -103,6 +104,7 @@ export function createInvasionField(deps) {
     return [sceneX, Number.isFinite(height) ? height : (deps.feet?.()?.[1] ?? 0), sceneZ];
   };
   const landOnMe = (/** @type {number} */ damage) => {
+    tellEnemyAttack();
     if (deps.hurt) return deps.hurt(damage);
     const player = deps.player;
     if (!player) return;

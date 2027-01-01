@@ -363,10 +363,16 @@ test('TOOL-USE: no node of its own kind in reach - each of the five says where i
     assert.equal(s.host.useTool(FT.Spade), false);
     s.host.cancel();
     // the node's checks refuse in their own words - Foraging's, the act's first (FORAGE0 14.3)
-    s.world = { ...WILD, enemiesNear: true };
+    s.world = { ...WILD, carriedWeight: WILD.maxEncumbrance + 1 };
     heard.length = 0; s.said.length = 0;
     assert.equal(s.hotbar(FT.WoodAxe).kind, 'refused');
-    assert.deepEqual([s.host.acting(), s.said, heard], [false, [FORAGING_REFUSALS[FT.WoodAxe].enemies], []]);
+    assert.deepEqual([s.host.acting(), s.said, heard], [false, [FORAGING_REFUSALS[FT.WoodAxe].encumbered], []]);
+    // enemies near refuse no act
+    s.world = { ...WILD, enemiesNear: true };
+    s.said.length = 0;
+    s.hotbar(FT.WoodAxe);
+    assert.deepEqual([s.host.acting(), s.said, heard], [true, [], []]);
+    s.host.cancel();
     // the professions shut on the book: the host takes no Use
     s.world = { ...WILD };
     s.book.state.open = false;

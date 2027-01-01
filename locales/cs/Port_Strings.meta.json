@@ -17364,6 +17364,11 @@
   "tr": "7d6d0bd1ff90",
   "by": "claude-in-session"
  },
+ "gather.stop.attacked": {
+  "en": "50553527d6d0",
+  "tr": "3d51db67f5fe",
+  "by": "claude-in-session"
+ },
  "gather.stop.gone": {
   "en": "b38759e7e8df",
   "tr": "7e8c837641a5",

@@ -108,6 +108,7 @@ import { egAllyLook } from '../ui/eliteGates/egAccess.js';   // EG-ZG (Elite-Gat
 import { CONCEAL_MODE } from '../systems/combatVisuals.js';   // EG-ZG: an ally's flat drawn translucent, as a revealed foe's is (alpha alone)
 import { fpsSpellCasting } from '../combat/fpsSpellCasting.js';   // CAST-SPEED: the ONE pair of hands, whose motion gates the click
 import { reportPlayerAttack } from '../combat/formulas.js';   // SPELL-NUMBERS: my spell's landing pops its number, as a blow's does
+import { tellEnemyAttack } from '../combat/enemyAttackNotice.js';
 import { spellHandUp, spellHandBusy, tellCastPending, CAST_PRESS } from '../combat/twoHands/spellHand.js';
 import { KillFx, KillFxPass, KILL_FX_PROGRAMS, KFX_GHOST_S, KILL_FX_EDGE } from '../render/killFx.js';   // STOREFRONT: the kill effects, drawn by every host through this engine
 import { prefersReducedMotion } from '../systems/hitFlash.js';   // STOREFRONT: the viewer's less motion, read live
@@ -975,6 +976,7 @@ export function createPlayerMagic({
     const land = () => (ctx.landed ? landServed(ctx.landed, spell, playerEntity, playerSinks) : applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx));
     // a foe's spell lands as that foe's harm, so the player's page can say whose spell took its health
     const foeCaster = caster?.entity && caster.entity !== playerEntity && !caster.entity.isPlayer ? caster.entity : null;
+    if (foeCaster) tellEnemyAttack();   // a spell saved against, absorbed or turned back is an attack too
     const r = foeCaster ? withFoeHarmLanding({ foe: foeCaster, kind: 'spell', spell }, land) : withHarmCause(spellHarmCause(caster, playerEntity, extraCtx), land);
     if (turnsOff && r?.reflected) servedFoeCasts()?.turned(caster.foe, spell, r.turned === true);
     // and one my Spell Absorption drank gave me magicka the game server credits, at its most

@@ -276,12 +276,13 @@ test('PROF7 host: a body is a node only while the pack holds a knife; targeted w
     assert.deepEqual([h.host.press(), h.host.acting()], [false, false]);
     assert.equal(h.host.sayNeed(), true);
     assert.equal(h.said.at(-1), 'Skin the Grizzly Bear: not in a settlement');
-    // the knife's own checks in Foraging's voice: a foe near refuses - the press the body's, its refusal said
-    world = { ...WILDS, enemiesNear: true };
+    // the knife's own checks in Foraging's voice: a load too heavy refuses - the press the body's, its refusal said
+    world = { ...WILDS, carriedWeight: WILDS.maxEncumbrance + 1 };
     h.host.tick(0.016);
     assert.equal(h.host.press(), true);
-    assert.deepEqual([h.said.at(-1), h.host.acting()], [KNIFE_REFUSALS.enemies, false]);
-    world = WILDS;
+    assert.deepEqual([h.said.at(-1), h.host.acting()], [KNIFE_REFUSALS.encumbered, false]);
+    // enemies near refuse no cut
+    world = { ...WILDS, enemiesNear: true };
     assert.equal(h.host.press(), true);
     h.host.tick(0.001);
     assert.equal(h.said.meter.state.kind, 'trace');

@@ -19,6 +19,7 @@ import { playerEntity } from '../../src/characters/playerEntity.js';
 import { ammoCountFor } from '../../src/systems/inventory.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { audio } from '../../src/systems/audio.js';
+import { hearEnemyAttacks } from '../enemyAttacks.mjs';
 
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
@@ -259,9 +260,11 @@ test('gs shots: with no game server, a foe\'s shaft on me rolls here, is weighed
   heard(t);
   const d = dungeonDoor();
   const shooter = puppet('relay0002');
+  const attacks = hearEnemyAttacks(t);
   const before = dodges();
   assert.equal(foeShaftOnPlayer({ shooterFoe: shooter, weapon: LONG_BOW }, d.foeDeps, d.deps), 18);
   assert.deepEqual(d.seen, { rolls: 1, weighed: 1, melee: 0, hurt: [18] }, 'my roll, weighed here once');
+  assert.equal(attacks.count, 1, 'told as an attack on me');
   assert.equal(dodges(), before + 1);
   assert.equal(arrows(), 1);
 });

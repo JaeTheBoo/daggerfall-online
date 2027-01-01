@@ -33,8 +33,8 @@
 //   wheel.
 //   THE ACT. The row's press starts it (the kind's checks - Foraging's
 //   first, FORAGE0 14.3); the frame plays it (the kind's machine: systems/herbAct.js,
-//   systems/mineAct.js); Escape, or walking off, ends it with nothing
-//   lost; its end wears the tool and asks the service (net/profBook.js -
+//   systems/mineAct.js); Escape, walking off or an enemy's attack ends
+//   it with nothing lost; its end wears the tool and asks the service (net/profBook.js -
 //   kept and asked again until answered). The answer is said in the
 //   toasts, the rank's rise in the banner. A node that cannot be worked
 //   passes E on to the door, the chest or the foe (AUDIT 29 C1), and
@@ -71,6 +71,7 @@ import { wearForagingTool } from '../systems/foraging/foragingInstall.js';
 import { materialCountLabel } from '../systems/professions/profItems.js';
 import { accountRefusalText } from '../net/accountClient.js';
 import { DEFAULT_ACTIVATION_DISTANCE } from '../player/activate.js';
+import { registerEnemyAttackListener } from '../combat/enemyAttackNotice.js';
 import { harvestHauls } from '../ui/haulCards.js';   // HAUL-CARDS: a harvest's goods and XP as one card, on the enhanced skin
 import { BAG_WORDS, goodsWhere, extraStored } from '../net/bagLaw.js';   // BAG1: where the goods went; BUTCHER-STORES: a body's meat the Stores'
 import { nodeMarkCss } from '../ui/nodeMarks.js';   // GATHER-OW: a group's glyph in its profession's compass colour
@@ -98,6 +99,8 @@ export const BANNER_RANKS = Object.freeze([25, 50, 75, 100]);
 export const CAST_HANDBACK_MS = 1000;
 /** The day's chip stays this long after an act or a look (s). */
 const CHIP_S = 6;
+/** This host's name among those that hear of enemy attacks. */
+const ATTACK_LISTENER = 'gatherHost';
 /** NODE-MARKS: the compass marks every standing node within this many metres of the player (a kind's `reach` past it -
  *  a Motherlode's), and the glow lights the same; the nearest NODE_MARK_MAX of them, at most. */
 export const NODE_MARK_M = 150;
@@ -218,6 +221,8 @@ export const ACT_STOPPED_LINE = 'The gathering stopped early. Nothing was taken.
 /** AUDIT LOCKPICK C14, D3: an act whose spot went from under it - the UTC day's turn, a Motherlode sunk - said why, read
  *  when said. */
 export const ACT_GONE_LINE = () => t('gather.stop.gone', 'This spot is gone for now, so the gathering stopped. Nothing was taken.');
+/** Said when an enemy's attack ends the act, whether it harmed the player or not. */
+export const ACT_ATTACKED_LINE = () => t('gather.stop.attacked', 'An enemy attacked you, so the gathering stopped. Nothing was taken.');
 /** A harvest the service did not answer, kept and asked again (net/profBook.js PROF_QUEUE_MS: ten minutes). */
 /** AUDIT PACK-OVER C: the over-weight line, said at most once in this long (ms). */
 export const OVER_SAID_MS = 10_000;
@@ -357,6 +362,8 @@ export function createGatherHost(deps) {
   let passedOn = '';          // VEIN-NEED: what the node the last press passed on needs, until the host hands it back
   let passedCast = null;      // CAST-E: the cast the last press passed on - played when the host hands the press back
   let passedCastAt = 0;       // CAST-E: when (the shared clock's ms) - a press the ladder took is never handed back
+  /** The act playing when an enemy last attacked the player: the next frame ends it. @type {any} */
+  let attackedAct = null;
   let struck = null, strikeHeld = false;   // ACT-TOUCH: the act a finger's or a pad's press struck, for the next frame
   let clickHeld = false;      // CLICK-LIFT: the activation's button went down while an act played, and is not yet up
   let pointerAct = null, pointerOff = null;   // HERB-CURSOR: the act the mouse was last set for, and its release
@@ -537,6 +544,16 @@ export function createGatherHost(deps) {
     ear.stop(a.act);
     unwork(a);
   }
+  /** The act playing ends with `line` said: nothing is asked of the service, no tool wears and its node stays. */
+  function dropAct(line) {
+    letGo(act);
+    act.act.cancel();
+    act = null;
+    syncPointer();
+    hud.setMeter(null);
+    hud.toast(line);
+  }
+  registerEnemyAttackListener(ATTACK_LISTENER, () => { attackedAct = act; });
   /** PROF2: the dungeon the player stands in, as a place: its identity and ground, the wall its veins stand on, and its
    *  own doors for the flats (owned with the dungeon's batches). */
   let dungeon = null;
@@ -1282,7 +1299,7 @@ export function createGatherHost(deps) {
       }
       const d = utcDayOfMs(now);
       /** An act whose spot went from under it ends, nothing asked or worn - its blows let go, its meter down, said why. */
-      const goneAct = () => { letGo(act); act.act.cancel(); act = null; syncPointer(); hud.setMeter(null); hud.toast(ACT_GONE_LINE()); };
+      const goneAct = () => dropAct(ACT_GONE_LINE());
       // AUDIT LOCKPICK D3: a Motherlode's act ends as its lode sinks - at its close (the day's last as late as 23:58 UTC),
       // and so before the turn: its key (`mlode:`) is no node key, and F5 below never saw it - struck past the close, the
       // Pick-Axe wore for a refusal
@@ -1332,6 +1349,8 @@ export function createGatherHost(deps) {
         if (swings.some((sw) => !(sw.act.swing > 0))) swings = swings.filter((sw) => sw.act.swing > 0);
         if (follow && !(follow.act.swing > 0)) follow = null;
       }
+      if (act && attackedAct === act) dropAct(ACT_ATTACKED_LINE());
+      attackedAct = null;
       const input = deps.input();
       const attack = input.attack || (!!act && struck === act);   // ACT-TOUCH: the edge ring's press, or the hooks' - on the act it struck
       struck = null;
@@ -1533,6 +1552,6 @@ export function createGatherHost(deps) {
       return out;
     },
     /** The page's teardown. */
-    dispose() { unhearSpawns(); unhearTables(); this.leaveDungeon(); for (const s of stood.values()) unstand(s.entry); for (const bu of bursts) dropBurst(bu); bursts = []; cracks.clear(); crackBatches.clear(); worked = null; if (act) letGo(act); for (const sw of swings) letGo(sw); follow = null; swings = []; stood.clear(); standGen.clear(); act = null; syncPointer(); hud.dispose(); },   // GATHER-FEEL: the ear's beats, the hand and the landings let go; VEIN-CRACKS: the chunks, the cracks
+    dispose() { registerEnemyAttackListener(ATTACK_LISTENER, null); unhearSpawns(); unhearTables(); this.leaveDungeon(); for (const s of stood.values()) unstand(s.entry); for (const bu of bursts) dropBurst(bu); bursts = []; cracks.clear(); crackBatches.clear(); worked = null; if (act) letGo(act); for (const sw of swings) letGo(sw); follow = null; swings = []; stood.clear(); standGen.clear(); act = null; syncPointer(); hud.dispose(); },   // GATHER-FEEL: the ear's beats, the hand and the landings let go; VEIN-CRACKS: the chunks, the cracks
   };
 }

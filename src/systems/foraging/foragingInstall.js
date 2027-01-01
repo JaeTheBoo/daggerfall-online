@@ -208,18 +208,31 @@ function wear(item, collection, entity) {
 
 // ---- the professions' acts borrow the tools (PROF1, FORAGE0 14) -------------
 
-/** PROF1 (FORAGE0 14.3): the checks a profession's act runs first, with Foraging's own line for `templateIndex` (the
- *  Sickle's, for an herb) - never asking Foraging's switch (law 6: the acts are the
- *  server's). Null where every check passes.
- *  ANY-HOUR (2026-10-01, Mac: "Remove the time limit for professions. Should be available at any time"): NEVER
- *  FORAGING'S DAYLIGHT - a profession's act keeps no hours, by night as by day (the service asks none either,
- *  server-account/src/professions.js harvestNode). Foraging's own Use (useForagingTool: offline, a guest's lane) keeps
- *  the mod's day. */
-const ACT_KEEPS_NO_HOURS = Object.freeze(['daylight']);
+/** Foraging's checks that a profession's act never asks. An act keeps no hours, by night as by day. It starts with enemies
+ *  near, and ends when one attacks (scenes/gatherHost.js). Foraging's own Use (useForagingTool: offline, a guest's lane,
+ *  the Spade) is done at once, with no act for an attack to end, so it keeps its own checks. */
+const ACT_NEVER_ASKS = Object.freeze(['daylight', 'enemies']);
+/**
+ * The checks a profession's act runs first, with Foraging's own line for the tool. Foraging's switch is never asked: the
+ * acts are the server's.
+ * @param {number} templateIndex the tool, or the Sickle for an herb
+ * @param {readonly string[] | null} [skip] more checks to leave out, as a dungeon vein does the surface's
+ * @returns {string | null} the refusal's line, or null where every check passes
+ */
 export const foragingActRefusal = (templateIndex, skip = null) =>
-  foragingRefusal(templateIndex, worldNow(), skip ? [...skip, ...ACT_KEEPS_NO_HOURS] : ACT_KEEPS_NO_HOURS); // PROF2: a dungeon vein skips the surface's checks
-/** PROF7 (FORAGE0 14.3): a tool not Foraging's asks the same checks of the same world, with its own lines. */
-export const actChecksRefusal = (order, lines) => checksRefusal(order, lines, worldNow());
+  foragingRefusal(templateIndex, worldNow(), skip ? [...skip, ...ACT_NEVER_ASKS] : ACT_NEVER_ASKS);
+/**
+ * The same checks for an act whose tool is not Foraging's, with lines of its own.
+ * @param {readonly string[]} order the checks in order; one an act never asks is passed over
+ * @param {Record<string, string>} lines each check's line
+ * @returns {string | null} the refusal's line, or null where every check passes
+ */
+export const actChecksRefusal = (order, lines) =>
+  checksRefusal(
+    order.filter((check) => !ACT_NEVER_ASKS.includes(check)),
+    lines,
+    worldNow(),
+  );
 /** PROF1 (FORAGE0 14.1): which tool an act draws - the equipped one of its kind, else the first of its kind in the pack,
  *  in the pack's order (as DFU's ItemCollection finds it) - one not yet broken. */
 export function foragingToolIn(entity, templateIndex) {
