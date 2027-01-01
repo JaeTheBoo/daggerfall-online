@@ -55,7 +55,7 @@ bosses drop has a chaos roll of its own (`Loot-Rarity.md`). A gem's:
 |---|---|---|
 | Wild | 20 | Three Strong affixes from any gems' lists, and the player keeps one |
 | Blessed | 15 | A Prized affix at its highest number |
-| Overcharged | 10 | A Minor affix, 10% more enchantment points, and no limit of ten enchantments |
+| Overcharged | 10 | A Minor affix, 2,700 more enchantment points, and no limit of ten enchantments |
 | Twinned | 10 | Two Good affixes of the gem, so the piece has four |
 | Open Setting | 10 | A Good affix, and the piece starts with an open socket. Clothing never rolls it |
 | Twisted | 15 | A trade-off: a big gain with a price |
@@ -70,8 +70,10 @@ the three affixes with the craft and signs the piece with the first. The page as
 piece, and the player cannot close that window without a choice. The service then signs the record again. The choice
 stands for ten minutes. Past that, or once a save, a sale or a gift has taken the piece, it keeps the first.
 
-**An Overcharged piece** (`src/systems/enchanting.js`). It holds as many enchantments as its points pay for, up to a
-technical bound of 40. Past ten it takes one drawback or one bound soul and no more.
+**An Overcharged piece** (`src/systems/enchanting.js`). Each such gem adds the same 2,700 points to any piece
+(`OVERCHARGED_POINTS`), three Enhances Skill. An accessory made before the bonus was this large has it too: its marks
+set its points, not the number it stores. The piece holds as many enchantments as its points pay for, up to a technical
+bound of 40. Past ten it takes one drawback or one bound soul and no more.
 
 **The trade-offs** (`src/systems/loot/tradeoffs.js`, `tradeoffPowers.js`). Eight, each on a piece as an affix, from a
 Twisted gem or a boss's drop:

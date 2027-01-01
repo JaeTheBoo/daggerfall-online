@@ -67,7 +67,7 @@ import {
  *  for why the truncation keeps eleven rows, not ten. */
 export const MAX_ENCHANTMENTS = 10;
 /** An Overcharged piece has no such limit, only its points. This is the wire's and the save's own bound, past what the
- *  points of any piece buy. */
+ *  points of any piece with one such gem buy. */
 export const OVERCHARGED_ENCHANTMENTS_MAX = 40;
 /** Whether chaos took the limit of ten off a piece (gemCraftLaw.js CHAOS_MARKS). @param {any} item */
 export const isOvercharged = (item) => Array.isArray(item?.chaos) && item.chaos.includes('overcharged');
@@ -142,7 +142,9 @@ export function craftedJewelPoints(item) {
   // (a Goldsmith's Silver, a Gemcutter's gem): a piece forged over the wire or in a save carries no budget of its own.
   // AUDIT PROF-541 J6: the piece's OWN hand (written at its mint, smithItems.js setJewel) - no hand, no hand's share
   const tpl = templateByIndex(r.templateIndex)?.enchantmentPoints ?? 0;
-  return Math.min(item.enchantmentPoints, chaosPoints(jewelPoints(r, tpl, item.hand ?? null), tpl, item.chaos));
+  const most = chaosPoints(jewelPoints(r, tpl, item.hand ?? null), item.chaos);
+  // an Overcharged piece may store the points of an older, smaller bonus: its marks are its record's, so they decide
+  return isOvercharged(item) ? most : Math.min(item.enchantmentPoints, most);
 }
 /** AUDIT PROF10 J1: a CRAFTED piece of jewellery's recipe - DFU's Jewellery with the service's 16-hex provenance, its
  *  record a jeweller's (recipeLaw JEWELCRAFTING_RECIPES) of the very template it is - or null for every other item. */
@@ -314,13 +316,12 @@ export function itemEnchantmentPower(item, lookup = templateByIndex) {
   if (cls?.enchantmentPower)
     return chaosPoints(
       cls.enchantmentPower(item, { enchantmentPoints: basePower, armorEnchantmentMultiplier }),
-      basePower,
       item.chaos,
     );
   let multiplier = 0;
   if (item.group === 'Weapons') multiplier = weaponEnchantmentMultiplier(item.material);
   else if (item.group === 'Armor') multiplier = armorEnchantmentMultiplier(item.material);
-  return chaosPoints(basePower + Math.floor(basePower * multiplier), basePower, item.chaos);
+  return chaosPoints(basePower + Math.floor(basePower * multiplier), item.chaos);
 }
 
 /** EnchantmentListPicker.GetTotalEnchantmentCost (:138-151). A FORCED

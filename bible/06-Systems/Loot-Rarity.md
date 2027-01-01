@@ -70,7 +70,7 @@ drawn:
 | Result | Of 100 | What it does |
 |---|---|---|
 | Blessed | 20 | One affix, a special one first, to the top of its range. Never on an Exalted |
-| Overcharged | 15 | 10% more enchantment points, and no limit of ten enchantments |
+| Overcharged | 15 | 2,700 more enchantment points, and no limit of ten enchantments but one drawback or bound soul past it |
 | Twinned | 15 | One affix more, a special one where the piece has none. Never on a Legendary |
 | Open Setting | 15 | One empty socket, within the two a found piece may have |
 | Twisted | 20 | A trade-off in an affix's place, a special one's first |

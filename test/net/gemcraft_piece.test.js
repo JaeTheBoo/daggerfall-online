@@ -28,7 +28,7 @@ import {
   pieceShapeOf,
   MASTERWORK,
 } from '../../src/net/recipeLaw.js';
-import { itemFindings, lawTemplate } from '../../src/systems/item/itemLaw.js';
+import { itemFindings } from '../../src/systems/item/itemLaw.js';
 import {
   itemEnchantmentPower,
   keptEnchantments,
@@ -50,7 +50,7 @@ import {
   gemRerollRows,
   setGem,
 } from '../../src/systems/loot/lootRarity.js';
-import { gemAffixKey, gemListsFor } from '../../src/systems/loot/gemAffixes.js';
+import { gemAffixKey, gemListsFor, OVERCHARGED_POINTS } from '../../src/systems/loot/gemAffixes.js';
 import { GEM_IDS } from '../../src/systems/loot/gemGrades.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
@@ -164,7 +164,17 @@ test('an accessory reads its metal, its chaos and nothing else into its points',
       rolledWith(recipe, PERFECT, 2, (made) => made.marks.join() === 'overcharged'),
     ),
   );
-  assert.equal(craftedJewelPoints(over), 3060);
+  assert.equal(craftedJewelPoints(over), 2880 + OVERCHARGED_POINTS);
+  assert.equal(
+    craftedJewelPoints({ ...over, enchantmentPoints: 3060 }),
+    2880 + OVERCHARGED_POINTS,
+    'one that stores the points of the older bonus has the new one too',
+  );
+  assert.equal(
+    craftedJewelPoints({ ...over, enchantmentPoints: 99999 }),
+    2880 + OVERCHARGED_POINTS,
+    'and never more than its marks give',
+  );
   const cracked = pieceOf(
     await recordOf(
       recipe,
@@ -185,10 +195,46 @@ test('a weapon and a piece of armour read their chaos into their points too', as
   const blade = RECIPES.find((r) => r.kind === 'weapon' && r.metal === 'ingot:daedric');
   const made = rolledWith(blade, PERFECT, 1, (m) => m.marks.join() === 'overcharged');
   const plain = rolledWith(blade, PERFECT, 1, (m) => !m.marks.length);
-  const base = lawTemplate(blade.templateIndex).enchantmentPoints;
   const over = pieceOf(await recordOf(blade, 1, made));
   const usual = pieceOf(await recordOf(blade, 1, plain));
-  assert.equal(itemEnchantmentPower(over) - itemEnchantmentPower(usual), Math.floor(base / 10));
+  assert.equal(itemEnchantmentPower(over) - itemEnchantmentPower(usual), OVERCHARGED_POINTS);
+  const pauldron = recipeById('lpauldron:daedric');
+  const light = pieceOf(
+    await recordOf(
+      pauldron,
+      MASTERWORK,
+      rolledWith(pauldron, PERFECT, MASTERWORK, (m) => m.marks.join() === 'overcharged'),
+    ),
+  );
+  assert.equal(itemEnchantmentPower(light), 120 + OVERCHARGED_POINTS, 'a light piece of armour gains as much');
+});
+
+test('a piece that spends its Overcharged points past ten enchantments is lawful, and one that spends more is not', async () => {
+  setPref('lootRarity', true);
+  try {
+    const pauldron = recipeById('lpauldron:daedric');
+    const made = rolledWith(
+      pauldron,
+      PERFECT,
+      MASTERWORK,
+      (m) => m.marks.join() === 'overcharged' && !m.affixes.some((a) => a.id === 'enchantment'),
+    );
+    const piece = pieceOf(await recordOf(pauldron, MASTERWORK, made));
+    const sunlight = enchantmentSettings('UserTakesDamage', 0); // gives 6,000
+    const skills = Array.from({ length: 9 }, (_, skill) => enchantmentSettings('EnhancesSkill', skill)); // 900 each
+    const cheap = [enchantmentSettings('CastWhenUsed', 4), enchantmentSettings('CastWhenUsed', 7)]; // 330 and 480
+    const fits = enchantDecision(piece, [...skills, cheap[0]], [sunlight], { gold: 1e6 });
+    assert.deepEqual([fits.kind, fits.cost, fits.power], ['enchant', 2430, 2820]);
+    assert.equal(enchantDecision(piece, [...skills, ...cheap], [sunlight], { gold: 1e6 }).kind, 'overLimit');
+    applyEnchantments(piece, [...skills, cheap[0], sunlight]);
+    assert.equal(piece.enchantments.length, 11);
+    assert.deepEqual(itemFindings(piece), []);
+    const over = structuredClone(piece);
+    applyEnchantments(over, [cheap[1]]);
+    assert.deepEqual(itemFindings(over), ['enchantments'], 'the judge counts the same points');
+  } finally {
+    _resetForTests();
+  }
 });
 
 test('the enchanter keeps the enchantments the gems gave, free, and past ten an Overcharged piece takes one drawback', async () => {

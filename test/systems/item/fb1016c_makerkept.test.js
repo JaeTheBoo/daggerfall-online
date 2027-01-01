@@ -29,7 +29,7 @@ const MAKER_ERA = [
 ];
 
 test('MAKER-KEPT: every piece the item maker once took, enchanted as it did then, carries no finding in the save or on the market, and the maker takes none now (mutants: the kept rows refused; the maker\'s law refusing them)', () => {
-  assert.equal(ITEM_LAW_VERSION, 17);
+  assert.equal(ITEM_LAW_VERSION, 18);
   assert.deepEqual([...REGALIA, ...RAID_SET_PIECES].map((r) => r.id), MAKER_ERA, 'the records it took, and no later one');
   for (const r of AETHERIC_RECORDS) {
     assert.deepEqual(itemFindings(mintAetheric(r)), [], `${r.id}: fresh`);
