@@ -11,6 +11,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { clampCarried, carriedTotal, DEPOSIT_MAX, BAG_WORDS } from '../../net/bagLaw.js';   // BAG1: what a character carries
 import { sellableUnits } from '../storesWalled.js';
+import { updateRows } from '../keptRows.js';
 import {
   trackXpForRank, rankName, PROF_RANK_MAX,
   MATERIAL_FAMILIES, WITHDRAW_MAX, professionName, SMELT_RECIPES, SMELT_MAX, FORGE_FEE,
@@ -2787,30 +2788,63 @@ export function disenchantableOf(items, { kept = () => false, book = null } = {}
       return { provenance: it.provenance, name: itemLongName(it), points, essence: essenceOf(points, disenchanter), recipe: it.recipe, ...(loses ? { loses } : {}) };
     }).filter((x) => x.points > 0);
 }
+/** The parts of a list that a press changes by themselves: what stands over the rows, the rows, and the last word.
+ *  @typedef {{ notes: HTMLElement, rows: HTMLElement, word: HTMLElement }} ListParts */
+/** @param {HTMLElement} detail @param {Function} el @returns {ListParts} */
+function listParts(detail, el) {
+  const parts = { notes: el('div'), rows: el('div'), word: el('div') };
+  detail.append(parts.notes, parts.rows, parts.word);
+  return parts;
+}
 /**
- * PROF12: THE ENCHANTING STATION - the pack's crafted pieces (a provenance - loot is never disenchanted), each the Arcane
- * Essence it would give (a hundred of its enchantment points an Essence, a Disenchanter's twice) and the XP; Disenchant,
- * pressed twice (the piece is gone). Only at an enchanting station: a Mages Guild hall, its fee a piece, or a home's.
- * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
+ * The Enchanting Station: the pieces to take apart, and under them the Reforge with Essence. Only at a station: a Mages
+ * Guild hall's, its fee a piece, or a home's. A pack can hold hundreds of pieces and each stands in both lists, so a
+ * press brings the page up to date (`updateRows`) and never draws it again whole while it stands.
+ * @param {HTMLElement} detail @param {() => void} rerender
+ * @param {{ el: Function, divider: (w: string) => HTMLElement, changed?: (hadFocus: boolean) => void }} kit
  */
 function drawEnchantingStation(detail, rerender, kit) {
-  const { el, divider } = kit;
   const p = _provider;
   if (!p?.enchanter || !p.disenchant || !p.disenchantable) return;
-  const book = p.book;
-  const station = p.enchanter();
-  detail.append(divider(t('prof.page.enchant', 'The Enchanting Station')));
-  if (!station) {
-    detail.append(el('p', 'px-note', enchantAwayLine()));
+  if (!p.enchanter()) {
+    detail.append(kit.divider(t('prof.page.enchant', 'The Enchanting Station')), kit.el('p', 'px-note', enchantAwayLine()));
     return;
   }
+  const apart = listParts(detail, kit.el), reforge = listParts(detail, kit.el);
+  const paint = () => {
+    const station = p.enchanter();
+    const rank = p.book.track('enchanting')?.rank ?? 0;
+    const short = purseShort(station, 'enchanter');
+    drawDisenchants(apart, update, kit, station, short);
+    drawEssenceReforge(reforge, update, kit, rank, short);   // CRAFT4
+  };
+  const update = () => {
+    // another page stands in this one's place, or the station is behind the player
+    if (!detail.isConnected || !p.enchanter()) { rerender(); return; }
+    const hadFocus = detail.contains(document.activeElement);
+    paint();
+    kit.changed?.(hadFocus);
+  };
+  paint();
+}
+/**
+ * PROF12: the pack's crafted pieces (a provenance - loot is never disenchanted), each the Arcane Essence it would give (a
+ * hundred of its enchantment points an Essence, a Disenchanter's twice) and the XP; Disenchant, pressed twice (the piece
+ * is gone).
+ * @param {ListParts} parts @param {() => void} update
+ * @param {{ el: Function, divider: (w: string) => HTMLElement }} kit @param {any} station @param {string | null} short
+ */
+function drawDisenchants(parts, update, { el, divider }, station, short) {
+  const p = _provider;
+  const book = p.book;
+  const detail = parts.notes;
+  detail.replaceChildren(divider(t('prof.page.enchant', 'The Enchanting Station')));
   const track = book.track('enchanting');
   const rank = track?.rank ?? 0;
   const specs = track?.specs ?? {};
   const pct = enchantDiscountPct(rank, specs[50] ?? null);
   detail.append(el('p', 'px-note', [station.kind === 'shop' ? t('prof.page.enchant.shop', 'The guild\'s enchanter - {fee} gold a piece.', { fee: station.fee }) : t('prof.page.enchant.home', 'Your enchanting station.'),
     pct ? t('prof.page.enchant.pctAt', 'The item maker costs you {pct}% less.', { pct }) : ''].filter(Boolean).join(' ')));
-  const short = purseShort(station, 'enchanter');
   if (short) detail.append(el('p', 'px-note prof-short', short));
   const pieces = p.disenchantable();
   // AUDIT PROF-541 B8: the Essence's room - every origin counted, as the service counts it (storesFullIn's sum) -
@@ -2829,7 +2863,11 @@ function drawEnchantingStation(detail, rerender, kit) {
   const capped = capLine(professionName('enchanting'), pay, Math.max(0, ...pieces.map((pc) => paidXp(ownXp(pc), { pct: pay.pct }))));
   if (capped) detail.append(el('p', 'px-note', capped));
   if (pieces.some((pc) => pc.essence >= 1 && counterMade(recipeById(pc.recipe)))) detail.append(el('p', 'px-note', t('prof.page.enchant.cloth', 'A piece made only of cloth gives Enchanting experience only if nothing bought or looted went into it and it was never sold.')));
-  for (const pc of pieces) {
+  const givesOf = (/** @type {any} */ pc) => {
+    const base = essenceOf(pc.points);
+    return { points: pc.points, essence: pc.essence, xp: paidXp(disenchantXp(recipeById(pc.recipe), rank, base, true), pay) };   // CLOTH-GEMS: an own piece's (the rule said above)
+  };
+  const drawPiece = (/** @type {any} */ pc) => {
     // DISENCHANT-SAID (the owner: "List them greyed with the reason"): a piece under one Essence - greyed, its reason, its
     // Disenchant never pressed (the service would refuse it: prof-no-essence)
     if (!(pc.essence >= 1)) {
@@ -2838,34 +2876,46 @@ function drawEnchantingStation(detail, rerender, kit) {
       b.type = 'button';
       b.disabled = true;
       row.append(el('b', null, pc.name), el('span', 'prof-split', ENCHANT_UNDER_LINE(pc.points)), b);
-      detail.append(row);
-      continue;
+      return row;
     }
     const row = el('div', 'prof-smelt');
-    const base = essenceOf(pc.points);
-    const gives = { points: pc.points, essence: pc.essence, xp: paidXp(disenchantXp(recipeById(pc.recipe), rank, base, true), pay) };   // CLOTH-GEMS: an own piece's (the rule said above)
+    const gives = givesOf(pc);
     row.append(el('b', null, pc.name), el('span', 'prof-split', specs[50] === DISENCHANTER
       ? t('prof.page.enchant.givesTwo', '{points, number} points: {essence} Arcane Essence, +{xp} Enchanting experience (two for a Disenchanter)', gives)
       : t('prof.page.enchant.gives', '{points, number} points: {essence} Arcane Essence, +{xp} Enchanting experience', gives)));
-    const armed = _enchant.armed === pc.provenance;
-    const b = el('button', 'act', _enchant.busy && armed ? t('prof.page.enchant.busy', 'Taking it apart...') : armed ? t('prof.page.enchant.armed', 'Press again to destroy it') : t('prof.page.enchant.go', 'Disenchant'));
+    const b = el('button', 'act');
     b.type = 'button';
     // the Stores keep what fits and the rest is lost, said before the press - the XP is given whole, so the press stays open
     if (pc.essence > room) row.append(el('span', 'prof-short', ENCHANT_FULL_LINE(room)));
     if (pc.loses) row.append(el('span', 'prof-short', pc.loses));
-    b.disabled = _enchant.busy || !!short;
     b.onclick = async () => {
       if (_enchant.busy) return;
-      if (!armed) { _enchant.armed = pc.provenance; rerender(); return; }
-      _enchant.busy = true; rerender();
+      if (_enchant.armed !== pc.provenance) { _enchant.armed = pc.provenance; update(); return; }
+      _enchant.busy = true; update();
       const res = await /** @type {any} */ (p.disenchant)(pc.provenance);
-      _enchant.busy = false; _enchant.armed = null; _enchant.word = res?.text ?? null; rerender();
+      _enchant.busy = false; _enchant.armed = null; _enchant.word = res?.text ?? null; update();
     };
     row.append(b);
-    detail.append(row);
+    return row;
+  };
+  const rows = updateRows(parts.rows, pieces, {
+    keyOf: (pc) => pc.provenance,
+    saysOf: (pc) => JSON.stringify([pc.name, givesOf(pc), specs[50], pc.essence > room ? room : null, pc.loses]),
+    draw: drawPiece,
+  });
+  // a press changes the words of one button and shuts them all, so neither is a reason to draw a row again
+  for (const pc of pieces) {
+    if (!(pc.essence >= 1)) continue;
+    const b = /** @type {HTMLButtonElement} */ (rows.get(pc.provenance)?.querySelector('button'));
+    const armed = _enchant.armed === pc.provenance;
+    setWords(b, _enchant.busy && armed ? t('prof.page.enchant.busy', 'Taking it apart...') : armed ? t('prof.page.enchant.armed', 'Press again to destroy it') : t('prof.page.enchant.go', 'Disenchant'));
+    b.disabled = _enchant.busy || !!short;
   }
-  if (_enchant.word) detail.append(el('p', 'prof-word', _enchant.word));
-  drawEssenceReforge(detail, rerender, { el, divider }, rank, short);   // CRAFT4
+  parts.word.replaceChildren(...(_enchant.word ? [el('p', 'prof-word', _enchant.word)] : []));
+}
+/** A button's words, set only where they change. @param {HTMLElement} button @param {string} words */
+function setWords(button, words) {
+  if (button.textContent !== words) button.textContent = words;
 }
 
 // ─── CRAFT4: THE TEMPER AND THE REFORGE WITH ESSENCE (bible/06-Systems/Professions-Arc.md 41.7) ─────
@@ -2940,22 +2990,23 @@ export const ESSENCE_REFORGE_NONE = 'Nothing in your pack can be reforged. It ta
  * CRAFT4: THE REFORGE WITH ESSENCE - at the enchanting station, an Enchanter of rank 50's: each known Magic and Rare piece
  * of the pack, each line it may replace (the Loot arc's own Reforge, lootRarity.js reforgeAffix), for 2 or 5 Arcane
  * Essence from the Stores - never gold's units - doubled for every reforge the piece has taken (REFORGE-REPLACE).
- * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
+ * @param {ListParts} parts @param {() => void} update @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
  * @param {number} rank @param {string|null} short
  */
-function drawEssenceReforge(detail, rerender, { el, divider }, rank, short) {
+function drawEssenceReforge(parts, update, { el, divider }, rank, short) {
   const p = _provider;
   if (!p?.reforgeable || !p.essenceReforge) return;
-  detail.append(divider('Reforge with Essence'));
+  const detail = parts.notes;
+  detail.replaceChildren(divider('Reforge with Essence'));
   if (rank < REFORGE_RANK) { detail.append(el('p', 'px-note', ESSENCE_REFORGE_RANK_LINE())); return; }
   detail.append(el('p', 'px-note', ESSENCE_REFORGE_HOW()));
   const ess = p.book.store?.(ARCANE_ESSENCE.key) ?? { own: workOf(p.book, ARCANE_ESSENCE.key) };
   const have = (ess.own | 0) + (ess.bought | 0) + (ess.loose | 0);   // never gold's units, as the service spends - FB1020h ESSENCE-LOOSE: a station's, its loose too
   const pieces = p.reforgeable();
   if (!pieces.length) detail.append(el('p', 'px-note', ESSENCE_REFORGE_NONE));
-  for (const pc of pieces) {
-    const n = reforgeEssence(pc.tier, reforgeCount(pc.item));   // REFORGE-REPLACE: its next reforge's, doubled for each it has taken
-    if (!n) continue;
+  const costOf = (/** @type {any} */ pc) => reforgeEssence(pc.tier, reforgeCount(pc.item));   // REFORGE-REPLACE: its next reforge's, doubled for each it has taken
+  const drawPiece = (/** @type {any} */ pc) => {
+    const n = costOf(pc);
     const row = el('div', 'prof-smelt');
     row.append(el('b', null, pc.name), el('span', 'prof-split', `${n} Arcane Essence a line`));
     if (have < n) row.append(el('span', 'prof-short', `Needs ${n} Arcane Essence; your Stores hold ${have}.`));
@@ -2963,21 +3014,33 @@ function drawEssenceReforge(detail, rerender, { el, divider }, rank, short) {
     // `.prof-smelt .act`) every press drew on the first and the name was squeezed to nothing
     const presses = el('div', 'prof-lines');
     for (const line of pc.lines) {
-      const b = el('button', 'act', _essReforge.busy === pc.item ? 'Reforging...' : `Reforge: ${line.text}`);
+      const b = el('button', 'act');
       b.type = 'button';
-      b.disabled = !!_essReforge.busy || !!short || have < n;
       b.onclick = async () => {
         if (_essReforge.busy) return;
-        _essReforge.busy = pc.item; _essReforge.word = null; rerender();
+        _essReforge.busy = pc.item; _essReforge.word = null; update();
         const res = await /** @type {any} */ (p.essenceReforge)(pc, line.index);
-        _essReforge.busy = null; _essReforge.word = res?.text ?? null; rerender();
+        _essReforge.busy = null; _essReforge.word = res?.text ?? null; update();
       };
       const odds = rerollOdds(el, pc.item, line.index);   // a gem's affix: what it can become, before the player pays
       presses.append(b, ...(odds ? [odds] : []));
     }
     for (const index of spentAffixes(pc.item)) presses.append(el('p', 'px-note', affixLine(pc.item, index)), /** @type {HTMLElement} */ (rerollOdds(el, pc.item, index)));
     row.append(presses);
-    detail.append(row);
+    return row;
+  };
+  const priced = pieces.filter(costOf);
+  const rows = updateRows(parts.rows, priced, {
+    keyOf: (pc) => pc.item,
+    saysOf: (pc) => JSON.stringify([pc.name, costOf(pc), have < costOf(pc) ? have : null, pc.lines, pc.item.affixes]),
+    draw: drawPiece,
+  });
+  for (const pc of priced) {
+    const presses = [...(rows.get(pc.item)?.querySelectorAll('button') ?? [])];
+    for (const [place, b] of presses.entries()) {
+      setWords(b, _essReforge.busy === pc.item ? 'Reforging...' : `Reforge: ${pc.lines[place].text}`);
+      b.disabled = !!_essReforge.busy || !!short || have < costOf(pc);
+    }
   }
-  if (_essReforge.word) detail.append(el('p', 'prof-word', _essReforge.word));
+  parts.word.replaceChildren(...(_essReforge.word ? [el('p', 'prof-word', _essReforge.word)] : []));
 }

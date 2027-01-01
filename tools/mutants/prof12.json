@@ -1143,7 +1143,7 @@
   {
     "name": "PROF12-pages-dis-once",
     "file": "src/ui/professions/profPages.js",
-    "old": "      if (!armed) { _enchant.armed = pc.provenance; rerender(); return; }\n",
+    "old": "      if (_enchant.armed !== pc.provenance) { _enchant.armed = pc.provenance; update(); return; }\n",
     "new": "",
     "tests": [
       "test/systems/prof12_client.test.js"

@@ -608,7 +608,7 @@
   {
     "name": "CRAFT4-pages-reforge-short-open",
     "file": "src/ui/professions/profPages.js",
-    "old": "      b.disabled = !!_essReforge.busy || !!short || have < n;",
+    "old": "      b.disabled = !!_essReforge.busy || !!short || have < costOf(pc);",
     "new": "      b.disabled = !!_essReforge.busy || !!short;",
     "tests": [
       "test/net/craft4_temper.test.js"
