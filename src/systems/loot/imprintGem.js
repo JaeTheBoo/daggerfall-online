@@ -1,7 +1,7 @@
 // @ts-check
-// The imprint gem as an item: a Legendary's power in a stone, for a socket of a Rare piece (lootImprint.js makes and
-// sets it). Its `imprint` field names the Legendary's record, as an imprinted Rare's does. A leaf: the ladder, the item
-// law and the ledger's ids read it.
+// The imprint gem as an item: a Legendary's power in a stone, for a socket of a Rare or a Master's work
+// (lootImprint.js makes and sets it). Its `imprint` field names the Legendary's record, as an imprinted piece's does. A
+// leaf: the ladder, the item law and the ledger's ids read it.
 import { GEM_PICTURE_ARCHIVE, imprintGemPictureRecord } from './gemPicture.js';
 
 /** Its template, after the made leathers' (net/professionLaw.js): the numbers below it are taken. */

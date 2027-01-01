@@ -793,7 +793,7 @@ copy of the character and rolled on that seed, so no page knows the roll ahead.
 | `potionMix` | `c`, the cauldron's units, each `[template, group]`, 1 to 8 |
 | `cook` | `t`, `g` and `s`, the raw food's template, group and stage; `w`, `i` or `b` |
 | `imprintMake` | `u`, the Legendary to destroy; `g`, the kind of gem its power goes in |
-| `imprintSet` | `u`, the Rare; `g`, the imprint gem, each by its id |
+| `imprintSet` | `u`, the Rare or Master's work; `g`, the imprint gem, each by its id |
 | `imprintTurn` | none: the imprints held as a count, 32 at a time |
 
 **The answer's pieces** (`src/net/realm/craftBook.js`). The judge reads the character's lists before and after the

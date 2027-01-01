@@ -1,13 +1,14 @@
 // @ts-check
-// A Master's work: once a day, a Master of a craft makes a Legendary piece from three Perfect gems. The crafter chooses one
-// affix from each gem, the service rolls their values in the Legendary band, and catalysts from three other pursuits are
-// spent besides the recipe's goods. It carries no Legendary power and no enchantment. Pure: the service decides by it
-// (server-account/src/masterWork.js), and the mint, the item law, the judge and the stations read it.
+// A Master's work: once a day, a Master of a craft makes a piece from three Perfect gems and chooses the affix each gem
+// gives. It is a Rare Masterwork like any other, with the same ranges, and catalysts from three other pursuits are spent
+// besides the recipe's goods. Pure: the service decides by it (server-account/src/masterWork.js), and the stations read it.
+// The mint, the item law and the judge also read the older kind here: a Legendary whose record signs its three lines.
 import { PROF_RANK_MAX, HEARTWOOD, PEARL, ARCANE_ESSENCE, trackOf } from './professionLaw.js';
 import { gemPlaces, pieceShapeOf, takesGems } from './recipeLaw.js';
 import { utcDay } from './marksLaw.js';
 import { openGemLists, gemAffixKey, isSpellAffix } from '../systems/loot/gemAffixes.js';
 import { newAffixesOpen } from './newAffixSwitch.js';
+import { affixRangeAt, raiseWeakest, rollTechnique, valueIn } from './gemCraftLaw.js';
 import { gemGrade, gemKind, isGemId } from '../systems/loot/gemGrades.js';
 import { AFFIX_KINDS, AFFIX_RANGES } from '../systems/loot/lootRarity.js';
 import { wearableItem } from '../systems/equip.js';
@@ -15,7 +16,7 @@ import { seededRng } from '../systems/wind/wind.js';
 
 /** The rank a Master's work asks of the recipe's craft: Master. */
 export const MASTER_RANK = PROF_RANK_MAX;
-/** The lines a Master's work carries, one from each of its gems. */
+/** The affixes a Master chooses, one from each of the gems. */
 export const MASTER_LINES = 3;
 /** The grade each of its gems has. */
 export const MASTER_GRADE = 'perfect';
@@ -52,7 +53,7 @@ export function masterGemOf(key) {
   return isGemId(id) && gemGrade(id) === MASTER_GRADE ? id : null;
 }
 
-/** @typedef {{ id: string, param?: any, key: string, spell: boolean }} MasterOption */
+/** @typedef {{ id: string, param?: any, key: string, spell: boolean, prized: boolean }} MasterOption */
 /**
  * The affixes a Master may choose from one gem for a recipe's piece: its Common ones, then its Prized ones. An enchantment
  * has no number, so it is not among them. `key` is the wire's form: the kind, or `kind:param`.
@@ -71,6 +72,7 @@ export function masterOptions(r, gem, newAffixes = newAffixesOpen()) {
       ...(entry.param === undefined ? {} : { param: entry.param }),
       key: gemAffixKey(entry),
       spell: isSpellAffix(entry),
+      prized: list.prized.includes(entry),
     }));
 }
 /** The affix a wire key names in a gem's list, or null for one the gem does not hold. @param {any} r @param {unknown} gem @param {unknown} key @param {boolean} [newAffixes] */
@@ -94,36 +96,49 @@ export function masterChoiceRefusal(r, gems, keys, newAffixes) {
   return lines.filter((line) => line?.spell).length > 1 ? 'spell' : null;
 }
 
-/** A line's Legendary band, [lo, hi] - the top no Master's line passes. @param {string} id */
-export const masterBand = (id) => AFFIX_RANGES[id]?.legendary ?? null;
+/** The range a chosen affix's value rolls in, [lo, hi]: the Rare one, whose top is any craft's top. @param {string} id */
+export const masterBand = (id) => AFFIX_RANGES[id]?.rare ?? null;
 
-/**
- * The roll: each chosen line's value in the Legendary band, off the service's seed, in the order chosen. Null for a choice
- * the law refuses. The service's alone, once: the record signs what it rolled (masterRecordLines).
- * @param {any} r @param {unknown} gems @param {unknown} keys @param {number} seed @param {boolean} [newAffixes] as masterOptions
- * @returns {{ id: string, param?: any, value: number }[] | null}
- */
+/** The strength a chosen affix has at its value, which a later reroll and hone keep. @param {MasterOption} option @param {number} value
+ *  @returns {import('./gemCraftLaw.js').Strength} */
+function strengthAt(option, value) {
+  if (option.prized) return 'prized';
+  return value >= affixRangeAt(option, 'strong')[0] ? 'strong' : 'good';
+}
+
+/** The roll, the service's alone and once: each chosen affix's value in the Rare range, in the order chosen, then what every
+ *  Masterwork gets: its weakest affix one strength higher, and a Rare weapon's or gauntlets' chance of a technique. Null for
+ *  a choice the law refuses.
+ *  @param {any} r @param {unknown} gems @param {unknown} keys @param {number} seed @param {boolean} [newAffixes] as masterOptions
+ *  @returns {import('./gemCraftLaw.js').CraftedAffix[] | null} */
 export function rollMasterLines(r, gems, keys, seed, newAffixes) {
   if (masterChoiceRefusal(r, gems, keys, newAffixes) || !Number.isSafeInteger(seed)) return null;
   const rolls = seededRng(seed >>> 0);
-  return /** @type {string[]} */ (keys).map((key, at) => {
-    const option = /** @type {MasterOption} */ (masterLineOf(r, /** @type {string[]} */ (gems)[at], key, newAffixes));
-    const [lo, hi] = /** @type {number[]} */ (masterBand(option.id));
-    const value = lo + Math.floor(rolls() * (hi + 1 - lo));
-    return { id: option.id, ...(option.param === undefined ? {} : { param: option.param }), value };
+  const chosen = /** @type {string[]} */ (keys).map((key, at) => {
+    const gem = /** @type {string[]} */ (gems)[at];
+    const option = /** @type {MasterOption} */ (masterLineOf(r, gem, key, newAffixes));
+    const value = valueIn(/** @type {number[]} */ (masterBand(option.id)), rolls);
+    return {
+      id: option.id,
+      ...(option.param === undefined ? {} : { param: option.param }),
+      value,
+      gemTable: /** @type {string} */ (gemKind(/** @type {string} */ (masterGemOf(gem)))),
+      strength: strengthAt(option, value),
+    };
   });
+  return [...raiseWeakest(chosen, rolls), ...rollTechnique(pieceShapeOf(r), 'rare', rolls)];
 }
 
-/** AUDIT HORIZONTAL B1: a line's wire key, as the station chose it - `kind` or `kind:param`. @param {{ id: string, param?: any }} a */
-export const masterKeyOf = (a) => (a.param === undefined ? a.id : `${a.id}:${a.param}`);
-/** AUDIT HORIZONTAL B1: THE LINES AS THE RECORD SIGNS THEM (`l`) - the service's roll, each `[kind, value]` or `[kind,
- *  value, param]`. Every reader takes the values from here, never a roll of today's tables: a band moved, or a line gone
- *  from a group's pool, leaves a made piece the piece its record names. @param {{ id: string, param?: any, value: number }[]} lines */
-export const masterRecordLines = (lines) =>
-  lines.map((a) => (a.param === undefined ? [a.id, a.value] : [a.id, a.value, a.param]));
+/** The keys of the affixes a Master chose, off the piece's: all but a technique, which nobody chooses.
+ *  @param {readonly { id: string, param?: any }[]} affixes */
+export const masterKeysOf = (affixes) => affixes.filter((affix) => affix.id !== 'technique').map(gemAffixKey);
+
+// ── The older kind: a Legendary of three lines ───────────────────────
+
 const LINE_WORD_RE = /^[a-z][A-Za-z]{0,23}$/;
-/** Whether a record's `l` is a Master's lines in shape: MASTER_LINES of them, each a kind's word, a whole value and a param
- *  (a word or a whole number) or none, no line twice. The shape alone - the law of the day it was made was the service's. @param {unknown} l */
+/** Whether a record's `l` is an older Master's work's lines in shape: MASTER_LINES of them, each `[kind, value]` or `[kind,
+ *  value, param]` - a word, a whole number, and a word or a whole number - and none twice. The shape alone: a made piece
+ *  stays what its record signs, whatever the ranges and the lists are today. @param {unknown} l */
 export function masterRecordLinesValid(l) {
   if (!Array.isArray(l) || l.length !== MASTER_LINES) return false;
   const seen = new Set();
@@ -153,9 +168,6 @@ export function masterLinesOfRecord(l) {
   return /** @type {any[][]} */ (l).map(([id, value, ...p]) => (p.length ? { id, param: p[0], value } : { id, value }));
 }
 
-/** Whether a piece is a Master's work: a Legendary of no record, made (its provenance the service's). @param {any} item */
-export const isMasterWork = (item) =>
-  item?.rarity === 'legendary' && !item.legendary && typeof item.provenance === 'string';
-/** A Master's work's lines as one string - the judge holds a piece's to its record's. @param {any[]} lines */
+/** An older Master's work's lines as one string: the judge holds a piece's to its record's. @param {any[]} lines */
 export const masterSignature = (lines) =>
   Array.isArray(lines) ? lines.map((a) => `${a?.id}:${a?.param ?? ''}:${a?.value}`).join('|') : '';

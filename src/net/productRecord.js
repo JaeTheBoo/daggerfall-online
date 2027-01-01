@@ -75,9 +75,9 @@ export const MINT_V_ARMOR_LEAN = 3;
  *  Hand-to-Hand and Critical Strike beside the mind's thirteen (systems/loot/lootRarity.js skillKin `fists`). A record
  *  of 3 or less mints as it always did (3 on this branch, renumbered past ARMOR-LEAN's 3 at the merge). */
 export const MINT_V_JEWEL_KIN = 4;
-/** MASTER-ART (Professions-Arc 57): the mint version a Master's work stamps (4 on its branch, renumbered past JEWEL-KIN's
- *  4 at the merge). Its record's `l` holds its three lines at the values the service rolled - `[kind, value]` or
- *  `[kind, value, param]` (net/masterLaw.js masterRecordLines; AUDIT HORIZONTAL B1: signed, never rolled again). */
+/** The mint version of an older Master's work, a Legendary: its record's `l` holds its three lines at the values the
+ *  service rolled, `[kind, value]` or `[kind, value, param]` (net/masterLaw.js masterRecordLinesValid), and such a piece
+ *  mints as it was signed. One made now is signed as any craft with gems. */
 export const MINT_V_MASTER = 5;
 /** The first mint version of a piece made with gems: its record signs the affixes the service rolled (`g`), so no client
  *  rolls a piece again. A kind of piece no gem goes in mints as it did. */
@@ -217,7 +217,7 @@ export function readProductRecord(rec) {
 /** CRAFT-PROCS: the mint version a record names (`v`) - 0 for one made before the stamp, or for anything not a record.
  *  The client's craft mint and the market's piece (server-account/src/market.js pieceOf) read it here. @param {unknown} rec */
 export const mintVersionOf = (rec) => readProductRecord(rec)?.v ?? 0;
-/** MASTER-ART: a Master's work's lines as its record signs them (`l`, masterLaw.js masterRecordLines), or null - the mint's
+/** An older Master's work's lines as its record signs them (`l`, masterLaw.js masterRecordLinesValid), or null - the mint's
  *  and the market's piece read them here, as they read the version. @param {unknown} rec */
 export const masterLinesOf = (rec) => readProductRecord(rec)?.l ?? null;
 

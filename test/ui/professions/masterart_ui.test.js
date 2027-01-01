@@ -16,7 +16,7 @@ import { xpForRank, PEARL, HEARTWOOD, ARCANE_ESSENCE } from '../../../src/net/pr
 import { MASTER_CATALYSTS, MASTER_ESSENCE, masterOptions, masterRecipe, rollMasterLines } from '../../../src/net/masterLaw.js';
 import { mintPieces } from '../../../src/systems/smithItems.js';
 import { itemLongName } from '../../../src/systems/item/itemInfo.js';
-import { affixLabel } from '../../../src/systems/loot/lootRarity.js';
+import { affixLabel, tierLabel } from '../../../src/systems/loot/lootRarity.js';
 import { setProfessionsPages, resetProfPages } from '../../../src/ui/professions/profPages.js';
 import { masterOptionWords, masterNeeds, masterGoods, masterPicks, resetMasterBoxes, drawMasterBox } from '../../../src/ui/professions/masterBox.js';
 import { PROF_CSS } from '../../../src/ui/enhanced/enhancedPlusStyle.js';
@@ -84,7 +84,7 @@ function stationAt(title) {
 const done = () => { setProfessionsPages(null); resetProfPages(); };
 const shortOnes = (box, cls) => [...box.querySelectorAll(cls)].map((row) => [row.textContent, row.className.split(' ').includes('prof-short')]);
 
-test('at the anvil, Smithing at Master: the box asks for three Perfect gems in the sockets, then offers each gem\'s own affixes at their Legendary bands; an affix is chosen once and one spell affix at most; three chosen, the press asks the craft door with the gems and the choices, and the card names the piece and its rolled values', async (t) => {
+test('at the anvil, Smithing at Master: the box asks for three Perfect gems in the sockets, then offers each gem\'s own affixes at their Rare ranges; an affix is chosen once and one spell affix at most; three chosen, the press asks the craft door with the gems and the choices, and the card names the piece and its rolled values', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   setPref('gentleActs', false);
   const PLAIN_RUBY = 'gem:ruby';
@@ -106,7 +106,8 @@ test('at the anvil, Smithing at Master: the box asks for three Perfect gems in t
     for (const [at, gem] of GEMS.entries()) {
       assert.deepEqual(optionsOf(at).map((option) => option.value), ['', ...masterOptions(recipeById(SWORD), gem).map((option) => option.key)], gem);
     }
-    assert.equal(optionsOf(0).find((option) => option.value === 'damage').textContent, '+20 to 40% damage');
+    assert.equal(optionsOf(0).find((option) => option.value === 'damage').textContent, '+10 to 25% damage');
+    assert.match(anvil.box().textContent, /A Rare piece with one affix you choose from each gem\. Their values roll in the same range as on any other Rare piece\./);
     assert.deepEqual(shortOnes(anvil.box(), '.prof-master-cat').map(([words]) => words),
       ['wood:heartwood 2 / 2 (Logging\'s rarest find)', 'gem:pearl 3 / 3 (nets hauled at sea)', 'essence:arcane 1000 / 1000 (Enchanting)']);
     assert.match(anvil.box().textContent, /One Master's work a day\./);
@@ -128,6 +129,8 @@ test('at the anvil, Smithing at Master: the box asks for three Perfect gems in t
     const [sword] = stand.pack;
     const card = anvil.box().querySelector('.prof-master-card');
     assert.equal(card.querySelector('.prof-master-name').textContent, itemLongName(sword));
+    assert.equal(card.querySelector('.prof-master-tier').textContent, tierLabel(sword), 'its tier as the pack says it');
+    assert.equal(sword.rarity, 'rare');
     assert.deepEqual([...card.querySelectorAll('li')].map((line) => line.textContent), sword.affixes.map(affixLabel));
     assert.deepEqual(sword.affixes, rollMasterLines(recipeById(SWORD), GEMS, SWORD_LINES, stand.book.state.master.last.seed));
     assert.match(anvil.box().textContent, /Today's Master's work is made\. The next can be made after midnight UTC\./);
@@ -165,7 +168,7 @@ test('no box below Master, nor for a piece whose material holds fewer than three
   assert.deepEqual(masterNeeds(() => 3).find((need) => need.key === PEARL.key), { key: PEARL.key, need: 3, have: 3, pursuit: 'sea' });
   const catalystKeys = new Set(MASTER_CATALYSTS.map(({ key }) => key));
   for (const recipe of RECIPES.filter(masterRecipe)) assert.ok(!recipe.inputs.some(({ key }) => catalystKeys.has(key)), recipe.id);
-  assert.equal(masterOptionWords({ id: 'focus' }), '-7 to 10% spell cost');
+  assert.equal(masterOptionWords({ id: 'focus' }), '-4 to 7% spell cost');
   resetMasterBoxes();
   masterPicks('anvil', recipeById(SWORD), GEMS)[0] = 'damage';
   assert.equal(masterPicks('anvil', recipeById(SWORD), GEMS)[0], 'damage', 'kept for its recipe and its gems');
@@ -207,7 +210,7 @@ test('the box lists its own goods: a Mahogany Staff at the workbench with the He
     assert.equal(bench.go().disabled, false, 'the chain saws the third');
     await bench.go().onclick();
     assert.equal(stand.pack.length, 1, 'made');
-    assert.deepEqual([stand.pack[0].rarity, stand.held('log:mahogany'), stand.held(HEARTWOOD.key)], ['legendary', 0, 1], 'the log sawn, two Heartwood the catalysts');
+    assert.deepEqual([stand.pack[0].rarity, stand.held('log:mahogany'), stand.held(HEARTWOOD.key)], ['rare', 0, 1], 'the log sawn, two Heartwood the catalysts');
   } finally {
     setPref('gentleActs', false);
     done();

@@ -755,6 +755,6 @@
       "test/net/masterart_law.test.js",
       "test/ui/professions/masterart_ui.test.js"
     ],
-    "why": "A Master chooses affixes of the Legendary band alone."
+    "why": "A Master chooses no enchantment: it has no number to roll."
   }
 ]

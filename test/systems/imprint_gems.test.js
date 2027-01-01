@@ -38,7 +38,16 @@ import { salvageRefusal, shardsHeld } from '../../src/systems/reforge.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { pageOf } from '../../src/ui/packPages.js';
 import { craftedLines } from '../../src/ui/item/craftedLines.js';
-import { freshImprints, imprintGem, legendary, makings, rareGarment, rareWeapon } from '../imprintPieces.mjs';
+import {
+  MASTER_RECIPES,
+  freshImprints,
+  imprintGem,
+  legendary,
+  makings,
+  masterWork,
+  rareGarment,
+  rareWeapon,
+} from '../imprintPieces.mjs';
 
 const realLocation = globalThis.location;
 /** Play online or offline, as the page's address says it. @param {boolean} isOnline */
@@ -238,6 +247,51 @@ test('Rare clothing has one socket, for an imprint gem alone', () => {
   assert.ok(validLootItem(JSON.parse(JSON.stringify(gown))), 'and it crosses the wire');
   const magic = LR.applyRarity(rareGarment(182 + 9), 'magic', () => 0.5);
   assert.equal(LR.hasOpenClothSocket(magic), false, 'a Magic garment has none');
+});
+
+test("a Master's work takes an imprint gem as a Rare does, and so does an older one, which is a Legendary with no power of its own", () => {
+  const POWERS = {
+    'longsword:daedric': 'nightwhisper',
+    'cuirass:ebony': 'titanheart',
+    'ring:platinum:set': 'foxglove',
+    'garment-141:standard': 'pilgrims-sandals',
+  };
+  for (const recipe of MASTER_RECIPES) {
+    for (const isOlder of [false, true]) {
+      const isGarment = recipe.startsWith('garment');
+      const work = masterWork(recipe, { isOlder, sockets: isGarment ? [] : ['empty'] });
+      const name = `${isOlder ? 'an older' : 'a new'} ${recipe}`;
+      assert.equal(work.rarity, isOlder ? 'legendary' : 'rare', name);
+      assert.deepEqual([LR.powerIdsOf(work).filter(Boolean), itemFindings(work)], [[], []], `${name} has no power`);
+      assert.equal(LR.hasOpenClothSocket(work), isGarment, `${name}: only a garment has a socket of its own for one`);
+      const affixes = structuredClone(work.affixes);
+      const [gem, second] = [imprintGem(POWERS[recipe]), imprintGem(POWERS[recipe], 'another')];
+      const me = holding([work, gem, second], 0);
+      assert.deepEqual([imprintGemsFor(work, me.items), imprintHomesFor(gem, me.items)], [[gem, second], [work]], name);
+      assert.deepEqual(setImprintGem(work, gem, me), { ok: true, recordId: POWERS[recipe] }, name);
+      assert.deepEqual([me.items, work.affixes], [[work, second], affixes], `${name} keeps its affixes`);
+      assert.deepEqual(LR.powerIdsOf(work).filter(Boolean), [POWERS[recipe]], `${name} has the power`);
+      assert.match(LR.rarityLines(work).join('\n'), /Imprint: /, `${name} says it`);
+      assert.deepEqual(itemFindings(work), [], `${name} is lawful`);
+      assert.equal(validLootItem(JSON.parse(JSON.stringify(work)))?.imprint, POWERS[recipe], `${name} crosses the wire`);
+      assert.equal(imprintSetRefusal(work, second), 'imprinted', `${name} takes one`);
+    }
+  }
+});
+
+test("a Master's work is refused a gem where a Rare is, and a Legendary of a record has its own power and takes none", () => {
+  for (const isOlder of [false, true]) {
+    const bare = masterWork('longsword:daedric', { isOlder });
+    assert.equal(imprintSetRefusal(bare, imprintGem()), 'socket', 'a Jeweler opens one first');
+    const open = masterWork('longsword:daedric', { isOlder, sockets: ['empty'] });
+    assert.equal(imprintSetRefusal(open, imprintGem('wayrest-treads')), 'fit');
+    assert.deepEqual(itemFindings({ ...open, imprint: 'wayrest-treads' }), ['imprint'], 'nor is a forged one lawful');
+    assert.equal(imprintMakeRefusal(open, 'flawless-ruby', holding([open, ...makings()])), 'not', 'it makes no gem');
+  }
+  const found = Object.assign(legendary(), { provenance: 'a1b2c3d4e5f60718', sockets: ['empty'] });
+  assert.equal(imprintPieceRefusal(found), 'not');
+  assert.deepEqual(LR.powerIdsOf({ ...found, imprint: 'graveward' }).filter(Boolean), ['nightwhisper'], 'one power a piece');
+  assert.equal(imprintPieceRefusal({ ...found, legendary: undefined, provenance: undefined }), 'not', 'made by nobody');
 });
 
 test('a piece imprinted before imprints were gems keeps its power in a socket, with no socket too many', () => {

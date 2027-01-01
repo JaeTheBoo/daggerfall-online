@@ -109,6 +109,7 @@ import { readSetGem } from '../specialGems/setGems.js';
 import { techniqueGemLine } from '../specialGems/techniqueGem.js';
 import { validSetGems } from '../specialGems/gemFit.js';
 import { isImprintGem } from './imprintGem.js';
+import { takesImprint } from './imprintHome.js';
 import { imprintFillsSocket, socketFailsLine, socketMost, validSocketFails } from './socketGear.js';   // how many sockets a piece can have, found and made
 import { strengthRange, isStrength, openGemLists, gemAffixKey, gemPlaceKey, isSpellAffix, enchantmentOfKey, GEM_ENCHANTMENT_KEYS } from './gemAffixes.js';   // what a gem gave a crafted piece, and what a reroll of it may become
 import { tradeoffWords } from './tradeoffWords.js';
@@ -1338,15 +1339,15 @@ export const LEGENDARY_POWERS = Object.freeze({
 let _gilded = null;
 export function registerGildedRecords(api) { _gilded = api && typeof api.powerOf === 'function' && typeof api.loreOf === 'function' ? api : null; }
 export const powerOf = (id) => (typeof id === 'string' ? (LEGENDARY_POWERS[id] ?? legendaryById(id)?.power ?? _gilded?.powerOf(id) ?? null) : null);
-/** The power ids a piece carries: a Legendary's own, a Rare's imprint (LOOT10), a Gilded's - worn (lootPowers.js wornPowers)
+/** The power ids a piece carries: a Legendary's own, an imprint gem's (LOOT10), a Gilded's - worn (lootPowers.js wornPowers)
  *  and judged (net/kitMight.js) by one reading. AUDIT POTION-MIGHT D1: the judge had read no imprint. */
-export const powerIdsOf = (/** @type {any} */ it) => [it?.rarity === 'legendary' ? it.legendary : null, it?.rarity === 'rare' ? it.imprint : null, it?.rarity === 'gilded' ? it.gilded : null];
+export const powerIdsOf = (/** @type {any} */ it) => [it?.rarity === 'legendary' ? it.legendary : null, takesImprint(it) ? it.imprint : null, it?.rarity === 'gilded' ? it.gilded : null];
 /** The power's line on a card and a tooltip: its name and its brief. */
 export const powerLine = (p) => (p?.name && p?.brief ? `${p.name}: ${p.brief}${p.survival && !survivalOn() ? SURVIVAL_OFF_NOTE : ''}` : '');   // LOOT15: a survival power says its reader is off
-/** A Rare's imprint: the power of a Legendary of its own group, out of the imprint gem set in it (lootImprint.js).
+/** A piece's imprint: the power of a Legendary of its own group, out of the imprint gem set in it (lootImprint.js).
  *  lootPowers.js wornPowers reads it as the Legendary's own. Its card's line, or '' for none. */
 export function imprintLine(item) {
-  if (item?.rarity !== 'rare' || typeof item.imprint !== 'string') return '';
+  if (!takesImprint(item) || typeof item.imprint !== 'string') return '';
   const rec = legendaryById(item.imprint);
   const p = powerOf(item.imprint);
   return rec && p?.name ? `Imprint: ${p.name} (of ${rec.name})${p.brief ? ` - ${p.brief}` : ''}` : '';
@@ -1371,13 +1372,13 @@ export function powerFits(item, power) {
   const shoots = item.group === 'Weapons' && weaponSkillUsed(item.templateIndex) === SKILLS.Archery;
   return need === 'shot' ? shoots : item.group === 'Weapons' && !shoots;
 }
-/** An imprint only as the game makes one: on a Rare, a Legendary of the piece's own group with a power the piece can use,
- *  or none at all. On an imprint gem, any Legendary with a power, and never none. The wire refuses a forged one
- *  (loot.js validLootItem). */
+/** An imprint only as the game makes one: on a piece that takes one (imprintHome.js), a Legendary of the piece's own group
+ *  with a power the piece can use, or none at all. On an imprint gem, any Legendary with a power, and never none. The
+ *  wire refuses a forged one (loot.js validLootItem). */
 export const validImprint = (item) => isImprintGem(item)
   ? typeof item.imprint === 'string' && !!legendaryById(item.imprint) && !!powerOf(item.imprint)
   : item?.imprint === undefined
-  || (item.rarity === 'rare' && typeof item.imprint === 'string' && recordFitsGroup(legendaryById(item.imprint), item) && powerFits(item, powerOf(item.imprint)));   // LOOT15: a garment's of either cut
+  || (takesImprint(item) && typeof item.imprint === 'string' && recordFitsGroup(legendaryById(item.imprint), item) && powerFits(item, powerOf(item.imprint)));   // LOOT15: a garment's of either cut
 
 /** DFU-shaped, but not DFU's - the pool is the port's own, so it is
  *  allowed to grow (registerLegendary, below). */
@@ -2248,9 +2249,10 @@ export function validSocket(item) {
     return !!want && a.gem === g && a.id === want.id && a.param === want.param && a.value === want.value;
   });
 }
-/** Whether a piece has the socket that only Rare clothing has, for an imprint gem and no other, with none in it yet.
+/** Whether a piece has the socket that only clothing of a kind that takes an imprint gem has, for that gem and no other,
+ *  with none in it yet.
  *  @param {any} item */
-export const hasOpenClothSocket = (item) => item?.rarity === 'rare' && isGarment(item) && typeof item.imprint !== 'string';
+export const hasOpenClothSocket = (item) => takesImprint(item) && isGarment(item) && typeof item.imprint !== 'string';
 /** The card's word for the empty sockets: "Socket: empty" for one, "Sockets: 2 empty" for more, or null (a set gem's
  *  line says itself - "Ruby: ..."). */
 export function socketLine(item) {

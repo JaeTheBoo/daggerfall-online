@@ -53,7 +53,8 @@ import { SKILL_HARD_CAP } from '../../src/systems/skillSoftcap.js';
 import { STAT_KEYS_ORDER } from '../../src/systems/statMods.js';
 import { ROLLED_START_MIN, skillsWhole } from '../../src/systems/levelClimb.js';   // a start no creation gives holds trade, and sums the level cannot read
 import { pathFindings } from '../../src/systems/arcanePaths.js';   // SCHOOLS5: a save's specialisation
-import { isMasterWork, masterSignature, masterLinesOfRecord } from '../../src/net/masterLaw.js';   // MASTER-ART: a Master's work's lines, its record's
+import { masterSignature, masterLinesOfRecord } from '../../src/net/masterLaw.js';
+import { isMasterWork } from '../../src/systems/loot/imprintHome.js';
 import { readProductRecord, gemCraftOf } from '../../src/net/productRecord.js';
 import { gemSignature } from '../../src/net/gemCraftLaw.js';
 import { isUnknownGem } from '../../src/net/unknownGemLaw.js';

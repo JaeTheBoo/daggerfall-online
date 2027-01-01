@@ -1,9 +1,9 @@
 // @ts-check
 // The imprint gem's law (its item is imprintGem.js's). A known Legendary is destroyed, with 20 Welkynd Shards, 5,000
-// gold and one Flawless or Perfect gem, for a gem that holds its power. The gem goes in a socket of a Rare piece of the
-// power's own kind, for nothing and for good, and the piece has that power from then on (`imprint`, the record's id).
-// Imprints a character held as a count from before they were gems turn into bound gems. Pure of the page's hooks, so
-// the game server's judge may load it.
+// gold and one Flawless or Perfect gem, for a gem that holds its power. The gem goes in a socket of a Rare or a
+// Master's work of the power's own kind, for nothing and for good, and the piece has that power from then on (`imprint`,
+// the record's id). Imprints a character held as a count from before they were gems turn into bound gems. Pure of the
+// page's hooks, so the game server's judge may load it.
 import {
   ALL_GEM_IDS,
   SOCKET_EMPTY,
@@ -31,6 +31,7 @@ import { isLocked } from '../item/itemLock.js';
 import { isBoundByNature, isRealmLocked } from '../item/itemBound.js';
 import { isOnlinePage } from '../online/onlineLane.js';
 import { isImprintGem } from './imprintGem.js';
+import { takesImprint } from './imprintHome.js';
 
 /** What an imprint gem costs besides its Legendary and the gem its power goes in. */
 export const IMPRINT_PRICE = Object.freeze({ shards: 20, gold: 5000 });
@@ -149,19 +150,20 @@ export function makeImprintGem(item, stoneId, player) {
   return { ok: true, gem };
 }
 
-/** Whether a piece has a socket an imprint gem can take: Rare clothing its own, any other piece an empty one. In play
+/** Whether a piece has a socket an imprint gem can take: clothing its own, any other piece an empty one. In play
  *  offline nobody makes sockets, so there the gem brings its own. @param {any} item */
 export const hasRoomForImprint = (item) => hasOpenClothSocket(item) || emptySockets(item) > 0 || !isOnlinePage();
 
 /**
- * Why a piece takes no imprint gem now, whatever its power, or null: 'off', 'shut', 'not' (no Rare), 'unknown', 'held'
- * (the realm locked it), 'imprinted' (it has a power already), 'socket' (no empty socket). A worn piece takes one.
+ * Why a piece takes no imprint gem now, whatever its power, or null: 'off', 'shut', 'not' (no kind that takes one),
+ * 'unknown', 'held' (the realm locked it), 'imprinted' (it has a power already), 'socket' (no empty socket). A worn
+ * piece takes one.
  * @param {any} item
  */
 export function imprintPieceRefusal(item) {
   if (!lootRarityOn()) return 'off';
   if (!imprintGemsOpen()) return 'shut';
-  if (item?.rarity !== 'rare') return 'not';
+  if (!takesImprint(item)) return 'not';
   if (!itemIsIdentified(item)) return 'unknown';
   if (isRealmLocked(item)) return 'held';
   if (typeof item.imprint === 'string') return 'imprinted';

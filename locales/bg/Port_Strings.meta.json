@@ -20665,8 +20665,8 @@
   "by": "claude-in-session"
  },
  "imprint.refusal.imprinted": {
-  "en": "8ee15654b5e1",
-  "tr": "bcc0378ec4b4",
+  "en": "f56f9e0f1c32",
+  "tr": "e046bfa6e25a",
   "by": "claude-in-session"
  },
  "imprint.refusal.locked": {
@@ -20695,8 +20695,8 @@
   "by": "claude-in-session"
  },
  "imprint.refusal.rare": {
-  "en": "dff73cd6bd8a",
-  "tr": "c6d4ae395129",
+  "en": "0a0ff1f78004",
+  "tr": "fcc69b87d380",
   "by": "claude-in-session"
  },
  "imprint.refusal.shards": {
@@ -39869,11 +39869,6 @@
   "tr": "e824d78d565f",
   "by": "claude-in-session"
  },
- "prof.master.legendary": {
-  "en": "b7e8916505bf",
-  "tr": "5e7eed10f7f4",
-  "by": "claude-in-session"
- },
  "prof.master.madeToday": {
   "en": "5f7fccc28ca2",
   "tr": "2a3efa3e65b5",
@@ -39900,8 +39895,8 @@
   "by": "claude-in-session"
  },
  "prof.master.what": {
-  "en": "4f593f4f6e8c",
-  "tr": "6aecc775b2e1",
+  "en": "0613768c2122",
+  "tr": "c82021a601ca",
   "by": "claude-in-session"
  },
  "prof.mix.noMortar": {
@@ -45310,8 +45305,8 @@
   "by": "claude-in-session"
  },
  "reforge.imprint.noRare": {
-  "en": "126450ee858a",
-  "tr": "4afa5c311a7a",
+  "en": "a639cf0981e5",
+  "tr": "5f44ac36e5b3",
   "by": "claude-in-session"
  },
  "reforge.imprint.noRoom": {
@@ -45340,13 +45335,13 @@
   "by": "claude-in-session"
  },
  "reforge.imprint.once": {
-  "en": "14089b0a586e",
-  "tr": "11d8b1efac16",
+  "en": "f0d793c803bd",
+  "tr": "78de3d23ba45",
   "by": "claude-in-session"
  },
  "reforge.imprint.rares": {
-  "en": "bff96edf0c8b",
-  "tr": "2fc4aa1922fd",
+  "en": "6f8143867cb9",
+  "tr": "20ee7f3209e4",
   "by": "claude-in-session"
  },
  "reforge.imprint.room": {
@@ -45360,8 +45355,8 @@
   "by": "claude-in-session"
  },
  "reforge.imprint.setNote": {
-  "en": "0585684713be",
-  "tr": "2d090972c3dd",
+  "en": "d8ba8e2484e7",
+  "tr": "adfba223f7d6",
   "by": "claude-in-session"
  },
  "reforge.imprint.setSure": {

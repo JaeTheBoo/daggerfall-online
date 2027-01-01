@@ -11,7 +11,7 @@ import { drawStationPages, pickGem } from '../../craftStation.mjs';
 import { accountProf, SESSION_KEY } from '../../../src/net/accountClient.js';
 import { createProfBook } from '../../../src/net/profBook.js';
 import { utcDay } from '../../../src/net/marksLaw.js';
-import { MASTER_CATALYSTS } from '../../../src/net/masterLaw.js';
+import { MASTER_CATALYSTS, masterKeysOf } from '../../../src/net/masterLaw.js';
 import { professionName, xpForRank } from '../../../src/net/professionLaw.js';
 import { recipeById } from '../../../src/net/recipeLaw.js';
 import { mintMaterialItem } from '../../../src/systems/professions/profItems.js';
@@ -524,13 +524,14 @@ test("a Master's work is shown too, with no button to make another: it is one a 
     };
     gems.forEach((gem, place) => pickGem(anvil, place, gem));
     const choices = () => [...stand.station('The Anvil').querySelectorAll('select')];
-    for (const [at, line] of ['damage', 'leech', 'stat:intelligence'].entries()) {
+    const chosen = ['damage', 'leech', 'stat:intelligence'];
+    for (const [at, line] of chosen.entries()) {
       choices()[at].value = line;
       choices()[at].onchange();
     }
     await stand.station('The Anvil').querySelector('.prof-master-go').onclick();
     assert.equal(stand.shown.length, 1);
-    assert.equal(stand.shown[0].answers[0].made.items[0].affixes.length, 3);
+    assert.deepEqual(masterKeysOf(stand.shown[0].answers[0].made.items[0].affixes), chosen);
     assert.equal(stand.shown[0].again, null);
   } finally {
     stand.done();

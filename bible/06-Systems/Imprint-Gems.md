@@ -1,8 +1,8 @@
 # Imprint Gems
 
 An imprint gem holds the power of one Legendary. The Reforge makes it out of the Legendary, and it goes in a socket of a
-Rare piece, which has that power from then on. Daggerfall has nothing like it: this builds on the loot ladder
-(`Loot-Rarity.md`) and on sockets (`Gem-Sockets.md`).
+Rare piece or a Master's work, which has that power from then on. Daggerfall has nothing like it: this builds on the
+loot ladder (`Loot-Rarity.md`) and on sockets (`Gem-Sockets.md`).
 
 ## How it works
 
@@ -18,10 +18,15 @@ out. The piece is a Rare of the power's own gear type, and one the power can wor
 a melee weapon for Earthshaker, a hood for Unseen (`powerFits`). A Rare takes one. The piece stays Rare, and `imprint`
 holds the Legendary's record id, which the powers read as the Legendary's own.
 
+**A Master's work** (`Professions-Arc.md`) takes one as well (`src/systems/loot/imprintHome.js` `takesImprint`). A new
+one is a Rare. An older one is a Legendary with no power of its own, and it keeps its rarity and its affixes. It is a
+Masterwork, so its sockets are harder to open (`Gem-Sockets.md`).
+
 **Its socket.** The gem fills one of the piece's sockets and counts as one of the most it can have
 (`src/systems/loot/socketGear.js` `imprintFillsSocket`, `lootRarity.js` `socketCount`). `sockets` lists the others only.
 Online the piece needs an empty socket. Offline nobody makes sockets, so there the gem brings its own. A Rare garment has
-one socket, which only an imprint gem goes in (`hasOpenClothSocket`). It is not a field: every Rare garment has it.
+one socket, which only an imprint gem goes in (`hasOpenClothSocket`), and so does a garment that is an older Master's
+work. It is not a field: every such garment has it.
 
 **Bound.** A bound Legendary makes a bound gem, and a bound gem binds the piece it is set in. Any other gem trades as its
 Legendary did.
@@ -58,7 +63,7 @@ threads of the game server's judge from its main thread (`game-server/src/gemWor
 
 ## Rules
 
-- **A Legendary takes no imprint gem**, and a Rare has one power at most.
+- **A piece has one power at most**, so a Legendary with a power takes no imprint gem.
 - **The same power counts once**, whether a Legendary, an imprint gem or both give it (`Loot-Rarity.md`).
 - **Setting is free and for good.**
 - **No imprint gem is found**: each one cost a Legendary.
@@ -70,6 +75,7 @@ DFU has no Legendaries, sockets or imprints. The stone's picture is one of its m
 ## Code and tests
 
 - `src/systems/loot/imprintGem.js`, `lootImprint.js`, `imprintGemWords.js` - the item, the law, the words
+- `src/systems/loot/imprintHome.js` - which pieces take one
 - `src/net/imprintGemSwitch.js` - whether they are open here
 - `src/ui/reforgeImprintPage.js`, `src/ui/imprintTip.js`, `src/ui/enhanced/packGems.js` - the page, its hover card,
   the pack

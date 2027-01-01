@@ -130,7 +130,7 @@ export function craftGemsRefusal(recipe, gems, rank) {
  */
 
 /** A whole number in a range, both ends in it. @param {readonly number[]} range @param {() => number} rolls */
-const valueIn = ([low, high], rolls) => low + Math.floor(rolls() * (high + 1 - low));
+export const valueIn = ([low, high], rolls) => low + Math.floor(rolls() * (high + 1 - low));
 
 /** One list row as an affix at a strength. @param {GemRow} entry @param {string} gemTable @param {Strength} strength @param {() => number} rolls @param {boolean} [highest] @returns {CraftedAffix} */
 function affixFrom(entry, gemTable, strength, rolls, highest = false) {
@@ -231,7 +231,7 @@ function rollGem(gem, state) {
 }
 
 /** A Masterwork's weakest affix one strength stronger, its value rolled again there. @param {CraftedAffix[]} affixes @param {() => number} rolls */
-function raiseWeakest(affixes, rolls) {
+export function raiseWeakest(affixes, rolls) {
   const weakest =
     affixes.find((affix) => affix.strength === 'minor') ?? affixes.find((affix) => affix.strength === 'good');
   if (!weakest) return affixes;
@@ -246,7 +246,7 @@ export const craftedRarity = (affixes) =>
   affixes.every((affix) => affix.id === 'technique' || affix.strength === 'minor') ? 'magic' : 'rare';
 
 /** A weapon's or gauntlets' technique, by the odds a found piece of its rarity has. @param {PieceShape} shape @param {'magic'|'rare'} rarity @param {() => number} rolls @returns {CraftedAffix[]} */
-function rollTechnique(shape, rarity, rolls) {
+export function rollTechnique(shape, rarity, rolls) {
   const techniques = techniquesFor(shape);
   if (!techniques.length || rolls() * 1000 >= TECHNIQUE_PER_MILLE[rarity]) return [];
   const param = techniques[Math.floor(rolls() * techniques.length)];

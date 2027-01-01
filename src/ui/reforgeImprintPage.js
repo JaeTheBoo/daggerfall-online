@@ -1,9 +1,10 @@
 // @ts-check
 // The Reforge's Imprint page: the Legendaries of the pack, each made into an imprint gem here, the gems held, and the
-// Rares one can be set in. The window (reforgeWindow.js) draws the frame and keeps what is picked and what is asked.
+// pieces one can be set in. The window (reforgeWindow.js) draws the frame and keeps what is picked and what is asked.
 import { gemGrade, imprintLine, legendaryById, tierLabel } from '../systems/loot/lootRarity.js';
 import { GEM_NAMES } from '../systems/loot/gemGrades.js';
 import { isImprintGem } from '../systems/loot/imprintGem.js';
+import { takesImprint } from '../systems/loot/imprintHome.js';
 import {
   IMPRINT_PRICE,
   hasRoomForImprint,
@@ -54,8 +55,8 @@ const SHORT_WORDS = Object.freeze({
 const canBecomeGem = (item, player) =>
   item?.rarity === 'legendary' && !['off', 'not'].includes(imprintMakeRefusal(item, null, player) ?? '');
 
-/** What a Rare's row says of its place for a gem. @param {any} item */
-function rareWords(item) {
+/** What the row of a piece that takes a gem says of its place for one. @param {any} item */
+function placeWords(item) {
   if (!itemIsIdentified(item)) return t('reforge.gain.word.unknown', 'Not identified');
   const place = imprintLine(item)
     ? t('reforge.imprint.has', 'Imprinted')
@@ -203,12 +204,13 @@ function addLegendaryCard(page, item) {
   }
 }
 
-/** The card of a Rare: the power it has, or a press for each gem of the pack that suits it. @param {ImprintPage} page @param {any} item */
-function addRareCard(page, item) {
+/** The card of a piece that takes a gem: the power it has, or a press for each gem of the pack that suits it.
+ *  @param {ImprintPage} page @param {any} item */
+function addHomeCard(page, item) {
   const { view, deps, items } = page;
   const power = imprintLine(item);
   if (power) {
-    addCard(view, item, [power], t('reforge.imprint.once', 'A Rare can take only one power.'));
+    addCard(view, item, [power], t('reforge.imprint.once', 'A piece can take only one power.'));
     return;
   }
   const suited = items.filter((gem) => isImprintGem(gem) && imprintSetRefusal(item, gem) !== 'fit');
@@ -217,7 +219,7 @@ function addRareCard(page, item) {
     view,
     item,
     suited.length ? [] : [none],
-    t('reforge.imprint.setNote', 'A gem is free to set, and it cannot be taken out. A Rare can take only one power.'),
+    t('reforge.imprint.setNote', 'A gem is free to set, and it cannot be taken out. A piece can take only one power.'),
   );
   const name = view.nameOf(item);
   for (const gem of suited) {
@@ -249,8 +251,8 @@ export function drawImprintPage(page) {
   const { view, items, player } = page;
   const legendaries = items.filter((item) => canBecomeGem(item, player));
   const gems = items.filter(isImprintGem);
-  const rares = items.filter((item) => item?.rarity === 'rare');
-  const pieces = [...legendaries, ...rares];
+  const homes = items.filter(takesImprint);
+  const pieces = [...legendaries, ...homes];
   if (!pieces.includes(view.picked)) view.picked = pieces[0] ?? null;
 
   const head = (/** @type {string} */ words) => view.list.append(view.heading(words));
@@ -267,12 +269,16 @@ export function drawImprintPage(page) {
   if (gems.length) head(t('reforge.imprint.gems', 'Imprint gems in your pack'));
   for (const gem of gems) addGemRow(view, gem);
   head(
-    rares.length
-      ? t('reforge.imprint.rares', 'Rares in your pack')
-      : t('reforge.imprint.noRare', 'No Rare in your pack. An imprint gem goes in a socket of a Rare piece.'),
+    homes.length
+      ? t('reforge.imprint.rares', "Rares and Master's works in your pack")
+      : t(
+          'reforge.imprint.noRare',
+          "No Rare or Master's work in your pack. An imprint gem goes in a socket of one.",
+        ),
   );
-  for (const item of rares) addPieceRow(view, item, rareWords(item), '');
+  for (const item of homes) addPieceRow(view, item, placeWords(item), '');
 
-  if (view.picked?.rarity === 'legendary') addLegendaryCard(page, view.picked);
-  else if (view.picked) addRareCard(page, view.picked);
+  if (!view.picked) return;
+  if (takesImprint(view.picked)) addHomeCard(page, view.picked);
+  else addLegendaryCard(page, view.picked);
 }

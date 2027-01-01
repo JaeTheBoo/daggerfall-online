@@ -15,7 +15,7 @@ import {
 } from '../../net/masterLaw.js';
 import { recipeInputs } from '../../net/recipeLaw.js';
 import { chainPlan, chainNeeded, storesRoom } from '../../net/chainLaw.js';
-import { affixLabel } from '../../systems/loot/lootRarity.js';
+import { affixLabel, tierLabel } from '../../systems/loot/lootRarity.js';
 import { mintPieces } from '../../systems/smithItems.js';
 import { itemLongName } from '../../systems/item/itemInfo.js';
 import { t } from '../../systems/textManager.js';
@@ -51,7 +51,7 @@ const pursuitWord = (/** @type {string} */ p) =>
         ? t('prof.master.from.enchanting', 'Enchanting')
         : '';
 
-/** An option's words: its affix at the Legendary band's two ends ("+20 to 40% damage"). @param {{ id: string, param?: any }} option */
+/** An option's words: its affix at the two ends of its range ("+10 to 25% damage"). @param {{ id: string, param?: any }} option */
 export function masterOptionWords(option) {
   const band = masterBand(option.id);
   return band ? rangeWords(option, band) : option.id;
@@ -129,7 +129,7 @@ export function drawMasterBox(box, kit, r, { station, book, state, gems, free, r
       'px-note',
       t(
         'prof.master.what',
-        'A Legendary piece with one affix you choose from each gem. Their values roll in the Legendary band. It has no Legendary power.',
+        'A Rare piece with one affix you choose from each gem. Their values roll in the same range as on any other Rare piece.',
       ),
     ),
   );
@@ -227,7 +227,7 @@ export function masterCard(kit, last, r) {
   }
   card.append(
     el('b', 'prof-master-name', piece ? itemLongName(piece) : r.name),
-    el('span', 'prof-master-tier', t('prof.master.legendary', 'Legendary')),
+    el('span', 'prof-master-tier', piece ? tierLabel(piece) : ''),
   );
   const list = el('ul', 'prof-master-got');
   for (const a of last.lines) list.append(el('li', null, affixLabel(a)));
