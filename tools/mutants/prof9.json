@@ -1056,8 +1056,8 @@
   {
     "name": "PROF9-pages-always-clean",
     "file": "src/ui/professions/profPages.js",
-    "old": "const res = await p.craft(id, { clean: clean === true && getPref('gentleActs') !== true });",
-    "new": "const res = await p.craft(id, { clean: true });",
+    "old": "p.craft(id, { clean: clean === true && getPref('gentleActs') !== true }), (res) => {",
+    "new": "p.craft(id, { clean: true }), (res) => {",
     "tests": [
       "test/systems/prof9_client.test.js"
     ]

@@ -255,8 +255,8 @@
   {
     "name": "AUDIT-CRAFT1-R4-track-unhanded",
     "file": "src/net/profBook.js",
-    "old": "const plan = chainPlan(inputs, (k) => book.workable(k), { track: (p) => book.track(p), room:",
-    "new": "const plan = chainPlan(inputs, (k) => book.workable(k), { room:",
+    "old": "chainPlan(needs, (k) => book.workable(k), { track: (p) => book.track(p), room:",
+    "new": "chainPlan(needs, (k) => book.workable(k), { room:",
     "tests": [
       "test/net/craft1_chain.test.js"
     ]
@@ -404,7 +404,7 @@
   {
     "name": "AUDIT-CRAFT1-R7-chain-needed-guard",
     "file": "src/net/profBook.js",
-    "old": "&& chainNeeded(inputs, (k) => book.workable(k))) {",
+    "old": "&& chainNeeded(runInputs, (k) => book.workable(k))) {",
     "new": "&& true) {",
     "tests": [
       "test/net/craft1_chain.test.js"

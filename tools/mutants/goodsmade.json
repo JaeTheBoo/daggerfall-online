@@ -1,0 +1,290 @@
+[
+  {
+    "name": "GOODS-MADE-a-click-is-enough",
+    "file": "src/ui/professions/goodsMade.js",
+    "old": "if (clicks.second(key, key, event)) open();",
+    "new": "open();",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-good-unread-by-the-pair",
+    "file": "src/ui/professions/goodsMade.js",
+    "old": "clicks.second(key, key, event)",
+    "new": "clicks.second('', key, event)",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-button-on-every-good",
+    "file": "src/ui/professions/goodsMade.js",
+    "old": "  if (!isShort) return;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-choice-unread",
+    "file": "src/ui/professions/goodsMade.js",
+    "old": "work.out === key && (!work.spec || workSpecOk(work, trackOfWork(work.spec.profession)?.specs))",
+    "new": "work.out === key",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-picks-not-put-back",
+    "file": "src/ui/professions/goodsMade.js",
+    "old": "    Object.assign(state, shown);\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-bench-list-not-put-back",
+    "file": "src/ui/professions/goodsMade.js",
+    "old": "    if (refining) Object.assign(state.refining, refining);\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-count-left-at-one",
+    "file": "src/ui/professions/profPages.js",
+    "old": "Math.max(1, Math.ceil((need - workOf(book, key)) / chainYield(work, track)))",
+    "new": "1",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-what-is-held-unread",
+    "file": "src/ui/professions/profPages.js",
+    "old": "Math.ceil((need - workOf(book, key)) / chainYield(work, track))",
+    "new": "Math.ceil(need / chainYield(work, track))",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-yield-unread",
+    "file": "src/ui/professions/profPages.js",
+    "old": "Math.ceil((need - workOf(book, key)) / chainYield(work, track))",
+    "new": "need - workOf(book, key)",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-count-the-goods-allow",
+    "file": "src/ui/professions/profPages.js",
+    "old": "want: n * wanted }",
+    "new": "want: n * count }",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-a-gem-while-gems-are-shut",
+    "file": "src/ui/professions/profPages.js",
+    "old": "return _provider?.gemsOpen?.(wake) === true ? made : null;",
+    "new": "return made;",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-a-mail-leather-while-mail-is-shut",
+    "file": "src/ui/professions/profPages.js",
+    "old": "made.works.filter((work) => isMail || !LEATHER_RECIPES.includes(work))",
+    "new": "made.works.filter(() => isMail || true)",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-a-station-the-host-has-not",
+    "file": "src/ui/professions/profPages.js",
+    "old": "  if (!made || !isHosted(made.station)) return null;",
+    "new": "  if (!made) return null;",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-work-under-way-dropped",
+    "file": "src/ui/professions/profPages.js",
+    "old": "if (_openGood && !state.act && goodMakers(key, wake))",
+    "new": "if (_openGood && goodMakers(key, wake))",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-list-of-a-bench-left",
+    "file": "src/ui/professions/profPages.js",
+    "old": "  if (state.refining) state.family = REFINING;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-craft-left",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "    craft = toCraft;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-escape-closes-at-once",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "    else if (trail.length) turnBack();\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-way-back-kept-past-a-tab",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "        trail = [];\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "GOODS-MADE-the-name-left",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "    box.setAttribute('aria-label', professionName(craft));\n    const head",
+    "new": "    box.setAttribute('aria-label', professionName(opened));\n    const head",
+    "tests": [
+      "test/ui/professions/goodsmade.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-TIMES-every-craft-told-of-the-run",
+    "file": "src/ui/professions/profPages.js",
+    "old": "once(i === 0 ? want : 1)",
+    "new": "once(want)",
+    "tests": [
+      "test/ui/professions/crafttimes.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-TIMES-no-craft-told-of-the-run",
+    "file": "src/ui/professions/profPages.js",
+    "old": "once(i === 0 ? want : 1)",
+    "new": "once(1)",
+    "tests": [
+      "test/ui/professions/crafttimes.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-TIMES-the-refining-fee-left-out",
+    "file": "src/ui/professions/profPages.js",
+    "old": "purse >= fee * count + refiningFee(place, plan)",
+    "new": "purse >= fee * count",
+    "tests": [
+      "test/ui/professions/crafttimes.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-TIMES-a-fee-where-the-page-pays-none",
+    "file": "src/ui/professions/profPages.js",
+    "old": " || _provider?.refiningTakesFees?.() !== true) return 0;",
+    "new": ") return 0;",
+    "tests": [
+      "test/ui/professions/crafttimes.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-TIMES-a-throw-leaves-it-at-work",
+    "file": "src/ui/professions/profPages.js",
+    "old": "    answer = { ok: false, text: accountRefusalText('server') };\n",
+    "new": "    throw error;\n",
+    "tests": [
+      "test/ui/professions/crafttimes.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-TIMES-the-wait-unsaid",
+    "file": "src/ui/professions/profPages.js",
+    "old": "(/** @type {string} */ text) => { state.word = text; rerender(); };",
+    "new": "() => {};",
+    "tests": [
+      "test/ui/professions/crafttimes.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-RUN-unread-by-the-book",
+    "file": "src/net/profBook.js",
+    "old": "const runInputs = run > 1 ? inputs.map((input) => ({ key: input.key, n: input.n * run })) : inputs;",
+    "new": "const runInputs = inputs;",
+    "tests": [
+      "test/net/craft1_chain.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-RUN-a-short-run-refused",
+    "file": "src/net/profBook.js",
+    "old": "const plan = whole.ok || run < 2 ? whole : planFor(inputs);",
+    "new": "const plan = whole;",
+    "tests": [
+      "test/net/craft1_chain.test.js"
+    ]
+  },
+  {
+    "name": "FEE-WAIT-refused-at-the-first",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "if (isLast || answer.why !== HOME_FULL) return answer;",
+    "new": "return answer;",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ]
+  },
+  {
+    "name": "FEE-WAIT-every-refusal-asked-again",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "if (isLast || answer.why !== HOME_FULL) return answer;",
+    "new": "if (isLast || answer.ok) return answer;",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ]
+  },
+  {
+    "name": "FEE-WAIT-asked-for-ever",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "const isLast = now() >= until;",
+    "new": "const isLast = now() >= until * 10;",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ]
+  },
+  {
+    "name": "FEE-WAIT-said-each-time",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "      isTold = true;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ]
+  },
+  {
+    "name": "FEE-WAIT-another-character-pays",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "if (!viaHome() || actEntity() !== payer)",
+    "new": "if (!viaHome())",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ]
+  }
+]

@@ -470,8 +470,8 @@
   {
     "name": "AUDIT32-P12-escape-closes-the-window",
     "file": "src/ui/professions/craftWindow.js",
-    "old": "    if (setDownProfAct()) render();\n    else close(true);",
-    "new": "    close(true);",
+    "old": "    if (setDownProfAct()) render();\n    else if (trail.length) turnBack();",
+    "new": "    if (trail.length) turnBack();",
     "tests": [
       "test/ui/professions/craftwindow.test.js"
     ]

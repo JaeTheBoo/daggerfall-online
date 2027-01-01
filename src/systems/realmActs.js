@@ -16,7 +16,7 @@ import { skillSwapRefusal } from './skillSwap.js';
 import { levelUpRefusal, oghmaRefusal } from './levelUpAct.js';
 import { spellBuyRefusal, spellMakeRefusal, spellEditRefusal } from './spell/spellActs.js';
 import { hudTextWhenShown } from './notify.js';
-import { ACT_NOT_KEPT, SET_FIRST, goldKind } from '../net/realm/actKinds.js';
+import { ACT_NOT_KEPT, SET_FIRST, goldKind, homeKind } from '../net/realm/actKinds.js';
 import { countGold, placeChange, goldIn } from '../net/realm/homeChange.js';
 import { setLoansServed } from './banking.js';
 import { t } from './textManager.js';
@@ -203,8 +203,8 @@ function answered(entity, k, a, r, half = null) {
   if (!r?.ok) {
     const why = typeof r?.why === 'string' ? r.why : null;
     const text = tried(`${k}'s refusal`, () => refusalOf(entity, k, a)) ?? wordsOf(why) ?? codeText(why, goldKind(k));
-    // an act that moves a skill is shown by its caller, which reads the realm's own code
-    return SET_FIRST.includes(k) ? { ok: false, text, why } : { ok: false, text };
+    // an act that moves a skill is shown by its caller, and a station's fee is asked again: both read the realm's own code
+    return SET_FIRST.includes(k) || homeKind(k) ? { ok: false, text, why } : { ok: false, text };
   }
   if (SET_FIRST.includes(k)) {
     const landed = tried(`${k}'s answer`, () => { applyServerFields(entity, r.set, { all: true }); computeEntityMods(entity); return true; });

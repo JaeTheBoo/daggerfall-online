@@ -101,8 +101,8 @@
   {
     "name": "REFINING-the-takes-for-one",
     "file": "src/ui/professions/profPages.js",
-    "old": "({ key, n: n * count })), { state, place, saleOf }",
-    "new": "({ key, n })), { state, place, saleOf }",
+    "old": "({ key, n: n * count, want: n * wanted })), {",
+    "new": "({ key, n, want: n * wanted })), {",
     "tests": [
       "test/ui/professions/refining.test.js"
     ]

@@ -39434,6 +39434,26 @@
   "tr": "cb2448ce0ae0",
   "by": "claude-in-session"
  },
+ "prof.goods.back": {
+  "en": "5233d9d9bc48",
+  "tr": "eea1613fb5f4",
+  "by": "claude-in-session"
+ },
+ "prof.goods.make": {
+  "en": "a94431ee22f0",
+  "tr": "a0409e371e5f",
+  "by": "claude-in-session"
+ },
+ "prof.goods.makeLabel": {
+  "en": "23236e994405",
+  "tr": "c0ba8a096e95",
+  "by": "claude-in-session"
+ },
+ "prof.goods.open": {
+  "en": "c1d6b1d11858",
+  "tr": "b8f6704005a2",
+  "by": "claude-in-session"
+ },
  "prof.grind.clean": {
   "en": "5009b88ad175",
   "tr": "a3160815326e",
@@ -41077,6 +41097,11 @@
  "prof.page.purse.mason": {
   "en": "6bd601fa3db4",
   "tr": "eea3556b8db9",
+  "by": "claude-in-session"
+ },
+ "prof.page.purse.refining": {
+  "en": "d7c9b7c98a20",
+  "tr": "6e08c5db17c7",
   "by": "claude-in-session"
  },
  "prof.page.purse.temperAnvil": {
@@ -51887,6 +51912,11 @@
  "station.fee.short": {
   "en": "e1703ecc29f9",
   "tr": "90fda4f68b0c",
+  "by": "claude-in-session"
+ },
+ "station.fee.wait": {
+  "en": "673c443ce8d1",
+  "tr": "a7ec9246b6bf",
   "by": "claude-in-session"
  },
  "stats.attributes": {

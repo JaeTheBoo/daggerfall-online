@@ -2,6 +2,7 @@
 // The layout of the Professions page's tiles (ui/professions/professionsPage.js) and of a craft's window
 // (ui/professions/craftWindow.js). Both wear the pause window's own parts, so the kit and its themes paint them.
 // Appended to the Plus sheet (ui/enhanced/enhancedPlusStyle.js).
+import { GOODS_MADE_CSS } from './goodsMade.js';
 
 /** The tiles, and the chosen one's page under them, the part that scrolls; the craft window, its stations' page the part that
  *  scrolls. The tiles and at least `--prof-pane-least` of the page stand: a screen too short for both scrolls them whole. */
@@ -48,4 +49,4 @@ export const CRAFT_WINDOW_CSS = `/* THE PROFESSIONS' TILES */
   .px-win.px-craftwin { width: 100vw; height: 100vh; height: 100dvh; border-width: 0; }
   .px-craftwin > .px-body { padding: 8px 10px 6px; }
 }
-`;
+${GOODS_MADE_CSS}`;

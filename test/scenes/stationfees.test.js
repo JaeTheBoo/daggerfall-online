@@ -361,6 +361,58 @@ test('station fees: new page, old service: no voucher is sent and the home is as
   setActHome(null);
 });
 
+/** A home with no room for the first `full` asks, and a clock that its page waits on. */
+function fullHome(entity, full) {
+  const home = stationHome(entity);
+  const { act } = home;
+  const clock = { now: 0, slept: 0 };
+  let refused = 0;
+  home.act = async (k, a, settle = (r) => r) => (refused < full ? (refused++, settle({ ok: false, why: 'busy' }, false)) : act(k, a, settle));
+  setActHome(home, entity);
+  const said = [];
+  const fees = createStationFees({
+    book: bookOf(true),
+    say: (text) => said.push(text),
+    now: () => clock.now,
+    sleep: async (ms) => {
+      clock.now += ms;
+      clock.slept++;
+      clock.onSleep?.();
+    },
+  });
+  return { home, fees, clock, said, refused: () => refused };
+}
+
+test('station fees: a home with no room this minute is asked again until it takes the fee, which is paid once and the wait said once (mutants: refused at the first; the wait said each time)', async () => {
+  const e = entityOf({ gold: 200 });
+  const t = fullHome(e, 4);
+  const told = [];
+  const paid = await t.fees.press('forge', FORGE_FEE, (text) => told.push(text)).pay();
+  assert.deepEqual([paid.ok, typeof paid.st?.v, t.clock.slept], [true, 'string', 4], JSON.stringify(paid));
+  assert.equal(e.goldPieces, 200 - FORGE_FEE);
+  assert.deepEqual(told, ['The realm takes a few station fees at a time. Your work goes on within a minute.']);
+  assert.deepEqual(t.said, [], 'the page that hears it says it, not the HUD');
+  setActHome(null);
+});
+
+test('station fees: a home full past the minute is given up, and so is a fee whose character has gone; a fee refused for its gold is asked once (mutants: asked for ever; another character pays; every refusal asked again)', async () => {
+  const e = entityOf({ gold: 200 });
+  const stuck = fullHome(e, Infinity);
+  assert.equal((await stuck.fees.press('forge', FORGE_FEE).pay()).ok, false);
+  assert.ok(stuck.clock.now >= 60_000 && stuck.clock.now <= 90_000, String(stuck.clock.now));
+  assert.equal(stuck.said.length, 1, 'with no page to hear it, the HUD says it');
+  const left = fullHome(e, 1);
+  const other = entityOf({ gold: 200, id: 'r1111111111111111111' });
+  left.clock.onSleep = () => setActHome(left.home, other);
+  assert.equal((await left.fees.press('forge', FORGE_FEE).pay()).ok, false);
+  assert.deepEqual([left.home.asked, other.goldPieces, e.goldPieces], [[], 200, 200]);
+  const poor = entityOf({ gold: 1 });
+  const broke = fullHome(poor, 0);
+  assert.equal((await broke.fees.press('forge', FORGE_FEE).pay()).ok, false);
+  assert.deepEqual([broke.clock.slept, broke.said.length], [0, 0]);
+  setActHome(null);
+});
+
 test('station fees: the host asks the fee through the module, and pays itself only where the home does not', () => {
   const host = src('src/scenes/professionsHost.js');
   assert.match(host, /createStationFees\(\{ book: profBook/);
@@ -377,7 +429,7 @@ test('station fees: the host asks the fee through the module, and pays itself on
   assert.equal((host.match(/fee: press\.home \? 0 : fee,/g) ?? []).length, 1);
   assert.ok(host.includes('fee: press && !press.home ? fee : 0'));
   // a craft's chain works each press their own station, which the book asks once a work
-  assert.ok(host.includes("const payAt = (/** @type {string} */ w) => fees.press(workStation('smelt', { recipe: w }) ?? 'forge', f.fee > 0 ? f.fee : 0).pay;"));
+  assert.ok(host.includes("const payAt = (/** @type {string} */ w) => fees.press(workStation('smelt', { recipe: w }) ?? 'forge', f.fee > 0 ? f.fee : 0, more.told).pay;"));
   assert.match(host, /pay: press\.pay, payAt \}, profMintCraft\)/);
 });
 

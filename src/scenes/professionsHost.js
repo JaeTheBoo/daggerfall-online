@@ -223,7 +223,8 @@ export function createProfessionsHost(host) {
         // PROF3 (bible/06-Systems/Professions-Arc.md 24): THE ANVIL beside it - a craft through the book, its pieces into
         // the pack (kept until minted), the smith's fee a craft on the service's answer, as a smelt's; the smith's stock;
         // the heat's band, Smithing's attribute pair
-        craft: async (recipe, { clean, heartwood = false, dye = null, ...more }) => {   // `more` the page's other asks (the gems, a Master's work's lines, the Wild choice), handed on
+        refiningTakesFees: () => fees.takesEach(),
+        craft: async (recipe, { clean, heartwood = false, dye = null, ...more }) => {   // `more` the page's other asks (the gems, a Master's work's lines, the Wild choice, the run), handed on; its `told` hears a wait for a fee
           // PROF4: the station is the recipe's - the anvil for Smithing's, the workbench for Carpentry's; PROF7: the loom
           // for Outfitting's
           const st = craftStation(recipeById(recipe)?.profession);
@@ -238,8 +239,8 @@ export function createProfessionsHost(host) {
           // step this craft (fortLaw.js hallStepsFor) - the service asks the Charter again (professions.js seatStepsFor)
           const guildId = (await host.guildBook?.knownGuildId()) ?? null;   // the page's first craft waits for its guild, or it loses the seat's steps
           const { seat } = myHall(recipeById(recipe)?.profession, guildId);
-          const press = fees.press(station ?? '', fee);   // through the home, the fee is the home's
-          const payAt = (/** @type {string} */ w) => fees.press(workStation('smelt', { recipe: w }) ?? 'forge', f.fee > 0 ? f.fee : 0).pay;   // a chain's work, its own station's
+          const press = fees.press(station ?? '', fee, more.told);   // through the home, the fee is the home's
+          const payAt = (/** @type {string} */ w) => fees.press(workStation('smelt', { recipe: w }) ?? 'forge', f.fee > 0 ? f.fee : 0, more.told).pay;   // a chain's work, its own station's
           const r = await profBook.craft(recipe, { clean, heartwood, dye, fee: press.home ? 0 : fee, name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more, pay: press.pay, payAt }, profMintCraft);
           // CRAFT1 (bible/06-Systems/Professions-Arc.md 41): the chain's works the craft ran first - said, made or refused
           // AUDIT CRAFT1 F3: a kept craft says it too; F4: and a refused one where the chain stopped
@@ -419,13 +420,13 @@ export function createProfessionsHost(host) {
         clothing: () => (playerEntity?.gender === 'female' ? 'WomensClothing' : 'MensClothing'),
         marks: () => marksBook?.state?.balance ?? null,   // AUDIT 32 P6: a counter's purchase the Marks cannot meet, said first
         marksOpen: () => marksBook?.state?.open !== false,
-        smelt: async (recipe, count, { clean = false } = {}) => {
+        smelt: async (recipe, count, { clean = false, told = undefined } = {}) => {
           const station = workStationOf(smeltRecipe(recipe));
           const f = (station.here === 'workbenchHere' ? workbenchHere() : host.modes?.[station.here]?.()) ?? null;   // the host's own question finds a joinery's in the street too
           if (!f) return { ok: false, text: workHeldText() };
           const who = f.who ?? station.who;   // a joinery's bench is its carpenter's
           if (f.fee > 0 && totalGoldAmount(playerEntity) < f.fee) return { ok: false, text: workHeldText(f.fee) };
-          const press = fees.press(workStation('smelt', { recipe }) ?? 'forge', f.fee > 0 ? f.fee : 0);
+          const press = fees.press(workStation('smelt', { recipe }) ?? 'forge', f.fee > 0 ? f.fee : 0, told);
           const r = await profBook.smelt(recipe, count, { clean, pay: press.pay });
           if (!r?.ok) return { ok: false, text: `${workRefusalText(r)}${movedFirstText(r)}` };
           // the fee for the smelt this press made, on the first answer it hears - `repeat` or not (AUDIT 29 C3: a first
