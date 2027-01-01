@@ -10,8 +10,9 @@ champions holds one (`src/systems/specialGems/leaderGem.js`), each type as likel
 with no Luck and no Magic Find.
 
 **Opening one** (`src/net/specialGemLaw.js`, `server-account/src/gemRefine.js`). At a jeweller's bench, from
-Jewelcrafting rank 25, for 2 Gold and 50 Arcane Essence. It pays 100 experience. The service picks the gem from its
-type's list by weight, so neither rank nor skill changes it:
+Jewelcrafting rank 25, for 2 Gold and 50 Arcane Essence. Gold that the player carries goes into the Stores first, before
+the gem leaves the pack: no save goes while an act holds the character's record. It pays 100 experience. The service
+picks the gem from its type's list by weight, so neither rank nor skill changes it:
 
 | Type | Common | Uncommon | Rare | Very rare |
 |---|---|---|---|---|

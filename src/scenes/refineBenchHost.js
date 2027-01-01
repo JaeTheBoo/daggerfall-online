@@ -5,7 +5,7 @@
 // into the pack as soon as the service names it, before the chipping game starts: the game cannot change it.
 import { movedFirstText } from '../net/bagLaw.js';
 import { professionName } from '../net/professionLaw.js';
-import { GEMS_FOR_ONE, REFINE_ESSENCE, specialGemOf } from '../net/specialGemLaw.js';
+import { GEMS_FOR_ONE, REFINE_ESSENCE, REFINE_GOODS, specialGemOf } from '../net/specialGemLaw.js';
 import { unknownGemTypeOf } from '../net/unknownGemLaw.js';
 import { mintSpecialGem, mintUnknownGem } from '../systems/gems.js';
 import { addItem } from '../systems/inventory.js';
@@ -52,6 +52,9 @@ export function createRefineBench({ book, player, session, atBench, checkpoint, 
     return item;
   }
 
+  const leftText = () =>
+    t('prof.refine.left', 'Your character changed during the work. Look at its pack and Stores when you return.');
+
   /** Asks the service for a work that uses gems up, with the gems out of the pack while it answers.
    *  @param {readonly any[]} gems @param {(realm: any) => Promise<any>} ask @returns {Promise<{ data?: any, text: string }>} */
   async function worked(gems, ask) {
@@ -69,13 +72,7 @@ export function createRefineBench({ book, player, session, atBench, checkpoint, 
         return ask(realm);
       },
     });
-    if (r?.elsewhere || !isSame())
-      return {
-        text: t(
-          'prof.refine.left',
-          'Your character changed during the work. Look at its pack and Stores when you return.',
-        ),
-      };
+    if (r?.elsewhere || !isSame()) return { text: leftText() };
     if (!r?.ok) {
       // an earlier work used these up, and its answer was lost
       const usedUp = gems.filter((gem) => r?.gone?.includes(gem.provenance));
@@ -83,7 +80,7 @@ export function createRefineBench({ book, player, session, atBench, checkpoint, 
         packHold(packNow(), usedUp).takeOut();
         changed();
       }
-      return { text: `${workRefusalText(r)}${movedFirstText(r)}` };
+      return { text: workRefusalText(r) };
     }
     takeOut();
     if (r.data) return { data: { ...r.data, rid: r.rid ?? null }, text: '' };
@@ -126,8 +123,15 @@ export function createRefineBench({ book, player, session, atBench, checkpoint, 
      *  @param {string} type @returns {Promise<RefineAnswer>} */
     async open(type) {
       if (!atBench()) return away();
-      const gem = session ? looseGems((item) => unknownGemTypeOf(item) === type)[0] : null;
-      if (!gem) return moved();
+      const gemNow = () => (session ? looseGems((item) => unknownGemTypeOf(item) === type)[0] : null);
+      if (!gemNow()) return moved();
+      const isSame = sameHands(player);
+      // what the Stores lack goes in before the record is held: a put-in needs a save, and none goes during the hold
+      const goods = await book.ensureInStores(REFINE_GOODS, { work: true });
+      if (!isSame()) return { ok: false, text: leftText() };
+      if (!goods.ok) return { ok: false, text: `${workRefusalText(goods)}${movedFirstText(goods)}` };
+      const gem = gemNow();
+      if (!gem) return { ok: false, text: `${moved().text}${movedFirstText(goods)}` };
       const { data, text } = await worked([gem], (realm) => book.refine(gem.provenance, { realm }));
       const item = data ? given(data) : null;
       if (!item) return { ok: false, text };

@@ -135,6 +135,24 @@
   ]
  },
  {
+  "name": "SPECIAL-GEM-carried-gold-not-put-in-before-the-hold",
+  "file": "src/scenes/refineBenchHost.js",
+  "old": "await book.ensureInStores(REFINE_GOODS, { work: true })",
+  "new": "{ ok: true, moved: 0, error: '' }",
+  "tests": [
+   "test/scenes/refinebench.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-a-gem-taken-while-the-gold-goes-in-opened",
+  "file": "src/scenes/refineBenchHost.js",
+  "old": "      const gem = gemNow();\n",
+  "new": "      const gem = packNow()[0];\n",
+  "tests": [
+   "test/scenes/refinebench.test.js"
+  ]
+ },
+ {
   "name": "SPECIAL-GEM-a-spent-gem-kept-in-the-pack",
   "file": "src/scenes/refineBenchHost.js",
   "old": "      if (usedUp.length) {",

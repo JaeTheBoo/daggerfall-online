@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { sessionStorageOf, T0 } from '../accountDb.mjs';
+import { carryHandsOn } from '../carryHandsOn.mjs';
 import { cleanBlows } from '../chipPlay.mjs';
 import { keepGemRows, specialGem, unknownGem } from '../gemRecords.mjs';
 import { drawing, standJeweler } from '../jewelStand.mjs';
@@ -18,24 +19,31 @@ import { unknownGemTypeOf } from '../../src/net/unknownGemLaw.js';
 import { createRefineBench } from '../../src/scenes/refineBenchHost.js';
 import { mintSpecialGem } from '../../src/systems/gems.js';
 import { setLocked } from '../../src/systems/item/itemLock.js';
+import { heldOf, mintCarried } from '../../src/systems/materialsBag.js';
+
+const [{ key: GOLD_KEY }] = REFINE_GOODS;
 
 const memory = () => {
   const kept = new Map();
   return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)) };
 };
 
-/** A jeweler at the bench with the goods of two openings and `gems` in the pack and in the record. `state.lose` says
- *  of each answer of the two works, in order, whether it is lost on its way. */
-async function stand({ rank = 25, gems = [unknownGem('weapon')] } = {}) {
+/** A jeweler at the bench with the goods of two openings and `gems` in the pack and in the record. The goods are in the
+ *  Stores, but for `carriedGold` of the Gold, which is in the pack. `state.lose` says of each answer of the two works, in
+ *  order, whether it is lost on its way. No save goes while the session holds the record. */
+async function stand({ rank = 25, gems = [unknownGem('weapon')], carriedGold = 0 } = {}) {
   const s = await standJeweler({ now: () => T0 });
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(rank));
-  for (const { key, n } of REFINE_GOODS) s.give(mac, key, 'own', 2 * n);
+  for (const { key, n } of REFINE_GOODS) s.give(mac, key, 'own', 2 * n - (key === GOLD_KEY ? carriedGold : 0));
   keepGemRows(s.raw, gems);
-  const player = { characterId: mac.character, items: gems.map(({ item }) => item) };
+  const player = { characterId: mac.character, stats: { strength: 100 }, items: gems.map(({ item }) => item) };
   layRecord(s.env, mac.character, { ...recordOf(s.env, mac.character), items: [...player.items] });
+  if (carriedGold) mintCarried(player, GOLD_KEY, carriedGold);
   const state = {
     atBench: true,
+    isRecordHeld: false,
+    canSave: true,
     lose: /** @type {boolean[]} */ ([]),
     asks: /** @type {any[]} */ ([]),
     packs: /** @type {number[]} */ ([]),
@@ -58,9 +66,19 @@ async function stand({ rank = 25, gems = [unknownGem('weapon')] } = {}) {
     storage: memory(),
     character: () => mac.character,
     sleep: () => Promise.resolve(),
+    carry: carryHandsOn(player, async () => state.canSave && !state.isRecordHeld),
   });
   assert.equal((await book.refresh()).ok, true);
-  const session = { transact: async (/** @type {any} */ act) => act(realmAt(s.env, mac.character)) };
+  const session = {
+    transact: async (/** @type {any} */ act) => {
+      state.isRecordHeld = true;
+      try {
+        return await act(realmAt(s.env, mac.character));
+      } finally {
+        state.isRecordHeld = false;
+      }
+    },
+  };
   const bench = createRefineBench({
     book,
     player,
@@ -104,6 +122,40 @@ test('an Unknown Gem opened from the page: the special gem is in the pack at onc
   assert.match(clean.text, /50 Arcane Essence came back/);
   assert.equal(c.essence(), 100);
   assert.equal(c.book.state.stores.get(REFINE_ESSENCE_KEY).own, 100, 'the page knows at once');
+});
+
+test('Gold still in the pack goes into the Stores before the record is held, and the opening uses it', async () => {
+  const c = await stand({ carriedGold: 3 });
+  const answer = await drawing([0, 0, 77], () => c.bench.open('weapon'));
+  assert.equal(answer.ok, true, answer.text);
+  assert.equal(heldOf(c.player, GOLD_KEY), 2, 'the Stores had one, and no more than they lacked went in');
+  assert.equal(c.book.storesWorkable(GOLD_KEY), 0);
+  assert.equal(c.player.items.filter((item) => specialGemOf(item)).length, 1);
+  assert.equal(c.bench.unknownHeld('weapon'), 0);
+});
+
+test('Gold that no save can hold stays in the pack with the gem, and the service is not asked', async () => {
+  const c = await stand({ carriedGold: 4 });
+  c.state.canSave = false;
+  const answer = await c.bench.open('weapon');
+  assert.equal(answer.ok, false);
+  assert.match(answer.text, /could not be saved just now/);
+  assert.deepEqual([heldOf(c.player, GOLD_KEY), c.bench.unknownHeld('weapon'), c.state.asks.length], [4, 1, 0]);
+});
+
+test('a gem or a character gone while the Gold goes in is not opened', async () => {
+  for (const [words, change] of /** @type {[RegExp, (c: any) => void][]} */ ([
+    [/not all in your pack any more\. 2 of the materials went into your Stores/, (c) => c.state.held.add(c.player.items[0].provenance)],
+    [/Your character changed/, (c) => (c.player.items = [])],
+  ])) {
+    const c = await stand({ carriedGold: 4 });
+    const opening = c.bench.open('weapon');
+    change(c);
+    const answer = await opening;
+    assert.equal(answer.ok, false);
+    assert.match(answer.text, words);
+    assert.equal(c.state.asks.length, 0);
+  }
 });
 
 test('three special gems for one Unknown Gem of the type picked, and the three are gone', async () => {

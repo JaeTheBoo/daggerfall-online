@@ -6,11 +6,12 @@ import assert from 'node:assert/strict';
 import '../../src/systems/professions/profTemplates.js';
 import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
-import { bagTakesOf, giveCarried, heldOf, mintCarried, roomFor, takeCarried } from '../../src/systems/materialsBag.js';
+import { heldOf } from '../../src/systems/materialsBag.js';
 import { mintMaterialItem } from '../../src/systems/professions/profItems.js';
 import { createHomeSession } from '../../src/systems/realmHome.js';
 import { homeHeldOf, setTakeHome, takeWordOf } from '../../src/systems/takeWords.js';
 import { sessionStorageOf } from '../accountDb.mjs';
+import { carryHandsOn } from '../carryHandsOn.mjs';
 import { standHome } from '../homeHarness.mjs';
 
 const RUBY = 'gem:ruby';
@@ -20,21 +21,6 @@ const memory = () => {
   const kept = new Map();
   return { getItem: (/** @type {string} */ k) => kept.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => kept.set(k, v), removeItem: (/** @type {string} */ k) => kept.delete(k) };
 };
-/** The world's hands on `entity` (scenes/world.js carryHands), `flush` its checkpoint. */
-const handsOn = (/** @type {any} */ entity, /** @type {() => Promise<boolean>} */ flush) => ({
-  held: (/** @type {string} */ key) => heldOf(entity, key, { counter: false }),
-  heldAll: (/** @type {string} */ key) => heldOf(entity, key),
-  saved: homeHeldOf,
-  word: takeWordOf,
-  room: (/** @type {string} */ key) => roomFor(entity, key),
-  mint: (/** @type {string} */ key, /** @type {number} */ n) => mintCarried(entity, key, n),
-  give: (/** @type {string} */ key, /** @type {number} */ n) => giveCarried(entity, key, n),
-  take: (/** @type {string} */ key, /** @type {number} */ n, /** @type {any} */ id, /** @type {any} */ order, counter = false) => takeCarried(entity, key, n, id, order, { counter }),
-  stamped: (/** @type {string} */ id) => Object.hasOwn(bagTakesOf(entity), id),
-  unstamp: (/** @type {string} */ id) => { delete entity.bagTakes?.[id]; },
-  stamps: () => Object.entries(bagTakesOf(entity)).map(([id, take]) => ({ id, .../** @type {any} */ (take) })),
-  flush,
-});
 test.afterEach(() => setTakeHome(null));
 
 test('a looted stack picked up since the last save goes in: saved, taken, saved and signed for', async () => {
@@ -54,7 +40,7 @@ test('a looted stack picked up since the last save goes in: saved, taken, saved 
     return true;
   };
   const door = accountProf({ fetch: (/** @type {string} */ url, /** @type {any} */ init) => s.S.fetch(url, init), storage: /** @type {any} */ (sessionStorageOf(SESSION_KEY, s.a)) });
-  const book = createProfBook({ door, storage: /** @type {any} */ (memory()), character: () => s.a.character, sleep: () => Promise.resolve(), carry: /** @type {any} */ (handsOn(entity, flush)) });
+  const book = createProfBook({ door, storage: /** @type {any} */ (memory()), character: () => s.a.character, sleep: () => Promise.resolve(), carry: carryHandsOn(entity, flush) });
   await flush();
   entity.items = [...entity.items, goods(RUBY, 3)];
   await s.send({ t: 'pack', q: 1, as: [{ i: '00000000000000a1', k: 'find', it: goods(RUBY, 4), n: 4 }] });
@@ -87,7 +73,7 @@ test('the save before the take is asked only for goods the service never counted
     state: async () => ({ ok: true, data: { carried: [{ material: IRON, own: 4, bought: 0 }] } }),
     deposit: async (/** @type {any[]} */ ...ask) => { said.push(['ask', ask[1], ask[2], ask[7]]); return { ok: true, data: {} }; },
   };
-  const book = createProfBook({ door: /** @type {any} */ (door), storage: /** @type {any} */ (memory()), character: () => 'c', carry: /** @type {any} */ (handsOn(entity, flush)) });
+  const book = createProfBook({ door: /** @type {any} */ (door), storage: /** @type {any} */ (memory()), character: () => 'c', carry: carryHandsOn(entity, flush) });
   await book.refresh({ force: true });
   const put = (/** @type {string} */ material, /** @type {number} */ qty, order = 'work') => book.depositMany([{ material, qty, order }]);
   await put(RUBY, 1);
