@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGsFoeCasts, landTransferGain, ownCompanion, COMPANION_ASKED_MS } from '../../src/scenes/gsFoeCasts.js';
 import { readGsFoeCast, readGsAllyBlow, GS_FOE_CAST_ON_MAX } from '../../src/net/gsWire.js';
+import { hearEnemyAttacks } from '../enemyAttacks.mjs';
 
 const FIRE_STORM = { index: 25, rangeType: 3 };
 const FIREBALL = { index: 14, rangeType: 4 };
@@ -219,4 +220,26 @@ test('foe casts: the cast engine tells the door of my own held caster’s spell 
   } finally {
     setServedFoeCasts(null);
   }
+});
+
+test('foe casts: a foe’s spell on me is told as an attack, landed or saved against; its later rounds, my own spell and a trap’s are not', async (t) => {
+  const { clientRig } = await import('../server/spellRoom.mjs');
+  const { tickActiveEffects } = await import('../../src/systems/effects.js');
+  const attacks = hearEnemyAttacks(t);
+  const shaman = { entity: { level: 5, isPlayer: false, activeEffects: [] }, ai: { feet: [0, 0, 0] } };
+  const lands = clientRig({ live: () => false });
+  const [blast] = lands.touch.effects;
+  const rot = { ...lands.touch, effects: [{ ...blast, type: 1, subType: 0, durationBase: 5 }] };
+  lands.magic.strikePlayerFrom(rot, 5, shaman);
+  assert.equal(attacks.count, 1);
+  const taken = lands.took.length;
+  tickActiveEffects(lands.player, { hurt: (n) => lands.took.push(['health', n]) }, () => 0.99);
+  assert.ok(lands.took.length > taken, 'a later round took health');
+  assert.equal(attacks.count, 1, 'and is no new attack');
+  lands.magic.applySpellToPlayer(lands.touch, 5, null);
+  lands.magic.applySpellToPlayer(lands.touch, 5, { entity: lands.player, sinks: {} });
+  assert.equal(attacks.count, 1, 'a trap\'s and my own');
+  const saved = clientRig({ live: () => false, roll: 0 });
+  saved.magic.strikePlayerFrom(saved.touch, 5, shaman);
+  assert.deepEqual([saved.took, attacks.count], [[], 2], `saved against: ${saved.lines.join(' | ')}`);
 });

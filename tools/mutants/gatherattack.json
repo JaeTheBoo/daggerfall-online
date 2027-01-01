@@ -1,0 +1,74 @@
+[
+  {
+    "name": "GATHER-ATTACK-the-act-asks-for-enemies",
+    "file": "src/systems/foraging/foragingInstall.js",
+    "old": "const ACT_NEVER_ASKS = Object.freeze(['daylight', 'enemies']);",
+    "new": "const ACT_NEVER_ASKS = Object.freeze(['daylight']);",
+    "tests": [
+      "test/scenes/gatherattack.test.js",
+      "test/scenes/fb1001_anyhour.test.js",
+      "test/systems/prof7_client.test.js"
+    ],
+    "note": "enemies near refuse every act again"
+  },
+  {
+    "name": "GATHER-ATTACK-the-attack-ends-nothing",
+    "file": "src/scenes/gatherHost.js",
+    "old": "      if (act && attackedAct === act) dropAct(ACT_ATTACKED_LINE());\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gatherattack.test.js"
+    ],
+    "note": "an act plays on through an attack"
+  },
+  {
+    "name": "GATHER-ATTACK-the-spell-untold",
+    "file": "src/scenes/hostMagic.js",
+    "old": "    if (foeCaster) tellEnemyAttack();",
+    "new": "    if (foeCaster && false) tellEnemyAttack();",
+    "tests": [
+      "test/scenes/gsfoecasts.test.js"
+    ],
+    "note": "a foe's spell ends no act"
+  },
+  {
+    "name": "GATHER-ATTACK-the-shaft-untold",
+    "file": "src/combat/arrowFlight.js",
+    "old": "            tellEnemyAttack();\n            onPlayerHit(m);",
+    "new": "            onPlayerHit(m);",
+    "tests": [
+      "test/scenes/gatherattack.test.js"
+    ],
+    "note": "a foe's shaft ends no act"
+  },
+  {
+    "name": "GATHER-ATTACK-the-dungeon-blow-untold",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "and lands as `served`\n    tellEnemyAttack();\n",
+    "new": "and lands as `served`\n",
+    "tests": [
+      "test/scenes/gsserved_blow.test.js"
+    ],
+    "note": "a dungeon foe's blow ends no act"
+  },
+  {
+    "name": "GATHER-ATTACK-the-street-blow-untold",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "tallySkill }) {\n    tellEnemyAttack();\n",
+    "new": "tallySkill }) {\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ],
+    "note": "a street foe's blow ends no act"
+  },
+  {
+    "name": "GATHER-ATTACK-the-watch-untold",
+    "file": "src/scenes/cityGuards.js",
+    "old": "    if (!struck || g.dead) return;\n    tellEnemyAttack();\n",
+    "new": "    if (!struck || g.dead) return;\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ],
+    "note": "a watchman's blow the server rolled ends no act"
+  }
+]

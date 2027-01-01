@@ -419,8 +419,8 @@
   {
     "name": "AUDITLOCK-C14-line-unsaid",
     "file": "src/scenes/gatherHost.js",
-    "old": "hud.setMeter(null); hud.toast(ACT_GONE_LINE()); };",
-    "new": "hud.setMeter(null); hud.toast(ACT_STOPPED_LINE); };",
+    "old": "const goneAct = () => dropAct(ACT_GONE_LINE());",
+    "new": "const goneAct = () => dropAct(ACT_STOPPED_LINE);",
     "tests": [
       "test/systems/auditgather.test.js"
     ]

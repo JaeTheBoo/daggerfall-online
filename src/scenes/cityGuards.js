@@ -98,6 +98,7 @@ import { billboardSize, mobileBillboardSize } from '../world/rmbFlats.js';
 import { enemyControllerHeight, idleSpriteHeight } from '../characters/enemy/enemyAnchor.js';   // REVIEW 2026-09-05 (PR #55): the watch wore the player's capsule
 import { tallySkill, SKILLS } from '../systems/skills.js';
 import { WEAPON_REACH } from '../combat/playerWeapon.js';
+import { tellEnemyAttack } from '../combat/enemyAttackNotice.js';
 import { getBool } from '../systems/settings/settings.js';   // AUDIT DISC19: MeleeAttackFriendlyProtection, which the defenders' cross-pool sparing is
 import { rayPersonDistance } from './townTalk.js';
 import { mintCorpseMarker, playBodyFall, playRareDrop, corpseLootTargets, physicalCorpseSources, corpseEntryFor, corpseContents, openCorpseLoot, pileBody, sayEnemyDied, raiseEnemyDeath, corpseEntityName } from './corpseMarker.js';
@@ -1374,6 +1375,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
         }
         // A watchman the game server holds: his blow at me is the server's to roll, and what comes back lands by ledBlow.
         if (_foeTarget || _led?.swing(g)) continue;
+        tellEnemyAttack();
         const hdx = playerFeet[0] - g.ai.feet[0], hdz = playerFeet[2] - g.ai.feet[2];
         const wpn = chooseEnemyWeapon(g.entity.weapon, ENEMY_BASICS[GUARD_MOBILE_TYPE]);
         const gmid = [g.ai.feet[0], g.ai.feet[1] + 0.9, g.ai.feet[2]];
@@ -1938,6 +1940,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
   function ledBlow(g, harm) {
     const struck = _led?.rulesOf(harm);
     if (!struck || g.dead) return;
+    tellEnemyAttack();
     const blade = chooseEnemyWeapon(g.entity.weapon, ENEMY_BASICS[GUARD_MOBILE_TYPE]);
     const chest = [g.ai.feet[0], g.ai.feet[1] + 0.9, g.ai.feet[2]];
     const whiff = () => audio?.play3d?.(enemyMissSound(blade), chest, 1, { maxDistance: 16 });

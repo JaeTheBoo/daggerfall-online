@@ -1549,7 +1549,7 @@
  "src/systems/foeTitle.js": 11,
  "src/systems/footsteps.js": 5,
  "src/systems/foraging/foragingCore.js": 2,
- "src/systems/foraging/foragingInstall.js": 30,
+ "src/systems/foraging/foragingInstall.js": 26,
  "src/systems/foraging/foragingLaw.js": 16,
  "src/systems/frameCap.js": 8,
  "src/systems/frameClock.js": 20,

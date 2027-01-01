@@ -16,6 +16,7 @@ import {
 import { parseNodeKey, haulKey, utcDayOfMs, SCHOOL_R } from '../../../src/net/nodeLaw.js';
 import { FISH_ACT, tugWindow, PEARL, fishBand } from '../../../src/net/professionLaw.js';
 import { setForagingHost } from '../../../src/systems/foraging/foragingInstall.js';
+import { FT, FORAGING_REFUSALS } from '../../../src/systems/foraging/foragingLaw.js';
 import { PASSIVE_FISH_SPECIES } from '../../../src/world/passiveFish.js';
 import { climateToBiome } from '../../../src/world/underwater/underwaterDecorations.js';
 import { createProfHud } from '../../../src/ui/professions/profHud.js';
@@ -245,9 +246,9 @@ test('PROF8 kind: the plan (the page\'s rank, the ground\'s words - CAP-OFF: no 
     w = world({ hour: 21 });
     assert.deepEqual([k.plan(cast, { rank, keyLabel: () => 'E' }).rest, k.plan(cast, { rank, keyLabel: () => 'E' }).ready], ['Fishing 7', true], 'by night as by day');
     assert.equal(k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' }).act?.state.kind, 'fish', 'and started');
+    w = world({ carriedWeight: 101, maxEncumbrance: 100 });
+    assert.deepEqual(k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' }), { refused: FORAGING_REFUSALS[FT.FishingNet].encumbered }, 'Foraging\'s own line');
     w = world({ enemiesNear: true });
-    assert.deepEqual(k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' }), { refused: 'You cannot fish with enemies nearby!' }, 'Foraging\'s own line');
-    w = world();
     const a = k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' });
     assert.equal(a.act.state.kind, 'fish');
     assert.ok(Math.abs(a.act.state.tugS - tugWindow(true) * actBand(0)) < 1e-9, 'an Angler\'s tug - PIN MOVED (AUDIT GATHER F6): at the net\'s attribute band, FORAGE0 14.5\'s "600 ms x the band" (a character of no stats the lowest, x0.85)');

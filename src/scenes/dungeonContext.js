@@ -359,6 +359,7 @@ import { foeFelled, foeSlainByMe } from './foeKill.js';
 import { reportPlayerKill, killFxOf } from '../systems/playerKills.js';   // SET2: my own kills, told
 import { hearEliteFoesIn } from '../systems/questlines/qlEliteFoe.js';   // QL11: an elite foe of an Elite dungeon, slain - the act's own module (AUDIT QUESTLINES ACTS-8)
 import { sparedByPlayer } from '../combat/friendlyFire.js';   // AUDIT CC-B6: the thrown torch's pass
+import { tellEnemyAttack } from '../combat/enemyAttackNotice.js';
 /** AUDIT SET P-M3: a kill the host's record names me for - its kind, as the exterior owner's `slain` word says it. */
 const REMOTE_KILL = Object.freeze({ kind: 'remote' });
 /** WB8b: a gate Warden's frost, lightning and venom, heard as they land on me - each element's own cast
@@ -6939,6 +6940,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // The game server rolls the blows of the foes it streams: its `harm` frame lands each one here, as `served`.
     if (vsPlayer && !served && f._ownFrom == null && _foesFrom === GS_FOE_OWNER) return;
     if (!served && _dled?.swing(f)) return;   // a foe of the dungeon's own that the server holds: its blow at me is asked of the server, and lands as `served`
+    tellEnemyAttack();
     // E4b: weapon vs weaponless per the DFU rule (EnemyAttack also
     // drops the weapon if the target is metal-immune to it - the
     // player has no minMetalToHit, so that gate is inert)
@@ -9766,6 +9768,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
      *  (systems/enemySpells.js SPELL_CAST_SOUND, by id). WB13d: and shaken as his physical blows are (his heaviest -
      *  the Hellfire, the Nova, the Meteor, the Spokes - landed with no camera's answer at all). */
     strikePlayer(dmg, { fire = false, el = fire ? 'fire' : null } = {}) {
+      tellEnemyAttack();
       if (!(dmg > 0)) return;
       const cast = GATE_STRIKE_CAST[el];
       if (cast != null) audio.playOneShotId?.(cast, PLAYER_HIT_VOLUME);
