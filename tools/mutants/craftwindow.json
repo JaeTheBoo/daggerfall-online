@@ -110,8 +110,8 @@
   {
     "name": "CRAFT-WINDOW-the-work-kept-under-another-tab",
     "file": "src/ui/professions/craftWindow.js",
-    "old": "        setDownProfAct();\n        chosen = id;",
-    "new": "        chosen = id;",
+    "old": "        setDownProfAct();\n        trail = [];",
+    "new": "        trail = [];",
     "tests": [
       "test/ui/professions/craftwindow.test.js"
     ]

@@ -207,6 +207,21 @@ test('CRAFT1 book: the craft asks the chain\'s works first, each kept in the Sto
   assert.deepEqual(r.refined, [{ id: 'ingot:iron', count: 3, xp: 10, made: 3 }, { id: 'burn:pine', count: 3, xp: 0, made: 3 }, { id: 'ingot:steel', count: 3, xp: 10, made: 3 }, { id: 'cure:rat', count: 1, xp: 0, made: 1 }], 'each work\'s made the service\'s own and bought (AUDIT CRAFT1 F4)');
 });
 
+test('the book: the first craft of a run refines for the whole run, a work a good, so the crafts after it ask none; goods that no longer cover the run are refined for that craft alone (mutants: the run unread; a short run refused)', async () => {
+  const three = new Map(Object.entries(RAW).map(([key, n]) => [key, n * 3]));
+  const run = standIn(three);
+  const book = createProfBook({ door: run.door, storage: memStorage(), character: () => 'c', sleep: noWait });
+  await book.refresh();
+  for (const count of [3, 1, 1]) assert.equal((await book.craft('longsword:steel', { run: count }, () => {})).ok, true);
+  const sword = ['craft', 'longsword:steel'];
+  assert.deepEqual(run.asked, [['smelt', 'ingot:iron', 9], ['smelt', 'burn:pine', 9], ['smelt', 'ingot:steel', 9], ['smelt', 'cure:rat', 3], sword, sword, sword]);
+  const one = standIn(new Map(Object.entries(RAW)));
+  const short = createProfBook({ door: one.door, storage: memStorage(), character: () => 'c', sleep: noWait });
+  await short.refresh();
+  assert.equal((await short.craft('longsword:steel', { run: 3 }, () => {})).ok, true);
+  assert.deepEqual(one.asked, [['smelt', 'ingot:iron', 3], ['smelt', 'burn:pine', 3], ['smelt', 'ingot:steel', 3], ['smelt', 'cure:rat', 1], sword]);
+});
+
 test("the book: through a home each chain work names its own station's word, as the craft does; a word refused stops the craft (mutants: a chain work free on the page's word)", async () => {
   const stores = new Map(Object.entries(RAW));
   const { door, asked } = standIn(stores);

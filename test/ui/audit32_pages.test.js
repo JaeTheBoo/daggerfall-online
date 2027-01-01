@@ -247,7 +247,7 @@ test('AUDIT 32 P12: Escape sets an act under way down before it closes the windo
     p.draw();
     assert.match(p.text(), /You set the needle down; nothing is spent\./);
     assert.deepEqual(p.calls.filter((c) => c[0] === 'craft'), []);
-    assert.match(src('src/ui/professions/craftWindow.js'), /function back\(\) \{\n\s*if \(setDownProfAct\(\)\) render\(\);\n\s*else close\(true\);/, 'the craft\'s window asks it first');
+    assert.match(src('src/ui/professions/craftWindow.js'), /function back\(\) \{\n\s*if \(setDownProfAct\(\)\) render\(\);\n\s*else if \(trail\.length\) turnBack\(\);\n\s*else close\(true\);/, 'the craft\'s window asks it first');
   } finally { resetProfPages(); setProfessionsPages(null); }
 });
 

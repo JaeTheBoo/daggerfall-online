@@ -1,6 +1,7 @@
 // @ts-check
 // A craft's own window: its rank and experience, a tab for each station it is worked at, and the page of the one chosen.
-// It opens over the page that asked for it, or over the game where the player stands at a station.
+// It opens over the page that asked for it, or over the game where the player stands at a station. A good that a craft
+// takes turns it to the page where that good is made, and the way back leads to the craft again.
 import { professionName } from '../../net/professionLaw.js';
 import { t } from '../../systems/textManager.js';
 import { element } from '../domElement.js';
@@ -21,6 +22,7 @@ import {
   professionsProvider,
   readStale,
   setDownProfAct,
+  showGood,
   trackHeader,
 } from './profPages.js';
 import { stationWindowOpen } from './stationWindow.js';
@@ -57,18 +59,22 @@ function refocus(opener, page) {
  * @param {CraftWindowSetup} setup
  * @returns {{ close: () => void }} closes it without a word to the player's own way back
  */
-export function openCraftWindow({ craft, station = null, under = null, owner = null, go, door, onClosed }) {
+export function openCraftWindow({ craft: opened, station = null, under = null, owner = null, go, door, onClosed }) {
   standing?.close();
   injectEnhancedStyle();
   injectEnhancedFonts();
   forgetStationWords();
 
   const opener = document.activeElement;
+  let craft = opened;
   let chosen = station;
+  /** The pages it turned from for a good, the last one last: each its craft and station, what was made there, and what
+   *  puts the page turned to back as it was.
+   *  @type {{ craft: string, station: string | null, making: string, putBack: () => void }[]} */
+  let trail = [];
   const box = element('div', 'px-home px-over craft-win');
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', professionName(craft));
   box.setAttribute('data-dom-focus', '');
   const frame = element('div', 'px-win px-craftwin');
   for (const corner of ['tl', 'tr', 'bl', 'br']) frame.append(element('span', `px-gem px-corner px-${corner}`));
@@ -105,7 +111,33 @@ export function openCraftWindow({ craft, station = null, under = null, owner = n
       close();
       door(open);
     },
+    openGood,
   };
+
+  /** Turns to the page where a good is made. @param {import('./goodsMade.js').GoodWanted} good */
+  function openGood({ key, need, making }) {
+    const shown = showGood(key, need);
+    if (!shown) return;
+    trail.push({ craft, station: chosen, making, putBack: shown.putBack });
+    turnTo(shown.craft, shown.station);
+  }
+
+  /** Turns back to the page it last turned from. */
+  function turnBack() {
+    const left = trail.pop();
+    if (!left) return;
+    setDownProfAct();
+    left.putBack();
+    turnTo(left.craft, left.station);
+  }
+
+  /** Shows a station's page with the thing picked on it in view. @param {string} toCraft @param {string | null} toStation */
+  function turnTo(toCraft, toStation) {
+    craft = toCraft;
+    chosen = toStation;
+    render();
+    card.querySelector?.('.prof-craft')?.scrollIntoView?.({ block: 'start' });
+  }
 
   /** Draws the window again, with what was scrolled and what had the focus kept. */
   function render() {
@@ -122,6 +154,7 @@ export function openCraftWindow({ craft, station = null, under = null, owner = n
     const stations = craftStations(craft);
     if (!stations.some(({ id }) => id === chosen)) chosen = openingStationOf(craft);
 
+    box.setAttribute('aria-label', professionName(craft));
     const head = element('div', 'craft-head');
     const leave = element('button', 'px-winclose craft-close', '×');
     leave.type = 'button';
@@ -133,10 +166,25 @@ export function openCraftWindow({ craft, station = null, under = null, owner = n
     const page = element('div', 'px-qdetail prof-detail craft-body');
     page.setAttribute('data-scroll-key', chosen ?? '');
     card.replaceChildren(head);
+    if (trail.length) card.append(wayBack());
     if (stations.length > 1) card.append(stationTabs(stations));
     card.append(page);
     drawStoresBar(page, render, kit);
     if (chosen) drawStation(chosen, page, render, kit);
+  }
+
+  /** The button that leads back to the craft a good was wanted for. */
+  function wayBack() {
+    const { making, craft: from } = trail[trail.length - 1];
+    const button = element(
+      'button',
+      'act craft-back',
+      t('prof.goods.back', 'Back to {name}', { name: making || professionName(from) }),
+    );
+    button.type = 'button';
+    button.setAttribute('data-focus', 'craft-back');
+    button.onclick = turnBack;
+    return button;
   }
 
   /** A tab for each station of the craft, the ones worked from here lit. @param {ReturnType<typeof craftStations>} stations */
@@ -153,6 +201,7 @@ export function openCraftWindow({ craft, station = null, under = null, owner = n
       tab.onclick = () => {
         if (id === chosen) return;
         setDownProfAct();
+        trail = [];
         chosen = id;
         render();
       };
@@ -161,9 +210,11 @@ export function openCraftWindow({ craft, station = null, under = null, owner = n
     return tabs;
   }
 
-  /** One step back: a piece of work under way is set down first, and only then does the window close. */
+  /** One step back: a piece of work under way is set down first, then a page turned to for a good is left, and only then
+   *  does the window close. */
   function back() {
     if (setDownProfAct()) render();
+    else if (trail.length) turnBack();
     else close(true);
   }
 

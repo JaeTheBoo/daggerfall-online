@@ -921,11 +921,11 @@ export function createProfBook({ door, storage = null, character = () => null, n
      * kept in the Stores (`stay`); a plan that cannot cover them asks no work, and a work refused stops the craft with
      * the works before it done (`refined`). `chain: false` asks none. `payAt(work)` is a chain work's own `pay`.
      * `gems` are the Stores' keys of the gems it uses, a piece's one for each place, and `ore` a third Socket Kit's ore.
-     * `chooseWild(data)` shows a Wild gem's choices and answers a pick for each. The craft stays kept until it does, so a
-     * game closed meanwhile keeps the first of each.
+     * `run` is how many crafts this one begins: its chain refines for them all. `chooseWild(data)` shows a Wild gem's
+     * choices and answers a pick for each; a craft stays kept until it does, so a game closed meanwhile keeps the first.
      * @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean, elsewhere?: boolean, refined?: { id: string, count: number, xp: number, made: number }[] }>}
      */
-    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, gems = [], ore = null, chooseWild = null, chain = true, master = null, pay = null, payAt = null } = {}, mint) {
+    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, gems = [], ore = null, chooseWild = null, chain = true, master = null, pay = null, payAt = null, run = 1 } = {}, mint) {
       if (_craftBusy) return { ok: false, error: 'prof-busy' };
       const key = slot();
       const c = character();
@@ -941,8 +941,12 @@ export function createProfBook({ door, storage = null, character = () => null, n
         // AUDIT CRAFT1 (the review's aside): never a chain for a recipe the rank does not open - its works would run, and
         // the craft be refused `prof-rank` after them; the craft is asked as ever and the service says so
         const t0 = r0 ? book.track(r0.profession ?? 'smithing') : null;
-        if (r0 && chain !== false && recipeOpen(r0, t0?.rank ?? 0, t0?.specs) && chainNeeded(inputs, (k) => book.workable(k))) {
-          const plan = chainPlan(inputs, (k) => book.workable(k), { track: (p) => book.track(p), room: (k) => storesRoom(book.store(k)) });
+        // the first of a run refines for all of it, so a good the run wants is one work and one station fee, not one a craft
+        const runInputs = run > 1 ? inputs.map((input) => ({ key: input.key, n: input.n * run })) : inputs;
+        if (r0 && chain !== false && recipeOpen(r0, t0?.rank ?? 0, t0?.specs) && chainNeeded(runInputs, (k) => book.workable(k))) {
+          const planFor = (/** @type {{ key: string, n: number }[]} */ needs) => chainPlan(needs, (k) => book.workable(k), { track: (p) => book.track(p), room: (k) => storesRoom(book.store(k)) });
+          const whole = planFor(runInputs);
+          const plan = whole.ok || run < 2 ? whole : planFor(inputs);   // goods gone since the page counted them: this craft's alone
           // a plan that cannot cover them asks no work - the craft is asked as ever, and the service says what is short
           if (plan.ok) for (const w of plan.works) {
             const s = await book.smelt(w.id, w.count, { stay: true, pay: payAt?.(w.id) ?? null });

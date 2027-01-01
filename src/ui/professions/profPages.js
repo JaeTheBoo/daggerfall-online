@@ -57,6 +57,7 @@ import { drawMasterBox, resetMasterBoxes } from './masterBox.js';
 import { dropPresses, keepPress, pressAgain } from './stationPresses.js';
 import { actButton, actKey, startActLoop, wantsCalm } from './stationActs.js';
 import { drawRefineBox, refineEntry, refiningWord } from './refineBox.js';
+import { keepShown, linkGood, makersOf } from './goodsMade.js';
 import { numberBox } from '../numberBox.js';
 import { dyeSwatch } from './dyeSwatch.js';
 import { drawQualityBoxes, oddsAfterSteps } from './qualityBoxes.js';
@@ -86,6 +87,8 @@ import { createPlaneAct } from '../../systems/planeAct.js';
 import { material } from '../../net/nodeLaw.js';
 import { marksText } from '../../net/marksLaw.js';   // AUDIT 32 R13: "1 Drake", as the Market tab says it
 import { chainPlan, chainNeeded, chainYield, storesRoom } from '../../net/chainLaw.js';   // CRAFT1: the works a craft's inputs want first
+import { STATION_FEES, workStation } from '../../net/stationLaw.js';
+import { accountRefusalText } from '../../net/accountClient.js';
 import { getPref } from '../../systems/uiPrefs.js';
 import { frameWake, pictureNode } from '../menu/menuGlyphs.js';   // MENU-ORDER: a material's picture, the host's
 import { t, localizedText, formatMessage, formatNumber } from '../../systems/textManager.js';   // L10N4: the pages' words in the player's language; the smith's lone metals, Leather, Arrows and All are DFU's own
@@ -100,10 +103,10 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @property {(item: any, wake: () => void, box: number) => ({ src: string, w: number, h: number }|null)} [itemPicture] an item's picture, in the square it is fitted to
  * @property {(key: string, qty: number) => Promise<{ ok: boolean, text: string }>} withdraw   out of the Stores, into the pack
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [forge]   PROF2: the forge the player stands at, or null
- * @property {(recipe: string, count: number, opts?: { clean?: boolean }) => Promise<{ ok: boolean, text: string }>} [smelt]   a smelt, its fee paid, or a mason's work, `clean` the chisel's report
+ * @property {(recipe: string, count: number, opts?: { clean?: boolean, told?: (text: string) => void }) => Promise<{ ok: boolean, text: string }>} [smelt]   a smelt, its fee paid, or a mason's work, `clean` the chisel's report, `told` what it waits for @property {() => boolean} [refiningTakesFees] whether each work of a craft's refining asks its station's fee too
  * @property {() => Promise<any>} [settle]   the kept withdrawals asked again (the Stores page opened)
- * @property {(recipe: string, opts: { clean: boolean, heartwood?: boolean, dye?: number|null, gems?: readonly string[], chooseWild?: (data: any) => Promise<number[]|null>, master?: readonly string[] }) => Promise<{ ok: boolean, text: string }>} [craft]
- *   a craft at its recipe's station, `gems` the gems set in it, and `chooseWild` asks for the affixes of those that roll Wild
+ * @property {(recipe: string, opts: { clean: boolean, heartwood?: boolean, dye?: number|null, gems?: readonly string[], chooseWild?: (data: any) => Promise<number[]|null>, master?: readonly string[], run?: number, told?: (text: string) => void }) => Promise<{ ok: boolean, text: string }>} [craft]
+ *   a craft at its recipe's station, `gems` the gems set in it, and `chooseWild` asks for the affixes of those that roll Wild; `run` is how many crafts it begins, and `told` hears what it waits for
  * @property {ReturnType<typeof import('../../scenes/socketBenchHost.js').createSocketBench>} [sockets] the pack's pieces that take sockets, its Socket Kits, and a try with either @property {ReturnType<typeof import('../../scenes/refineBenchHost.js').createRefineBench>} [refining] the pack's Unknown Gems and special gems, an opening, and a trade of three for one @property {ReturnType<typeof import('../../systems/gemBenchSounds.js').createGemBenchEar>} [benchEar] what the bench sounds with beside the wheel
  * @property {(wake?: () => void) => boolean} [gemsOpen] whether gems can be set in a craft, and combined; `wake` told once if the answer is still to come
  * @property {(wake?: () => void) => boolean} [chainArmourOpen] whether the stations make mail, Brigandine and their leathers; `wake` as gemsOpen's
@@ -590,27 +593,59 @@ export const madeOf = (/** @type {any} */ book) => madeShown(book?.state?.made ?
 /** CRAFT-HALL: Craft x N's ceiling (section 8's "quick, up to 10"). */
 export const CRAFT_TIMES_MAX = 10;
 /** CRAFT-HALL: how many crafts of `inputs` the held goods cover, raw goods the chain can refine included, up to `max`.
- *  @param {readonly { key: string, n: number }[]} inputs @param {any} book @param {number} [max] */
-export function craftsHeld(inputs, book, max = CRAFT_TIMES_MAX) {
-  const held = (k) => workOf(book, k);
-  let n = 0;
-  for (let k = 1; k <= max; k++) {
-    const want = inputs.map((i) => ({ key: i.key, n: i.n * k }));
-    if (want.every((i) => held(i.key) >= i.n) || chainOf(want, book)?.ok === true) n = k;
-    else break;
+ *  `isPaid` answers whether the purse pays that many, with the refining they run first (null for none).
+ *  @param {readonly { key: string, n: number }[]} inputs @param {any} book @param {number} [max]
+ *  @param {(count: number, plan: import('../../net/chainLaw.js').ChainPlan | null) => boolean} [isPaid] */
+export function craftsHeld(inputs, book, max = CRAFT_TIMES_MAX, isPaid = () => true) {
+  let most = 0;
+  for (let count = 1; count <= max; count++) {
+    const want = inputs.map(({ key, n }) => ({ key, n: n * count }));
+    const plan = craftable(null, (key) => workOf(book, key), want) ? null : chainOf(want, book);
+    if ((plan && !plan.ok) || !isPaid(count, plan)) break;
+    most = count;
   }
-  return n;
+  return most;
 }
-/** CRAFT-HALL: at a shop, no more crafts than the purse can pay the fee for. */
-const feesPaid = (station, max) => {
+/** What the works of a craft's refining cost at `place`: a fee each at a shop, where the realm's home takes them.
+ *  @param {any} place @param {import('../../net/chainLaw.js').ChainPlan | null} plan */
+function refiningFee(place, plan) {
+  if (place?.kind !== 'shop' || !plan?.ok || _provider?.refiningTakesFees?.() !== true) return 0;
+  return plan.works.reduce((gold, { id }) => gold + (STATION_FEES[/** @type {keyof typeof STATION_FEES} */ (workStation('smelt', { recipe: id }))] ?? 0), 0);
+}
+/** Whether the purse pays a number of crafts, each its `fee`, and the refining they run first: craftsHeld's question.
+ *  @param {any} place @param {number} fee */
+const purseHolds = (place, fee) => (/** @type {number} */ count, /** @type {import('../../net/chainLaw.js').ChainPlan | null} */ plan) => {
   const purse = _provider?.purse?.();
-  return station?.kind === 'shop' && station.fee > 0 && Number.isFinite(purse) ? Math.min(max, Math.floor(/** @type {number} */ (purse) / station.fee)) : max;
+  return place?.kind !== 'shop' || typeof purse !== 'number' || purse >= fee * count + refiningFee(place, plan);
 };
+/** What one craft costs with the refining it runs first, where the refining costs anything; and whether the purse pays it.
+ *  @param {HTMLElement} box @param {Function} el @param {any} place @param {number} fee @param {import('../../net/chainLaw.js').ChainPlan | null} plan */
+function refiningFeeNote(box, el, place, fee, plan) {
+  const isPaid = purseHolds(place, fee)(1, plan);
+  const refining = refiningFee(place, plan);
+  if (refining > 0) box.append(el('p', `px-note${isPaid ? '' : ' prof-short'}`, t('prof.page.purse.refining', 'With its refining, this costs {fee, number} gold here. You carry {have, number}.', { fee: fee + refining, have: _provider?.purse?.() ?? 0 })));
+  return isPaid;
+}
+/** Asks the host for a press, and hands `done` its answer, or a refusal where the press threw: a station is never left at
+ *  work on what has ended. @param {() => any} ask @param {(answer: any) => void} done */
+async function pressHost(ask, done) {
+  let answer;
+  try {
+    answer = await ask();
+  } catch (error) {
+    console.warn('[professions] a station\'s press threw', error);
+    answer = { ok: false, text: accountRefusalText('server') };
+  }
+  done(answer);
+}
+/** Puts what a work waits for on its station's page. @param {any} state @param {() => void} rerender */
+const toldOn = (state, rerender) => (/** @type {string} */ text) => { state.word = text; rerender(); };
 /**
  * CRAFT-HALL: Craft x N - repeats Quick craft up to N times and stops at the first refusal. Shown when two or more can
- * be made. Each craft is its own request, so pieces, fees and experience land as for a single craft.
+ * be made. Each craft is its own request, so pieces, fees and experience land as for a single craft; the first refines for
+ * them all. `once(run)` asks for one craft, the first of `run`.
  * @param {HTMLElement} box @param {Function} el @param {any} state the station's page state @param {() => void} rerender
- * @param {{ ready: boolean, most: number, once: () => Promise<import('./madeItems.js').MadeAnswer> }} how
+ * @param {{ ready: boolean, most: number, once: (run: number) => Promise<import('./madeItems.js').MadeAnswer> | undefined }} how
  */
 function craftTimes(box, el, state, rerender, { ready, most, once }) {
   if (most < 2 && !state.repeat) return;
@@ -630,9 +665,8 @@ function craftTimes(box, el, state, rerender, { ready, most, once }) {
     state.crafting = true; rerender();
     const answers = [];
     for (let i = 0; i < want; i++) {
-      const res = await once();
-      answers.push(res);
-      if (!res?.ok) break;
+      await pressHost(() => once(i === 0 ? want : 1), (answer) => answers.push(answer));
+      if (!answers[i]?.ok) break;
       state.repeat = { done: i + 1, of: want }; rerender();
     }
     const done = state.repeat.done;
@@ -827,6 +861,8 @@ export const professionIcon = (profession) => PROFESSION_ICONS[trackOf(professio
 /** Whether a station is worked from here: the player stands at it, or carries what does its work.
  *  @param {string} station a key of STATIONS */
 const isWorkedHere = (station) => !!placeOf(station) || worksWithOwnKit(station);
+/** Whether the host answers all that a station asks. @param {string} station a key of STATIONS */
+const isHosted = (station) => STATIONS[station].asks.every((ask) => typeof (/** @type {any} */ (_provider)?.[ask]) === 'function');
 /**
  * The stations of a craft that the host works, in its window's order. A temper is offered only at its station: it lists
  * the pieces in the pack, and has no word for a player who is away.
@@ -834,13 +870,15 @@ const isWorkedHere = (station) => !!placeOf(station) || worksWithOwnKit(station)
  */
 export const craftStations = (craft) =>
   stationsOf(craft)
-    .filter((id) => STATIONS[id].asks.every((ask) => typeof (/** @type {any} */ (_provider)?.[ask]) === 'function'))
+    .filter(isHosted)
     .map((id) => ({ id, name: STATIONS[id].name(), icon: STATIONS[id].icon, isHere: isWorkedHere(id) }))
     .filter(({ id, isHere }) => isHere || !STATIONS[id].asks.includes('temper'));
 /** The crafts worked from here, in the Professions page's order. */
 export const craftsHere = () => CRAFT_TRACKS.filter((craft) => craftStations(craft).some((station) => station.isHere));
 /** The page the last station was drawn on. */
 let _stationsPage = /** @type {HTMLElement|null} */ (null);
+/** Turns that page to the one where a good is made, or null where its window turns to none. */
+let _openGood = /** @type {((good: import('./goodsMade.js').GoodWanted) => void) | null} */ (null);
 /**
  * Shows what a station's press made, over its page, once the page is drawn again after it. Nothing shows where the
  * player left the page while the craft was on its way: the pieces are in the pack, and the station's word says them.
@@ -860,6 +898,7 @@ export function openingStationOf(craft) {
  *  @param {string} station a key of STATIONS @param {HTMLElement} detail @param {() => void} rerender @param {any} kit */
 export function drawStation(station, detail, rerender, kit) {
   _stationsPage = detail;
+  _openGood = kit.openGood ?? null;
   STATIONS[station].draw(detail, rerender, kit);
 }
 /**
@@ -1151,7 +1190,8 @@ function drawGoodBox(detail, kit, rerender, { entry, list, stand }, station) {
   const each = chainYield(work, (profession) => book.track(profession));
   const drawSums = (/** @type {HTMLElement} */ sums, /** @type {number} */ count) => {
     const takes = el('div', 'prof-refine-part'), gives = el('div', 'prof-refine-part');
-    const goodsTaken = goodsRow(takes, el, work.inputs.map((/** @type {{ key: string, n: number }} */ { key, n }) => ({ key, n: n * count })), { state, place, saleOf }, rerender, wake);
+    const wanted = Math.max(count, picks.counts[work.id] ?? 1);   // the count asked for, which the goods held may not reach yet
+    const goodsTaken = goodsRow(takes, el, work.inputs.map((/** @type {{ key: string, n: number }} */ { key, n }) => ({ key, n: n * count, want: n * wanted })), { state, place, saleOf, making: entry.name }, rerender, wake);
     if (work.embers) {
       const need = work.embers * count, have = embers();
       const line = el('div', `prof-input${have !== null && have < need ? ' prof-short' : ''}`);
@@ -1172,10 +1212,11 @@ function drawGoodBox(detail, kit, rerender, { entry, list, stand }, station) {
   const smelt = async (/** @type {number} */ count) => {
     if (state.busy || chaining()) return;
     state.busy = true; _workingOn = work.id; rerender();
-    const res = await p.smelt?.(work.id, count);
-    state.busy = false; _workingOn = null; state.word = res?.text ?? null;
-    rerender();
-    showMade(state, [res]);
+    await pressHost(() => p.smelt?.(work.id, count, { told: toldOn(state, rerender) }), (res) => {
+      state.busy = false; _workingOn = null; state.word = res?.text ?? null;
+      rerender();
+      showMade(state, [res]);
+    });
   };
   const { refine, quick } = station;
   drawRefineBox(box, {
@@ -1616,11 +1657,14 @@ function familyRow(detail, el, families, state, rerender) {
 }
 
 /** What the craft door is told of a craft. A gem can roll Wild, and the player then chooses before the piece is made.
- *  @param {CraftAsk} ask @param {boolean} clean */
-const craftOptions = ({ heartwood, dye, gems, ore = null }, clean) => ({
+ *  @param {CraftAsk} ask @param {boolean} clean @param {(text: string) => void} told hears what it waits for
+ *  @param {number} [run] how many crafts it begins */
+const craftOptions = ({ heartwood, dye, gems, ore = null }, clean, told, run = 1) => ({
   clean,
   heartwood,
   dye,
+  told,
+  ...(run > 1 ? { run } : {}),
   ...(ore ? { ore } : {}),
   ...(gems.length ? { gems, chooseWild: (/** @type {any} */ data) => chooseWild(data, _stationsPage) } : {}),
 });
@@ -1628,11 +1672,12 @@ const craftOptions = ({ heartwood, dye, gems, ore = null }, clean) => ({
 async function askCraft(state, rerender, ask, clean, said = '') {
   state.crafting = true;
   rerender();
-  const res = await _provider?.craft?.(ask.id, craftOptions(ask, clean && getPref('gentleActs') !== true));
-  state.crafting = false;
-  state.word = [said, res?.text ?? ''].filter(Boolean).join(' ') || null;
-  rerender();
-  showMade(state, [res]);
+  await pressHost(() => _provider?.craft?.(ask.id, craftOptions(ask, clean && getPref('gentleActs') !== true, toldOn(state, rerender))), (res) => {
+    state.crafting = false;
+    state.word = [said, res?.text ?? ''].filter(Boolean).join(' ') || null;
+    rerender();
+    showMade(state, [res]);
+  });
 }
 
 /** What a material gives, under its name: how many gems the piece holds, and an accessory's share of points. @param {any} r @param {number} rank the crafter's */
@@ -1643,19 +1688,63 @@ function materialNote(r, rank) {
     ? t('prof.gem.material.points', '{n, plural, one {# gem} other {# gems}}, +{percent}% points', { n: gemPlaces(r, rank), percent })
     : t('prof.gem.material', '{n, plural, one {# gem} other {# gems}}', { n: gemPlaces(r, rank) });
 }
-/** The goods a craft spends, each with its picture and how many are held, and a button to buy what is short.
- *  @param {HTMLElement} box @param {Function} el @param {readonly { key: string, n: number }[]} spends
- *  @param {Pick<CraftStation, 'state' | 'place' | 'saleOf'> & { takes?: string }} station `takes` heads the row
+/** The stations that refine goods, and the page state of each. */
+const MAKERS = Object.freeze({ forge: _forge, workbench: _bench, loom: _loom, mason: _mason, jeweller: _jewel, alchemy: _alchemy });
+/** Where a good is made on this host, and by which works, or null. A work the player cannot do now is none: a gem's while
+ *  gems are shut, a mail's leather while mail is. @param {string} key @param {() => void} [wake] */
+function goodMakers(key, wake) {
+  const made = makersOf(key, (profession) => _provider?.book?.track(profession));
+  if (!made || !isHosted(made.station)) return null;
+  if (made.station === 'jeweller') return _provider?.gemsOpen?.(wake) === true ? made : null;
+  const isMail = _provider?.chainArmourOpen?.(wake) === true;
+  const works = made.works.filter((work) => isMail || !LEATHER_RECIPES.includes(work));
+  return works.length ? { ...made, works } : null;
+}
+/**
+ * Makes the page where a good is made show it: the good picked, its best source, and as many as the craft is short of.
+ * @param {string} key the good's key in the Stores @param {number} need how many the craft takes
+ * @returns {{ craft: string, station: string, putBack: () => void } | null} where, and what shows the page as it was;
+ *   null for a good that is made nowhere here
+ */
+export function showGood(key, need) {
+  const made = goodMakers(key);
+  if (!made) return null;
+  const { book, name } = /** @type {ProfPagesProvider} */ (_provider);
+  const station = /** @type {keyof typeof MAKERS} */ (made.station);
+  const state = MAKERS[station];
+  const putBack = keepShown(state);
+  state.word = null;
+  const shown = { craft: STATION_TRACKS[station], station, putBack };
+  if (station === 'jeweller') {
+    Object.assign(state, { tab: 'combine', combine: made.works[0].inputs[0].key });
+    return shown;
+  }
+  if (state.refining) state.family = REFINING;
+  const picks = state.refining ?? state;
+  const track = (/** @type {string} */ profession) => book.track(profession);
+  const stand = standings((entry) => workStanding(entry, track(entry.work.xp)?.rank ?? 0, book));
+  const { id, work, product, madeOf: source } = pickedOf({ recipes: made.works.map((each) => refineEntry(each, name)) }, stand, picks.madeOf);
+  Object.assign(picks, { pattern: product, picked: id, madeOf: source });
+  picks.counts[id] = Math.max(1, Math.ceil((need - workOf(book, key)) / chainYield(work, track)));
+  return shown;
+}
+/** The goods a craft spends, each with its picture and how many are held, and a button to buy what is short. One that a
+ *  station makes opens that station's page (goodsMade.js linkGood), but not while a small game runs.
+ *  @param {HTMLElement} box @param {Function} el @param {readonly { key: string, n: number, want?: number }[]} spends
+ *    `want` is how many that page is asked for, where it is more than the `n` shown
+ *  @param {Pick<CraftStation, 'state' | 'place' | 'saleOf'> & { takes?: string, making?: string }} station `takes` heads
+ *    the row, and `making` names what the goods are for
  *  @param {() => void} rerender @param {() => void} wake */
-function goodsRow(box, el, spends, { state, place, saleOf, takes = t('prof.page.craft.takes', 'What it takes') }, rerender, wake) {
+function goodsRow(box, el, spends, { state, place, saleOf, takes = t('prof.page.craft.takes', 'What it takes'), making = '' }, rerender, wake) {
   const p = /** @type {ProfPagesProvider} */ (_provider);
   const row = el('div', 'prof-goods');
-  for (const { key, n } of spends) {
+  for (const { key, n, want = n } of spends) {
     const have = workOf(p.book, key);
     const line = el('div', `prof-input${have >= n ? '' : ' prof-short'}`);
     const picture = pictureNode(p.picture?.(key, wake) ?? null, el, 'prof-matpic');
     line.append(...(picture ? [picture] : []), el('span', null, inputLine(p.name(key), have, n)));
     const offer = have < n && place.kind === 'shop' ? saleOf?.(key) : null;
+    if (_openGood && !state.act && goodMakers(key, wake)) linkGood(line, el, { key, name: p.name(key), isShort: have < n, open: () => _openGood?.({ key, need: want, making }) });
     if (offer?.sale) counterBuy(line, { el, p, state, rerender, key, need: n - have, ...offer });
     row.append(line);
   }
@@ -1719,9 +1808,10 @@ function drawCraftStation(detail, kit, rerender, station) {
   const hasGame = getPref('gentleActs') !== true && (station.isGemGame !== true || gems.length > 0);
   if (rollsQuality(r) && recipeOpen(r, rank)) qualityPart(box, el, r, station, { rank, specs, gemCraft, gems });
   const spends = spendsOf(r, book, state.heartwood, gems);
-  goodsRow(box, el, spends, station, rerender, wake);
+  goodsRow(box, el, spends, { ...station, making: r.name }, rerender, wake);
   const chain = chainNote(box, el, p, book, spends);
   state.chained = chain?.ok === true;   // a craft pressed now runs its chain, so the work rows are held under it
+  const isPaid = refiningFeeNote(box, el, place, place.fee, chain);
   for (const note of station.notesOf?.(r) ?? []) box.append(el('p', 'px-note', note));
   if (recipeOpen(r, rank)) box.append(el('p', 'px-note', craftXpLine(r, rank, professionName(profession), craftPayOf(book, profession), silverOf(book, r), first(r))));
   heartwoodToggle(box, el, r, book, state, rerender, isLocked);
@@ -1736,7 +1826,7 @@ function drawCraftStation(detail, kit, rerender, station) {
   const elsewhere = handsAt(state);
   if (elsewhere) box.append(el('p', 'px-note', handsLine(elsewhere)));
   // the station free, its goods aside: a Master's work spends goods of its own
-  const free = recipeOpen(r, rank) && !elsewhere && !short && !state.busy && !state.crafting;
+  const free = recipeOpen(r, rank) && isPaid && !elsewhere && !short && !state.busy && !state.crafting;
   const ready = free && (craftable(r, held, spends) || chain?.ok === true);
   const acts = el('div', 'prof-acts');
   const press = (/** @type {string} */ name, /** @type {string} */ look, /** @type {string} */ words, /** @type {() => void} */ run) => {
@@ -1756,7 +1846,10 @@ function drawCraftStation(detail, kit, rerender, station) {
   };
   press('craft', 'act primary', state.crafting ? station.busy : hasGame ? station.start(gems) : station.plain ?? craftWord(), hasGame ? start : plain);
   if (hasGame) press('quick', 'act', quickWord(), plain);
-  craftTimes(acts, el, state, rerender, { ready, most: recipeOpen(r, rank) ? feesPaid(place, craftsHeld(spends, book)) : 0, once: async () => p.craft?.(r.id, craftOptions(ask, false)) });
+  craftTimes(acts, el, state, rerender, {
+    ready, most: recipeOpen(r, rank) ? craftsHeld(spends, book, CRAFT_TIMES_MAX, purseHolds(place, place.fee)) : 0,
+    once: (run) => p.craft?.(r.id, craftOptions(ask, false, toldOn(state, rerender), run)),
+  });
   box.append(acts);
   drawMasterBox(box, kit, r, {
     station: id, book, state, gems, free, rerender, name: p.name,
@@ -2137,15 +2230,17 @@ function drawMasonBench(detail, rerender, kit) {
     const clean = isClean === true && getPref('gentleActs') !== true;
     if (what.kind === 'work') {
       _mason.busy = true; _workingOn = what.id; rerender();
-      const res = await p.smelt?.(what.id, what.count, { clean });
-      _mason.busy = false; _workingOn = null; _mason.word = res?.text ?? null; rerender();
-      showMade(_mason, [res]);
+      await pressHost(() => p.smelt?.(what.id, what.count, { clean, told: toldOn(_mason, rerender) }), (res) => {
+        _mason.busy = false; _workingOn = null; _mason.word = res?.text ?? null; rerender();
+        showMade(_mason, [res]);
+      });
       return;
     }
     _mason.crafting = true; rerender();
-    const res = p.craft ? await p.craft(what.id, { clean }) : null;
-    _mason.crafting = false; _mason.word = res?.text ?? null; rerender();
-    showMade(_mason, [res]);
+    await pressHost(() => p.craft?.(what.id, { clean, told: toldOn(_mason, rerender) }), (res) => {
+      _mason.crafting = false; _mason.word = res?.text ?? null; rerender();
+      showMade(_mason, [res]);
+    });
   };
   const begin = (/** @type {{ kind: 'work' | 'carve', id: string, count: number }} */ what, /** @type {any} */ recipe) => {
     if (getPref('gentleActs') === true) { void finishFor(what)(false); return; }   // Gentle acts: a plain work, no chisel
@@ -2189,9 +2284,10 @@ function drawMasonBench(detail, rerender, kit) {
     const box = el('div', 'prof-craft');
     detail.append(box);
     box.append(el('b', null, t('prof.page.mason.carvingHead', '{name} - a Sculptor\'s', { name: picked.name })));
-    goodsRow(box, el, picked.inputs, { state: _mason, place: bench }, rerender, wake);
+    goodsRow(box, el, picked.inputs, { state: _mason, place: bench, making: picked.name }, rerender, wake);
     const chain = chainNote(box, el, p, book, picked.inputs);
     _mason.chained = chain?.ok === true;   // a craft pressed now runs its chain, so the works are held under it
+    const isPaid = refiningFeeNote(box, el, bench, bench.fee, chain);
     box.append(el('p', 'px-note', t('prof.page.mason.decorGoes', 'Stone decor goes to your things. Place it in a room of your own with Decorate.')));
     const { open } = stand(picked);
     if (open) {
@@ -2202,7 +2298,7 @@ function drawMasonBench(detail, rerender, kit) {
     if (game) box.append(game);
     else {
       const what = Object.freeze({ kind: /** @type {const} */ ('carve'), id: picked.id, count: 1 });
-      const ready = open && (craftable(picked, held) || chain?.ok === true) && !_mason.busy && !_mason.crafting && !elsewhere && !short;
+      const ready = open && isPaid && (craftable(picked, held) || chain?.ok === true) && !_mason.busy && !_mason.crafting && !elsewhere && !short;
       const acts = el('div', 'prof-acts');
       const press = (/** @type {string} */ name, /** @type {string} */ look, /** @type {string} */ words, /** @type {() => void} */ run) => {
         const button = el('button', look, words);
@@ -2214,7 +2310,10 @@ function drawMasonBench(detail, rerender, kit) {
       };
       press('craft', 'act primary', _mason.crafting ? benchBusyWord() : craftWord(), () => begin(what, picked));
       press('quick', 'act', quickWord(), () => void finishFor(what)(false));
-      craftTimes(acts, el, _mason, rerender, { ready, most: open ? feesPaid(bench, craftsHeld(picked.inputs, book)) : 0, once: () => p.craft?.(picked.id, { clean: false }) ?? Promise.resolve(null) });
+      craftTimes(acts, el, _mason, rerender, {
+        ready, most: open ? craftsHeld(picked.inputs, book, CRAFT_TIMES_MAX, purseHolds(bench, bench.fee)) : 0,
+        once: (run) => p.craft?.(picked.id, { clean: false, run, told: toldOn(_mason, rerender) }),
+      });
       box.append(acts);
     }
   }
@@ -2266,9 +2365,10 @@ function drawCookFire(detail, rerender, kit) {
   // WHAT THE PAN'S END ASKS (AUDIT 30 A3's law: the dish it began on)
   const finishFor = (id) => async (clean) => {
     _cook.crafting = true; rerender();
-    const res = await p.craft(id, { clean: clean === true && getPref('gentleActs') !== true });
-    _cook.crafting = false; _cook.word = res?.text ?? null; rerender();
-    showMade(_cook, [res]);
+    await pressHost(() => p.craft(id, { clean: clean === true && getPref('gentleActs') !== true }), (res) => {
+      _cook.crafting = false; _cook.word = res?.text ?? null; rerender();
+      showMade(_cook, [res]);
+    });
   };
   if (_cook.act) {
     const { lo, hi, takes, need } = _cook.act.state;
@@ -2407,11 +2507,12 @@ function drawCombining(detail, { el }, rerender, short) {
     combine: async (work, times) => {
       _jewel.busy = true;
       rerender();
-      const res = await p.smelt?.(work.id, times);
-      _jewel.busy = false;
-      _jewel.word = res?.text ?? null;
-      rerender();
-      showMade(_jewel, [res]);
+      await pressHost(() => p.smelt?.(work.id, times, { told: toldOn(_jewel, rerender) }), (res) => {
+        _jewel.busy = false;
+        _jewel.word = res?.text ?? null;
+        rerender();
+        showMade(_jewel, [res]);
+      });
     },
     wake,
   });
@@ -2457,7 +2558,8 @@ function drawSockets(detail, { el }, rerender, bench) {
     isReady: (box, goods) => {
       const chain = chainNote(box, el, p, p.book, goods);
       _jewel.chained = chain?.ok === true;
-      return _jewel.chained || goods.every(({ key, n }) => held(key) >= n);
+      const isPaid = refiningFeeNote(box, el, bench, 0, chain);
+      return isPaid && (_jewel.chained || goods.every(({ key, n }) => held(key) >= n));
     },
     makeRow: (acts, { kit: made, gem, ore, goods, isReady }) => {
       const ask = Object.freeze({ id: made.id, heartwood: false, dye: null, gems: [`gem:${gem}`], ore });
@@ -2468,7 +2570,8 @@ function drawSockets(detail, { el }, rerender, bench) {
       keepPress(_jewel, 'kit', make);
       acts.append(make);
       craftTimes(acts, el, _jewel, rerender, {
-        ready: isReady, most: craftsHeld(goods, p.book, SOCKET_KITS_A_PRESS), once: async () => p.craft?.(made.id, craftOptions(ask, false)),
+        ready: isReady, most: craftsHeld(goods, p.book, SOCKET_KITS_A_PRESS, purseHolds(bench, 0)),
+        once: (run) => p.craft?.(made.id, craftOptions(ask, false, toldOn(_jewel, rerender), run)),
       });
     },
   });

@@ -137,8 +137,8 @@
   {
     "name": "BAGCRAFT-book-chain-plans-the-count",
     "file": "src/net/profBook.js",
-    "old": "const plan = chainPlan(inputs, (k) => book.workable(k), { track:",
-    "new": "const plan = chainPlan(inputs, (k) => book.held(k), { track:",
+    "old": "chainPlan(needs, (k) => book.workable(k), { track:",
+    "new": "chainPlan(needs, (k) => book.held(k), { track:",
     "tests": [
       "test/systems/fb1009d_bagcraft.test.js"
     ]

@@ -977,8 +977,8 @@
   {
     "name": "PROF11-pages-one-cut",
     "file": "src/ui/professions/profPages.js",
-    "old": "await p.smelt?.(what.id, what.count, { clean });",
-    "new": "await p.smelt?.(what.id, 1, { clean });",
+    "old": "p.smelt?.(what.id, what.count, { clean, told:",
+    "new": "p.smelt?.(what.id, 1, { clean, told:",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -1076,8 +1076,8 @@
   {
     "name": "PROF11-pages-carving-never-clean",
     "file": "src/ui/professions/profPages.js",
-    "old": "await p.craft(what.id, { clean }) : null;",
-    "new": "await p.craft(what.id, { clean: false }) : null;",
+    "old": "p.craft?.(what.id, { clean, told:",
+    "new": "p.craft?.(what.id, { clean: false, told:",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]

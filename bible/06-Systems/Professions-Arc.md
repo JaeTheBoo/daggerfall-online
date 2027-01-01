@@ -172,6 +172,19 @@ station's gear is: a picture, a name, whether it can be made now, and the first-
 and gives, and its experience. At its foot stand a number box (`src/ui/numberBox.js`) and **Refine**
 (`refineBox.js`). The number box also says how many at Craft x N and in the Stores.
 
+**From a good to the page that makes it.** A double click on a good that a craft takes turns the window to the page
+where a station makes it (`goodsMade.js` `makersOf`, `profPages.js` `showGood`). The good is picked there, with the source
+that goes furthest, and the count is what the craft is short of. A good it is short of has a **Make** button too, for a
+key, a pad or a finger. The goods of that page turn the window in the same way. **Back to** and Escape lead back a page
+at a time, and a tab chosen by hand ends the way back. A good is plain where no work makes it, where the player cannot do
+that work, and while a small game runs.
+
+**Craft x N.** Each craft is its own request. The first one plans the refining of the whole run (`profBook.js` `craft`,
+`run`), so a good the run wants is one work and one station fee. The run is as long as the goods and the purse allow, with
+the refining's fees counted where the realm's home takes them (`profPages.js` `craftsHeld`, `refiningFee`). The home takes
+30 acts a minute from a character, station fees among them. A fee it has no room for is asked again for up to 65 seconds,
+and the page says that the work waits (`stationFeeHost.js`).
+
 **Motherlodes.** Three tier-6 veins rise each UTC day on the world's mountains and deserts, one in each third of the
 day and each in its own region. Every region that holds such land is as likely as another, so most rise in the Bay's
 many regions. The game server's judge picks them off the map (`game-server/src/landJudge.js`). Each is of the tier-6
@@ -451,6 +464,8 @@ This is a departure.
 - `src/ui/professions/professionsPage.js`, `src/ui/professions/craftWindow.js`, `src/ui/professions/craftOverlay.js`,
   `src/ui/clickPairs.js`, `test/ui/professions/professionspage.test.js`, `test/ui/professions/craftwindow.test.js` -
   the Professions page, a craft's window over a page and over the game, the double click
+- `src/ui/professions/goodsMade.js`, `test/ui/professions/goodsmade.test.js`, `test/ui/professions/crafttimes.test.js` -
+  the station that makes a good and the chip that opens its page, a run of crafts
 - `src/ui/professions/refineBox.js`, `src/ui/numberBox.js`, `test/ui/professions/refining.test.js`,
   `test/ui/numberbox.test.js` - the goods a station refines, and the box that says how many
 - `src/ui/professions/madeItems.js`, `src/ui/professions/madeShow.js`, `src/ui/professions/madeBox.js`,

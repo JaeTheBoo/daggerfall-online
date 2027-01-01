@@ -155,7 +155,7 @@
   {
     "name": "CRAFT-HALL-repeat-not-stopping",
     "file": "src/ui/professions/profPages.js",
-    "old": "      if (!res?.ok) break;\n      state.repeat = { done: i + 1, of: want }; rerender();",
+    "old": "      if (!answers[i]?.ok) break;\n      state.repeat = { done: i + 1, of: want }; rerender();",
     "new": "      state.repeat = { done: i + 1, of: want }; rerender();",
     "tests": [
       "test/ui/professions/crafthall.test.js"
@@ -164,8 +164,8 @@
   {
     "name": "CRAFT-HALL-count-past-held",
     "file": "src/ui/professions/profPages.js",
-    "old": "    if (want.every((i) => held(i.key) >= i.n) || chainOf(want, book)?.ok === true) n = k;",
-    "new": "    if (true) n = k;",
+    "old": "    if ((plan && !plan.ok) || !isPaid(count, plan)) break;",
+    "new": "    if (!isPaid(count, plan)) break;",
     "tests": [
       "test/ui/professions/crafthall.test.js"
     ]
