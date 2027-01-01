@@ -397,8 +397,8 @@ export function specsAt(row, nowS) {
 // CAP-OFF (2026-10-07, Mac: "Remove the cap on life skills"): NO DAY'S CAP. A gathering profession gave a character 60
 // harvests a UTC day and an account 120 (AUDIT 29 A3), Fishing 40 hauls an account and Hunting 30 hides; none is counted
 // now. A day is bounded by the world - each node once a character a UTC day (PROF0 6), the travel between them - and by
-// the hour's writes (PROF_OPS_MAX). Two bounds stand, asked by Mac, because they bound a modified client's claim and no
-// player's progress: the veins of a dungeon the judge cannot confirm (below) and Hunting's rare hides (HIGH_HIDES_PER_DAY).
+// the hour's writes (PROF_OPS_MAX). One bound stands, because it bounds a modified client's claim and no player's
+// progress: the veins of a dungeon the judge cannot confirm (below).
 
 /** AUDIT 29 A5: the veins an account may work a UTC day in dungeons the judge cannot confirm - one dungeon's most. A
  *  dungeon's id is the client's word, and an unconfirmed dungeon's least (Silver, tier 3, at any hour) was worth more
@@ -963,15 +963,12 @@ export const HIDE_TEMPLATES = Object.freeze([
 
 // ─── HUNTING (PROF0 5.2, 6, 29) ──────────────────────────────────────
 
-/** The day's hides of tiers `HIGH_HIDE_TIER` and past it an ACCOUNT takes (PROF0 6: Hunting is bounded, not witnessed -
- *  the tier is the client's claim, and this is the defence of the rare). CAP-OFF: the day's thirty hides of any tier are
- *  gone - a hide below the rare is bounded by the hour's writes (PROF_OPS_MAX) alone. */
-export const HIGH_HIDES_PER_DAY = 3;
+/** The tier from which a body can give a Trophy Hunter's trophy. No tier has a day's limit: Hunting is bounded by the
+ *  hour's writes (PROF_OPS_MAX) alone. */
 export const HIGH_HIDE_TIER = 5;
 /** A body's DFU part (4.4): one body in four, lost with a torn pelt (PROF0 29). */
 export const PART_CHANCE = 0.25;
-/** HUNTERS-MARK (Professions-Arc 58): a Trophy Hunter's trophy - a CLEAN pelt of a body of HIGH_HIDE_TIER or past it, so
- *  inside the account's HIGH_HIDES_PER_DAY, its rare hides' own bound. */
+/** A Trophy Hunter's trophy: a clean pelt of a body of HIGH_HIDE_TIER or past it. */
 export const TROPHY_HUNTER = 'trophy-hunter';
 export const trophyHunted = ({ spec100, tier, clean }) =>
   spec100 === TROPHY_HUNTER && clean === true && tier >= HIGH_HIDE_TIER;

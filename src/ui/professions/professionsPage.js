@@ -7,7 +7,6 @@ import { accountRefusalText } from '../../net/accountClient.js';
 import { xpPct } from '../../net/firmament/firmamentLaw.js';
 import {
   CRAFTS_ABOVE_JOURNEYMAN,
-  HIGH_HIDES_PER_DAY,
   PROFESSIONS,
   PROF_RANK_MAX,
   RESPEC,
@@ -247,11 +246,9 @@ function drawToday(pane, { el }, book) {
     hunting: () =>
       t(
         'prof.page.today.hides',
-        'Today: {hides, plural, one {# hide} other {# hides}}, {high} of {highCap} of grades 5 and 6 (shared by all your characters)',
+        'Today: {hides, plural, one {# hide} other {# hides}} (shared by all your characters)',
         {
           hides: state.hunt?.hides ?? 0,
-          high: state.hunt?.high ?? 0,
-          highCap: state.caps?.highHides ?? HIGH_HIDES_PER_DAY,
         },
       ),
     fishing: () =>

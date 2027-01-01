@@ -128,7 +128,7 @@ function stubPages({ alchemy = null, enchanter = null, alchemyTrack = { rank: 0,
   // the stub book as profBook's - its tracks keyed by track, a discipline asked its craft's
   const tracks = new Map([['alchemy', { profession: 'alchemy', xp: ALCHEMY_RANK_XP[alchemyTrack.rank], ...alchemyTrack }], ['enchanting', { profession: 'enchanting', xp: xpForRank(enchantingTrack.rank), ...enchantingTrack }]]);
   const book = {
-    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0, high: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
+    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
     held: (k) => held.get(k) ?? 0, track: (p) => tracks.get(trackOf(p)) ?? { profession: trackOf(p), xp: 0, rank: 0, specs: { 50: null, 100: null } }, pendingWithdrawals: 0, pendingCrafts: 0, choose: async () => ({ ok: true }),
   };
   const calls = [];

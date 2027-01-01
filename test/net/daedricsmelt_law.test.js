@@ -132,7 +132,7 @@ async function forge({ embers = 1, answers = [], heartInPack = false } = {}) {
   const door = {
     account: () => 'acct-1',
     state: async () => ({ ok: true, data: { day, character: 'c1', tracks: [{ profession: 'smithing', xp: 0, rank: 0, specs: { 50: null, 100: null } }], today: {}, taken: [],
-      stores: [{ material: 'ingot:ebony', own: 5, bought: 0 }, ...(heartInPack ? [] : [{ material: HEART, own: 0, bought: 0, loose: 5 }])], caps: { stores: 5000, withdraw: 200, highHides: 3 } } }),
+      stores: [{ material: 'ingot:ebony', own: 5, bought: 0 }, ...(heartInPack ? [] : [{ material: HEART, own: 0, bought: 0, loose: 5 }])], caps: { stores: 5000, withdraw: 200 } } }),
     pixels: async () => ({ ok: true, data: { pixels: [], dungeons: [] } }),
     smelt: async (c, recipe, count, rid) => { asked.push({ recipe, count, rid, pack: pack.held() }); return answers.shift() ?? { ok: false, error: 'offline' }; },
     deposit: async () => ({ ok: false, error: 'offline' }),

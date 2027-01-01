@@ -55,7 +55,7 @@
 // Pure - the door, the storage, the clock and the ids are handed in - so
 // the pins drive it without a network.
 // ═══════════════════════════════════════════════════════════════════
-import { HARVEST_LATE_S, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, smeltRecipe, trackOf, craftLimitOf, specTrialShown, workEmbers } from './professionLaw.js';   // PROF7: the day's rare hides (CAP-OFF: no day's cap); BAG1: a work's inputs; CRAFT-LIMIT-SAID: the crafter's limit over a track; DAEDRIC-SMELT: a work's embers
+import { HARVEST_LATE_S, WITHDRAW_MAX, smeltRecipe, trackOf, craftLimitOf, specTrialShown, workEmbers } from './professionLaw.js';   // BAG1: a work's inputs; CRAFT-LIMIT-SAID: the crafter's limit over a track; DAEDRIC-SMELT: a work's embers
 import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedTotal, clampCarried, extraStored, looseOrder } from './bagLaw.js';   // BAG1: what a character carries, counted; BUTCHER-STORES: a body's meat the Stores'
 import { recipeById, recipeInputs, recipeOpen, counterMade } from './recipeLaw.js';   // BAG1: a craft's inputs, moved in from the bag first; AUDIT CRAFT1: whether the rank opens it
 import { chainPlan, chainNeeded, storesRoom } from './chainLaw.js';   // CRAFT1: the works a craft's inputs want first
@@ -189,9 +189,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
     master: /** @type {{ made: boolean|null, last: any }} */ ({ made: null, last: null }),
     /** PROF3: the account's Marks as the smith's stock last answered them, or null */
     marks: /** @type {number|null} */ (null),
-    /** PROF7: the account's hides today, every character's together, and of them those of tiers 5-6 (PROF0 6: 3 a day -
-     *  CAP-OFF: the day's thirty of any tier are gone) */
-    hunt: { hides: 0, high: 0 },
+    /** the account's hides today, every character's together: said, never bounded */
+    hunt: { hides: 0 },
     /** PROF8: the account's hauls today, every character's together (CAP-OFF: no longer bounded) */
     hauls: 0,
     /** REFUSALS-LEARNED: the state to be read again (a refusal said the Stores or the carried count moved elsewhere) */
@@ -354,7 +353,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
   /** PROF8: the account's hauls today, as the service counted them. */
   function applyHauls(n) { if (Number.isSafeInteger(n) && n >= 0) { stateGen++; state.hauls = n; } }
   function applyHunt(h) {
-    if (h && typeof h === 'object') { stateGen++; state.hunt = { hides: Math.max(0, h.hides | 0), high: Math.max(0, h.high | 0) }; }
+    if (h && typeof h === 'object') { stateGen++; state.hunt = { hides: Math.max(0, h.hides | 0) }; }
   }
 
   /** The dungeons' ground, as the service last said it this UTC day: id -> { day, state, climate?, region?, stale? }. */
@@ -1480,9 +1479,6 @@ export function createProfBook({ door, storage = null, character = () => null, n
     if (r?.error === 'stores-full' || r?.error === 'carried-full') state.reread = true;   // AUDIT2 BAG1 K9: and the carried count's own
     if (r?.error === 'prof-deep-cap') state.closed.set('deep', dayOf(now()));
     staleGround(h.node);   // a refusal (`prof-rank` on a vein the client stood within the rank) says its ground may have moved too
-    // AUDIT 32 B2: the account's rare hides as the refusal says them - the book counted what this device saw, and another
-    // character (or device) of the account may have taken the rest; a knife worn on every try until the next day's read
-    if (r?.error === 'prof-hunt-high') state.hunt = { ...(state.hunt ?? { hides: 0, high: 0 }), high: Math.max(state.hunt?.high ?? 0, state.caps?.highHides ?? HIGH_HIDES_PER_DAY) };
     return { ok: false, error: r?.error ?? 'server' };
   }
   /** AUDIT BAG1 B2: a carried harvest's `held`, `heldKey` and `seen`, read now - kept harvests from before the audit,

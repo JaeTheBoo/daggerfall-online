@@ -26,7 +26,7 @@ function stubPages() {
   resetProfPages();
   const tracks = new Map([['carpentry', { profession: 'carpentry', xp: xpForRank(0), rank: 0, specs: { 50: null, 100: null } }]]);
   const book = {
-    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0, high: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
+    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
     held: () => 0, store: (k) => ({ material: k, own: 0, bought: 0 }), track: (p) => tracks.get(trackOf(p)) ?? { profession: trackOf(p), xp: 0, rank: 0, specs: { 50: null, 100: null } }, pendingWithdrawals: 0, pendingCrafts: 0, choose: async () => ({ ok: true }),
   };
   setProfessionsPages({

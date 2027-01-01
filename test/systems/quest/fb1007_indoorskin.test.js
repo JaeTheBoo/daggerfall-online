@@ -18,7 +18,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createProfBook } from '../../../src/net/profBook.js';
-import { xpForRank, SKINNING_KNIFE, HIGH_HIDES_PER_DAY } from '../../../src/net/professionLaw.js';
+import { xpForRank, SKINNING_KNIFE } from '../../../src/net/professionLaw.js';
 import { createBodyStamps, bodiesHere, huntKind } from '../../../src/scenes/huntHost.js';
 import { createGatherHost, aimAt, ACT_STOPPED_LINE } from '../../../src/scenes/gatherHost.js';
 import { createExteriorFoes } from '../../../src/scenes/exteriorFoes.js';
@@ -89,7 +89,7 @@ const noWait = () => Promise.resolve();
 async function bookOf(asked) {
   const door = {
     account: () => 'acct-1',
-    state: async () => ({ ok: true, data: { day: TODAY, character: 'c1', tracks: [{ profession: 'hunting', xp: xpForRank(100), rank: 100, specs: { 50: null, 100: null } }], today: {}, taken: [], stores: [], caps: { stores: 5000, withdraw: 200, highHides: HIGH_HIDES_PER_DAY }, hunt: { hides: 0, high: 0 } } }),
+    state: async () => ({ ok: true, data: { day: TODAY, character: 'c1', tracks: [{ profession: 'hunting', xp: xpForRank(100), rank: 100, specs: { 50: null, 100: null } }], today: {}, taken: [], stores: [], caps: { stores: 5000, withdraw: 200 }, hunt: { hides: 0 } } }),
     pixels: async () => ({ ok: true, data: { pixels: [], dungeons: [] } }),
     harvest: async (b) => { asked.push(b); return { ok: false, error: 'offline' }; },
   };

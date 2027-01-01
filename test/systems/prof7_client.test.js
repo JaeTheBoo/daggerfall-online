@@ -223,18 +223,17 @@ test('PROF7 bodies: the player\'s own kill stamps a foe 4.4 skins - today\'s key
   assert.deepEqual(trackerMarks(pool, [0, 0, 0]), [[10, 10], [0, TRACKER_M]]);
 });
 
-test('PROF7 plan: what E does at a body - the knife skins; the act choice key searches the body instead (its loot DFU\'s, untouched); skinned, being counted, the account\'s rare hides, the rank and the Stores\' room each said - no day\'s thirty (CAP-OFF)', () => {
+test('PROF7 plan: what E does at a body - the knife skins; the act choice key searches the body instead (its loot DFU\'s, untouched); skinned, being counted, the rank and the Stores\' room each said - no day\'s limit, a rare hide\'s neither', () => {
   const body = { foe: MOBILE_TYPES.GrizzlyBear, tier: 2, hide: 'hide:bear' };
-  const plan = (o = {}) => huntPlan({ body, taken: false, counting: false, rank: 10, storesFull: () => false, high: 0, ...o });
+  const plan = (o = {}) => huntPlan({ body, taken: false, counting: false, rank: 10, storesFull: () => false, ...o });
   assert.deepEqual(plan(), { harvest: 'hide', verb: 'Skin the Grizzly Bear', rest: 'Hunting 10', ready: true });
   assert.deepEqual(plan({ loot: true }), { harvest: 'hide', verb: 'Search the Grizzly Bear', rest: '', ready: false, loot: true });
   assert.deepEqual([plan({ taken: true }).verb, plan({ taken: true }).rest], ['The Grizzly Bear - skinned', '']);
   assert.equal(plan({ counting: true }).rest, 'being counted');
   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): thirty hides today said 'Hunting 10 - 30 of 30 hides today'
   assert.deepEqual(plan({ hides: 300 }), plan(), 'a day past the old thirty: as ready as none');
-  assert.equal(plan({ high: 3 }).ready, true, 'a bear is no rare hide');
   const harpy = { foe: MOBILE_TYPES.Harpy, tier: 5, hide: 'hide:harpy' };
-  assert.equal(huntPlan({ body: harpy, taken: false, counting: false, rank: 60, storesFull: () => false, high: 3 }).rest, '3 of 3 rare hides today');
+  assert.equal(huntPlan({ body: harpy, taken: false, counting: false, rank: 60, storesFull: () => false }).ready, true, 'a rare body: ready by its rank alone');
   assert.deepEqual([plan({ rank: 9 }).rest, plan({ rank: 9 }).needsRank], ['needs Hunting 10', 10]);
   assert.match(plan({ storesFull: (k) => k === 'hide:bear' }).rest, /^Stores full - /);
 });
@@ -244,11 +243,11 @@ test('PROF7 host: a body is a node only while the pack holds a knife; targeted w
   let taken = [];
   const door = {
     account: () => 'acct-1',
-    state: async () => ({ ok: true, data: { day: utcDayOfMs(NOON * 1000), character: 'c1', tracks: [{ profession: 'hunting', xp: xpForRank(10), rank: 10, specs: { 50: null, 100: null } }], today: {}, taken, stores: [], caps: { stores: 5000, withdraw: 200, highHides: 3 }, hunt: { hides: 4, high: 0 } } }),
+    state: async () => ({ ok: true, data: { day: utcDayOfMs(NOON * 1000), character: 'c1', tracks: [{ profession: 'hunting', xp: xpForRank(10), rank: 10, specs: { 50: null, 100: null } }], today: {}, taken, stores: [], caps: { stores: 5000, withdraw: 200 }, hunt: { hides: 4 } } }),
     pixels: async () => ({ ok: true, data: { pixels: [], dungeons: [] } }),
     harvest: async (b) => {
       asked.push(b); taken = [`${b.node}|hide`];
-      return { ok: true, data: { node: b.node, kind: b.kind, material: 'hide:bear', qty: 1, xp: 30, gem: 'part:tooth', gemStore: { material: 'part:tooth', own: 1, bought: 0 }, extra: 'food:meat', extraQty: 2, extraStore: { material: 'food:meat', own: 2, bought: 0 }, track: { profession: 'hunting', xp: xpForRank(10) + 30, rank: 10 }, today: 1, hunt: { hides: 5, high: 0 } } };
+      return { ok: true, data: { node: b.node, kind: b.kind, material: 'hide:bear', qty: 1, xp: 30, gem: 'part:tooth', gemStore: { material: 'part:tooth', own: 1, bought: 0 }, extra: 'food:meat', extraQty: 2, extraStore: { material: 'food:meat', own: 2, bought: 0 }, track: { profession: 'hunting', xp: xpForRank(10) + 30, rank: 10 }, today: 1, hunt: { hides: 5 } } };
     },
   };
   const book = createProfBook({ door, storage: memStorage(), character: () => 'c1', now: () => NOON * 1000, sleep: noWait });
@@ -302,7 +301,7 @@ test('PROF7 host: a body is a node only while the pack holds a knife; targeted w
     assert.equal(asked.length, 1);
     assert.deepEqual([asked[0].node, asked[0].kind, asked[0].foe, asked[0].climate, asked[0].region, asked[0].act.clean], [h.stamps.of(bear.entity).key, 'hide', 4, null, null, true]);
     assert.deepEqual(h.said.slice(-3), ['+1 Bear Hide, a Big Tooth and 2 Raw Meat to your Stores', storesWhereLine('E'), '+30 Hunting XP (a clean pelt)']);   // GATHER-SAID: one line of goods, and the session's first says where they went
-    assert.deepEqual([book.state.hunt, book.held('food:meat'), book.held('part:tooth')], [{ hides: 5, high: 0 }, 2, 1], 'the book applies the butchery\'s Stores and the day');
+    assert.deepEqual([book.state.hunt, book.held('food:meat'), book.held('part:tooth')], [{ hides: 5 }, 2, 1], 'the book applies the butchery\'s Stores and the day');
     h.host.tick(0.016);
     assert.equal(h.host.target, null, 'skinned: DFU\'s corpse again');
     // a second body: its pool lets it go under the act - the act ends, nothing asked
@@ -392,7 +391,6 @@ test('PROF7 pieces: the loom\'s - leather armour DFU\'s at Leather with the qual
   assert.match(LOOM_KEPT_TEXT, /last stitch/);
   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): the service says it no more - kept, without its thirty, for one not yet redeployed
   assert.equal(accountRefusalText('prof-hunt-cap'), 'Your account has taken all the hides a day allows, across your characters.');
-  assert.match(accountRefusalText('prof-hunt-high'), /rare hides/);
   assert.match(accountRefusalText('prof-dye'), /cannot be dyed/);
   assert.match(accountRefusalText('prof-foe'), /^That body cannot be skinned\.$/);
 });
@@ -408,7 +406,7 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   const held = new Map([['hide:bear', 4], ['hide:spider', 3], ['leather:cured', 1]]);
   const tracks = new Map([['outfitting', { profession: 'outfitting', xp: xpForRank(10), rank: 10, specs: { 50: null, 100: null } }], ['hunting', { profession: 'hunting', xp: xpForRank(60), rank: 60, specs: { 50: 'tanner', 100: null } }], ['smithing', { profession: 'smithing', xp: 0, rank: 0, specs: { 50: null, 100: null } }]]);
   const book = {
-    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: { highHides: 3 }, hunt: { hides: 7, high: 1 } }, stale: () => false, refresh: async () => ({ ok: true }),
+    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 7 } }, stale: () => false, refresh: async () => ({ ok: true }),
     held: (k) => held.get(k) ?? 0, store: (k) => ({ material: k, own: held.get(k) ?? 0, bought: 0 }),
     track: (p) => tracks.get(p) ?? { profession: p, xp: 0, rank: 0, specs: { 50: null, 100: null } }, materials: () => [], pendingWithdrawals: 0, pendingCrafts: 0,
     choose: async () => ({ ok: true }),
@@ -532,7 +530,7 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   };
   const hunting = page('Hunting');
   assert.doesNotMatch(hunting, /not practiced/);
-  assert.match(hunting, /Today: 7 hides, 1 of 3 of grades 5 and 6 \(shared by all your characters\)/);   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): '7 of 30 hides'
+  assert.match(hunting, /Today: 7 hides \(shared by all your characters\)/);   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): '7 of 30 hides'
   assert.match(hunting, /Trophy HunterA clean pelt of a grade 5 or 6 body gives a mounted trophy of the beast\./);   // PIN MOVED (HUNTERS-MARK): the trophy built - "Comes when trophies are added" no more
   assert.match(hunting, /Harpy Feathers, Dreugh Shell/);
   const outfitting = page('Outfitting');
@@ -583,12 +581,12 @@ test('PROF7 wiring: the street and the dungeon stamp and list their bodies for H
   assert.match(b, /\.\.\.\(h\.foe === undefined \? \{\} : \{ foe: h\.foe \}\),/);
   assert.match(b, /applyStore\(r\.data\?\.extraStore\);/);
   const idx = src('server-account/src/index.js');
-  assert.match(idx, /'prof-hunt-high': 409, 'prof-foe': 400, 'prof-dye': 400,/);   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): no 'prof-hunt-cap'
-  assert.doesNotMatch(idx, /'prof-hunt-cap':/);
+  assert.match(idx, /'prof-foe': 400, 'prof-dye': 400,/);   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): no 'prof-hunt-cap'
+  assert.doesNotMatch(idx, /'prof-hunt-(cap|high)':/);
   const c = src('src/net/accountClient.js');
   // SEAT2b part two (PIN MOVED): and the held town the station stands in (`seat`, its crafting halls' steps)
   assert.match(c, /craft: \(character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, gems = \[\], st = null, ore = null\) => post\('\/v1\/prof\/craft', \{ character, recipe, clean, name, rid, heartwood, \.\.\.\(dye == null \? \{\} : \{ dye \}\), \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.\(gems\.length \? \{ gems \} : \{\}\), \.\.\.\(ore == null \? \{\} : \{ ore \}\), mint: MINT_VERSION, \.\.\.stationWord\(st\) \}\),/);   // PIN MOVED (AUDIT FB1026d C3): the mint version this build mints
-  for (const word of ['prof-hunt-cap', 'prof-hunt-high', 'prof-foe', 'prof-dye']) assert.doesNotMatch(accountRefusalText(word), /problem|could not be read/, word);
+  for (const word of ['prof-hunt-cap', 'prof-foe', 'prof-dye']) assert.doesNotMatch(accountRefusalText(word), /problem|could not be read/, word);
   assert.match(src('src/systems/foraging/foragingInstall.js'), /hudText\(brokeMessage\(item\.templateIndex, item\.name\)\);/);
   assert.equal(recipeById('knife:iron').templateIndex, SKINNING_KNIFE.templateIndex);
   assert.equal(TRACE_ACT.startDeg < TRACE_ACT.spanYawDeg, true);

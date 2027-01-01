@@ -690,7 +690,7 @@ const PROF_STATUS = Object.freeze({
   'deposit-unsaved': 409,   // a put-in whose goods the saved pack never gave up (takeProof.js)
   'carried-full': 409, 'carried-short': 409,   // BAG1: a carried count at its bound, or holding fewer than a deposit asks
   'prof-later': 409,   // PROF4: a recipe whose slice is to come - the Ram Kit (PROF0 25)
-  'prof-hunt-high': 409, 'prof-foe': 400, 'prof-dye': 400,   // PROF7: Hunting's rare hides (3 of tiers 5-6 a day - CAP-OFF: no `prof-hunt-cap`, nor PROF8's `prof-fish-cap`), a body no knife skins, a dye asked of what takes none
+  'prof-foe': 400, 'prof-dye': 400,   // a body no knife skins, a dye asked of what takes none
   'prof-sculptor': 403,   // PROF11: the stone decor is a Sculptor's - a skill's door, as the rank's
   'prof-master': 400, 'prof-master-gems': 400, 'prof-master-lines': 400, 'prof-master-day': 409,   // MASTER-ART: no tier, lines the piece may not carry, the day's work made
   // gems a piece cannot take, the crafting switch closed, a page too old for a piece made with gems, and a Wild pick that

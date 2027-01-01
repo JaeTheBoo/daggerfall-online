@@ -24,7 +24,7 @@ function bookOf(stores = {}, carried = {}, silver = {}) {
   const tracks = new Map([['outfitting', { profession: 'outfitting', xp: xpForRank(10), rank: 10, specs: { 50: null, 100: null } }]]);
   const s = (k) => ({ material: k, own: 0, bought: 0, ...(stores[k] ?? {}) });
   return {
-    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0, high: 0 } },
+    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0 } },
     stale: () => false, refresh: async () => ({ ok: true }),
     store: s, carried: (k) => ({ material: k, own: 0, bought: 0, ...(carried[k] ?? {}) }),
     held: (k) => s(k).own + s(k).bought, workable: (k) => s(k).own + s(k).bought + (s(k).loose ?? 0), silver: (k) => silver[k] ?? 0,

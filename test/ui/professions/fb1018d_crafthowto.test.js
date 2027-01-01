@@ -30,7 +30,7 @@ const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8
 function standInBook() {
   const tracks = new Map(PROFESSIONS.map((p) => [p.id, { profession: p.id, xp: 0, rank: 0, specs: { 50: null, 100: null }, respec: null, free: [] }]));
   return {
-    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: null, hunt: { hides: 0, high: 0 }, hauls: 0 },
+    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: null, hunt: { hides: 0 }, hauls: 0 },
     stale: () => false, refresh: async () => ({ ok: true }), track: (id) => tracks.get(trackOf(id)), choose: async () => ({ ok: true }),
   };
 }

@@ -55,7 +55,7 @@ import {
   PROF_RID_RE, PROF_XP_MAX, profSwitchOf, herbKey, professionOfFamily, courtWritCount, COURT_WRITS_PER_DAY,
   glintsMax, smeltRecipe, SMELT_MAX, smeltXp, DEEP_UNCONFIRMED_PER_DAY,   // CAP-OFF: no day's cap to import
   JOURNEYMAN_RANK, CRAFTS_ABOVE_JOURNEYMAN, isCraftTrack,   // AUDIT FB1018f L5-1: the crafter's limit read in the decision (craftCapSql)
-  stockOf, STOCK_MAX, withdrawable, cutsMax, workPer, workSpecRank, hideOfFoe, HIGH_HIDES_PER_DAY, HIGH_HIDE_TIER,
+  stockOf, STOCK_MAX, withdrawable, cutsMax, workPer, workSpecRank, hideOfFoe,
   HAUL_YIELD, FISH_KEY, haulTier,   // PROF8
   herbXpTier,   // HERB-XP
   workOpen,   // PROF11: a mason's work asks its rank
@@ -395,7 +395,7 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
     writs: { today: Number(writs[0]?.n ?? 0), max: COURT_WRITS_PER_DAY },
     hunt: huntFrom(hunt[0]),   // PROF7: the account's hides today (PROF0 6)
     hauls: Number(hauls[0]?.n ?? 0),   // PROF8: the account's hauls today (PROF0 6)
-    caps: { stores: STORES_MAX, withdraw: WITHDRAW_MAX, highHides: HIGH_HIDES_PER_DAY },   // CAP-OFF: no day's harvests, hides or hauls
+    caps: { stores: STORES_MAX, withdraw: WITHDRAW_MAX },   // no day's harvests, hides or hauls
     silver: Object.fromEntries(silverRows.map((r) => [r.material, Number(r.qty)])),   // WOVEN-PAYS: the cloth's silver counts standing
     made: madeFrom(made),   // CRAFT-HALL
     master: { made: master.length > 0 },   // MASTER-ART (Professions-Arc 57): whether today's Master's work is made
@@ -565,15 +565,10 @@ function traceOf(act) {
   const clean = act?.clean === true, torn = act?.torn === true;
   return { clean: clean && !torn, torn: torn && !clean };
 }
-/** PROF7 - the account's hides today, and of them those of tiers 5-6 (PROF0 6: 3 a day - CAP-OFF: the day's thirty of any
- *  tier are said, not bounded), every character's together. AUDIT 32 L2: the hides - the rows' units, a clean pelt's
- *  second among them - where it counted the bodies. */
-async function huntToday(db, player, day) {
-  return huntFrom(await huntStatement(db, player, day).first());
-}
-const huntStatement = (db, player, day) => db.prepare(`SELECT COALESCE(SUM(qty), 0) AS n, COALESCE(SUM(CASE WHEN tier >= ?3 THEN qty ELSE 0 END), 0) AS high
-    FROM node_harvests WHERE player = ?1 AND profession = 'hunting' AND day = ?2`).bind(player, day, HIGH_HIDE_TIER);
-const huntFrom = (r) => ({ hides: Number(r?.n ?? 0), high: Number(r?.high ?? 0) });
+/** The account's hides today, every character's together: said, never bounded. A clean pelt's second hide counts. */
+const huntStatement = (db, player, day) => db.prepare(`SELECT COALESCE(SUM(qty), 0) AS n
+    FROM node_harvests WHERE player = ?1 AND profession = 'hunting' AND day = ?2`).bind(player, day);
+const huntFrom = (row) => ({ hides: Number(row?.n ?? 0) });
 /** PROF8 - the account's hauls today (CAP-OFF: said, no longer bounded), every character's together - the rows, a haul each. */
 const haulsStatement = (db, player, day) => db.prepare("SELECT COUNT(*) AS n FROM node_harvests WHERE player = ?1 AND profession = 'fishing' AND day = ?2").bind(player, day);
 /** AUDIT LOCKPICK D2: an account's hauls a day whose school counted (migration 0176's `school`). */
@@ -609,9 +604,8 @@ const chanceOf = (/** @type {number} */ chance, rand) => chance > 0 && dice(rand
  * the Stores' room decided in the harvest's own INSERT, and no day's cap. The yield, and a gem, are the service's dice.
  *
  * PROF7: A BODY (`body:<day>:<id>`, kind `hide`, `foe` the DFU MobileTypes of the body the client says its own blow
- * felled; the act `{ clean, torn }` - the Skinning Knife's trace). Hunting is bounded (PROF0 6): a body
- * names no ground and keeps no hours, the tier is the foe's the client claims - and the account's rare
- * hides are its defence, 3 of tiers 5-6 a day, decided in the same INSERT (CAP-OFF: the day's thirty of any tier are gone).
+ * felled; the act `{ clean, torn }` - the Skinning Knife's trace). A body names no ground and keeps no hours, and its
+ * tier is that of the foe the client claims; no tier has a day's limit, so the hour's writes are Hunting's one bound.
  */
 export async function harvestNode(ctx, player, env, body = {}) {
   const { db, nowS, rand } = ctx;
@@ -743,8 +737,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     gem = finds.part;
     extra = finds.meat;
     extraQty = finds.meatQty || 1;
-    // HUNTERS-MARK (Professions-Arc 58): a Trophy Hunter's clean pelt of a tier 5+ body mounts its beast - written on the
-    // row the rare hides' day decides, so it is bounded by their three
+    // a Trophy Hunter's clean pelt of a tier 5+ body mounts its beast
     trophy = trophyHunted({ spec100: specs[100], tier, clean }) ? 1 : 0;
   } else if (gemNode) {
     const found = gemNodeOf(n, { seed, climate, region, confirmed, jungle: jungleSaid, prospector: miner.moreGems, tables, rareShare });
@@ -835,9 +828,6 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const mine = 'player = ?1 AND rid = ?2 AND n = ?3';
   const stored = `COALESCE((SELECT SUM(qty) FROM ${T} WHERE player = ?1 AND char_id = ?4 AND material = ?5), 0)`;   // BAG1: the count it lands in
   const storedExtra = `COALESCE((SELECT SUM(qty) FROM ${TX} WHERE player = ?1 AND char_id = ?4 AND material = ?18), 0)`;   // BUTCHER-STORES: its own count
-  // PROF7: Hunting's rare hides today, in hides (AUDIT 32 L2) - the account's, of tiers 5-6. CAP-OFF: its day of thirty
-  // hides of any tier, and Fishing's of forty hauls, are counted no more
-  const huntedHigh = "COALESCE((SELECT SUM(qty) FROM node_harvests WHERE player = ?1 AND profession = 'hunting' AND day = ?6 AND tier >= ?20), 0)";
   // GATHER-SPEED: the answer's reads (answerReads), behind the decision in its own batch - and the row read back first
   const answer = answerReads(db, player, env, { player: player.id, char_id: character, day, profession, material: key2, gem, extra, carry, extraStores: butcheryStores }, rid, nowS, { marks: !!find });
   const decided = [
@@ -846,24 +836,19 @@ export async function harvestNode(ctx, player, env, body = {}) {
     // the node's own), while the client's view is current, before a twin
     ...(heldNow != null && body?.heldKey === key2 ? clampStatements(db, { player: player.id, character, material: key2, held: heldNow, rid, seen,
       twin: 'NOT EXISTS (SELECT 1 FROM node_harvests WHERE player = ?1 AND rid = ?5)' }) : []),
-    // THE DECISION: an unconfirmed dungeon's vein within its four (AUDIT 29 A5), PROF7: Hunting's rare hides for the
-    // account - 3 of tiers 5-6 (PROF0 6), a rare hide cut to their day's room as to the Stores' (AUDIT 32 L2) - the node not
-    // yet taken (the key), room in the Stores - the yield cut to it, the XP to what the track can take (A14: the answer
-    // says what was credited); the second find kept where one of it fits, its count cut to its room (AUDIT 32 S3: a
-    // Butcher's two at 4,999 were both lost). CAP-OFF: no day's cap - a character's sixty in a profession, an account's
-    // 120 (A3), Hunting's thirty hides and Fishing's forty hauls are asked no more
+    // THE DECISION: an unconfirmed dungeon's vein within its four, the node not yet taken (the key), room in the Stores -
+    // the yield cut to it, the XP to what the track can take (the answer says what was credited); the second find kept
+    // where one of it fits, its count cut to its room. No profession has a day's limit
     db.prepare(`INSERT OR IGNORE INTO node_harvests (day, node, kind, player, char_id, profession, material, qty, xp, gem, at, rid, n, deep_unconfirmed, extra, tier, extra_qty, trophy, carry, school, extra_stores, unknown_type, unknown_id, regrown)
-      SELECT ?6, ?7, ?8, ?1, ?4, ?9, ?5, MIN(?10, ?11 - ${stored},
-          CASE WHEN ?9 = 'hunting' AND ?19 >= ?20 THEN ?21 - ${huntedHigh} ELSE ?10 END),
+      SELECT ?6, ?7, ?8, ?1, ?4, ?9, ?5, MIN(?10, ?11 - ${stored}),
         MAX(0, MIN(?12, ?17 - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?4 AND profession = ?9), 0))),
         CASE WHEN COALESCE((SELECT SUM(qty) FROM ${T} WHERE player = ?1 AND char_id = ?4 AND material = ?14), 0) < ?11 THEN ?14 END, ?13, ?2, ?3, ?15,
-        CASE WHEN ${storedExtra} < ?26 THEN ?18 END, ?19, CASE WHEN ${storedExtra} < ?26 THEN MIN(?22, ?26 - ${storedExtra}) ELSE 1 END, ?23, ?24, ?25, ?27, ?28, ?29, ?30
+        CASE WHEN ${storedExtra} < ?24 THEN ?18 END, ?19, CASE WHEN ${storedExtra} < ?24 THEN MIN(?20, ?24 - ${storedExtra}) ELSE 1 END, ?21, ?22, ?23, ?25, ?26, ?27, ?28
       WHERE (?15 = 0 OR (SELECT COUNT(*) FROM node_harvests WHERE player = ?1 AND day = ?6 AND deep_unconfirmed = 1) < ?16)
-        AND (?9 <> 'hunting' OR ?19 < ?20 OR ${huntedHigh} < ?21)
         AND ?11 - ${stored} >= 1`)
       .bind(player.id, rid, nonce, character, key2, day, rowKey, kind, profession, kept, ROOM, xp, at, gem,
         deepUnconfirmed, DEEP_UNCONFIRMED_PER_DAY, PROF_XP_MAX, extra,
-        tier, HIGH_HIDE_TIER, HIGH_HIDES_PER_DAY, extraQty, trophy, carry ? 1 : 0, schooled, ROOMX, butcheryStores ? 1 : 0,
+        tier, extraQty, trophy, carry ? 1 : 0, schooled, ROOMX, butcheryStores ? 1 : 0,
         unknownGem?.type ?? null, unknownGem?.id ?? null, regrown),
     db.prepare(`INSERT INTO ${T} (player, char_id, material, origin, qty)
       SELECT player, char_id, material, 'own', qty FROM node_harvests WHERE ${mine}
@@ -905,10 +890,6 @@ export async function harvestNode(ctx, player, env, body = {}) {
   if (await db.prepare('SELECT 1 FROM node_harvests WHERE day = ?1 AND node = ?2 AND kind = ?3 AND player = ?4 AND char_id = ?5')
     .bind(day, rowKey, kind, player.id, character).first()) return { error: 'node-taken' };
   // CAP-OFF: no day's cap to say - `prof-cap`, `prof-account-cap`, `prof-hunt-cap` and `prof-fish-cap` are said no more
-  if (isBody) {   // PROF7: Hunting's rare hides (PROF0 6)
-    const hunt = await huntToday(db, player.id, day);
-    if (tier >= HIGH_HIDE_TIER && hunt.high >= HIGH_HIDES_PER_DAY) return { error: 'prof-hunt-high' };
-  }
   if (deepUnconfirmed) {
     const d = await db.prepare('SELECT COUNT(*) AS n FROM node_harvests WHERE player = ?1 AND day = ?2 AND deep_unconfirmed = 1').bind(player.id, day).first();
     if (Number(d?.n ?? 0) >= DEEP_UNCONFIRMED_PER_DAY) return { error: 'prof-deep-cap' };

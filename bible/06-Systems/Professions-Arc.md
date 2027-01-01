@@ -439,8 +439,8 @@ tree draws none: the forest's tree is its node, outlined as Logging's are.
   gear may have more. Aetheric, Artifact and Sigil pieces are never craftable (`src/net/masterLaw.js`).
 - **Marks, not gold** (Mac): everything priced between players is in Marks, and gold never buys Marks
   (`src/net/marksLaw.js` `MARKS_BANK`).
-- **No day's cap on life skills** (Mac). Two bounds stand against a modified client: four unconfirmed dungeon veins an
-  account a day (`DEEP_UNCONFIRMED_PER_DAY`) and Hunting's rare hides (`HIGH_HIDES_PER_DAY`).
+- **No day's cap on life skills** (Mac), rare hides among them (the owner). One bound stands against a modified client:
+  four unconfirmed dungeon veins an account a day (`DEEP_UNCONFIRMED_PER_DAY`).
 - **A perk is tried before it is kept** (the owner): the day's free trial and the seven-day lock (`RESPEC`,
   `SPEC_TRIAL_S`).
 - **Three crafts past rank 50, each one chosen** (the owner): a craft passes rank 50 only once its player specializes

@@ -204,7 +204,7 @@ function stubPages({ bench = { kind: 'shop', fee: 50 }, rank = 0, specs = { 50: 
   const held = new Map(Object.entries({ 'stone:rough': 9, 'metal:sulphur': 2, 'metal:lead': 2, ...heldIn }));
   const tracks = new Map([['building', { profession: 'building', xp: xpForRank(rank), rank, specs }], ['outfitting', { profession: 'outfitting', xp: 0, rank: 0, specs: { 50: null, 100: null } }]]);   // PIN MOVED (CRAFT3): Masonry's is the Building track
   const book = {
-    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0, high: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
+    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
     held: (k) => held.get(k) ?? 0, store: (k) => ({ material: k, own: held.get(k) ?? 0, bought: 0 }),
     track: (p) => tracks.get(trackOf(p)) ?? { profession: trackOf(p), xp: 0, rank: 0, specs: { 50: null, 100: null } }, materials: () => [], pendingWithdrawals: 0, pendingCrafts: 0,   // PIN MOVED (CRAFT3): as the real book's - a discipline asked is its craft's track
     choose: async () => ({ ok: true }),
