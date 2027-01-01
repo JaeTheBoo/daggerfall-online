@@ -1,11 +1,11 @@
-// The affix search on Crafted and Auctions: a made piece carries lines only as a Master's work, read off its record, so a
-// line asked keeps the Master's works that carry it at least at the value asked, and the count and pages are theirs.
+// The affix search on Crafted and Auctions: a made piece's lines are read off its record, so a line asked keeps the
+// Master's works that carry it at least at the value asked, an older Legendary one too, and the count and pages are theirs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService, T0 } from '../accountDb.mjs';
 import { recipeById, MASTERWORK } from '../../src/net/recipeLaw.js';
-import { rollMasterLines, masterRecordLines } from '../../src/net/masterLaw.js';
-import { mintProductRecord, MINT_V_MASTER } from '../../src/net/productRecord.js';
+import { masterLinesOfRecord, rollMasterLines } from '../../src/net/masterLaw.js';
+import { mintProductRecord, MINT_V_GEMCRAFT, MINT_V_MASTER } from '../../src/net/productRecord.js';
 import { affixesCarried } from '../../src/net/marketAffixLaw.js';
 
 const SWORD = 'longsword:daedric';
@@ -32,8 +32,11 @@ test('MARKET-AFFIX Crafted and Auctions: a line asked keeps the Master\'s works 
     const product = db.prepare('INSERT INTO products(provenance,owner,char_id,maker,recipe,template,material,quality,seed,record,made_at,listed) VALUES(?,?,?,?,?,?,?,?,?,?,?,1)');
     const made = async (i, master) => {
       const pv = i.toString(16).padStart(16, '0'), seed = 1000 + i;
-      const lines = master ? rollMasterLines(r, GEMS, ['damage', 'stat:endurance', 'stat:intelligence'], seed) : null;
-      const rec = await mintProductRecord({ p: pv, s: 'sell0', h: 'cs0000', r: SWORD, q: MASTERWORK, m: 'Mac', c: seed, ...(lines ? { v: MINT_V_MASTER, l: masterRecordLines(lines), a: true } : {}) }, null, { nowS: T0 });
+      const older = i === 2; // one of them from before a Master's work was Rare
+      const signed = [['damage', 31], ['stat', 12, 'endurance'], ['stat', 13, 'intelligence']];
+      const lines = !master ? null : older ? masterLinesOfRecord(signed) : rollMasterLines(r, GEMS, ['damage', 'stat:endurance', 'stat:intelligence'], seed);
+      const claims = !master ? {} : older ? { v: MINT_V_MASTER, l: signed, a: true } : { v: MINT_V_GEMCRAFT, gemCraft: { affixes: lines, marks: [], curse: null }, a: true };
+      const rec = await mintProductRecord({ p: pv, s: 'sell0', h: 'cs0000', r: SWORD, q: MASTERWORK, m: 'Mac', c: seed, ...claims }, null, { nowS: T0 });
       product.run(pv, 'sell0', 'cs0000', 'Mac', SWORD, r.templateIndex, r.material ?? 0, MASTERWORK, seed, rec, T0);
       return { pv, lines };
     };

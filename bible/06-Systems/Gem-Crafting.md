@@ -108,8 +108,8 @@ strength at most. Tempering changes a piece's quality and leaves its affixes alo
 **Combining gems.** At the jeweller's station three gems of a kind and grade make one of the next (`COMBINE_RECIPES`).
 No Perfect gem is made this way. It pays 5, 10 or 15 experience a gem made.
 
-**A Master's work** takes three Perfect gems and gives one Legendary affix of each gem's list
-(`Professions-Arc.md`).
+**A Master's work** takes three Perfect gems, and the crafter chooses the affix each one gives. It is a Rare Masterwork
+like any other (`Professions-Arc.md`).
 
 **The crafting screen** (`src/ui/professions/stationWindow.js`, `gemCraft/`). One screen serves the three trades: the
 patterns, the materials, the sockets, the odds, the quality boxes and the piece as it will look. A socket opens a picker

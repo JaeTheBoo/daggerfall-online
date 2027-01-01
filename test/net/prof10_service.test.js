@@ -53,7 +53,7 @@ test('a Silver Ring at the bench: its Silver out of the Stores (bought first), o
   assert.deepEqual([second.status, second.body.first, second.body.xp], [200, false, 20], 'the second: its own experience alone');
   await s.craft(mac, 'ring:silver:set');
   assert.deepEqual((await s.craft(mac, 'ring:silver:set')).body, { error: 'stores-short' });
-  assert.match(ACCOUNT_VERSION, /^acct304$/);
+  assert.match(ACCOUNT_VERSION, /^acct305$/);
 });
 
 test('the first of each piece in each metal pays once, whatever its gems', async () => {

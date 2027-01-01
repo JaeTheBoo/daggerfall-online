@@ -14,7 +14,7 @@ import { setImprintGemSwitch } from '../../src/net/imprintGemSwitch.js';
 import { setGemText } from '../../src/systems/specialGems/specialGemWords.js';
 import { withDom } from '../invdrag.mjs';
 import { gemOfEffect, setGems } from '../specialGemPieces.mjs';
-import { freshImprints, imprintGem, legendary, makings, rareWeapon } from '../imprintPieces.mjs';
+import { freshImprints, imprintGem, legendary, makings, masterWork, rareWeapon } from '../imprintPieces.mjs';
 
 const realLocation = globalThis.location;
 beforeEach(() => {
@@ -201,8 +201,28 @@ test("a Rare's card offers each gem that suits it, and asks before it sets one f
     assert.deepEqual(page.calls, [['set', sword, death]]);
     assert.equal(page.note(), 'Sword of Tests now has Silent Death.');
     page.view.repaint();
-    assert.ok(page.card().includes('Imprint: Silent Death') && page.card().includes('A Rare can take only one power.'));
+    assert.ok(page.card().includes('Imprint: Silent Death') && page.card().includes('A piece can take only one power.'));
     assert.deepEqual(page.choices(), []);
+  });
+});
+
+test("an older Master's work is listed with the Rares, and its card sets a gem in it", () => {
+  const work = Object.assign(masterWork('longsword:daedric', { isOlder: true, sockets: ['empty'] }), {
+    title: 'Sword of a Master',
+  });
+  const gem = imprintGem();
+  onPage([legendary(), rareWeapon(), work, gem], (page) => {
+    assert.ok(page.all('.broker-offers').map(textOf).join().includes("Rares and Master's works in your pack"));
+    page.pick('Sword of a Master');
+    assert.deepEqual(
+      page.choices().map((/** @type {any} */ row) => row.dataset.record),
+      ['nightwhisper'],
+    );
+    page.press(page.pressesOf(page.choices()[0])[0]);
+    page.press(page.pressesOf(page.choices()[0])[0]);
+    assert.deepEqual(page.calls, [['set', work, gem]]);
+    page.view.repaint();
+    assert.ok(page.card().includes('Imprint: Silent Death') && page.card().includes('A piece can take only one power.'));
   });
 });
 
@@ -225,7 +245,7 @@ test('a Rare with no socket, or a pack with no gem for it, says so', () => {
 test('the page of an empty pack says what each part is for, and a closed switch closes each press', () => {
   onPage([], (page) => {
     const words = page.all('.broker-offers').map(textOf).join();
-    assert.ok(words.includes('No Legendary in your pack.') && words.includes('No Rare in your pack.'));
+    assert.ok(words.includes('No Legendary in your pack.') && words.includes("No Rare or Master's work in your pack."));
     assert.equal(page.all('.broker-card').length, 0);
   });
   setImprintGemSwitch(() => false);

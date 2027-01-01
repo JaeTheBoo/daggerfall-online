@@ -39,30 +39,31 @@
   },
   {
     "name": "MASTER-ART-roll-past-the-top",
-    "file": "src/net/masterLaw.js",
-    "old": "const value = lo + Math.floor(rolls() * (hi + 1 - lo));",
-    "new": "const value = lo + Math.floor(rolls() * (hi + 2 - lo));",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "low + Math.floor(rolls() * (high + 1 - low));",
+    "new": "low + Math.floor(rolls() * (high + 2 - low));",
     "tests": [
       "test/net/masterart_law.test.js"
     ]
   },
   {
     "name": "MASTER-ART-roll-short-of-the-top",
-    "file": "src/net/masterLaw.js",
-    "old": "const value = lo + Math.floor(rolls() * (hi + 1 - lo));",
-    "new": "const value = lo + Math.floor(rolls() * (hi - lo));",
+    "file": "src/net/gemCraftLaw.js",
+    "old": "low + Math.floor(rolls() * (high + 1 - low));",
+    "new": "low + Math.floor(rolls() * (high - low));",
     "tests": [
       "test/net/masterart_law.test.js"
     ]
   },
   {
-    "name": "MASTER-ART-rare-band",
+    "name": "MASTER-ART-legendary-range",
     "file": "src/net/masterLaw.js",
-    "old": "export const masterBand = (id) => AFFIX_RANGES[id]?.legendary ?? null;",
-    "new": "export const masterBand = (id) => AFFIX_RANGES[id]?.rare ?? null;",
+    "old": "export const masterBand = (id) => AFFIX_RANGES[id]?.rare ?? null;",
+    "new": "export const masterBand = (id) => AFFIX_RANGES[id]?.legendary ?? null;",
     "tests": [
       "test/net/masterart_law.test.js",
-      "test/net/masterart_service.test.js"
+      "test/net/masterart_service.test.js",
+      "test/ui/professions/masterart_ui.test.js"
     ]
   },
   {
@@ -227,7 +228,7 @@
   {
     "name": "MASTER-ART-service-record-without-lines",
     "file": "server-account/src/masterWork.js",
-    "old": "      l: signed,\n    },",
+    "old": "      gemCraft: { affixes, marks: [], curse: null },\n    },",
     "new": "    },",
     "tests": [
       "test/net/masterart_service.test.js"
@@ -344,10 +345,10 @@
     ]
   },
   {
-    "name": "AUDIT-HB1-record-signs-the-keys",
+    "name": "MASTER-ART-service-older-row-unread",
     "file": "server-account/src/masterWork.js",
-    "old": "      l: signed,",
-    "new": "      l: lines,",
+    "old": "  return affixesOfGemLines(lines) ?? masterLinesOfRecord(lines);",
+    "new": "  return affixesOfGemLines(lines);",
     "tests": [
       "test/net/masterart_service.test.js"
     ]
@@ -355,8 +356,8 @@
   {
     "name": "AUDIT-HB1-row-keeps-the-keys",
     "file": "server-account/src/masterWork.js",
-    "old": "    JSON.stringify(signed),\n    seed,\n    nowS,",
-    "new": "    JSON.stringify(lines),\n    seed,\n    nowS,",
+    "old": "    JSON.stringify(gemLinesOf(affixes)),",
+    "new": "    JSON.stringify(lines),",
     "tests": [
       "test/net/masterart_service.test.js"
     ]
@@ -476,6 +477,33 @@
     "new": "      need: n + (c.key === 'gem:pearl' ? 1 : 0),",
     "tests": [
       "test/ui/professions/masterart_ui.test.js"
+    ]
+  },
+  {
+    "name": "MASTER-ART-weakest-not-raised",
+    "file": "src/net/masterLaw.js",
+    "old": "[...raiseWeakest(chosen, rolls), ",
+    "new": "[...chosen, ",
+    "tests": [
+      "test/net/masterart_law.test.js"
+    ]
+  },
+  {
+    "name": "MASTER-ART-no-technique",
+    "file": "src/net/masterLaw.js",
+    "old": ", ...rollTechnique(pieceShapeOf(r), 'rare', rolls)];",
+    "new": "];",
+    "tests": [
+      "test/net/masterart_law.test.js"
+    ]
+  },
+  {
+    "name": "MASTER-ART-prized-strength-unread",
+    "file": "src/net/masterLaw.js",
+    "old": "  if (option.prized) return 'prized';\n",
+    "new": "",
+    "tests": [
+      "test/net/masterart_law.test.js"
     ]
   }
 ]

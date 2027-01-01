@@ -236,8 +236,8 @@
   {
     "name": "IMPRINT-GEM-set-while-closed",
     "file": "src/systems/loot/lootImprint.js",
-    "old": "  if (!imprintGemsOpen()) return 'shut';\n  if (item?.rarity !== 'rare'",
-    "new": "  if (item?.rarity !== 'rare'",
+    "old": "  if (!imprintGemsOpen()) return 'shut';\n  if (!takesImprint(item)",
+    "new": "  if (!takesImprint(item)",
     "tests": [
       "test/systems/imprint_gems.test.js"
     ]
@@ -299,7 +299,7 @@
   {
     "name": "IMPRINT-GEM-any-garment-has-the-socket",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "item?.rarity === 'rare' && isGarment(item) && typeof",
+    "old": "takesImprint(item) && isGarment(item) && typeof",
     "new": "isGarment(item) && typeof",
     "tests": [
       "test/systems/imprint_gems.test.js"
@@ -699,6 +699,43 @@
     "new": "${G} .sock-pick .sock-gem { color: var(--gem-ring)",
     "tests": [
       "test/ui/grim1_dress.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-an-older-masters-work-takes-none",
+    "file": "src/systems/loot/imprintHome.js",
+    "old": "item?.rarity === 'rare' || isMasterWork(item);",
+    "new": "item?.rarity === 'rare';",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-any-legendary-takes-one",
+    "file": "src/systems/loot/imprintHome.js",
+    "old": "item?.rarity === 'rare' || isMasterWork(item);",
+    "new": "item?.rarity === 'rare' || item?.rarity === 'legendary';",
+    "tests": [
+      "test/systems/imprint_gems.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-a-legendary-made-by-nobody",
+    "file": "src/systems/loot/imprintHome.js",
+    "old": "  item?.rarity === 'legendary' && !item.legendary && typeof item.provenance === 'string';",
+    "new": "  item?.rarity === 'legendary' && !item.legendary;",
+    "tests": [
+      "test/systems/imprint_gems.test.js",
+      "test/net/masterart_law.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-GEM-the-page-takes-an-older-work-for-a-legendary",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "  if (takesImprint(view.picked)) addHomeCard(page, view.picked);",
+    "new": "  if (view.picked.rarity === 'rare') addHomeCard(page, view.picked);",
+    "tests": [
+      "test/ui/reforge_imprint.test.js"
     ]
   }
 ]

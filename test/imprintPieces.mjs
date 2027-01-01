@@ -9,6 +9,10 @@ import { setRealmLocked } from '../src/systems/item/itemBound.js';
 import { createWeapon } from '../src/combat/enemyEquipment.js';
 import { mintCondition } from '../src/systems/item/itemTemplates.js';
 import { welkyndShards } from '../src/systems/gate/gateSpoils.js';
+import { mintPiece } from '../src/systems/smithItems.js';
+import { MASTERWORK, recipeById } from '../src/net/recipeLaw.js';
+import { MINT_V_GEMCRAFT, MINT_V_MASTER } from '../src/net/productRecord.js';
+import { rollMasterLines } from '../src/net/masterLaw.js';
 
 /** The first template of women's clothing. */
 const FIRST_WOMENS_TEMPLATE = 182;
@@ -48,6 +52,49 @@ export function rareGarment(template, name = 'garment') {
   const group = template >= FIRST_WOMENS_TEMPLATE ? 'WomensClothing' : 'MensClothing';
   const item = mintCondition({ group, templateIndex: template, name: 'garment', flags: 0, variant: 0 });
   return Object.assign(LR.applyRarity(item, 'rare', dice(3)), { isIdentified: true, uid: uidOf(name) });
+}
+/** What a Master's work of each kind here is made with: its three gems, the affix chosen from each, and the lines an
+ *  older work of it signed, in the Legendary range. */
+const MASTER_CHOICES = Object.freeze({
+  'longsword:daedric': {
+    gems: ['ruby', 'malachite', 'sapphire'],
+    keys: ['damage', 'stat:strength', 'elemental:frost'],
+    signed: [['damage', 31], ['stat', 12, 'strength'], ['elemental', 8, 'frost']],
+  },
+  'cuirass:ebony': {
+    gems: ['diamond', 'malachite', 'ruby'],
+    keys: ['armor', 'weight', 'thorns'],
+    signed: [['armor', 15], ['stat', 12, 'strength'], ['resist', 40, 'fire']],
+  },
+  'ring:platinum:set': {
+    gems: ['amber', 'diamond', 'jade'],
+    keys: ['stat:luck', 'resist:magic', 'focus'],
+    signed: [['stat', 12, 'luck'], ['resist', 40, 'magic'], ['stat', 11, 'willpower']],
+  },
+  'garment-141:standard': {
+    gems: ['turquoise', 'ruby', 'sapphire'],
+    keys: ['standing:nobility', 'warmth', 'dry'],
+    signed: [['standing', 6, 'nobility'], ['warmth', 8], ['dry', 40]],
+  },
+});
+/** The recipes `masterWork` makes: a weapon, a piece of armour, an accessory and a garment. */
+export const MASTER_RECIPES = Object.freeze(Object.keys(MASTER_CHOICES));
+/** A Master's work as its record mints it: a Rare, or with `isOlder` the Legendary of no power that one was before.
+ *  @param {string} recipe one of MASTER_RECIPES @param {{ isOlder?: boolean, sockets?: string[] }} [piece] @returns {any} */
+export function masterWork(recipe, { isOlder = false, sockets = [] } = {}) {
+  const { gems, keys, signed } = MASTER_CHOICES[recipe];
+  const made = { recipe, quality: MASTERWORK, seed: 4242, maker: 'Mac', marked: true };
+  const affixes = rollMasterLines(
+    recipeById(recipe),
+    gems.map((kind) => `gem:perfect-${kind}`),
+    keys,
+    made.seed,
+  );
+  const claims = isOlder
+    ? { ...made, version: MINT_V_MASTER, lines: signed }
+    : { ...made, version: MINT_V_GEMCRAFT, gemCraft: { affixes, marks: [], curse: null } };
+  const name = `${isOlder ? 'older ' : ''}${recipe}`;
+  return Object.assign(mintPiece(claims, uidOf(name)), { uid: uidOf(name), ...(sockets.length ? { sockets } : {}) });
 }
 /** An imprint gem of `id`'s power. @param {string} [id] @param {string} [name] @param {{ bound?: boolean }} [marks] @returns {any} */
 export const imprintGem = (id = 'nightwhisper', name = `gem of ${id}`, marks) =>

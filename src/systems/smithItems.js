@@ -257,10 +257,9 @@ function setJewel(item, r, hand) {
 }
 
 /**
- * MASTER-ART (Professions-Arc 57): A MASTER'S WORK laid on its piece - Legendary, its lines at the values its record signs
- * (AUDIT HORIZONTAL B1: net/masterLaw.js masterLinesOfRecord, never rolled again), its name its lines' (a mark's name over
- * it), its worth its lines'. No record, no enchantment and no power: a drop's Legendary keeps those. Answers whether the
- * lines were a record's.
+ * An older Master's work laid on its piece - Legendary, its lines at the values its record signs (net/masterLaw.js
+ * masterLinesOfRecord, never rolled again), its name its lines' (a mark's name over it), its worth its lines'. No record,
+ * no enchantment and no power: a drop's Legendary keeps those. Answers whether the lines were a record's.
  * @param {any} item @param {unknown} lines
  */
 function applyMasterWork(item, lines) {

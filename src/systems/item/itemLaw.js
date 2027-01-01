@@ -63,7 +63,8 @@ import { cardById } from '../../net/iliac/iliacCards.js';
 import { PROVENANCE_RE, REPAIR_KIT_TEMPLATE, MASTERWORK } from '../../net/recipeLaw.js';
 import { socketGemIds, socketKitOf } from '../../net/socketLaw.js';
 import { isImprintGem } from '../loot/imprintGem.js';
-import { isMasterWork, MASTER_LINES } from '../../net/masterLaw.js';   // MASTER-ART: a Master's work's shape
+import { MASTER_LINES } from '../../net/masterLaw.js';
+import { isMasterWork } from '../loot/imprintHome.js';
 import { AFFIXES_A_PIECE, AFFIXES_MOST, affixRangeAt, craftedRarity, gemMarksValid } from '../../net/gemCraftLaw.js';   // a piece made with gems
 import { gemListsFor, gemAffixKey, gemPlaceKey, isSpellAffix } from '../loot/gemAffixes.js';
 import { isGatheringTool } from '../../characters/gatheringSlots.js';
@@ -389,7 +390,7 @@ function tierFindings(/** @type {any} */ item) {
     }
     return out;
   }
-  // MASTER-ART (Professions-Arc 57): a Master's work - no record; its chosen lines, a Masterwork, nothing laid on after
+  // an older Master's work - no record; its chosen lines, a Masterwork, nothing laid on after but gems
   if (isMasterWork(item)) return [...out, ...masterFindings(item, body, techs, gems)];
   // a Legendary: its record, its record's lines, then the lines past it, then a gem's
   const rec = legendaryById(item.legendary);
@@ -524,7 +525,7 @@ function gemRowHeld(item, a) {
   return !!list && (a.strength === 'prized' ? list.prized : list.common).some((entry) => gemAffixKey(entry) === gemAffixKey(a));
 }
 
-/** MASTER-ART: A MASTER'S WORK'S SHAPE (net/masterLaw.js) - a Masterwork; its three chosen lines, one spell line at
+/** An older Master's work's shape (loot/imprintHome.js isMasterWork) - a Masterwork; its three chosen lines, one spell line at
  *  most, each in the Legendary band; no technique, gem, Exalted line, curse, reforge or hone; no enchantment but the item
  *  maker's (enchanting.js recordKeeps). Its lines against its record are the judge's
  *  (server-account/src/judge.js judgeProducts). @param {any} item @param {any[]} body @param {any[]} techs @param {any[]} gems */

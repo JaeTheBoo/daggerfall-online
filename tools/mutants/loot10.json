@@ -185,7 +185,8 @@
     "old": "  { const im = imprintLine(item); if (im) out.push(im); }   // LOOT10: a Rare's imprinted power\n",
     "new": "\n",
     "tests": [
-      "test/systems/loot10_codex.test.js"
+      "test/systems/loot10_codex.test.js",
+      "test/systems/imprint_gems.test.js"
     ]
   },
   {
@@ -201,7 +202,7 @@
   {
     "name": "LOOT10-wire-on-a-magic",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "|| (item.rarity === 'rare' && typeof item.imprint === 'string' &&",
+    "old": "|| (takesImprint(item) && typeof item.imprint === 'string' &&",
     "new": "|| (typeof item.imprint === 'string' &&",
     "tests": [
       "test/systems/loot10_codex.test.js"
@@ -219,10 +220,11 @@
   {
     "name": "LOOT10-power-sleeps",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "it?.rarity === 'rare' ? it.imprint : null, it?.rarity",
+    "old": "takesImprint(it) ? it.imprint : null, it?.rarity",
     "new": "null, it?.rarity",
     "tests": [
-      "test/systems/loot10_codex.test.js"
+      "test/systems/loot10_codex.test.js",
+      "test/systems/imprint_gems.test.js"
     ]
   },
   {

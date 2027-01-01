@@ -1,6 +1,6 @@
 // MASTER-ART (2026-10-27; bible/06-Systems/Professions-Arc.md section 57) - A MASTER'S WORK THROUGH THE REAL WORKER. The
-// player's feedback ("Add more horizontal progression please!") and the decision: a Master in a craft makes a Legendary
-// piece of its kinds, its three lines chosen, their values the service's roll in the Legendary band, for its recipe's
+// player's feedback ("Add more horizontal progression please!") and the decision: a Master in a craft makes a Rare
+// piece of its kinds, its three affixes chosen, their values the service's roll in the Rare range, for its recipe's
 // goods and catalysts from three pursuits, one a character a UTC day. Built from the producers: the Worker over
 // node:sqlite (test/accountDb.mjs), the client's own door and book, the mint, the item law and the judge.
 import '../chargenDom.mjs';
@@ -13,8 +13,9 @@ import { accountProf, SESSION_KEY, accountRefusalText } from '../../src/net/acco
 import { createProfBook } from '../../src/net/profBook.js';
 import { xpForRank, HEARTWOOD, PEARL, ARCANE_ESSENCE } from '../../src/net/professionLaw.js';
 import { recipeById, MASTERWORK } from '../../src/net/recipeLaw.js';
-import { MASTER_CATALYSTS, MASTER_ESSENCE, rollMasterLines, masterSignature, masterRecordLines, masterLinesOfRecord, masterKeyOf } from '../../src/net/masterLaw.js';
-import { verifyProductRecord, readProductRecord, mintProductRecord, MINT_V_MASTER, MINT_VERSION } from '../../src/net/productRecord.js';
+import { MASTER_CATALYSTS, MASTER_ESSENCE, rollMasterLines, masterSignature, masterKeysOf } from '../../src/net/masterLaw.js';
+import { affixRangeAt, gemLinesOf } from '../../src/net/gemCraftLaw.js';
+import { verifyProductRecord, readProductRecord, mintProductRecord, gemCraftOf, MINT_V_MASTER, MINT_V_GEMCRAFT, MINT_VERSION } from '../../src/net/productRecord.js';
 import { mintPieces, asMinted } from '../../src/systems/smithItems.js';
 import { AFFIX_RANGES } from '../../src/systems/loot/lootRarity.js';
 import { itemFindings } from '../../src/systems/item/itemLaw.js';
@@ -61,7 +62,7 @@ async function stand({ tracks = { smithing: 100 }, stores = {}, now = NOON, open
 const goodsOf = (id, gems) => Object.fromEntries([...recipeById(id).inputs.map((i) => [i.key, i.n]), ...gems.map((gem) => [gem, 1])]);
 const swordGoods = () => goodsOf(SWORD, GEMS);
 
-test('MASTER-ART DONE WHEN: a Smith at Master makes a Daedric Longsword her own way - the three lines she chose at the values the service rolled in the Legendary band, a Masterwork with her mark, the record signed and naming the lines; the goods and the three catalysts spent; the piece is what its record mints, lawful to the item law and to the judge; the craft\'s word says it (mutants: the record without its lines; the catalysts unspent; the lines minted off another seed)', async (t) => {
+test('MASTER-ART DONE WHEN: a Smith at Master makes a Daedric Longsword her own way - the three affixes she chose at the values the service rolled in the Rare range, a Rare Masterwork with her mark, the record signed and naming each affix with its gem; the goods and the three catalysts spent; the piece is what its record mints, lawful to the item law and to the judge; the craft\'s word says it (mutants: the record without its affixes; the catalysts unspent)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const m = await stand({ stores: { ...swordGoods(), ...CATS } });
   const minted = [];
@@ -70,29 +71,30 @@ test('MASTER-ART DONE WHEN: a Smith at Master makes a Daedric Longsword her own 
   const d = r.data;
   assert.deepEqual([d.master, d.quality, d.xp, d.first, d.chosen], [true, MASTERWORK, 0, false, LINES]);
   assert.deepEqual(d.lines, rollMasterLines(recipeById(SWORD), GEMS, LINES, d.seed), 'the lines at the values its seed rolls');
-  for (const a of d.lines) assert.ok(a.value >= [20, 10, 6][LINES.indexOf(a.param ? `${a.id}:${a.param}` : a.id)], 'in the Legendary band');
-  // the record: signed, Masterwork, the master's version and its lines
+  for (const a of d.lines) assert.ok(a.value >= AFFIX_RANGES[a.id].rare[0] && a.value <= AFFIX_RANGES[a.id].rare[1], 'in the Rare range');
+  // the record: signed, Masterwork, a craft with gems' version and its affixes
   const v = await verifyProductRecord(d.pieces[0].record, m.s.identityPublic, { subtle });
   assert.equal(v.ok, true, JSON.stringify(v));
-  assert.deepEqual([v.claims.q, v.claims.v, v.claims.l, v.claims.m, v.claims.a], [MASTERWORK, MINT_V_MASTER, masterRecordLines(d.lines), 'Mac', 1], 'AUDIT HORIZONTAL B1: the values signed');
+  assert.deepEqual([v.claims.q, v.claims.v, v.claims.g, v.claims.l, v.claims.m, v.claims.a], [MASTERWORK, MINT_V_GEMCRAFT, gemLinesOf(d.lines), undefined, 'Mac', 1], 'the values signed');
   // what it spent: the recipe's goods and the catalysts, each to nought
   for (const k of [...Object.keys(swordGoods()), ...Object.keys(CATS)]) assert.equal(m.held(k), 0, k);
   const row = m.raw.prepare('SELECT * FROM prof_masters WHERE player = ?').get(m.mac.id);
-  assert.deepEqual([row.recipe, row.day, JSON.parse(row.lines), row.provenance], [SWORD, utcDay(NOON), masterRecordLines(d.lines), d.pieces[0].provenance]);
+  assert.deepEqual([row.recipe, row.day, JSON.parse(row.lines), row.provenance], [SWORD, utcDay(NOON), gemLinesOf(d.lines), d.pieces[0].provenance]);
   const prod = m.raw.prepare('SELECT * FROM products WHERE provenance = ?').get(row.provenance);
   assert.deepEqual([prod.quality, prod.marked, prod.owner, prod.recipe, prod.bought_with], [MASTERWORK, 1, m.mac.id, SWORD, null]);
-  // the piece the client minted: Legendary, its lines, its maker's mark, no record, no enchantment
+  // the piece the client minted: Rare, its affixes, its maker's mark, no enchantment
   assert.equal(minted.length, 1);
   const sword = minted[0];
-  assert.deepEqual([sword.rarity, sword.affixes, sword.legendary, sword.enchantments ?? [], sword.quality, sword.maker], ['legendary', d.lines, undefined, [], MASTERWORK, 'Mac']);
+  assert.deepEqual([sword.rarity, sword.affixes, sword.legendary, sword.enchantments ?? [], sword.quality, sword.maker], ['rare', d.lines, undefined, [], MASTERWORK, 'Mac']);
   assert.equal(asMinted(sword), true, 'the market takes it as minted');
   assert.deepEqual(itemFindings(sword), [], 'the item law holds it lawful');
   const judged = judgeSave({ level: 10, goldPieces: 0, items: [sword] });
   assert.deepEqual(judged.findings, []);
-  assert.equal((await judgeProducts(m.s.env.DB, judged.provenances)).findings.length, 0, 'and its record agrees, line for line');
-  // a piece carrying other values than its record's is no Master's work of it
-  const forged = { ...sword, affixes: sword.affixes.map((a, i) => (i === 0 ? { ...a, value: a.value === 40 ? 39 : 40 } : a)) };
-  assert.deepEqual(itemFindings(forged), [], 'in the band, the law alone cannot tell');
+  assert.equal((await judgeProducts(m.s.env.DB, judged.provenances)).findings.length, 0, 'and its record agrees, gem for gem and strength for strength');
+  // a piece whose affix has another strength than its record's is no Master's work of it
+  const other = sword.affixes[1].strength === 'strong' ? 'good' : 'strong';
+  const forged = { ...sword, affixes: sword.affixes.map((a, i) => (i === 1 ? { ...a, strength: other, value: affixRangeAt(a, other)[1] } : a)) };
+  assert.deepEqual(itemFindings(forged), [], 'in the range, the law alone cannot tell');
   const fj = judgeSave({ level: 10, goldPieces: 0, items: [forged] });
   assert.deepEqual((await judgeProducts(m.s.env.DB, fj.provenances)).findings.map((f) => f.code), ['provenance'], 'the judge holds it to its record');
   // the state and the craft's word
@@ -224,38 +226,43 @@ test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own
   assert.equal(ring.body.ok, true, JSON.stringify(ring.body));
   assert.deepEqual([ring.body.gems, RING_GEMS.map((gem) => jeweler.held(gem))], [RING_GEMS, [0, 0, 0]], 'the gems are spent');
   assert.deepEqual({ ...wall(jeweler, ring.body) }, unwalled, 'a loose gem walls no Master\'s work, as it would a craft\'s');
-  assert.deepEqual(masterLinesOfRecord(readProductRecord(ring.body.pieces[0].record).l).map(masterKeyOf), RING_LINES);
-  assert.equal(masterSignature(ring.body.lines).split('|').length, 3);
+  assert.deepEqual(masterKeysOf(gemCraftOf(ring.body.pieces[0].record).affixes), RING_LINES);
+  assert.deepEqual(ring.body.lines.map((affix) => `gem:perfect-${affix.gemTable}`), RING_GEMS, 'each of its own gem');
 });
 
-/** A record's `l` as the piece carries its lines, spelled out here (the law's own reader is what these pins hold). */
+/** An older record's `l` as the piece carries its lines, spelled out here (the law's own reader is what these pins hold). */
 const asAffixes = (l) => l.map(([id, value, ...p]) => (p.length ? { id, param: p[0], value } : { id, value }));
 
-test('AUDIT HORIZONTAL B1 THE VALUES ARE THE RECORD\'S: the service rolls once and signs what it rolled - the row keeps it, a request asked again answers it, the mint lays it and the judge holds the piece to it; a record whose values its seed no longer rolls (a band moved since) is still its piece\'s word, and today\'s roll is not (mutants: the record signing the keys; the row keeping the keys; the values read at today\'s band)', async (t) => {
+test('a work made while a Master\'s work was a Legendary stays one: its record and its row keep the three lines they signed, a request asked again answers them, the mint lays them and the judge holds the piece to them; a work made now keeps its own the same way (mutants: the row keeping the keys; the older row unread; the values read at today\'s range)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const m = await stand({ stores: { ...swordGoods(), ...CATS } });
-  const one = await m.ask({ rid: 'mastr-000201', recipe: SWORD, gems: GEMS, lines: LINES, name: 'Mac' });
+  const asking = { rid: 'mastr-000201', recipe: SWORD, gems: GEMS, lines: LINES, name: 'Mac' };
+  const one = await m.ask(asking);
   assert.equal(one.body.ok, true, JSON.stringify(one.body));
   const prov = one.body.pieces[0].provenance;
   const c = readProductRecord(one.body.pieces[0].record);
-  assert.deepEqual(asAffixes(c.l), one.body.lines, 'the record signs the values the answer names');
-  assert.deepEqual(asAffixes(JSON.parse(m.raw.prepare('SELECT lines FROM prof_masters WHERE provenance = ?').get(prov).lines)), one.body.lines, 'and the row keeps them');
-  // a band moved since the work was made: the record signed values its seed no longer rolls - signed here as the service
-  // signs, the row beside it (the judge reads the products row's record, a request asked again the prof_masters row)
-  const then = c.l.map(([id, v, ...p]) => [id, v === AFFIX_RANGES[id].legendary[0] ? v + 1 : v - 1, ...p]);
-  const rec = await mintProductRecord({ p: c.p, s: c.s, h: c.h, r: c.r, q: c.q, m: c.m, c: c.c, a: c.a === 1, v: c.v, l: then }, await signingKey(m.s.env, subtle), { subtle, nowS: NOON });
+  assert.deepEqual(gemCraftOf(one.body.pieces[0].record).affixes, one.body.lines, 'the record signs the values the answer names');
+  const same = await m.ask(asking);
+  assert.deepEqual([same.body.repeat, same.body.lines, same.body.chosen], [true, one.body.lines, LINES], 'and the row keeps them');
+  // the same work as the service made it before: a Legendary's three lines, signed as it signed them, the row beside it
+  const then = [['damage', 31], ['stat', 12, 'strength'], ['elemental', 8, 'frost']];
+  const rec = await mintProductRecord({ p: c.p, s: c.s, h: c.h, r: c.r, q: c.q, m: c.m, c: c.c, a: c.a === 1, v: MINT_V_MASTER, l: then }, await signingKey(m.s.env, subtle), { subtle, nowS: NOON });
   m.raw.prepare('UPDATE products SET record = ? WHERE provenance = ?').run(rec, prov);
   m.raw.prepare('UPDATE prof_masters SET lines = ? WHERE provenance = ?').run(JSON.stringify(then), prov);
-  const again = await m.ask({ rid: 'mastr-000201', recipe: SWORD, gems: GEMS, lines: LINES, name: 'Mac' });
+  const again = await m.ask(asking);
   assert.deepEqual([again.body.repeat, again.body.lines, again.body.chosen], [true, asAffixes(then), LINES], 'the row\'s values, never a roll');
   const [piece] = mintPieces(again.body);
-  assert.deepEqual(piece.affixes, asAffixes(then), 'the mint lays what was signed');
+  assert.deepEqual([piece.rarity, piece.affixes], ['legendary', asAffixes(then)], 'the mint lays what was signed');
   assert.deepEqual(itemFindings(piece), []);
-  const judged = judgeSave({ level: 10, goldPieces: 0, items: [piece] });
-  assert.deepEqual((await judgeProducts(m.s.env.DB, judged.provenances)).findings, [], 'the judge holds it to its record');
-  const rolled = { ...piece, affixes: rollMasterLines(recipeById(SWORD), GEMS, LINES, c.c) };
-  assert.deepEqual(itemFindings(rolled), []);
-  assert.deepEqual((await judgeProducts(m.s.env.DB, judgeSave({ level: 10, goldPieces: 0, items: [rolled] }).provenances)).findings.map((f) => f.code), ['provenance'], 'today\'s roll of its seed is not what was signed');
+  const findings = async (item) => (await judgeProducts(m.s.env.DB, judgeSave({ level: 10, goldPieces: 0, items: [item] }).provenances)).findings.map((f) => f.code);
+  assert.deepEqual(await findings(piece), [], 'the judge holds it to its record');
+  const higher = { ...piece, affixes: piece.affixes.map((a, i) => (i === 0 ? { ...a, value: AFFIX_RANGES.damage.legendary[1] } : a)) };
+  assert.deepEqual(itemFindings(higher), [], 'in the range, the law alone cannot tell');
+  assert.deepEqual(await findings(higher), ['provenance'], 'a higher value is not what was signed');
+  const nowRolled = mintPieces(one.body)[0];
+  assert.deepEqual(await findings(nowRolled), ['provenance'], 'nor is a Rare one');
+  const imprinted = { ...piece, imprint: 'nightwhisper' };
+  assert.deepEqual([itemFindings(imprinted), await findings(imprinted)], [[], []], 'an imprint gem set in it is no fault');
 });
 
 test('AUDIT HORIZONTAL B2 A PLAIN CRAFT IS NO MASTER\'S WORK: a Smith at 90\'s Masterwork Iron Dagger, edited to a Legendary of three lines at their bands\' tops, passes the item law - the judge alone finds it, its record naming no lines (mutant: a record of no lines let through)', async (t) => {

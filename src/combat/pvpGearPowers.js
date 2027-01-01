@@ -5,7 +5,7 @@
 // striker's lines and powers add a percent and a flat to its blow, and the struck player's guard powers take a share off
 // what its armour lets through (refereeHealthMirror.js `guard`). Each side has its own top, inside PVP-HIT's cap. The
 // heals and saves (Vigil, Divine Grace, Hist-Sap, Unyielding) are the relay's to count; a foe group's bonus never fits one.
-import { readLines, powerOf } from '../systems/loot/lootRarity.js';
+import { readLines, powerIdsOf, powerOf } from '../systems/loot/lootRarity.js';
 import { wornPieces } from '../systems/loot/lootPowers.js';
 import { isHandWraps } from '../characters/handWrapsIds.js';
 import { isNight } from '../world/worldClock.js';
@@ -14,13 +14,11 @@ import { skyMinutes } from '../systems/worldTick.js';
 /** The tops, per cent: what all of a striker's gear adds to a blow, and what all of a fighter's guard powers take off. */
 export const PVP_GEAR = Object.freeze({ attack: 40, guard: 30 });
 
-/** A piece's power ids, as lootPowers.js reads them: a Legendary's record, a Rare's imprint, a Gilded's own. */
-const powerIds = (it) => [it?.rarity === 'legendary' ? it.legendary : null, it?.rarity === 'rare' ? it.imprint : null, it?.rarity === 'gilded' ? it.gilded : null];
 /** The worn powers, each once, with the piece that carries it - asleep in no duel (lootPowers.js wornPowers' setsDueling). */
 export function pvpWornPowers(entity) {
   const out = [], seen = new Set();
   for (const it of wornPieces(entity)) {
-    for (const id of powerIds(it)) {
+    for (const id of powerIdsOf(it)) {
       const power = typeof id === 'string' && !seen.has(id) ? powerOf(id) : null;
       if (!power) continue;
       seen.add(id);

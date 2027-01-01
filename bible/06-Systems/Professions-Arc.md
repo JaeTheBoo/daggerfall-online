@@ -327,15 +327,22 @@ recipe's materials. It leaves the affixes alone. Reforging (Enchanting 50) repla
 for 2 or 5 Arcane Essence, doubled for each earlier reforge of that piece. An affix a gem gave is replaced by another of
 the same gem's list, at the same strength.
 
-**A Master's work.** A Master may make one Legendary piece a UTC day, of a material that holds three gems. It takes
-three Perfect gems. The crafter chooses one affix of each gem's list (at most one spell affix), and the service rolls
-their values inside the Legendary band. It has no Legendary power, and no enchantment until its owner has one put on it
-at the item maker, which keeps its name. It spends the recipe's goods, the
-gems, 2 Heartwood, 3 Black Pearls and 1,000 Arcane Essence (`src/net/masterLaw.js`). They are spent as the goods are, of
-any origin: gathered, bought with silver or gold, traded or looted, loose first, then gold's, then bought, own last.
+**A Master's work.** A Master may choose the affixes of one piece a UTC day, of a material that holds three gems. It
+takes three Perfect gems. The crafter chooses one affix of each gem's list (at most one spell affix, and no
+enchantment), and no gem rolls chaos. In all else it is the Rare Masterwork any craft with gems makes. The service rolls
+each value inside the Rare band and raises the weakest affix one strength. A weapon may have a technique. It takes a
+reroll and a hone as any Rare does.
+
+It spends the recipe's goods, the gems, 2 Heartwood, 3 Black Pearls and 1,000 Arcane Essence (`src/net/masterLaw.js`).
+They are spent as the goods are, of any origin: gathered, bought with silver or gold, traded or looted, loose first, then
+gold's, then bought, own last.
 
 A Master's work is never walled: it sells on the market for gold or silver, whatever its goods and catalysts were
 (`server-account/src/masterWork.js`). A craft's piece is walled as before: loose or gold-bought goods wall it to gold.
+
+An older Master's work is a Legendary with no Legendary power. Its record signs three lines in the Legendary band, and the
+piece keeps them. It takes no reroll and no hone, and the item maker keeps its name. Both kinds take an imprint gem
+(`Imprint-Gems.md`).
 
 **Marks.** Only the account service holds Marks, and it mints them only for acts a server witnessed: Court writs,
 crafting writs, gate, raid, serpent, Elite Breach and fallen-star receipts (together at most 150 a day), Siege
@@ -408,8 +415,8 @@ tree draws none: the forest's tree is its node, outlined as Logging's are.
   spoils enter them; a pack item the service never counted never does (`src/net/bagLaw.js`).
 - **The nodes are the clock's; yields are the service's** (`src/net/nodeLaw.js` `NODE_SALT`).
 - **The hands do the work** (Mac): every harvest and craft is an act the player plays.
-- **Crafting does not retire loot** (Mac): a craft reaches Rare, with three affixes where found gear may have more, and
-  a Master's work Legendary. Aetheric, Artifact and Sigil pieces are never craftable (`src/net/masterLaw.js`).
+- **Crafting does not retire loot** (Mac): a craft reaches Rare, a Master's work too, with three affixes where found
+  gear may have more. Aetheric, Artifact and Sigil pieces are never craftable (`src/net/masterLaw.js`).
 - **Marks, not gold** (Mac): everything priced between players is in Marks, and gold never buys Marks
   (`src/net/marksLaw.js` `MARKS_BANK`).
 - **No day's cap on life skills** (Mac). Two bounds stand against a modified client: four unconfirmed dungeon veins an

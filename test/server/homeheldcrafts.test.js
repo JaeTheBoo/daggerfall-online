@@ -23,7 +23,7 @@ import { setActHome } from '../../src/systems/realmActs.js';
 import { craftPresses, craftServed, imprintTurnAsk } from '../../src/systems/item/craftAsk.js';
 import { setCraftDoor, craftDoorPresses } from '../../src/systems/item/craftDoor.js';
 import { CODEX_SAVE_VENDOR, IMPRINT_PRICE, IMPRINTS_TURNED_MOST } from '../../src/systems/loot/lootImprint.js';
-import { imprintGem, legendary as legendaryOf, makings, rareWeapon } from '../imprintPieces.mjs';
+import { imprintGem, legendary as legendaryOf, makings, masterWork, rareWeapon } from '../imprintPieces.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -168,6 +168,32 @@ test(
     assert.ok(pieceOf(kept, U(3)));
   },
 );
+
+test("a gem is set in a Master's work at the home, in an older one too, and the page's checkpoint keeps it", { skip }, async () => {
+  const works = [false, true].map((isOlder, n) =>
+    Object.assign(masterWork('longsword:daedric', { isOlder, sockets: ['empty'] }), { uid: U(n + 1) }),
+  );
+  const X = await homeIn([...works, gem(U(7)), gem(U(8), 'graveward')]);
+  for (const [piece, power] of [
+    [U(1), U(7)],
+    [U(2), U(8)],
+  ]) {
+    const did = await X.ask('imprintSet', { u: piece, g: power });
+    assert.equal(did?.ok, true, JSON.stringify(did));
+    X.lay(did);
+  }
+  const kept = X.kept();
+  assert.deepEqual(
+    [U(1), U(2)].map((uid) => [pieceOf(kept, uid).rarity, pieceOf(kept, uid).imprint]),
+    [
+      ['rare', 'nightwhisper'],
+      ['legendary', 'graveward'],
+    ],
+  );
+  assert.deepEqual(gemsOf(kept), [], 'both gems are spent');
+  assert.equal(pieces(await X.checkpoint(X.page)), pieces(kept));
+  assert.equal(X.home.held.flags ?? null, null, 'no rule spoke');
+});
 
 test('a gem or a power a page made on its own is refused and put back', { skip }, async () => {
   const X = await homeIn([rare(U(2)), ...makings()], 9_000);
