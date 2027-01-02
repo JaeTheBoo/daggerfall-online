@@ -1194,7 +1194,7 @@ const BUNDLE_ART = new Map([
   // names their records, and the page reads them from the player's data.
   ['vendor/dwemer-ruin/DungeonPack/pictures/',
     { manifest: 'vendor/dwemer-ruin/dwemer-ruin.files.json',
-      why: "THIRD-PARTY - the Dwemer Ruin dungeon pack; the textures of Dungeons of Daggerfall 1.0 (Kamer and Diema), carried on their permission, and of nine free packs (CC BY 4.0, BSD 3-Clause and CC0), with two drawn for the game - the 65 its listing names, none of them a picture any TEXTURE record covers or lies under; the four that are repaints are REPAINTED_FILES' (see vendor/dwemer-ruin/README.md)" }],
+      why: "THIRD-PARTY - the Dwemer Ruin dungeon pack; the textures of Dungeons of Daggerfall 1.0 (Kamer and Diema), carried on their permission, and of nine free packs (CC BY 4.0, BSD 3-Clause and CC0), with two drawn for the game - the 66 its listing names, none of them a picture any TEXTURE record covers or lies under; the four that are repaints are REPAINTED_FILES' (see vendor/dwemer-ruin/README.md)" }],
   ['vendor/windfall/Textures/',
     { manifest: 'vendor/windfall/windfall.files.json',
       why: "THIRD-PARTY - Windfall 1.0.0 (demifiend000), carried on Mac's word of the author's permission; the mod's own leaf sheets and snowflake, RGBA32 with one mip in the bundle - each PNG is the texture exactly (see vendor/windfall/README.md)" }],

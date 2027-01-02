@@ -13,6 +13,7 @@ import { getDFBlockReplacementData } from '../../src/formats/worldData/worldData
 import { customModelFor, _resetCustomModels } from '../../src/world/customModels.js';
 import { decodedTextureTopDown, hasTextureReplacement, isVendorArchive, preloadTextureArchive, setTextureDeriveContext } from '../../src/systems/textureReplacement.js';
 import { packPictureArchive } from '../../src/world/dungeonPacks/packNumbers.js';
+import { layPackDungeon } from '../../src/world/dungeonPacks/packDraw.js';
 import { lairCellOf, lairPlaceId, lairSite } from '../../src/world/tamrielDungeons.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { rollLairDay, rolledDayOf, DEFAULT_DAY_ODDS } from '../../src/world/dungeon/dungeonDayRoll.js';
@@ -28,6 +29,7 @@ import { tamrielReady } from '../../game-server/src/serverTamriel.js';
 import { SERVICES, patternTest } from '../../infra/realm/runningCode.mjs';
 import { FIRST_VISIT_COMPUTATIONS, computationReach } from '../../tools/computationPin.mjs';
 import { pageLairHost } from './pageLairs.mjs';
+import { lairOf } from '../world/dungeonPackFixture.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -80,6 +82,21 @@ test('dungeon packs: every file a shipped pack names is there, its pictures of t
       if (cell.start) assert.ok(starts.length, `${cell.name} has no place to arrive at`);
     }
     assert.ok(pack.cells.some((cell) => cell.random && cell.start), `${entry.slug} can lay a random dungeon`);
+  }
+});
+
+test('dungeon packs: every random cell of a shipped pack is laid on some day', () => {
+  _resetPacks();
+  for (const entry of DUNGEON_PACKS) {
+    const open = openServerPack(entry, folderOf(entry));
+    const waiting = new Map(open.pack.cells.filter((cell) => cell.random).map((cell) => [cell.block, cell.name]));
+    const sizes = ['small', 'medium', 'full', 'huge'];
+    const choice = { whole: null, entrance: null, name: null };
+    for (let i = 0; i < 40_000 && waiting.size; i++) {
+      const roll = { size: sizes[i % sizes.length], layoutSeed: Math.imul(i + 1, 2654435761) >>> 0 };
+      for (const { blockName } of layPackDungeon(lairOf(null), open, roll, choice).dungeon.blocks) waiting.delete(blockName);
+    }
+    assert.deepEqual([...waiting.values()], [], `${entry.slug}: cells too heavy to be laid`);
   }
 });
 

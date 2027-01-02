@@ -31,7 +31,8 @@ game server lay the same dungeon from the same files. The first pack is the Dwem
 - **A random dungeon** (`randomPackBlocks`) begins with a cell that has a way in. A full roll asks for a second inner
   cell and a huge one for a third. Every open side is closed with one of the pack's border cells, or with the place's
   own where the pack has none. A budget of triangles and monsters has the last word, so a heavy cell stands alone or
-  takes light borders (`PACK_TRIANGLES_MAX`, `PACK_MONSTERS_MAX`).
+  takes light borders (`PACK_TRIANGLES_MAX`, `PACK_MONSTERS_MAX`). A cell that does not fit with four of the lightest
+  borders is never laid to begin with. So the Dwemer ruins' entry asks for 95 monsters, where the usual most is 75.
 - **A cell that is not random** is laid only by a whole dungeon that names it. The Dwemer ruins' two quest cells are
   such cells.
 - **The room** (`src/net/instanceRoom.js`) carries the pack's word after the size, `.c901` for the first pack
@@ -110,4 +111,5 @@ them do what `pack` does here. The steps, their order and the switch are the sam
 - `test/world/dungeonpack_files.test.js` - the shipped pack opens whole, its objects and animations, and what a broken
   pack says
 - `test/world/dungeonpack_draw.test.js` - which dungeons a pack takes, what it lays, the names, the land and the bench
-- `test/server/gameserver_dungeonpacks.test.js` - the game server lays a pack's dungeon as the page does
+- `test/server/gameserver_dungeonpacks.test.js` - the game server lays a pack's dungeon as the page does, and every
+  random cell of a shipped pack is laid on some day

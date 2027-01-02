@@ -34,6 +34,12 @@ Dungeon cells:
   NP49E00P.RDB = Dwemer Trap Vault
   NP49E00Q.RDB = Dwemer Fungus Farms
   NP49E00R.RDB = Daedra-Held Dwemer Ruin
+  NP49E00V.RDB = Dwemer Great Orrery
+  NP49E00W.RDB = Dwemer Factory
+  NP49E00X.RDB = Dwemer Caved-in Facility
+  NP49E00Y.RDB = Dwemer Bottomless Chasm
+  BP49E00Z.RDB = Dwemer Border Mixed Quarters
+  BP49E010.RDB = Dwemer Border Jail
 
 Entrances:
   DM49E00S.RMB = Dwemer Entrance
@@ -89,6 +95,7 @@ Imported models. Before you share the pack, check that whoever made each lets yo
   8000412 = 864078 (Dungeons of Daggerfall)
   8000413 = 864081 (Dungeons of Daggerfall)
   8000414 = 864082 (Dungeons of Daggerfall)
+  8000423 = 864092 (Dungeons of Daggerfall)
   8000426 = 864095 (Dungeons of Daggerfall)
   8000445 = PSX medieval house (Creature)
   8000448 = Medieval house 2 (Daniel Andersson)
@@ -118,6 +125,7 @@ Imported models. Before you share the pack, check that whoever made each lets yo
   8000593 = Wall pane wood window (Kenney)
   8000595 = Water (Kenney)
   8000600 = Backpack (LibreQuake)
+  8000607 = Knight figure (LibreQuake)
   8000616 = Alchemy flask type 1 (Oxygen3D)
   8000617 = Alchemy flask type 2 (Oxygen3D)
   8000618 = Alchemy flask type 3 (Oxygen3D)
@@ -182,6 +190,7 @@ Imported models. Before you share the pack, check that whoever made each lets yo
   8000787 = Chimney end (Village)
   8000819 = Hay (Village)
   8000820 = Hay covered (Village)
+  8000822 = Hay dry (Village)
   8000823 = Haybale (Village)
   8000824 = Haybale dry (Village)
   8000829 = Jutesack closed (Village)
@@ -202,9 +211,14 @@ Imported models. Before you share the pack, check that whoever made each lets yo
   8000923 = Terracotta vase small (Village)
   8000928 = Vine hanging (Village)
   8000929 = Vine hanging alt (Village)
+  8000954 = Rock 03 (Yughues)
+  8000956 = Rock 05 (Yughues)
+  8000957 = Rock 06 (Yughues)
   8000958 = Rock 07 (Yughues)
   8000959 = Rock 08 (Yughues)
+  8000962 = Rock 11 (Yughues)
   8000963 = Rock 12 (Yughues)
+  8000966 = Rock 15 (Yughues)
   8000967 = Rock 16 (Yughues)
   8000970 = Rock 19 (Yughues)
   8000971 = Rock 20 (Yughues)
@@ -216,14 +230,17 @@ Imported models. Before you share the pack, check that whoever made each lets yo
   8000985 = Rock 34 (Yughues)
   8000987 = Rock 36 (Yughues)
   8000993 = Rock 42 (Yughues)
+  8000997 = Rock 46 (Yughues)
   8001000 = Rock heap 01 (Yughues)
   8001001 = Rock heap 02 (Yughues)
   8001002 = Rock heap 03 (Yughues)
   8001003 = Rock heap 04 (Yughues)
   8001005 = Rock heap 06 (Yughues)
   8001006 = Rock heap 07 (Yughues)
+  8001007 = Rock heap 08 (Yughues)
   8001008 = Rock heap 09 (Yughues)
   8001009 = Rock heap 10 (Yughues)
+  8001010 = Rock heap 11 (Yughues)
   8001011 = Dwemer Heavens, outer ring
   8001012 = Dwemer Heavens, middle ring
   8001013 = Dwemer Heavens, inner ring with crystal

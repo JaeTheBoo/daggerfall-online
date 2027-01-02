@@ -259,6 +259,60 @@
       "start": true,
       "triangles": 55224,
       "monsters": 21
+    },
+    {
+      "id": 31,
+      "block": "NP49E00V.RDB",
+      "name": "Dwemer Great Orrery",
+      "random": true,
+      "start": true,
+      "triangles": 53621,
+      "monsters": 15
+    },
+    {
+      "id": 32,
+      "block": "NP49E00W.RDB",
+      "name": "Dwemer Factory",
+      "random": true,
+      "start": true,
+      "triangles": 49522,
+      "monsters": 15
+    },
+    {
+      "id": 33,
+      "block": "NP49E00X.RDB",
+      "name": "Dwemer Caved-in Facility",
+      "random": true,
+      "start": true,
+      "triangles": 38389,
+      "monsters": 16
+    },
+    {
+      "id": 34,
+      "block": "NP49E00Y.RDB",
+      "name": "Dwemer Bottomless Chasm",
+      "random": true,
+      "start": true,
+      "triangles": 55572,
+      "monsters": 26
+    },
+    {
+      "id": 35,
+      "block": "BP49E00Z.RDB",
+      "name": "Dwemer Border Mixed Quarters",
+      "random": true,
+      "start": false,
+      "triangles": 42591,
+      "monsters": 16
+    },
+    {
+      "id": 36,
+      "block": "BP49E010.RDB",
+      "name": "Dwemer Border Jail",
+      "random": true,
+      "start": false,
+      "triangles": 41755,
+      "monsters": 19
     }
   ],
   "entrances": [
@@ -3114,105 +3168,7 @@
           15,
           85
         ]
-      ],
-      "objects": {
-        "75": {
-          "animation": {
-            "active": true,
-            "steps": [
-              {
-                "do": "turn",
-                "by": [
-                  0.0,
-                  360.0,
-                  0.0
-                ],
-                "seconds": 20.0
-              }
-            ]
-          }
-        },
-        "76": {
-          "animation": {
-            "active": true,
-            "steps": [
-              {
-                "do": "turn",
-                "by": [
-                  0.0,
-                  -360.0,
-                  0.0
-                ],
-                "seconds": 15.0
-              }
-            ]
-          }
-        },
-        "77": {
-          "animation": {
-            "active": true,
-            "steps": [
-              {
-                "do": "turn",
-                "by": [
-                  0.0,
-                  360.0,
-                  0.0
-                ],
-                "seconds": 12.0
-              }
-            ]
-          }
-        },
-        "78": {
-          "animation": {
-            "active": true,
-            "steps": [
-              {
-                "do": "turn",
-                "by": [
-                  0.0,
-                  360.0,
-                  0.0
-                ],
-                "seconds": 14.0
-              }
-            ]
-          }
-        },
-        "79": {
-          "animation": {
-            "active": true,
-            "steps": [
-              {
-                "do": "turn",
-                "by": [
-                  0.0,
-                  360.0,
-                  0.0
-                ],
-                "seconds": 20.0
-              }
-            ]
-          }
-        },
-        "80": {
-          "animation": {
-            "active": true,
-            "steps": [
-              {
-                "do": "turn",
-                "by": [
-                  0.0,
-                  360.0,
-                  0.0
-                ],
-                "seconds": 28.0
-              }
-            ]
-          }
-        }
-      }
+      ]
     }
   ],
   "dungeons": [],
@@ -3602,10 +3558,18 @@
       "triangles": 12
     },
     {
+      "id": 8000423,
+      "name": "864092 (Dungeons of Daggerfall)",
+      "file": "models/0.bin.gz",
+      "offset": 409992,
+      "length": 4028,
+      "triangles": 68
+    },
+    {
       "id": 8000426,
       "name": "864095 (Dungeons of Daggerfall)",
       "file": "models/0.bin.gz",
-      "offset": 409992,
+      "offset": 414020,
       "length": 764,
       "triangles": 12
     },
@@ -3613,7 +3577,7 @@
       "id": 8000445,
       "name": "PSX medieval house (Creature)",
       "file": "models/0.bin.gz",
-      "offset": 410756,
+      "offset": 414784,
       "length": 6416,
       "triangles": 120
     },
@@ -3621,7 +3585,7 @@
       "id": 8000448,
       "name": "Medieval house 2 (Daniel Andersson)",
       "file": "models/0.bin.gz",
-      "offset": 417172,
+      "offset": 421200,
       "length": 555896,
       "triangles": 6616
     },
@@ -3629,7 +3593,7 @@
       "id": 8000449,
       "name": "Medieval house 3 (Daniel Andersson)",
       "file": "models/0.bin.gz",
-      "offset": 973068,
+      "offset": 977096,
       "length": 865688,
       "triangles": 10304
     },
@@ -3637,7 +3601,7 @@
       "id": 8000463,
       "name": "Chain (Goblinatron)",
       "file": "models/0.bin.gz",
-      "offset": 1838756,
+      "offset": 1842784,
       "length": 3392,
       "triangles": 40
     },
@@ -3645,7 +3609,7 @@
       "id": 8000466,
       "name": "Debris (Goblinatron)",
       "file": "models/0.bin.gz",
-      "offset": 1842148,
+      "offset": 1846176,
       "length": 9104,
       "triangles": 148
     },
@@ -3653,7 +3617,7 @@
       "id": 8000473,
       "name": "Hexagon (Goblinatron)",
       "file": "models/0.bin.gz",
-      "offset": 1851252,
+      "offset": 1855280,
       "length": 1856,
       "triangles": 32
     },
@@ -3661,7 +3625,7 @@
       "id": 8000475,
       "name": "Pillar collapsed 1 (Goblinatron)",
       "file": "models/0.bin.gz",
-      "offset": 1853108,
+      "offset": 1857136,
       "length": 7304,
       "triangles": 130
     },
@@ -3669,7 +3633,7 @@
       "id": 8000476,
       "name": "Pillar collapsed 2 (Goblinatron)",
       "file": "models/0.bin.gz",
-      "offset": 1860412,
+      "offset": 1864440,
       "length": 2000,
       "triangles": 36
     },
@@ -3677,7 +3641,7 @@
       "id": 8000477,
       "name": "Skull wall (Goblinatron)",
       "file": "models/0.bin.gz",
-      "offset": 1862412,
+      "offset": 1866440,
       "length": 2912,
       "triangles": 56
     },
@@ -3685,7 +3649,7 @@
       "id": 8000479,
       "name": "Spikes (Goblinatron)",
       "file": "models/0.bin.gz",
-      "offset": 1865324,
+      "offset": 1869352,
       "length": 5960,
       "triangles": 78
     },
@@ -3693,7 +3657,7 @@
       "id": 8000491,
       "name": "Wall ruin (Goblinatron)",
       "file": "models/0.bin.gz",
-      "offset": 1871284,
+      "offset": 1875312,
       "length": 1952,
       "triangles": 32
     },
@@ -3701,7 +3665,7 @@
       "id": 8000495,
       "name": "Barrels (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1873236,
+      "offset": 1877264,
       "length": 28352,
       "triangles": 337
     },
@@ -3709,7 +3673,7 @@
       "id": 8000501,
       "name": "Column (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1901588,
+      "offset": 1905616,
       "length": 764,
       "triangles": 12
     },
@@ -3717,7 +3681,7 @@
       "id": 8000507,
       "name": "Detail crate (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1902352,
+      "offset": 1906380,
       "length": 752,
       "triangles": 12
     },
@@ -3725,7 +3689,7 @@
       "id": 8000508,
       "name": "Detail crate ropes (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1903104,
+      "offset": 1907132,
       "length": 2684,
       "triangles": 44
     },
@@ -3733,7 +3697,7 @@
       "id": 8000509,
       "name": "Detail crate small (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1905788,
+      "offset": 1909816,
       "length": 752,
       "triangles": 12
     },
@@ -3741,7 +3705,7 @@
       "id": 8000510,
       "name": "Dock corner (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1906540,
+      "offset": 1910568,
       "length": 1700,
       "triangles": 30
     },
@@ -3749,7 +3713,7 @@
       "id": 8000529,
       "name": "Pulley crate (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1908240,
+      "offset": 1912268,
       "length": 7784,
       "triangles": 92
     },
@@ -3757,7 +3721,7 @@
       "id": 8000542,
       "name": "Structure (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1916024,
+      "offset": 1920052,
       "length": 12968,
       "triangles": 154
     },
@@ -3765,7 +3729,7 @@
       "id": 8000543,
       "name": "Structure cross (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1928992,
+      "offset": 1933020,
       "length": 14312,
       "triangles": 170
     },
@@ -3773,7 +3737,7 @@
       "id": 8000544,
       "name": "Structure pole (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1943304,
+      "offset": 1947332,
       "length": 752,
       "triangles": 12
     },
@@ -3781,7 +3745,7 @@
       "id": 8000546,
       "name": "Structure wall (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1944056,
+      "offset": 1948084,
       "length": 7280,
       "triangles": 86
     },
@@ -3789,7 +3753,7 @@
       "id": 8000547,
       "name": "Structure wall cross (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1951336,
+      "offset": 1955364,
       "length": 5912,
       "triangles": 70
     },
@@ -3797,7 +3761,7 @@
       "id": 8000591,
       "name": "Wall pane wood (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1957248,
+      "offset": 1961276,
       "length": 1052,
       "triangles": 12
     },
@@ -3805,7 +3769,7 @@
       "id": 8000592,
       "name": "Wall pane wood door (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1958300,
+      "offset": 1962328,
       "length": 3080,
       "triangles": 36
     },
@@ -3813,7 +3777,7 @@
       "id": 8000593,
       "name": "Wall pane wood window (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1961380,
+      "offset": 1965408,
       "length": 3584,
       "triangles": 42
     },
@@ -3821,7 +3785,7 @@
       "id": 8000595,
       "name": "Water (Kenney)",
       "file": "models/0.bin.gz",
-      "offset": 1964964,
+      "offset": 1968992,
       "length": 2720,
       "triangles": 32
     },
@@ -3829,15 +3793,23 @@
       "id": 8000600,
       "name": "Backpack (LibreQuake)",
       "file": "models/0.bin.gz",
-      "offset": 1967684,
+      "offset": 1971712,
       "length": 7136,
       "triangles": 104
+    },
+    {
+      "id": 8000607,
+      "name": "Knight figure (LibreQuake)",
+      "file": "models/0.bin.gz",
+      "offset": 1978848,
+      "length": 34388,
+      "triangles": 409
     },
     {
       "id": 8000616,
       "name": "Alchemy flask type 1 (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 1974820,
+      "offset": 2013236,
       "length": 6104,
       "triangles": 160
     },
@@ -3845,7 +3817,7 @@
       "id": 8000617,
       "name": "Alchemy flask type 2 (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 1980924,
+      "offset": 2019340,
       "length": 4136,
       "triangles": 96
     },
@@ -3853,7 +3825,7 @@
       "id": 8000618,
       "name": "Alchemy flask type 3 (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 1985060,
+      "offset": 2023476,
       "length": 5240,
       "triangles": 128
     },
@@ -3861,7 +3833,7 @@
       "id": 8000620,
       "name": "Alchemy flask type 5 (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 1990300,
+      "offset": 2028716,
       "length": 5648,
       "triangles": 128
     },
@@ -3869,7 +3841,7 @@
       "id": 8000622,
       "name": "Alchemy table (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 1995948,
+      "offset": 2034364,
       "length": 22400,
       "triangles": 370
     },
@@ -3877,7 +3849,7 @@
       "id": 8000623,
       "name": "Amulet (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2018348,
+      "offset": 2056764,
       "length": 4016,
       "triangles": 116
     },
@@ -3885,7 +3857,7 @@
       "id": 8000625,
       "name": "Arrows (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2022364,
+      "offset": 2060780,
       "length": 8432,
       "triangles": 100
     },
@@ -3893,7 +3865,7 @@
       "id": 8000626,
       "name": "Axe trap (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2030796,
+      "offset": 2069212,
       "length": 18416,
       "triangles": 430
     },
@@ -3901,7 +3873,7 @@
       "id": 8000631,
       "name": "Boulder (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2049212,
+      "offset": 2087628,
       "length": 2720,
       "triangles": 80
     },
@@ -3909,7 +3881,7 @@
       "id": 8000634,
       "name": "Brick (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2051932,
+      "offset": 2090348,
       "length": 752,
       "triangles": 12
     },
@@ -3917,7 +3889,7 @@
       "id": 8000635,
       "name": "Broken wooden barrel (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2052684,
+      "offset": 2091100,
       "length": 11552,
       "triangles": 236
     },
@@ -3925,7 +3897,7 @@
       "id": 8000636,
       "name": "Broken wooden chair (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2064236,
+      "offset": 2102652,
       "length": 13220,
       "triangles": 157
     },
@@ -3933,7 +3905,7 @@
       "id": 8000637,
       "name": "Cage trap (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2077456,
+      "offset": 2115872,
       "length": 36896,
       "triangles": 768
     },
@@ -3941,7 +3913,7 @@
       "id": 8000638,
       "name": "Candles set (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2114352,
+      "offset": 2152768,
       "length": 10040,
       "triangles": 232
     },
@@ -3949,7 +3921,7 @@
       "id": 8000639,
       "name": "Carpet (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2124392,
+      "offset": 2162808,
       "length": 968,
       "triangles": 14
     },
@@ -3957,7 +3929,7 @@
       "id": 8000640,
       "name": "Cauldron (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2125360,
+      "offset": 2163776,
       "length": 8744,
       "triangles": 260
     },
@@ -3965,7 +3937,7 @@
       "id": 8000643,
       "name": "Coin set (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2134104,
+      "offset": 2172520,
       "length": 18824,
       "triangles": 458
     },
@@ -3973,7 +3945,7 @@
       "id": 8000648,
       "name": "Crown (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2152928,
+      "offset": 2191344,
       "length": 5792,
       "triangles": 128
     },
@@ -3981,7 +3953,7 @@
       "id": 8000656,
       "name": "Diamond (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2158720,
+      "offset": 2197136,
       "length": 1448,
       "triangles": 32
     },
@@ -3989,7 +3961,7 @@
       "id": 8000660,
       "name": "Flask rack type 3 (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2160168,
+      "offset": 2198584,
       "length": 10904,
       "triangles": 274
     },
@@ -3997,7 +3969,7 @@
       "id": 8000666,
       "name": "Floor spikes (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2171072,
+      "offset": 2209488,
       "length": 21512,
       "triangles": 478
     },
@@ -4005,7 +3977,7 @@
       "id": 8000667,
       "name": "Gold bar 1 (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2192584,
+      "offset": 2231000,
       "length": 752,
       "triangles": 12
     },
@@ -4013,7 +3985,7 @@
       "id": 8000668,
       "name": "Guillotine (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2193336,
+      "offset": 2231752,
       "length": 31196,
       "triangles": 371
     },
@@ -4021,7 +3993,7 @@
       "id": 8000676,
       "name": "Lectern (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2224532,
+      "offset": 2262948,
       "length": 9032,
       "triangles": 172
     },
@@ -4029,7 +4001,7 @@
       "id": 8000677,
       "name": "Lid sarcophagus (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2233564,
+      "offset": 2271980,
       "length": 1184,
       "triangles": 20
     },
@@ -4037,7 +4009,7 @@
       "id": 8000683,
       "name": "Mushrooms (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2234748,
+      "offset": 2273164,
       "length": 8696,
       "triangles": 216
     },
@@ -4045,7 +4017,7 @@
       "id": 8000686,
       "name": "Pentagram (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2243444,
+      "offset": 2281860,
       "length": 4376,
       "triangles": 108
     },
@@ -4053,7 +4025,7 @@
       "id": 8000687,
       "name": "Pillory (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2247820,
+      "offset": 2286236,
       "length": 27752,
       "triangles": 330
     },
@@ -4061,7 +4033,7 @@
       "id": 8000688,
       "name": "Plank barricade (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2275572,
+      "offset": 2313988,
       "length": 3104,
       "triangles": 60
     },
@@ -4069,7 +4041,7 @@
       "id": 8000692,
       "name": "Rusty sword (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2278676,
+      "offset": 2317092,
       "length": 5648,
       "triangles": 120
     },
@@ -4077,7 +4049,7 @@
       "id": 8000693,
       "name": "Sarcophagus (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2284324,
+      "offset": 2322740,
       "length": 12416,
       "triangles": 212
     },
@@ -4085,7 +4057,7 @@
       "id": 8000694,
       "name": "Saw floor (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2296740,
+      "offset": 2335156,
       "length": 2552,
       "triangles": 30
     },
@@ -4093,7 +4065,7 @@
       "id": 8000695,
       "name": "Saw horizontal (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2299292,
+      "offset": 2337708,
       "length": 23432,
       "triangles": 516
     },
@@ -4101,7 +4073,7 @@
       "id": 8000696,
       "name": "Saw vertical (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2322724,
+      "offset": 2361140,
       "length": 23432,
       "triangles": 516
     },
@@ -4109,7 +4081,7 @@
       "id": 8000697,
       "name": "Saw wall (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2346156,
+      "offset": 2384572,
       "length": 1592,
       "triangles": 26
     },
@@ -4117,7 +4089,7 @@
       "id": 8000701,
       "name": "Shackles (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2347748,
+      "offset": 2386164,
       "length": 23936,
       "triangles": 460
     },
@@ -4125,7 +4097,7 @@
       "id": 8000702,
       "name": "Shield (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2371684,
+      "offset": 2410100,
       "length": 9008,
       "triangles": 236
     },
@@ -4133,7 +4105,7 @@
       "id": 8000703,
       "name": "Skull (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2380692,
+      "offset": 2419108,
       "length": 21872,
       "triangles": 606
     },
@@ -4141,7 +4113,7 @@
       "id": 8000704,
       "name": "Spikes (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2402564,
+      "offset": 2440980,
       "length": 8432,
       "triangles": 100
     },
@@ -4149,7 +4121,7 @@
       "id": 8000706,
       "name": "Stone throne (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2410996,
+      "offset": 2449412,
       "length": 17480,
       "triangles": 276
     },
@@ -4157,7 +4129,7 @@
       "id": 8000715,
       "name": "Wall shield (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2428476,
+      "offset": 2466892,
       "length": 4784,
       "triangles": 124
     },
@@ -4165,7 +4137,7 @@
       "id": 8000717,
       "name": "Weapon rack (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2433260,
+      "offset": 2471676,
       "length": 5384,
       "triangles": 102
     },
@@ -4173,7 +4145,7 @@
       "id": 8000719,
       "name": "Wooden barrel (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2438644,
+      "offset": 2477060,
       "length": 13712,
       "triangles": 356
     },
@@ -4181,7 +4153,7 @@
       "id": 8000720,
       "name": "Wooden bench (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2452356,
+      "offset": 2490772,
       "length": 7376,
       "triangles": 148
     },
@@ -4189,7 +4161,7 @@
       "id": 8000721,
       "name": "Wooden chair (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2459732,
+      "offset": 2498148,
       "length": 10496,
       "triangles": 192
     },
@@ -4197,7 +4169,7 @@
       "id": 8000722,
       "name": "Wooden chest (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2470228,
+      "offset": 2508644,
       "length": 5552,
       "triangles": 92
     },
@@ -4205,7 +4177,7 @@
       "id": 8000724,
       "name": "Wooden rack type 1 (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2475780,
+      "offset": 2514196,
       "length": 21872,
       "triangles": 360
     },
@@ -4213,7 +4185,7 @@
       "id": 8000725,
       "name": "Wooden rack type 2 (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2497652,
+      "offset": 2536068,
       "length": 5264,
       "triangles": 100
     },
@@ -4221,7 +4193,7 @@
       "id": 8000726,
       "name": "Wooden rack type 3 (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2502916,
+      "offset": 2541332,
       "length": 17408,
       "triangles": 272
     },
@@ -4229,7 +4201,7 @@
       "id": 8000727,
       "name": "Wooden table (Oxygen3D)",
       "file": "models/0.bin.gz",
-      "offset": 2520324,
+      "offset": 2558740,
       "length": 12032,
       "triangles": 248
     },
@@ -4237,7 +4209,7 @@
       "id": 8000729,
       "name": "Low spiked fence (Wortmann)",
       "file": "models/0.bin.gz",
-      "offset": 2532356,
+      "offset": 2570772,
       "length": 34016,
       "triangles": 520
     },
@@ -4245,7 +4217,7 @@
       "id": 8000755,
       "name": "Baguette (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2566372,
+      "offset": 2604788,
       "length": 6848,
       "triangles": 104
     },
@@ -4253,7 +4225,7 @@
       "id": 8000756,
       "name": "Barrel (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2573220,
+      "offset": 2611636,
       "length": 14972,
       "triangles": 252
     },
@@ -4261,7 +4233,7 @@
       "id": 8000757,
       "name": "Barrel apples (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2588192,
+      "offset": 2626608,
       "length": 24968,
       "triangles": 392
     },
@@ -4269,7 +4241,7 @@
       "id": 8000761,
       "name": "Barrel eggplant (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2613160,
+      "offset": 2651576,
       "length": 30440,
       "triangles": 508
     },
@@ -4277,7 +4249,7 @@
       "id": 8000769,
       "name": "Barrel onion (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2643600,
+      "offset": 2682016,
       "length": 33068,
       "triangles": 393
     },
@@ -4285,7 +4257,7 @@
       "id": 8000771,
       "name": "Barrel open (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2676668,
+      "offset": 2715084,
       "length": 27176,
       "triangles": 323
     },
@@ -4293,7 +4265,7 @@
       "id": 8000773,
       "name": "Barrel potatoes (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2703844,
+      "offset": 2742260,
       "length": 27224,
       "triangles": 464
     },
@@ -4301,7 +4273,7 @@
       "id": 8000779,
       "name": "Basket eggplants (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2731068,
+      "offset": 2769484,
       "length": 9968,
       "triangles": 176
     },
@@ -4309,7 +4281,7 @@
       "id": 8000784,
       "name": "Bread (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2741036,
+      "offset": 2779452,
       "length": 5216,
       "triangles": 84
     },
@@ -4317,7 +4289,7 @@
       "id": 8000786,
       "name": "Chimney (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2746252,
+      "offset": 2784668,
       "length": 4472,
       "triangles": 92
     },
@@ -4325,7 +4297,7 @@
       "id": 8000787,
       "name": "Chimney end (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2750724,
+      "offset": 2789140,
       "length": 3320,
       "triangles": 66
     },
@@ -4333,7 +4305,7 @@
       "id": 8000819,
       "name": "Hay (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2754044,
+      "offset": 2792460,
       "length": 8096,
       "triangles": 96
     },
@@ -4341,15 +4313,23 @@
       "id": 8000820,
       "name": "Hay covered (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2762140,
+      "offset": 2800556,
       "length": 107060,
       "triangles": 1274
+    },
+    {
+      "id": 8000822,
+      "name": "Hay dry (Village)",
+      "file": "models/0.bin.gz",
+      "offset": 2907616,
+      "length": 8096,
+      "triangles": 96
     },
     {
       "id": 8000823,
       "name": "Haybale (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2869200,
+      "offset": 2915712,
       "length": 2864,
       "triangles": 44
     },
@@ -4357,7 +4337,7 @@
       "id": 8000824,
       "name": "Haybale dry (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2872064,
+      "offset": 2918576,
       "length": 2864,
       "triangles": 44
     },
@@ -4365,7 +4345,7 @@
       "id": 8000829,
       "name": "Jutesack closed (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2874928,
+      "offset": 2921440,
       "length": 7328,
       "triangles": 120
     },
@@ -4373,7 +4353,7 @@
       "id": 8000831,
       "name": "Jutesack open (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2882256,
+      "offset": 2928768,
       "length": 8576,
       "triangles": 144
     },
@@ -4381,7 +4361,7 @@
       "id": 8000833,
       "name": "Market stall blue (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2890832,
+      "offset": 2937344,
       "length": 58532,
       "triangles": 974
     },
@@ -4389,7 +4369,7 @@
       "id": 8000834,
       "name": "Market stall red (Village)",
       "file": "models/0.bin.gz",
-      "offset": 2949364,
+      "offset": 2995876,
       "length": 58532,
       "triangles": 974
     },
@@ -4397,7 +4377,7 @@
       "id": 8000836,
       "name": "Market stall round red (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3007896,
+      "offset": 3054408,
       "length": 47756,
       "triangles": 760
     },
@@ -4405,7 +4385,7 @@
       "id": 8000839,
       "name": "Meat slab (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3055652,
+      "offset": 3102164,
       "length": 2912,
       "triangles": 48
     },
@@ -4413,7 +4393,7 @@
       "id": 8000884,
       "name": "Roof straw (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3058564,
+      "offset": 3105076,
       "length": 10112,
       "triangles": 184
     },
@@ -4421,7 +4401,7 @@
       "id": 8000885,
       "name": "Roof straw corner (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3068676,
+      "offset": 3115188,
       "length": 11348,
       "triangles": 189
     },
@@ -4429,7 +4409,7 @@
       "id": 8000889,
       "name": "Roof straw square (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3080024,
+      "offset": 3126536,
       "length": 12836,
       "triangles": 215
     },
@@ -4437,7 +4417,7 @@
       "id": 8000895,
       "name": "Sausage (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3092860,
+      "offset": 3139372,
       "length": 3728,
       "triangles": 44
     },
@@ -4445,7 +4425,7 @@
       "id": 8000918,
       "name": "Table (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3096588,
+      "offset": 3143100,
       "length": 20864,
       "triangles": 248
     },
@@ -4453,7 +4433,7 @@
       "id": 8000919,
       "name": "Table prebuild (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3117452,
+      "offset": 3163964,
       "length": 55316,
       "triangles": 658
     },
@@ -4461,7 +4441,7 @@
       "id": 8000920,
       "name": "Terracotta vase (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3172768,
+      "offset": 3219280,
       "length": 26084,
       "triangles": 310
     },
@@ -4469,7 +4449,7 @@
       "id": 8000921,
       "name": "Terracotta vase open (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3198852,
+      "offset": 3245364,
       "length": 14288,
       "triangles": 236
     },
@@ -4477,7 +4457,7 @@
       "id": 8000922,
       "name": "Terracotta vase open small (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3213140,
+      "offset": 3259652,
       "length": 14288,
       "triangles": 236
     },
@@ -4485,7 +4465,7 @@
       "id": 8000923,
       "name": "Terracotta vase small (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3227428,
+      "offset": 3273940,
       "length": 25580,
       "triangles": 304
     },
@@ -4493,7 +4473,7 @@
       "id": 8000928,
       "name": "Vine hanging (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3253008,
+      "offset": 3299520,
       "length": 12968,
       "triangles": 154
     },
@@ -4501,15 +4481,39 @@
       "id": 8000929,
       "name": "Vine hanging alt (Village)",
       "file": "models/0.bin.gz",
-      "offset": 3265976,
+      "offset": 3312488,
       "length": 12968,
       "triangles": 154
+    },
+    {
+      "id": 8000954,
+      "name": "Rock 03 (Yughues)",
+      "file": "models/0.bin.gz",
+      "offset": 3325456,
+      "length": 4544,
+      "triangles": 76
+    },
+    {
+      "id": 8000956,
+      "name": "Rock 05 (Yughues)",
+      "file": "models/0.bin.gz",
+      "offset": 3330000,
+      "length": 5624,
+      "triangles": 86
+    },
+    {
+      "id": 8000957,
+      "name": "Rock 06 (Yughues)",
+      "file": "models/0.bin.gz",
+      "offset": 3335624,
+      "length": 5912,
+      "triangles": 98
     },
     {
       "id": 8000958,
       "name": "Rock 07 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3278944,
+      "offset": 3341536,
       "length": 4256,
       "triangles": 74
     },
@@ -4517,23 +4521,39 @@
       "id": 8000959,
       "name": "Rock 08 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3283200,
+      "offset": 3345792,
       "length": 2456,
       "triangles": 38
+    },
+    {
+      "id": 8000962,
+      "name": "Rock 11 (Yughues)",
+      "file": "models/0.bin.gz",
+      "offset": 3348248,
+      "length": 4184,
+      "triangles": 64
     },
     {
       "id": 8000963,
       "name": "Rock 12 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3285656,
+      "offset": 3352432,
       "length": 4544,
       "triangles": 70
+    },
+    {
+      "id": 8000966,
+      "name": "Rock 15 (Yughues)",
+      "file": "models/0.bin.gz",
+      "offset": 3356976,
+      "length": 4688,
+      "triangles": 78
     },
     {
       "id": 8000967,
       "name": "Rock 16 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3290200,
+      "offset": 3361664,
       "length": 3680,
       "triangles": 60
     },
@@ -4541,7 +4561,7 @@
       "id": 8000970,
       "name": "Rock 19 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3293880,
+      "offset": 3365344,
       "length": 1496,
       "triangles": 22
     },
@@ -4549,7 +4569,7 @@
       "id": 8000971,
       "name": "Rock 20 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3295376,
+      "offset": 3366840,
       "length": 1016,
       "triangles": 14
     },
@@ -4557,7 +4577,7 @@
       "id": 8000972,
       "name": "Rock 21 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3296392,
+      "offset": 3367856,
       "length": 2000,
       "triangles": 32
     },
@@ -4565,7 +4585,7 @@
       "id": 8000973,
       "name": "Rock 22 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3298392,
+      "offset": 3369856,
       "length": 1496,
       "triangles": 22
     },
@@ -4573,7 +4593,7 @@
       "id": 8000974,
       "name": "Rock 23 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3299888,
+      "offset": 3371352,
       "length": 1688,
       "triangles": 26
     },
@@ -4581,7 +4601,7 @@
       "id": 8000975,
       "name": "Rock 24 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3301576,
+      "offset": 3373040,
       "length": 1400,
       "triangles": 22
     },
@@ -4589,7 +4609,7 @@
       "id": 8000977,
       "name": "Rock 26 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3302976,
+      "offset": 3374440,
       "length": 1304,
       "triangles": 18
     },
@@ -4597,7 +4617,7 @@
       "id": 8000985,
       "name": "Rock 34 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3304280,
+      "offset": 3375744,
       "length": 5816,
       "triangles": 96
     },
@@ -4605,7 +4625,7 @@
       "id": 8000987,
       "name": "Rock 36 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3310096,
+      "offset": 3381560,
       "length": 8336,
       "triangles": 132
     },
@@ -4613,15 +4633,23 @@
       "id": 8000993,
       "name": "Rock 42 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3318432,
+      "offset": 3389896,
       "length": 8600,
       "triangles": 134
+    },
+    {
+      "id": 8000997,
+      "name": "Rock 46 (Yughues)",
+      "file": "models/0.bin.gz",
+      "offset": 3398496,
+      "length": 6176,
+      "triangles": 94
     },
     {
       "id": 8001000,
       "name": "Rock heap 01 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3327032,
+      "offset": 3404672,
       "length": 76784,
       "triangles": 1128
     },
@@ -4629,7 +4657,7 @@
       "id": 8001001,
       "name": "Rock heap 02 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3403816,
+      "offset": 3481456,
       "length": 23912,
       "triangles": 364
     },
@@ -4637,7 +4665,7 @@
       "id": 8001002,
       "name": "Rock heap 03 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3427728,
+      "offset": 3505368,
       "length": 24344,
       "triangles": 400
     },
@@ -4645,7 +4673,7 @@
       "id": 8001003,
       "name": "Rock heap 04 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3452072,
+      "offset": 3529712,
       "length": 46568,
       "triangles": 724
     },
@@ -4653,7 +4681,7 @@
       "id": 8001005,
       "name": "Rock heap 06 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3498640,
+      "offset": 3576280,
       "length": 46112,
       "triangles": 710
     },
@@ -4661,15 +4689,23 @@
       "id": 8001006,
       "name": "Rock heap 07 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3544752,
+      "offset": 3622392,
       "length": 57800,
       "triangles": 850
+    },
+    {
+      "id": 8001007,
+      "name": "Rock heap 08 (Yughues)",
+      "file": "models/0.bin.gz",
+      "offset": 3680192,
+      "length": 27488,
+      "triangles": 436
     },
     {
       "id": 8001008,
       "name": "Rock heap 09 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3602552,
+      "offset": 3707680,
       "length": 44648,
       "triangles": 702
     },
@@ -4677,15 +4713,23 @@
       "id": 8001009,
       "name": "Rock heap 10 (Yughues)",
       "file": "models/0.bin.gz",
-      "offset": 3647200,
+      "offset": 3752328,
       "length": 34544,
       "triangles": 544
+    },
+    {
+      "id": 8001010,
+      "name": "Rock heap 11 (Yughues)",
+      "file": "models/0.bin.gz",
+      "offset": 3786872,
+      "length": 43208,
+      "triangles": 670
     },
     {
       "id": 8001011,
       "name": "Dwemer Heavens, outer ring",
       "file": "models/0.bin.gz",
-      "offset": 3681744,
+      "offset": 3830080,
       "length": 6524,
       "triangles": 108
     },
@@ -4693,7 +4737,7 @@
       "id": 8001012,
       "name": "Dwemer Heavens, middle ring",
       "file": "models/0.bin.gz",
-      "offset": 3688268,
+      "offset": 3836604,
       "length": 5804,
       "triangles": 96
     },
@@ -4701,7 +4745,7 @@
       "id": 8001013,
       "name": "Dwemer Heavens, inner ring with crystal",
       "file": "models/0.bin.gz",
-      "offset": 3694072,
+      "offset": 3842408,
       "length": 11864,
       "triangles": 192
     },
@@ -4709,7 +4753,7 @@
       "id": 8001014,
       "name": "Dwemer Heavens, circling crystal",
       "file": "models/0.bin.gz",
-      "offset": 3705936,
+      "offset": 3854272,
       "length": 704,
       "triangles": 8
     }
@@ -4807,6 +4851,24 @@
     },
     {
       "from": [
+        321,
+        2
+      ],
+      "width": 64,
+      "height": 64,
+      "seeThrough": false
+    },
+    {
+      "from": [
+        85,
+        5
+      ],
+      "width": 32,
+      "height": 4,
+      "seeThrough": false
+    },
+    {
+      "from": [
         0,
         77
       ],
@@ -4824,129 +4886,117 @@
       "seeThrough": false
     },
     {
-      "file": "pictures/16.png",
+      "file": "pictures/18.png",
       "width": 256,
       "height": 256,
       "seeThrough": false
     },
     {
-      "file": "pictures/17.png",
+      "file": "pictures/19.png",
       "width": 141,
       "height": 138,
       "seeThrough": false
     },
     {
-      "file": "pictures/18.png",
+      "file": "pictures/20.png",
       "width": 19,
       "height": 25,
       "seeThrough": false
     },
     {
-      "file": "pictures/19.png",
-      "width": 128,
-      "height": 128,
-      "seeThrough": false
-    },
-    {
-      "file": "pictures/20.png",
-      "width": 128,
-      "height": 128,
-      "seeThrough": false
-    },
-    {
       "file": "pictures/21.png",
+      "width": 128,
+      "height": 128,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/22.png",
+      "width": 128,
+      "height": 128,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/23.png",
       "width": 32,
       "height": 32,
       "seeThrough": false
     },
     {
-      "file": "pictures/22.png",
+      "file": "pictures/24.png",
       "width": 64,
       "height": 64,
       "seeThrough": false
     },
     {
-      "file": "pictures/23.png",
+      "file": "pictures/25.png",
       "width": 256,
       "height": 128,
       "seeThrough": false
     },
     {
-      "file": "pictures/24.png",
+      "file": "pictures/26.png",
       "width": 32,
       "height": 32,
       "seeThrough": false
     },
     {
-      "file": "pictures/25.png",
+      "file": "pictures/27.png",
       "width": 282,
       "height": 275,
       "seeThrough": false
     },
     {
-      "file": "pictures/26.png",
-      "width": 256,
-      "height": 256,
-      "seeThrough": false
-    },
-    {
-      "file": "pictures/27.png",
-      "width": 256,
-      "height": 256,
-      "seeThrough": false
-    },
-    {
       "file": "pictures/28.png",
+      "width": 256,
+      "height": 256,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/29.png",
+      "width": 256,
+      "height": 256,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/30.png",
       "width": 512,
       "height": 512,
       "seeThrough": false
     },
     {
-      "file": "pictures/29.png",
+      "file": "pictures/31.png",
       "width": 64,
       "height": 64,
       "seeThrough": false
     },
     {
-      "file": "pictures/30.png",
+      "file": "pictures/32.png",
       "width": 38,
       "height": 50,
       "seeThrough": false
     },
     {
-      "file": "pictures/31.png",
+      "file": "pictures/33.png",
       "width": 512,
       "height": 256,
       "seeThrough": false
     },
     {
-      "file": "pictures/32.png",
+      "file": "pictures/34.png",
       "width": 32,
       "height": 32,
-      "seeThrough": false
-    },
-    {
-      "file": "pictures/33.png",
-      "width": 64,
-      "height": 64,
-      "seeThrough": true
-    },
-    {
-      "file": "pictures/34.png",
-      "width": 256,
-      "height": 256,
       "seeThrough": false
     },
     {
       "file": "pictures/35.png",
       "width": 64,
       "height": 64,
-      "seeThrough": false
+      "seeThrough": true
     },
     {
       "file": "pictures/36.png",
-      "width": 64,
-      "height": 64,
+      "width": 256,
+      "height": 256,
       "seeThrough": false
     },
     {
@@ -4975,110 +5025,110 @@
     },
     {
       "file": "pictures/41.png",
-      "width": 128,
-      "height": 128,
-      "seeThrough": false
-    },
-    {
-      "file": "pictures/42.png",
-      "width": 256,
-      "height": 256,
-      "seeThrough": false
-    },
-    {
-      "file": "pictures/43.png",
-      "width": 256,
-      "height": 256,
-      "seeThrough": false
-    },
-    {
-      "file": "pictures/44.png",
-      "width": 64,
-      "height": 128,
-      "seeThrough": true
-    },
-    {
-      "file": "pictures/45.png",
-      "width": 128,
-      "height": 128,
-      "seeThrough": false
-    },
-    {
-      "file": "pictures/46.png",
       "width": 64,
       "height": 64,
       "seeThrough": false
     },
     {
-      "file": "pictures/47.png",
-      "width": 128,
-      "height": 72,
+      "file": "pictures/42.png",
+      "width": 64,
+      "height": 64,
       "seeThrough": false
     },
     {
+      "file": "pictures/43.png",
+      "width": 128,
+      "height": 128,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/44.png",
+      "width": 256,
+      "height": 256,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/45.png",
+      "width": 256,
+      "height": 256,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/46.png",
+      "width": 256,
+      "height": 256,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/47.png",
+      "width": 64,
+      "height": 128,
+      "seeThrough": true
+    },
+    {
       "file": "pictures/48.png",
-      "width": 72,
+      "width": 128,
       "height": 128,
       "seeThrough": false
     },
     {
       "file": "pictures/49.png",
-      "width": 128,
-      "height": 72,
+      "width": 64,
+      "height": 64,
       "seeThrough": false
     },
     {
       "file": "pictures/50.png",
-      "width": 64,
+      "width": 128,
       "height": 72,
       "seeThrough": false
     },
     {
       "file": "pictures/51.png",
+      "width": 72,
+      "height": 128,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/52.png",
+      "width": 128,
+      "height": 72,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/53.png",
+      "width": 64,
+      "height": 72,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/54.png",
       "width": 200,
       "height": 200,
       "seeThrough": false
     },
     {
-      "file": "pictures/52.png",
+      "file": "pictures/55.png",
       "width": 64,
       "height": 64,
       "seeThrough": true
     },
     {
-      "file": "pictures/53.png",
+      "file": "pictures/56.png",
       "width": 256,
       "height": 640,
       "seeThrough": false
     },
     {
-      "file": "pictures/54.png",
-      "width": 128,
-      "height": 128,
-      "seeThrough": false
-    },
-    {
-      "file": "pictures/55.png",
-      "width": 72,
-      "height": 200,
-      "seeThrough": false
-    },
-    {
-      "file": "pictures/56.png",
-      "width": 128,
-      "height": 128,
-      "seeThrough": false
-    },
-    {
       "file": "pictures/57.png",
-      "width": 64,
-      "height": 64,
+      "width": 128,
+      "height": 128,
       "seeThrough": false
     },
     {
       "file": "pictures/58.png",
-      "width": 192,
-      "height": 128,
+      "width": 72,
+      "height": 200,
       "seeThrough": false
     },
     {
@@ -5089,13 +5139,13 @@
     },
     {
       "file": "pictures/60.png",
-      "width": 72,
-      "height": 128,
+      "width": 64,
+      "height": 64,
       "seeThrough": false
     },
     {
       "file": "pictures/61.png",
-      "width": 136,
+      "width": 192,
       "height": 128,
       "seeThrough": false
     },
@@ -5107,43 +5157,43 @@
     },
     {
       "file": "pictures/63.png",
-      "width": 128,
-      "height": 64,
-      "seeThrough": true
-    },
-    {
-      "file": "pictures/64.png",
-      "width": 640,
-      "height": 384,
-      "seeThrough": true
-    },
-    {
-      "file": "pictures/65.png",
-      "width": 64,
-      "height": 192,
+      "width": 72,
+      "height": 128,
       "seeThrough": false
     },
     {
-      "file": "pictures/66.png",
-      "width": 64,
-      "height": 64,
-      "seeThrough": true
+      "file": "pictures/64.png",
+      "width": 136,
+      "height": 128,
+      "seeThrough": false
     },
     {
-      "file": "pictures/67.png",
+      "file": "pictures/65.png",
       "width": 128,
       "height": 128,
       "seeThrough": false
     },
     {
-      "file": "pictures/68.png",
-      "width": 64,
+      "file": "pictures/66.png",
+      "width": 128,
       "height": 64,
       "seeThrough": true
     },
     {
+      "file": "pictures/67.png",
+      "width": 640,
+      "height": 384,
+      "seeThrough": true
+    },
+    {
+      "file": "pictures/68.png",
+      "width": 64,
+      "height": 192,
+      "seeThrough": false
+    },
+    {
       "file": "pictures/69.png",
-      "width": 128,
+      "width": 64,
       "height": 64,
       "seeThrough": true
     },
@@ -5155,12 +5205,30 @@
     },
     {
       "file": "pictures/71.png",
+      "width": 64,
+      "height": 64,
+      "seeThrough": true
+    },
+    {
+      "file": "pictures/72.png",
+      "width": 128,
+      "height": 64,
+      "seeThrough": true
+    },
+    {
+      "file": "pictures/73.png",
+      "width": 128,
+      "height": 128,
+      "seeThrough": false
+    },
+    {
+      "file": "pictures/74.png",
       "width": 96,
       "height": 64,
       "seeThrough": false
     },
     {
-      "file": "pictures/72.png",
+      "file": "pictures/75.png",
       "width": 64,
       "height": 64,
       "seeThrough": false

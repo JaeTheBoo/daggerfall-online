@@ -25,5 +25,6 @@ const firstDay = (date) => Date.parse(`${date}T00:00:00Z`) / 86_400_000;
  */
 /** @type {ReadonlyArray<PackEntry>} */
 export const DUNGEON_PACKS = Object.freeze([
-  Object.freeze({ slug: 'dwemer-ruin', number: 1, room: 1, fromDay: firstDay('2027-01-15'), names: DWEMER_NAMES }),
+  // its fullest cell holds 48 monsters and its borders 11 or more each: below 92 that cell would never be laid
+  Object.freeze({ slug: 'dwemer-ruin', number: 1, room: 1, fromDay: firstDay('2027-01-15'), monsters: 95, names: DWEMER_NAMES }),
 ]);
