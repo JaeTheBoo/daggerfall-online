@@ -72,6 +72,9 @@ game server lay the same dungeon from the same files. The first pack is the Dwem
   so a ruin never keeps them. The rolled dungeon type still sets the strength and the loot.
 - **Far from a city** some enemies are turned into stronger creatures of the rolled type, as in any dungeon. None of
   them is a person.
+- **The machines**: 19 of the cells have gears, wheels, presses, cranes, clocks or an orrery, 389 parts in all, and each
+  part goes through an animation of its own. A valve that runs nothing but a machine stops it and starts it again. The
+  valves of doors, lifts and the assembly line are Daggerfall's own actions. No part turns where a body walks or rides.
 - **The rare cell**: one in fifty of the regular dungeons in those zones holds one. It can be any cell but a quest's.
 
 ## What a pack's object can have
@@ -129,6 +132,9 @@ Deploy the game server before the pages.
 - A pack's rooms weigh more than Daggerfall's. Half of the huge Dwemer ruins pass 222 monsters and 304,000 triangles,
   Daggerfall's cells among them. Monster packs then grow with the player's level (`src/systems/packGrowth.js`). The game
   server holds each room's walls in memory.
+- Every moving part is stood again each frame, on the page and on the game server. A Dwemer ruin has about 40
+  of them, and the most in 102 ruins laid was 104. A frame of them took 0.3 to 0.9 ms, and 2.2 ms at most, on a desktop
+  computer.
 - A pack changes no settlement and no building.
 - A model that moves at an entrance has no walls. In Daggerfall Unity it has.
 
