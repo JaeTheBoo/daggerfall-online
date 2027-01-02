@@ -3101,7 +3101,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       gameMinutes: start + l + 1, inside: true, inDungeon: true, isResting: true,
       restAsks: playerEntity.restAsks,   // SURV4 + SURV-TIERS: priced at the open (scenes/shared.js) - the bare floor asks twice in Hard; a fire on it, or any Casual floor, once
       enemyAlertActive: !!playerEntity.enemyAlertActive,
-      dungeonType: dfLocation.mapTableData.dungeonType, table: dfLocation.pack?.foes,   // a dungeon pack's own enemies, where it names them
+      dungeonType: dfLocation.mapTableData.dungeonType, table: dfLocation.pack?.foes,   // a dungeon pack's own enemies
       playerLevel: _superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity),   // SOFTCAP2: mentor mode - the group's level; SD4a: a Super dungeon's at the top band
     });
     // RVN7d (bible/12-Enhanced-AI/Feud-Arc.md 18.4): in its own lair a due revenant answers the rest's first roll ("You

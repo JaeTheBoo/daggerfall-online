@@ -192,8 +192,8 @@
   {
     "name": "DEX3-the-population-not-the-players",
     "file": "src/characters/dungeonEnemies.js",
-    "old": "  const place = { dungeon, table, local: true };",
-    "new": "  const place = { dungeon, table };",
+    "old": "  const place = { dungeon, ...(table ? { table } : {}), local: true };",
+    "new": "  const place = { dungeon, ...(table ? { table } : {}) };",
     "why": "a population handed no dungeon reads as a roll every machine agrees on, and throws for a die it was never given",
     "tests": [
       "test/systems/enemyExpansion/dex3_encounters.test.js"

@@ -86,8 +86,8 @@ export function mainFoeFamily(table) {
 export function dungeonFoeFamily(dungeonLocation) {
   const dungeonType = dungeonLocation?.mapTableData?.dungeonType;
   if (!Number.isInteger(dungeonType)) return null;
-  const place = dungeonLocation.dungeon?.recordElement ? dungeonPlace(dungeonLocation) : { dungeon: null };
-  return mainFoeFamily(dungeonFoeTable(dungeonType, { ...place, local: true }));
+  const { dungeon = null, table } = dungeonLocation.dungeon?.recordElement ? dungeonPlace(dungeonLocation) : {};
+  return mainFoeFamily(dungeonFoeTable(dungeonType, { dungeon, ...(table ? { table } : {}), local: true }));
 }
 
 /** How long the music stays in combat after the last foe gave up on the player, so a fight does not flip it. */

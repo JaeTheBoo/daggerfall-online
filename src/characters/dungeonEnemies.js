@@ -155,7 +155,7 @@ export function collectDungeonEnemies(
   // dungeon is laid out (characters/encounterTableDoor.js); DFU's own where no mod writes. The player's own dungeon, so
   // read as written where no `dungeon` is handed. Read before the fill seeds its stream, as the pick came before the
   // layout there.
-  const place = { dungeon, table, local: true };
+  const place = { dungeon, ...(table ? { table } : {}), local: true };
   const dungeonTable = dungeonFoeTable(dungeonType, place),
     underwaterTable = encounterTable(UNDERWATER_TABLE, place);
   const nonWater = new Array(256);
