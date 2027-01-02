@@ -10,7 +10,7 @@ import { takeCarried, putCarried } from './ledCarry.js';
 import { restoreHealthLost } from './unprovedKills.js';
 import { ENEMY_BASICS, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { chooseRandomEnemy, SPAWNER_ARMS } from '../../src/systems/encounters.js';
-import { encounterTable } from '../../src/characters/encounterTableDoor.js';
+import { dungeonFoeTable } from '../../src/characters/dungeonEnemies.js';
 import { restAskDue, encounterSpotIn, SHARED_FOES_MAX } from '../../src/systems/dungeon/roomEncounters.js';
 import { placeFoeEnv, entityOccupancy } from '../../src/scenes/quest/questFoeHost.js';
 import { dungeonFirePlan, colliderFireProbe, fireLayoutInputs, layoutHearths, inFireWard } from '../../src/world/dungeon/dungeonFires.js';
@@ -259,7 +259,7 @@ export class RestEncounters {
 
   /** The dungeon's own encounter table, as its clients' mods pick it for this dungeon. */
   _table() {
-    return encounterTable(this.room.level.location?.mapTableData?.dungeonType, this.room.place) ?? [];
+    return dungeonFoeTable(this.room.level.location?.mapTableData?.dungeonType, this.room.place) ?? [];
   }
 
   /**

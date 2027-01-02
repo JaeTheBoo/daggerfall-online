@@ -37,7 +37,7 @@ export const SERVICES = Object.freeze({
   gs: Object.freeze({
     // every module under its source is an entry: the room and judge workers start from files no import names
     entries: Object.freeze(['game-server/src/*.js']),
-    data: Object.freeze(['game-server/', 'server/wrangler.toml', 'vendor/roads-hazelnut/', 'vendor/*/WorldDataPack/']),
+    data: Object.freeze(['game-server/', 'server/wrangler.toml', 'vendor/roads-hazelnut/', 'vendor/*/WorldDataPack/', 'vendor/*/DungeonPack/']),
     dependencyImports: Object.freeze([]),
   }),
 });

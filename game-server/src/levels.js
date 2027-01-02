@@ -170,6 +170,11 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
       if (!model.positions?.length) continue;
       const matrix = multiply(origin, p.matrix);
       measure(model, matrix);
+      if (p.pack?.animation) {
+        // a dungeon pack's animated model: its walls move with it, on the room's own clock
+        actions.addAnimated(bi, p.position, model, matrix, { animation: p.pack.animation, action: p.action, solid: !p.pack.passable }).aabb = worldAabb(model.positions, matrix);
+        continue;
+      }
       const kind = p.action ? classifyPlacementAction(p.action.actionFlag, false) : null;
       if (kind === 'move' || kind === 'specialDoor') {
         const o = kind === 'move' ? actions.addAction(bi, p.position, model, matrix, p.action) : actions.addSpecialDoor(bi, p.position, model, matrix, p.action);
@@ -182,7 +187,7 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
       else if (kind) actions.addRelay(bi, p.position, p.action, worldAabb(model.positions, matrix), at, p.modelIdNum);
       const lock = boxLockOf(p, bi, built.mapTableData.mapId);
       if (lock > 0) boxes.set(`${bi}:${p.position}`, { lock, aabb: worldAabb(model.positions, matrix) });
-      collider.addMesh('dungeon', model.positions, model.indices, matrix);
+      if (!p.pack?.passable) collider.addMesh('dungeon', model.positions, model.indices, matrix);
     }
     for (const d of b.layout.actionDoors) {
       const model = getModel(d.modelIdNum);

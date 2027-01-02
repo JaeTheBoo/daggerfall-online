@@ -1,0 +1,138 @@
+[
+  {
+    "name": "DWEMER-any-zone",
+    "file": "src/world/dungeonPacks/packDraw.js",
+    "old": "if (entry.zones) return entry.zones[zone ?? ''] ?? 0;",
+    "new": "if (entry.zones) return entry.zones[zone ?? ''] ?? 0.05;",
+    "tests": ["test/world/dwemer_dungeons.test.js"],
+    "why": "a zone with no ruins has none"
+  },
+  {
+    "name": "DWEMER-graveyards-too",
+    "file": "src/world/dungeonPacks/packDraw.js",
+    "old": "!roll || locationType === LOCATION_TYPES.Graveyard",
+    "new": "!roll",
+    "tests": ["test/world/dwemer_dungeons.test.js"],
+    "why": "a graveyard is never a ruin"
+  },
+  {
+    "name": "DWEMER-elite-skipped",
+    "file": "src/world/dungeonPacks/packDraw.js",
+    "old": "!roll || locationType",
+    "new": "!roll || roll.elite || locationType",
+    "tests": ["test/world/dwemer_dungeons.test.js"],
+    "why": "an Elite dungeon is drawn as any other"
+  },
+  {
+    "name": "DWEMER-elite-unnamed",
+    "file": "src/world/dungeonPacks/packDraw.js",
+    "old": "${location.elite ? ELITE_NAME_PREFIX : ''}${name}",
+    "new": "${name}",
+    "tests": ["test/world/dungeonpack_draw.test.js"],
+    "why": "an Elite ruin's name still says it is Elite"
+  },
+  {
+    "name": "DWEMER-huge-elite-of-three",
+    "file": "src/world/dungeonPacks/packDraw.js",
+    "old": "ELITE_COPIES_OF_SIZE[roll.size] ?? null",
+    "new": "null",
+    "tests": ["test/world/dungeonpack_draw.test.js"],
+    "why": "a huge Elite ruin stands two monsters a marker"
+  },
+  {
+    "name": "DWEMER-elite-page-of-three",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "copies: eliteFoesAtMarker(dfLocation),",
+    "new": "copies: 3,",
+    "tests": ["test/systems/sd4a_super.test.js"],
+    "why": "the page stands as many as the game server"
+  },
+  {
+    "name": "DWEMER-one-salt-for-both-draws",
+    "file": "src/world/dungeonPacks/packDraw.js",
+    "old": "const PACK_LENDS_SALT = 0x9d43;",
+    "new": "const PACK_LENDS_SALT = 0x9d41;",
+    "tests": ["test/world/dwemer_dungeons.test.js"],
+    "why": "on one salt, every dungeon whose hash would be lent a cell is taken whole"
+  },
+  {
+    "name": "DWEMER-lent-cell-renames",
+    "file": "src/world/dungeonPacks/packDraw.js",
+    "old": "packDay && !packDay.isOneCell ?",
+    "new": "packDay ?",
+    "tests": ["test/world/dungeonpack_draw.test.js"],
+    "why": "a regular dungeon with one cell keeps its own name on the map"
+  },
+  {
+    "name": "DWEMER-lent-cell-moves-the-foes",
+    "file": "src/world/dungeonPacks/packDraw.js",
+    "old": "music: null, sky: null, foes: null, eliteCopies: null });",
+    "new": "music: null, sky: null, foes: entry.foes ?? null, eliteCopies: null });",
+    "tests": ["test/world/dungeonpack_draw.test.js"],
+    "why": "and its own enemies"
+  },
+  {
+    "name": "DWEMER-stale-draw-kept",
+    "file": "src/world/dungeonPacks/packDraw.js",
+    "old": "was?.open === packDay?.open && was?.isOneCell",
+    "new": "was?.isOneCell",
+    "tests": ["test/world/dungeonpack_draw.test.js"],
+    "why": "a dungeon whose land turned out to be elsewhere is laid again"
+  },
+  {
+    "name": "DWEMER-start-stays-daggerfalls",
+    "file": "src/world/dungeonPacks/packMix.js",
+    "old": "pick(place === 0 ? startCells : innerCells,",
+    "new": "pick(innerCells,",
+    "tests": ["test/world/dungeonpack_mix.test.js"],
+    "why": "the player arrives in a cell that has a way in"
+  },
+  {
+    "name": "DWEMER-fewest-borders-unread",
+    "file": "src/world/dungeonPacks/packMix.js",
+    "old": "Math.min(part.border, borders.length) : 0;",
+    "new": "Math.min(1, borders.length) : 0;",
+    "tests": ["test/world/dungeonpack_mix.test.js"],
+    "why": "each size's fewest border cells"
+  },
+  {
+    "name": "DWEMER-borders-to-come-uncounted",
+    "file": "src/world/dungeonPacks/packMix.js",
+    "old": "spent[weight] + cell[weight] + kept[weight] <= most[weight]",
+    "new": "spent[weight] + cell[weight] <= most[weight]",
+    "tests": ["test/world/dungeonpack_mix.test.js"],
+    "why": "a cell is only drawn where the needed ones after it still fit"
+  },
+  {
+    "name": "DWEMER-never-kept-kept",
+    "file": "src/world/dungeonPacks/packMix.js",
+    "old": "place < part.inner || neverKept.includes(block.blockName)",
+    "new": "place < part.inner",
+    "tests": ["test/world/dungeonpack_mix.test.js"],
+    "why": "a block that places people gives way"
+  },
+  {
+    "name": "DWEMER-lent-at-the-start",
+    "file": "src/world/dungeonPacks/packMix.js",
+    "old": "!isBorderBlock(block.blockName) && !block.isStartingBlock);",
+    "new": "!isBorderBlock(block.blockName));",
+    "tests": ["test/world/dungeonpack_draw.test.js"],
+    "why": "the way in of a regular dungeon stays its own"
+  },
+  {
+    "name": "DWEMER-foes-of-the-type",
+    "file": "src/characters/dungeonEnemies.js",
+    "old": "place?.table ?? encounterTable(dungeonType, place);",
+    "new": "encounterTable(dungeonType, place);",
+    "tests": ["test/world/dwemer_dungeons.test.js"],
+    "why": "Daggerfall's cells in a ruin roll the ruin's enemies"
+  },
+  {
+    "name": "DWEMER-kin-of-anyone",
+    "file": "src/characters/dungeonEnemies.js",
+    "old": "return foes ? (mobileType) =>",
+    "new": "return foes && false ? (mobileType) =>",
+    "tests": ["test/world/dwemer_dungeons.test.js"],
+    "why": "a group of the dead is not mixed with cultists"
+  }
+]

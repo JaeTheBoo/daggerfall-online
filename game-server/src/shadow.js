@@ -527,7 +527,7 @@ export class MovementShadow {
     if (!actions) return false;
     const moving = new Set();
     for (const o of actions.objects.values()) {
-      if (o.state === 'forward' || o.state === 'reverse' || o.moveState === 'forward' || o.moveState === 'reverse') moving.add(o.key);
+      if (o.running || o.state === 'forward' || o.state === 'reverse' || o.moveState === 'forward' || o.moveState === 'reverse') moving.add(o.key);
     }
     if (!moving.size) return false;
     const near = (box, p) => [0, 1, 2].every((k) => p[k] >= box.min[k] - MOVER_NEAR_M && p[k] <= box.max[k] + MOVER_NEAR_M);

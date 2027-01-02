@@ -35,6 +35,9 @@ import { attachGamepad } from '../ui/gamepadInput.js';   // GP1: the pad speaks 
 import { isEnhanced } from '../systems/uiSkin.js';   // AUDIT 62 F10: the dial button's own skin gate
 import { BlocksFile } from '../formats/blocksFile.js';
 import { bindWorldDataBlocks } from '../formats/worldData/worldDataReplacement.js';   // RR3b
+import { createPackScore, drawPackSky } from './dungeonPackAir.js';
+import { packBenchLocation } from './dungeonPackBench.js';   // `?pack=`: a dungeon pack's own dungeons and cells
+import { music } from '../systems/music.js';   // held by a dungeon pack's own score
 import { benchLocation, labFoot, labStand, mountLabPanel } from './delve/delveBench.js';   // DELVE II (DLV5, DLV6): the bench's own places, its lab's spot and panel
 import { loadModWorldData } from './modWorldData.js';   // RR3b
 import { DFPalette } from '../formats/dfPalette.js';
@@ -131,7 +134,7 @@ export async function bootDungeon(canvas, renderer, params, status) {
   maps.load(mapsBytes, climateBytes, politicBytes);
   setCityMaps(maps);
 
-  const bench = benchLocation(params, maps, undefined, blocks);   // DELVE II (DLV5): a spawned dungeon (`?spawn=`) or the lab's block (`?dungeon=lab`)
+  const bench = packBenchLocation(params, maps) ?? benchLocation(params, maps, undefined, blocks);   // DELVE II (DLV5): a spawned dungeon (`?spawn=`) or the lab's block (`?dungeon=lab`)
   const dfLocation = bench?.location ?? maps.getLocationByName(regionName, dungeonName);
   if (!dfLocation) throw new Error(`location not found: ${regionName}/${dungeonName}`);
 
@@ -737,6 +740,7 @@ export async function bootDungeon(canvas, renderer, params, status) {
   // a director left ?dungeon silent - the host-gap shape, committed by the
   // very pass that was closing it. The pin below now sweeps ALL FOUR.
   const musicDirector = createMusicDirector();
+  const packScore = createPackScore({ music, place: () => dfLocation });
   const lookGate = makeLookGate(canvas);
   // AT2: AMBIENT TEXT CLAIMS ITS HOST. THE FOUR HOSTS, and the reason
   // this scene is here while two of the four are not:
@@ -1142,7 +1146,8 @@ export async function bootDungeon(canvas, renderer, params, status) {
     if (walkMode) mwViewDrawBody(canvas, { proj, view, eye: mwv.eye, feet: player.bodyFeetAt(), yaw: player.bodyYawFor(cam.yaw), viewYaw: cam.yaw });   // MW-D24; DISC18: the body at the capsule's own feet, not the camera's smoothed ones
     if (ctx.staticBatch) renderer.drawMesh(ctx.staticBatch, BATCH_IDENTITY, null);   // PERF5: the level's static models, one call per texture (keys resolved in the merge)
     for (const d of ctx.drawList) if (!d._batched) renderer.drawMesh(d.mesh, d.matrix, d.texRemap ?? ctx.texRemap);   // AUDIT PRE-MERGE 1003 W4: a climate-free model's own table
-    for (const d of ctx.dynamicDraws) renderer.drawMesh(d.gpu, d.object.matrix, ctx.texRemap);
+    for (const d of ctx.dynamicDraws) renderer.drawMesh(d.gpu, d.object.matrix, d.texRemap ?? ctx.texRemap);
+    drawPackSky(renderer, dfLocation, proj, view);   // a dungeon pack's own sky
     const camRight = new Float32Array([Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)]);
     ctx.flatAnims.tick(dt);   // FA1: whoever draws the flats runs their clock
     // (the blood pool's clock runs inside ctx.drawFoes now - both dungeon
@@ -1160,7 +1165,7 @@ export async function bootDungeon(canvas, renderer, params, status) {
     // alone skipped: the boot chargen played no music and a song
     // ending under any window never re-picked). Fed ABOVE the gate so
     // both the overlay and gameplay arms ride the same call.
-    musicDirector.update({
+    if (!packScore.frame()) musicDirector.update({
       inside: true, insideDungeon: true, insideDungeonCastle: ctx.inCastle ?? false,
       gameDays: Math.floor(ctx.classicMinutes / 1440),
       dungeonKey: ctx.musicSeed,

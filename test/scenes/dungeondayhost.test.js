@@ -329,7 +329,8 @@ test('a Recall holds the roll its anchor was set on, over the one the player cam
 
 test('the world wires the rolls online only: rolls that move build their dungeons again, the door waits, a load holds its save\'s, and the save keeps the roll', () => {
   const world = hostText('src/scenes/world.js');
-  assert.match(world, /const dungeonDayBook = params\.has\('online'\)\n\s*\? createDungeonDayBook\(/);
+  assert.match(world, /const dayRollDoor = params\.has\('online'\) \? accountDungeonDays\(\{[^\n]*\}\) : benchDungeonDays\(params\);/, 'offline, a dungeon pack\'s bench alone (dungeonPackBench.js), which answers null without `?pack=`');
+  assert.match(world, /const dungeonDayBook = dayRollDoor\n\s*\? createDungeonDayBook\(\{ door: dayRollDoor,/);
   assert.match(world, /onRolls: \(ids\) => \{ for \(const key of dayPixelKeysOf\(ids\)\) _sdLate\.add\(key\); \}/);
   assert.match(world, /\n\s*dungeonDayBook,\s*\/\/ a lair past the Bay laid from the day's roll in force/);
   assert.match(world, /createSpawnStand\(\{[^]*?\n\s*dungeonDayBook,\s*\/\/ a spawn past the Bay stood on another day's roll is laid again\n[^]*?\}\);/);

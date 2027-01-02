@@ -58,6 +58,8 @@ export class MusicService {
     this._current = null;
     this._switch = null; // DISC20-B: { from, to, timer } while a song fades out before the next
     this._made = new Map(); // WB7: songs made in code (systems/gate/gateScore.js), by their own names beside MIDI.BSA's
+    /** @type {Map<string, (() => Promise<Uint8Array>) | null>} music files the game ships, by names of their own; null for one that would not play */
+    this._tracks = new Map();
     this._loop = true; // whether the song last asked for loops or plays once (playSong)
     this._asked = null; // the song last asked for, before a moment's song of the player's stood in for it
     this._askedExact = false;
@@ -201,6 +203,13 @@ export class MusicService {
     return true;
   }
 
+  /** A music file the game ships, by a name of its own (a dungeon pack's): played as a replacement is, and `load` answers
+   *  its bytes each time it starts. False once it would not play, for its owner to leave the music to others. */
+  registerTrack(name, load) {
+    if (!this._tracks.has(name)) this._tracks.set(name, load);
+    return this._tracks.get(name) !== null;
+  }
+
   /** Is a song by this name made in code and registered (registerSong)? */
   hasMadeSong(name) {
     return this._made.has(name);
@@ -255,7 +264,7 @@ export class MusicService {
     this._asked = asked;
     this._askedExact = exact;
     this._loop = loop !== false;
-    const player = this._ensurePlayer(this._made.has(name) || hasPlayerSong(name));
+    const player = this._ensurePlayer(this._made.has(name) || !!this._tracks.get(name) || hasPlayerSong(name));
     if (!player) {
       // No context yet: remember it for the gesture hook rather than
       // dropping it. AUDIT 19: this used to be gated on `enabled`, which
@@ -300,7 +309,7 @@ export class MusicService {
    *  the commit happens here and the sound arrives a beat later. */
   _start(name) {
     this._sourceKey = playerSongFileOf(name);
-    if (hasPlayerSong(name) || hasReplacement(name)) {
+    if (hasPlayerSong(name) || hasReplacement(name) || this._tracks.get(name)) {
       this._current = name;
       this._startReplacement(name);
       return true;
@@ -433,7 +442,8 @@ export class MusicService {
     player.playing = true; // commit BEFORE the await - see above
     let buffer = null;
     try {
-      const bytes = (await playerSongBytes(name)) ?? (await replacementBytes(name));
+      const bytes =
+        (await playerSongBytes(name)) ?? (await replacementBytes(name)) ?? (await this._tracks.get(name)?.()) ?? null;
       // A mode change can overtake a decode. Whatever this was for is
       // no longer what the game wants, so drop it rather than talking
       // over the song that replaced it.
@@ -443,6 +453,7 @@ export class MusicService {
       console.warn(`[music] replacement for ${name} would not decode:`, e?.message ?? e);
     }
     if (this._current !== name) return;
+    if (!buffer && this._tracks.has(name)) this._tracks.set(name, null);
     if (!buffer) {
       player.playing = false;
       this._playBuiltIn(name);

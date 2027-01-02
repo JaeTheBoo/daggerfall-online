@@ -79,8 +79,8 @@ export function chooseRandomEnemyType(table, playerLevel) {
  * Collect every enemy of one dungeon, classic path.
  * @param blockLayouts - [{markers, waterLevel, originX, originZ}] in
  *   dungeon block order (layoutDungeon output rows).
- * @param opts {{locationId:number, dungeonType:number,
- *   playerLevel?:number}}
+ * @param opts {{locationId:number, dungeonType:number, table?:number[],
+ *   playerLevel?:number}} `table` stands in for the dungeon type's (dungeonPlace)
  * @returns {Array<{x,y,z,mobileType,fixed:boolean,reaction:'hostile'|'passive',
  *   gender:'unspecified'|'female'|'male',spawnDistanceType:number}>}
  */
@@ -117,11 +117,27 @@ export const layoutFoeYawDeg = (e) => ((e.mobileType * 73 + Math.round(e.x + e.z
 /** DEX3: the dungeon as a mod's transition event sees it - its LocationId (the fill's seed) and the place a table is
  *  picked for (`dungeon`: DFLocation.Dungeon.RecordElement.Header.Unknown2 and the region, the seed Daggerfall Enemy
  *  Expansion's SelectDungeonTable draws its pick from, BestiaryMod.cs:1740-1743). A host spreads it into the options.
- *  `seed` stands in for the LocationId in a player's own copy (systems/dungeon/foeRoster.js). */
+ *  `seed` stands in for the LocationId in a player's own copy (systems/dungeon/foeRoster.js). `table`, where a dungeon
+ *  pack names its own enemies (world/dungeonPacks/packList.js), stands in for the dungeon type's. */
 export const dungeonPlace = (dfLocation, seed = dfLocation.dungeon.recordElement.header.locationId) => ({
   locationId: seed,
   dungeon: { unknown2: dfLocation.dungeon.recordElement.header.unknown2, region: dfLocation.regionIndex },
+  ...(dfLocation.pack?.foes ? { table: dfLocation.pack.foes } : {}),
 });
+
+/** The list a dungeon's enemies are drawn from: the place's own, else its dungeon type's.
+ *  @param {number} dungeonType @param {any} place dungeonPlace's, and who reads it */
+export const dungeonFoeTable = (dungeonType, place) => place?.table ?? encounterTable(dungeonType, place);
+
+/**
+ * Which creatures may stand beside a dungeon's own where a pack names who lives in it: those it names, and the water's.
+ * Null for a dungeon where any may.
+ * @param {any} dfLocation @returns {((mobileType: number) => boolean) | null}
+ */
+export function packFoesAllow(dfLocation) {
+  const foes = dfLocation?.pack?.foes;
+  return foes ? (mobileType) => foes.includes(mobileType) || WATER_SPECIES.has(mobileType) : null;
+}
 
 export function collectDungeonEnemies(
   blockLayouts,
@@ -129,6 +145,7 @@ export function collectDungeonEnemies(
     locationId,
     dungeonType,
     dungeon = null,
+    table = null,
     playerLevel = 1,
     alternate = getBool('Enhancements', 'AlternateRandomEnemySelection'),
   } = {},
@@ -138,8 +155,8 @@ export function collectDungeonEnemies(
   // dungeon is laid out (characters/encounterTableDoor.js); DFU's own where no mod writes. The player's own dungeon, so
   // read as written where no `dungeon` is handed. Read before the fill seeds its stream, as the pick came before the
   // layout there.
-  const place = { dungeon, local: true };
-  const dungeonTable = encounterTable(dungeonType, place),
+  const place = { dungeon, ...(table ? { table } : {}), local: true };
+  const dungeonTable = dungeonFoeTable(dungeonType, place),
     underwaterTable = encounterTable(UNDERWATER_TABLE, place);
   const nonWater = new Array(256);
   const water = new Array(256);

@@ -93,8 +93,8 @@
   {
     "name": "DLV56-M7-hollow-takes",
     "file": "src/world/dungeon/curatedSplice.js",
-    "old": "export const curatedTakes = (loc) =>\n  gameMade(loc) && dungeonTier(loc) !== 'super' && !isHallMapId(loc?.mapTableData?.mapId);",
-    "new": "export const curatedTakes = (loc) => gameMade(loc) && !isHallMapId(loc?.mapTableData?.mapId);",
+    "old": "export const curatedTakes = (loc) =>\n  gameMade(loc) && !loc.pack && dungeonTier(loc) !== 'super' && !isHallMapId(loc?.mapTableData?.mapId);",
+    "new": "export const curatedTakes = (loc) => gameMade(loc) && !loc.pack && !isHallMapId(loc?.mapTableData?.mapId);",
     "tests": [
       "test/world/dlv56_audit.test.js"
     ],
@@ -103,8 +103,8 @@
   {
     "name": "DLV56-M7-hall-takes",
     "file": "src/world/dungeon/curatedSplice.js",
-    "old": "export const curatedTakes = (loc) =>\n  gameMade(loc) && dungeonTier(loc) !== 'super' && !isHallMapId(loc?.mapTableData?.mapId);",
-    "new": "export const curatedTakes = (loc) => gameMade(loc) && dungeonTier(loc) !== 'super';",
+    "old": "export const curatedTakes = (loc) =>\n  gameMade(loc) && !loc.pack && dungeonTier(loc) !== 'super' && !isHallMapId(loc?.mapTableData?.mapId);",
+    "new": "export const curatedTakes = (loc) => gameMade(loc) && !loc.pack && dungeonTier(loc) !== 'super';",
     "tests": [
       "test/world/dlv56_audit.test.js"
     ],

@@ -110,7 +110,7 @@ import { kinPickerOf } from '../../characters/foeKin.js';
 import { farTermsOf, farWavePickers } from '../../characters/farFoes.js';
 import { farLootAt } from '../../systems/loot/farLoot.js';
 import { dungeonFarGrade } from '../../systems/dungeon/farDungeon.js';
-import { dungeonPlace } from '../../characters/dungeonEnemies.js';
+import { dungeonPlace, packFoesAllow } from '../../characters/dungeonEnemies.js';
 import { effectiveLevel } from '../../systems/mentorMode.js';
 import { elitesAllowed } from '../../systems/eliteFoes.js';
 import { getPref } from '../../systems/uiPrefs.js';
@@ -344,7 +344,7 @@ export function createDelveHost({
   const wavePickers = farWavePickers(
     {
       pick: () => chooseRandomEnemy({ ...place, dungeonType, playerLevel: lv(), local: true }),
-      kin: (type) => kinPickerOf(type, lv(), { underground: true }), // a group's foes past its first: of the first one's family, mixed
+      kin: (type) => kinPickerOf(type, lv(), { underground: true, allows: packFoesAllow(location) }), // a group's foes past its first: of the first one's family, mixed
     },
     // online and far from a city, some are turned into stronger creatures, as the dungeon's own foes are
     () => ({ terms: farTermsOf(farGrade(), lv()), dungeonType }),

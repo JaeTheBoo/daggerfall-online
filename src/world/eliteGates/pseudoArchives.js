@@ -343,6 +343,14 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     "the POIs' textures, a record each look - poi/poiRuntime.js createTextureBook (POI-1, the merge of main)",
   ),
   N(900000, 'net/remotePlayers.js', 'PEER_ARCHIVE', 'synthetic', "the peers' dolls"),
+  N(
+    910000,
+    'world/dungeonPacks/packNumbers.js',
+    'PACK_PICTURE_ARCHIVE',
+    'mod',
+    "the dungeon packs' pictures, an archive each",
+    999999,
+  ),
 ]);
 
 /** EVERY STRING PSEUDO-ARCHIVE. @type {ReadonlyArray<PseudoArchiveKey>} */

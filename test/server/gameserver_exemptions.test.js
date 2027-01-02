@@ -249,7 +249,7 @@ function doors() {
   const far = { key: 'far', state: 'start', aabb: box(200), currentLockValue: 5 };
   const noBox = { key: 'noBox', state: 'start', matrix: new Array(16).fill(0), currentLockValue: 0 };
   const objects = new Map([near, chained, far, noBox].map((o) => [o.key, o]));
-  return { objects, nextOf: (o) => (o === near ? chained : null), applied: [], applyRemote(a) { this.applied.push(...a); } };
+  return { objects, reachedBy: (o) => (o === near ? [chained] : []), applied: [], applyRemote(a) { this.applied.push(...a); } };
 }
 const rec = (key, state, more = {}) => ({ key, state, t: state === 'forward' ? 0 : 1, ...more });
 
@@ -277,7 +277,7 @@ test('exempt: a lever listed after the far platform it moves still sets it off, 
   const lever = { key: 'lever', state: 'start', pos: [1, 1, 0] };
   const platform = { key: 'platform', state: 'start', aabb: { min: [30, 0, -1], max: [34, 3, 1] } };
   const objects = new Map([platform, lever].map((o) => [o.key, o]));
-  const actions = { objects, nextOf: (o) => (o === lever ? platform : null) };
+  const actions = { objects, reachedBy: (o) => (o === lever ? [platform] : []) };
   const at = [0, 1, 0];
   const heard = (rs) => new ActGate(actions).admit(rs, { at, sole: false, nowMs: 0 });
   const both = heard([rec('platform', 'forward'), rec('lever', 'forward')]);
@@ -301,7 +301,7 @@ test('exempt: a riddle answered or a relay pressed within reach opens what its c
   const vault = { key: 'vault', state: 'start', aabb: { min: [60, 0, 0], max: [62, 3, 2] } };
   const objects = new Map([riddle, plate, inner, trapdoor, vault].map((o) => [o.key, o]));
   const links = new Map([[riddle, trapdoor], [plate, inner], [inner, vault], [vault, plate]]);
-  const actions = { objects, nextOf: (o) => links.get(o) ?? null };
+  const actions = { objects, reachedBy: (o) => (links.has(o) ? [links.get(o)] : []) };
   const heard = (key, body = at) => new ActGate(actions).admit([rec(key, 'forward')], { at: body, sole: false, nowMs: 0 });
   assert.equal(heard('trapdoor').admitted.length, 1, 'the riddle the body answered sets off the trap door 35 m below');
   assert.equal(heard('vault').admitted.length, 1, 'a step plate within reach, through a link the player cannot press, and round a loop');
@@ -350,7 +350,7 @@ test('exempt: a lock a positioned body takes off within reach is one pick, once 
   lock('locked', 5, 1);
   lock('magic', MAGIC_LOCK_THRESHOLD, 1);
   const linked = lock('linked', 5, 100);
-  actions.nextOf = (o) => (o === actions.objects.get('near') ? linked : null);
+  actions.reachedBy = (o) => (o === actions.objects.get('near') ? [linked] : []);
   const gate = new ActGate(actions);
   const at = [0, 1, 0];
   const heard = (rs) => gate.admit(rs, { at, sole: true, nowMs: 0 });

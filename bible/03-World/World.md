@@ -48,6 +48,7 @@ seas and the systems that run across it. Each page says how its system works now
 - `Delve-II.md` - encounters, vaults and curated blocks.
 - `Dungeon-Flora.md` - the seabed in flooded dungeons.
 - `Dungeon-Day-Rolls.md` - the dungeons past the Bay drawn again each day online.
+- `Dungeon-Packs.md` - dungeons and entrances made in Daggerfall Dungeon Maker, drawn among the day's dungeons.
 - `Far-Dungeons.md` - the dungeons far from a city, harder for a strong character.
 
 ## The sea

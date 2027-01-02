@@ -107,7 +107,7 @@
   {
     "name": "FK-the-delve-host-gives-no-kin",
     "file": "src/scenes/delve/delveHost.js",
-    "old": "    kin: (type) => kinPickerOf(type, lv(), { underground: true }),",
+    "old": "    kin: (type) => kinPickerOf(type, lv(), { underground: true, allows: packFoesAllow(location) }),",
     "new": "",
     "tests": ["test/scenes/delve/delvekin.test.js"]
   },

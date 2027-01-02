@@ -24,6 +24,7 @@
 import { generateSamples, ghostSampler, HEIGHTMAP_DIMENSION } from './terrainSampler.js';
 import { CAPITAL_SEA_FLAT, capitalSeaGround } from './capitalSea.js';   // RUMARE-WATER: a capital at the sea, its water the sea's
 import { reliefFlat, capitalReliefGround } from './capitalRelief.js';   // SOLITUDE-RELIEF: a capital on a relief of its own
+import { shapePackLand } from '../dungeonPacks/packLand.js';   // a dungeon pack's entrance, its land as it was shaped
 import { buildTerrainGrid, convertTilemap } from './terrainSurface.js';
 import { assignTiles, blendLocationTerrain, calcAvgMaxHeight, generateTileData, townGroundMask, unstampOffShape, townRoadRing } from './terrainTiles.js';
 import { townGroundMaskBefore } from './townBlendBefore.js';   // FB1028 YARDS Y2: the yards' ground as #1184 drew it
@@ -122,7 +123,7 @@ export const meetsOf = (meets, landforms) => (meets?.length ? meets.map((m) => (
  *  ACROSS-EDGE the meets they took, which its ghost rows take too - one place, so no grid job leaves them behind. */
 export const gridGround = (p) => ({ px: p.px, py: p.py, samples: p.samples, meets: p.meets ?? null });
 
-export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locationRect = null, hasLocation = false, climateType, roads = null, sites = null, beyond = null, climates = null, wod = null, forests = null, landform = false, ecotone = null, bed = false, flattenAt = null, jungle = null, lands = null, about = null }) {
+export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locationRect = null, hasLocation = false, climateType, roads = null, sites = null, beyond = null, climates = null, wod = null, forests = null, landform = false, ecotone = null, bed = false, flattenAt = null, packLand = null, jungle = null, lands = null, about = null }) {
   // LANDFORM1-3: built from the network THIS kernel holds - the one the painter below paints - so the cut and the paint
   // are the same roads; restrideGrid's ghost rows take the same landforms, so the edge normals read the shaped ground.
   // LANDFORM4: and the sites this kernel holds (landforms.js landformSites, the client's to hand both threads); LANDFORM6:
@@ -163,6 +164,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
     if (classic) blendLocationTerrain(classic, flat?.classic ?? calcAvgMaxHeight(unmet?.classic ?? classic)[0], locationRect, HEIGHTMAP_DIMENSION, ground ?? classic, false, unmet?.classic);
     if (natural) for (const [S, n] of [[samples, natural[0]], [classic, natural[1]]]) if (S && n) capitalSeaGround(S, n, tilemap, locationRect, px, py, flattenAt.seaEdges);   // RUMARE-WATER: its water the sea's, its land over it
     if (raised) for (const [S, n] of [[samples, raised[0]], [classic, raised[1]]]) if (S && n) capitalReliefGround(S, n, flattenAt.relief);   // SOLITUDE-RELIEF: every vertex its relief's
+    if (packLand) for (const S of [samples, classic]) if (S) shapePackLand(S, packLand);   // its tiles stay classed with its ground
     if (ground) {
       const mask = townGroundMask(locationRect.shape, ground);
       unstampOffShape(tilemap, locationRect.shape, mask);   // its tiles over the sea the sea's

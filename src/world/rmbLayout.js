@@ -148,7 +148,8 @@ export function layoutRmbBlock(dfBlock, { enhanced = false, windmills = true } =
       ownMills.push({ matrix: miscMatrix });
       continue;
     }
-    models.push({ modelId: obj.modelId, modelIdNum: obj.modelIdNum, matrix: miscMatrix });
+    const moves = obj.pack?.animation?.active ? { animation: obj.pack.animation } : null; // a dungeon pack's entrance's (scenes/dungeonPackMovers.js)
+    models.push({ modelId: obj.modelId, modelIdNum: obj.modelIdNum, matrix: miscMatrix, ...moves });
   }
 
   // WM2f: the mill's own subrecord places TWO models - a classic

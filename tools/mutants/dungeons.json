@@ -196,7 +196,7 @@
   {
     "name": "DG-elite-two-a-marker",
     "file": "game-server/src/eliteStand.js",
-    "old": "copies: ELITE_FOE_MULTIPLIER,",
+    "old": "copies: eliteFoesAtMarker(location),",
     "new": "copies: 2,",
     "tests": [
       "test/server/gameserver_madedungeons.test.js"

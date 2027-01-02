@@ -107,7 +107,8 @@ test('DISC29-A: the dungeon host - collision-trigger effects and relays keep the
   assert.match(dc, /const triggerSurfaces = new Collider\(\(\) => -Infinity\);/);
   assert.match(dc, /standable = eo;/);
   assert.match(dc, /standable = actions\.addRelay\(bi, p\.position, p\.action, aabb, \[matrix\[12\], matrix\[13\], matrix\[14\]\], p\.modelIdNum\);/);
-  assert.match(dc, /collider\.addMesh\('dungeon', cpu\.positions, cpu\.indices, matrix\);\n\s+if \(standable && hasActionCollision\(standable\)\) triggerSurfaces\.addMesh\(standable\.key, cpu\.positions, cpu\.indices, matrix\);/,
+  // a dungeon pack has banners the player walks through, and those are no part of the shared bucket
+  assert.match(dc, /if \(!p\.pack\?\.passable\) collider\.addMesh\('dungeon', cpu\.positions, cpu\.indices, matrix\);[^\n]*\n\s+if \(standable && hasActionCollision\(standable\)\) triggerSurfaces\.addMesh\(standable\.key, cpu\.positions, cpu\.indices, matrix\);/,
     'the copy beside the shared bucket - the player still stands on the shared one');
   const pass = dc.slice(dc.indexOf('function collisionTriggers('), dc.indexOf('function waterSurfaceYAt('));
   assert.match(pass, /: actionContact\(o, playerFeet, playerHeight, o\.kind === 'effect' \|\| o\.kind === 'relay' \? triggerSurfaces : collider, wish\);/);

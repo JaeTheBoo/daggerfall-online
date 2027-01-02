@@ -237,6 +237,13 @@ export function billboardSize(t, record) {
     ? applyBillboardXml(t.archive, record, size)
     : size;
 }
+/** The box round a flat whose CENTRE stands at (x, y, z), as deep as it is wide; null for a picture its archive has not.
+ *  @param {any} t its archive @param {number} record @param {number} x @param {number} y @param {number} z */
+export function flatBoxAt(t, record, x, y, z) {
+  if (!t || record >= t.recordCount) return null;
+  const { w, h } = billboardSize(t, record);
+  return { min: [x - w / 2, y - h / 2, z - w / 2], max: [x + w / 2, y + h / 2, z + w / 2] };
+}
 /**
  * DW-E2: MeshReader.GetScaledBillboardSize - the CLASSIC record's scaled
  * size, never an XML scale. Two readers want exactly that and no door

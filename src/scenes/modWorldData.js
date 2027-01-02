@@ -28,6 +28,8 @@ import { installTownStandIns } from '../world/townStandIns.js'; // WD3: the peer
 import { installArena } from '../world/arena/arenaCity.js'; // ARENA1: the Arena of Daggerfall - the port's own block, the city's edit and the colosseum
 import { installCapitals } from '../world/capitalModels.js'; // TESA10: the capitals' blocks, landmarks and pictures
 import { installCuratedBlocks } from '../world/dungeon/curatedInstall.js'; // DELVE II (DLV5): the curated blocks
+import { openPagePacks } from './dungeonPacksPage.js';
+import { pagePackEntries } from './dungeonPackBench.js';
 import { installTownOutline } from '../world/townOutline.js'; // TOWN-SHAPES TS3: the open cell a town past the Bay leaves
 import { installUrbanArt } from '../world/urban/urbanArt.js'; // URBANIZER: the towns' own pictures - their streets' stone, their walls, the capitals' brick, half-timber and ashlar
 import '../world/tamriel/skyrimFloraArt.js'; // Skyrim plant flats on the texture door (src/assets/skyrim/flora/)
@@ -50,6 +52,13 @@ const globPatches = () => import.meta.glob('../../vendor/*/WorldDataPatches/*.js
 // build emits beside the bundle (never a JS chunk, never inlined) - fetched only when its mod is loaded for the game.
 const globPacks = () =>
   import.meta.glob('../../vendor/*/WorldDataPack/*.pack.json.gz', { eager: true, query: '?url', import: 'default' });
+/** Every file of the dungeon packs, as a URL: a pack's cells are read at boot, its models and pictures when one is built. */
+const globDungeonPacks = () =>
+  import.meta.glob('../../vendor/*/DungeonPack/**/*.{json,gz,png,jpg,ogg,mp3,wav}', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  });
 const vendorOf = (path) => /vendor\/([^/]+)\/WorldData(?:Patches|Pack)?\//.exec(path)?.[1] ?? '';
 const baseName = (path) => path.split('/').pop();
 
@@ -84,6 +93,7 @@ export async function loadModWorldData() {
     installShipRefit(boundWorldDataBlocks()); // the ships' building files, built from your own BLOCKS.BSA (world/shipRefit.js)
     installCuratedBlocks(); // DELVE II (DLV5): the same - the curated blocks, each made of its base (world/dungeon/curatedInstall.js)
     const door = latchWorldDataDoor(); // WD3 (AUDIT WD3 P2/P3): Replace Game Artwork (online, the room) read once for the game
+    await openPagePacks(pagePackEntries(), globDungeonPacks()); // the same: the dungeon packs, which the game server opens too
     let n = 0;
     await Promise.all(
       Object.entries(globFiles()).map(async ([path, load]) => {

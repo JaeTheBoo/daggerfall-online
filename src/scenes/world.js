@@ -280,6 +280,7 @@ import { createNoticeBook, parseNoteCommand, planNoteAnswer, NOTE_LETTER_LOST } 
 import { createNoticeOverlay, closeNoticeDoor, noticeDoorOpen } from '../ui/noticeDoor.js';   // NOTICE1: the board's window, through its one door
 import { createProfBook } from '../net/profBook.js';   // PROF1: this character's professions - its Stores, its day, its harvests kept until answered
 import { dayTurnMs } from '../net/dayTurn.js';   // DAY-TURN: this page's moment in the day's turn
+import { benchDungeonDays } from './dungeonPackBench.js';
 import { createDungeonDayBook } from '../net/dungeonDayBook.js';   // the day's rolls of the dungeons past the Bay
 import { createDungeonDayHost, dayPixelKeysOf } from './dungeonDayHost.js';
 import { dayRollOf, rolledDayOf } from '../world/dungeon/dungeonDayRoll.js';
@@ -483,6 +484,8 @@ import { createGateCourt, courtSaySeconds, bossSaves } from './gate/gateCourt.js
 import { arsenalSeams } from './gate/gateArsenal.js';   // WB14a: the arsenal's seams on my peer id and my body, wired in one entry
 import { DeadlandsRenderer, skyGain, anchoredClock } from '../render/deadlands.js';   // WB6a: the Deadlands' sky and sea round the Burning Court
 import { createDeadlandsAir } from './deadlandsAir.js';   // WB6b: and their air - the wind, the fire, the thunder of the sky's strikes
+import { createPackScore } from './dungeonPackAir.js';
+import { movePackModels } from './dungeonPackMovers.js';   // a dungeon pack's entrance's models that move on their own
 import { createSoundscapeHost } from './soundscapeHost.js';   // SOUNDSCAPE: the sea's air and songs, the shore's, the wild's and the town's (bible/08-Audio/Audio.md)
 import { createGateVeil } from '../ui/gate/gateVeil.js';   // WB6c: the step through the gate - a vortex of fire in and out
 import { gateScoreSongs, createCourtScore, GATE_SONGS, SCORE_SILENCE } from '../systems/gate/gateScore.js';   // WB7: the Warden's score - the court's own music
@@ -2211,8 +2214,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     : null;
   // THE DAY'S ROLLS of the dungeons past the Bay that reroll (net/dungeonDayBook.js): online only; a roll that comes or
   // moves builds its dungeon's pixel again, between builds, as a Hollow risen late does (sweepSdLate)
-  const dungeonDayBook = params.has('online')
-    ? createDungeonDayBook({ door: accountDungeonDays({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), nowMs: () => Date.now() + _sharedOffsetMs,
+  const dayRollDoor = params.has('online') ? accountDungeonDays({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }) : benchDungeonDays(params);   // `?pack=`: a pack's bench draws its own days offline
+  const dungeonDayBook = dayRollDoor
+    ? createDungeonDayBook({ door: dayRollDoor, nowMs: () => Date.now() + _sharedOffsetMs,
       turnMs: dayTurnMs(), onRolls: (ids) => { for (const key of dayPixelKeysOf(ids)) _sdLate.add(key); } })
     : null;
   // FIRM1 (bible/06-Systems/Firmament.md): THE FIRMAMENT'S BOOK - the character's passive tree and its purses as the account
@@ -22289,6 +22293,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   let _hourScoreHeld = false, _hourScoreMade = false, _hourPlace = null;
   const _hourScore = createHourScore();
   const musicBoxScore = createMusicBoxScore({ music, here: (id) => modes?.musicBoxHere?.(id) === true });   // MUSIC-BOX (systems/musicBox.js): last of the scores, before the director
+  const packScore = createPackScore({ music, place: () => (modes?.mode === 'dungeon' ? modes?.dungeonLocation : null) });   // a dungeon pack's own music
   const _spireScore = createSpireScoreHost({ music, now: () => Date.now() + _sharedOffsetMs });   // EG-G2: the Spire's score holds the music before the Hour's (systems/eliteGates/egScore.js)
   const sdScoreWhere = () => {
     if ((modes?.mode ?? 'exterior') !== 'dungeon') return (_hourPlace = null);
@@ -29804,7 +29809,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // so it fell silent for the rest of the visit. The whole interior and
     // dungeon music path was dead code in this host.
     const frameMusic = () => {   // PERF-V8 (AUDIT SOUNDSCAPE: the sea's score in the chain put the host's frame past three quarters of the ceiling)
-    if (!hourScoreFrame() && !gateScoreFrame() && !arenaScoreFrame() && !soundscape.scoreFrame() && !musicBoxScore.frame()) musicDirector.update({   // WB7: the court holds the music while it stands; ARENA2: and a bout while it is heard; SD13: and a Hollow or its Hour while I stand in it; SOUNDSCAPE: and the sea's songs while I sail
+    if (!hourScoreFrame() && !gateScoreFrame() && !arenaScoreFrame() && !soundscape.scoreFrame() && !packScore.frame() && !musicBoxScore.frame()) musicDirector.update({   // WB7: the court holds the music while it stands; ARENA2: and a bout while it is heard; SD13: and a Hollow or its Hour while I stand in it; SOUNDSCAPE: and the sea's songs while I sail
       inside: false,
       inLocationRect: _musicInLocationRect(),
       locationType: _musicLocationType(),
@@ -31618,6 +31623,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       // all run for a pixel behind the camera.
       const pixelVisible = !cullOn || !(aabbOutside(_planes, p._box, t[0], t[1], t[2]) || jungle?.hides(p._box, t));   // BANTHA1: and a pixel the jungle's haze hides whole
       p._visible = pixelVisible;   // WATER1: the water pass below walks the same verdict
+      if (p.packMovers.length) movePackModels(p.packMovers, dt);
       const pixelCasts = !pixelVisible && renderer.shadowReach(p._box, t[0], t[1], t[2]);   // SHADOW-REACH: off screen, but in a shadow's reach
       if (pixelVisible) {
         // EE5: the ground shadows under the SKY'S OWN deck - one field for the

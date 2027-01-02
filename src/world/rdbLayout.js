@@ -159,7 +159,7 @@ export function getModelMatrix(obj) {
   const t = trs(obj.xPos * GLOBAL_SCALE, -obj.yPos * GLOBAL_SCALE, obj.zPos * GLOBAL_SCALE, 0, 0, 0);
   const rz = trs(0, 0, 0, 0, 0, degreesZ);
   const rx = trs(0, 0, 0, degreesX, 0, 0);
-  const ry = trs(0, 0, 0, 0, degreesY, 0);
+  const ry = trs(0, 0, 0, 0, degreesY, 0, ...(obj.pack?.scale ?? [])); // a dungeon pack's object may have a size of its own (world/dungeonPacks)
   return multiply(multiply(multiply(t, rz), rx), ry);
 }
 
@@ -430,7 +430,7 @@ export function layoutRdbBlock(dfBlock, blockIndex, allowExitDoors, getModel) {
       const staticDoors = getStaticDoors(model, blockIndex, 0, matrix);
       if (staticDoors) exitDoors.push(...staticDoors);
 
-      placements.push({ modelIdNum, matrix, action, position: obj.position });
+      placements.push({ modelIdNum, matrix, action, position: obj.position, ...(obj.pack ? { pack: obj.pack } : {}) });
       objectPositions.set(obj.position, positionEntryFromMatrix(matrix, obj));
       if (acts) addModelLink(obj, action);
     } else if (obj.type === RDB_RESOURCE_TYPES.Flat) {
@@ -523,6 +523,7 @@ export function layoutRdbBlock(dfBlock, blockIndex, allowExitDoors, getModel) {
           rawX: obj.xPos,
           rawY: obj.yPos,
           rawZ: obj.zPos,
+          ...(obj.pack ? { pack: obj.pack } : {}),
         });
         if (acts && !actionLinks.has(obj.position)) {
           actionLinks.set(obj.position, { nextKey: fr.nextObjectOffset, prevKey: -1, action });
@@ -537,6 +538,12 @@ export function layoutRdbBlock(dfBlock, blockIndex, allowExitDoors, getModel) {
     if (!link.action) continue;
     if (actionLinks.has(link.nextKey)) link.action.nextObject = link.nextKey;
     if (actionLinks.has(link.prevKey)) link.action.previousObject = link.prevKey;
+  }
+  // a dungeon pack's object may switch an animation on or off when it is used: its action carries the animated one's key
+  for (const object of rdbObjects(rdb)) {
+    const switched = object.pack?.toggles;
+    const action = switched == null ? null : actionLinks.get(object.position)?.action;
+    if (action) action.toggles = switched;
   }
 
   // Block water level and castle flag ride on the first start marker,

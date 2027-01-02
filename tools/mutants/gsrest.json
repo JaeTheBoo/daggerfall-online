@@ -39,8 +39,8 @@
   {
     "name": "GSREST-any-table-of-the-type",
     "file": "game-server/src/restEncounters.js",
-    "old": "return encounterTable(this.room.level.location?.mapTableData?.dungeonType, this.room.place) ?? [];",
-    "new": "return encounterTable(this.room.level.location?.mapTableData?.dungeonType, null, this.room.rolls) ?? [];",
+    "old": "return dungeonFoeTable(this.room.level.location?.mapTableData?.dungeonType, this.room.place) ?? [];",
+    "new": "return dungeonFoeTable(this.room.level.location?.mapTableData?.dungeonType, null) ?? [];",
     "tests": [
       "test/server/gameserver_mods.test.js"
     ]

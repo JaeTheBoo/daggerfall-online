@@ -11,8 +11,7 @@ import {
 } from '../../formats/mapsTables.js';
 import { ENEMY_BASICS, enemyCareerIndex, isClassEnemyId } from '../../characters/enemy/enemyBasics.js';
 import { ENEMY_GROUPS, enemyEntityGroup } from '../../combat/enemyGroups.js';
-import { encounterTable } from '../../characters/encounterTableDoor.js';
-import { dungeonPlace } from '../../characters/dungeonEnemies.js';
+import { dungeonFoeTable, dungeonPlace } from '../../characters/dungeonEnemies.js';
 import { CLIMATE_TAGS } from './musicTags.js';
 
 /** A Bay region's province by its people (REGION_RACES): the Bretons' is High Rock, the Redguards' Hammerfell. */
@@ -87,8 +86,8 @@ export function mainFoeFamily(table) {
 export function dungeonFoeFamily(dungeonLocation) {
   const dungeonType = dungeonLocation?.mapTableData?.dungeonType;
   if (!Number.isInteger(dungeonType)) return null;
-  const dungeon = dungeonLocation.dungeon?.recordElement ? dungeonPlace(dungeonLocation).dungeon : null;
-  return mainFoeFamily(encounterTable(dungeonType, { dungeon, local: true }));
+  const { dungeon = null, table } = dungeonLocation.dungeon?.recordElement ? dungeonPlace(dungeonLocation) : {};
+  return mainFoeFamily(dungeonFoeTable(dungeonType, { dungeon, ...(table ? { table } : {}), local: true }));
 }
 
 /** How long the music stays in combat after the last foe gave up on the player, so a fight does not flip it. */
