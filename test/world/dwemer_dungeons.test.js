@@ -76,12 +76,12 @@ test('the ruins stand in the zones of the lore, one dungeon in twenty in each, a
   }
 });
 
-test('one regular dungeon in fifty in those zones holds a cell, and no graveyard, Elite dungeon or dungeon of the Bay is touched', () => {
+test('one regular dungeon in fifty in those zones holds a cell, an Elite dungeon is drawn as any other, and no graveyard or dungeon of the Bay is touched', () => {
   const zone = 'skyrimReach';
   const share = shareOf((seed) => dayIn(seed, zone)?.isOneCell);
   assert.ok(Math.abs(share - (1 - DWEMER_ZONE_RATE) / 50) < 0.003, `${share}`);
   assert.equal(shareOf((seed) => dayIn(seed, zone, LOCATION_TYPES.Graveyard)), 0);
-  assert.equal(shareOf((seed) => dayIn(seed, zone, LOCATION_TYPES.DungeonRuin, { elite: true })), 0);
+  for (const seed of seeds.slice(0, 2000)) assert.deepEqual(dayIn(seed, zone, LOCATION_TYPES.DungeonRuin, { elite: true }), dayIn(seed, zone));
   assert.equal(shareOf((seed) => packDayOf(roll(seed), LOCATION_TYPES.DungeonRuin, { province: null, zone: null }, packs)), 0);
 });
 

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { openPack } from '../../src/world/dungeonPacks/packBlocks.js';
 import { openedPacks, _resetPacks } from '../../src/world/dungeonPacks/openPacks.js';
 import { readDungeonPack } from '../../src/world/dungeonPacks/packFormat.js';
-import { isPackedAs, layPackDay, layPackDungeon, packChoice, packDayName, packDayOf, packDungeonName, withDayPack } from '../../src/world/dungeonPacks/packDraw.js';
+import { isPackedAs, layLentCell, layPackDay, layPackDungeon, packChoice, packDayName, packDayOf, packDungeonName, withDayPack } from '../../src/world/dungeonPacks/packDraw.js';
 import { advanceAnimation, animatedMatrix, animationClock, clockAtPart, roundPart } from '../../src/world/dungeonPacks/packAnimation.js';
 import { packLandOf, shapePackLand } from '../../src/world/dungeonPacks/packLand.js';
 import { DUNGEON_PACKS } from '../../src/world/dungeonPacks/packList.js';
@@ -19,6 +19,7 @@ import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDung
 import { HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../src/world/terrain/terrainSampler.js';
 import { lairPlaceId } from '../../src/world/tamrielDungeons.js';
 import { LOCATION_TYPES } from '../../src/formats/mapsFile.js';
+import { standElite } from '../../game-server/src/eliteStand.js';
 import { trs } from '../../src/world/mat4.js';
 import { fadingService } from '../fakeMusicService.mjs';
 import { lairOf, packBlocks, packEntry, packJson, plannedLair, seedList } from './dungeonPackFixture.mjs';
@@ -50,7 +51,7 @@ test('a pack takes its share of the dungeons in its provinces from its first day
   assert.equal(taker(day(seed), LOCATION_TYPES.DungeonRuin, place('Elsweyr')), null, 'a province it does not name');
   assert.equal(taker(day(seed), LOCATION_TYPES.DungeonRuin, place(null)), null, 'the Bay');
   assert.equal(taker(day(seed), LOCATION_TYPES.Graveyard), null, 'a graveyard');
-  assert.equal(taker(day(seed, { elite: true })), null, 'an Elite dungeon');
+  assert.ok(taker(day(seed, { elite: true })), 'an Elite dungeon as any other');
   assert.equal(taker({ day: 20_900, roll: null }), null, 'a dungeon on its map id\'s own layout');
   assert.equal(taker(null), null);
 });
@@ -95,7 +96,7 @@ test('a regular dungeon may be lent one cell: its name, its entrance and its ene
   const [seed] = seeds.filter(isLent);
   assert.equal(dayOf(seed, LOCATION_TYPES.Graveyard), null, 'never a graveyard');
   assert.equal(dayOf(seed, LOCATION_TYPES.DungeonRuin, place('Elsweyr')), null, 'never where the pack has no dungeons');
-  assert.equal(packDayOf(day(seed, { elite: true }), LOCATION_TYPES.DungeonRuin, SKYRIM, openedPacks()), null, 'never an Elite one');
+  assert.equal(packDayOf(day(seed, { elite: true }), LOCATION_TYPES.DungeonRuin, SKYRIM, openedPacks())?.isOneCell, true, 'an Elite one as any other');
 });
 
 test('the map\'s name for a dungeon is the name it is laid under, and a lair keeps all else it had', () => {
@@ -138,7 +139,7 @@ test('a dungeon made whole stands as it was made, with its music, its sky and it
   assert.deepEqual(laid.dungeon.blocks.map((b) => [b.x, b.z, b.blockName, b.isStartingBlock]), [[0, 0, 'NTST1002.RDB', true], [0, -1, 'BTST1001.RDB', false]]);
   assert.equal(laid.mapTableData.dungeonType, 9);
   assert.deepEqual(laid.exterior.exteriorData.blockNames, ['DTST1002.RMB'], 'an entrance no random dungeon takes may be a whole one\'s');
-  assert.deepEqual({ ...laid.pack }, { number: 7, land: [], song: 'DUNGEON5.HMI', music: 'music/0.ogg', sky: 'sky/0.png', foes: null });
+  assert.deepEqual({ ...laid.pack }, { number: 7, land: [], song: 'DUNGEON5.HMI', music: 'music/0.ogg', sky: 'sky/0.png', foes: null, eliteCopies: null });
   const random = seeds.find((s) => !packChoice(open, { layoutSeed: s }).whole);
   const drawn = layPackDungeon(lairOf(roll(random)), open, roll(random));
   assert.deepEqual([drawn.pack.song, drawn.pack.music, drawn.pack.sky], [null, null, null]);
@@ -160,9 +161,21 @@ test('a spawned dungeon keeps its square in its name, and its distance from the 
   const spawn = { ...lairOf(roll(3)), spawned: true, name: 'Ruins of Nobody (1120,-204)', country: undefined, dayRoll: day(3) };
   const laid = layPackDungeon(spawn, open, roll(3), { whole: null, entrance: open.pack.entrances[0], name: 'Bthazak' });
   assert.equal(laid.name, 'Bthazak (1120,-204)');
+  const elite = { ...spawn, elite: true, name: `Elite ${spawn.name}` };
+  assert.equal(layPackDungeon(elite, open, roll(3), { whole: null, entrance: null, name: 'Bthazak' }).name, 'Elite Bthazak (1120,-204)', 'an Elite one still says so');
   const wide = { ...open.pack.dungeons[0], exterior: { width: 8, height: 8, blocks: Array(64).fill('DTST1002.RMB') } };
   assert.equal(layPackDungeon(spawn, open, roll(3), { whole: wide, entrance: null, name: 'Wide' }).exterior, spawn.exterior, 'too wide to stand beside a player');
   assert.equal(layPackDungeon(lairOf(roll(3)), open, roll(3), { whole: wide, entrance: null, name: 'Wide' }).exterior.exteriorData.width, 8);
+});
+
+test('an Elite dungeon of a pack stands three monsters a marker, and two where it is huge; with one cell of it, always three', () => {
+  const open = opened({ lends: { chance: 1, blocks: ['BTST1002.RDB'] } });
+  const standsOf = (/** @type {any} */ location) => standElite([{ x: 0, y: 0, z: 0 }], { ...location, elite: true }, { raycast: () => 0 }).length;
+  for (const size of ['small', 'medium', 'full', 'huge']) {
+    const sized = roll(3, { size });
+    assert.equal(standsOf(layPackDungeon(plannedLair(sized), open, sized)), size === 'huge' ? 2 : 3, size);
+    assert.equal(standsOf(layLentCell(plannedLair(sized), open, sized)), 3, `${size}, one cell`);
+  }
 });
 
 test('an entrance raises and lowers the corners of its own ground, and never its pixel\'s edge', () => {

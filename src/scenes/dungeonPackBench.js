@@ -2,7 +2,7 @@
 // The bench a dungeon pack is looked at on before it ships, on an offline page: `?pack=<slug>` opens the build's
 // `vendor/<slug>/DungeonPack/` whether or not packList.js names it, and its draw takes every dungeon past the Bay.
 // - `?dungeon=<name>&pack=<slug>` stands in one of the pack's dungeons, or one of its cells closed by its borders. An
-//   empty name is a random dungeon, by `&seed=` and `&size=`.
+//   empty name is a random dungeon, by `&seed=` and `&size=`. With `&elite` it is an Elite one.
 // - `?world&pack=<slug>` walks the land, on days this page draws for itself.
 // An online page never listens to it: there every page lays what the game server lays.
 import { DUNGEON_TYPES, LOCATION_TYPES } from '../formats/mapsFile.js';
@@ -23,8 +23,8 @@ import { labTemplate } from './delve/delveBench.js';
 
 /** The sides of a cell, in blocks. */
 const SIDES = Object.freeze([[0, -1], [-1, 0], [1, 0], [0, 1]]);
-/** The days this page draws hold no Elite dungeon and no graveyard: a pack takes neither, and here it is found everywhere. */
-const BENCH_DAY_ODDS = Object.freeze({ ...DEFAULT_DAY_ODDS, kinds: { ...DEFAULT_DAY_ODDS.kinds, [LOCATION_TYPES.Graveyard]: 0 }, eliteShare: 0 });
+/** The days this page draws hold no graveyard: a pack takes none, and here it is found everywhere. */
+const BENCH_DAY_ODDS = Object.freeze({ ...DEFAULT_DAY_ODDS, kinds: { ...DEFAULT_DAY_ODDS.kinds, [LOCATION_TYPES.Graveyard]: 0 } });
 
 /** @param {{ has: (name: string) => boolean, get: (name: string) => ?string }} params */
 const benchSlug = (params) => (params.has('online') ? null : params.get('pack')) || null;
@@ -70,7 +70,7 @@ export function packBenchLocation(params, maps) {
   const open = openedPacks().find(({ entry }) => entry.slug === slug);
   if (!open) throw new Error(`no pack is open at vendor/${slug}/DungeonPack`);
   const { pack } = open;
-  const template = labTemplate(maps, DUNGEON_TYPES.Crypt);
+  const template = { ...labTemplate(maps, DUNGEON_TYPES.Crypt), elite: params.has('elite') };
   const roll = { size: params.get('size') ?? 'full', layoutSeed: Number(params.get('seed')) >>> 0 };
   const name = params.get('dungeon') ?? '';
   if (!name) return { location: layPackDungeon(plannedTemplate(template, roll), open, roll) };

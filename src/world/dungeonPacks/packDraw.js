@@ -4,8 +4,8 @@
 // the same dungeon, and the service needs to know nothing of packs. The draw reads the roll's layout seed under salts
 // of its own, so a dungeon no pack takes stands exactly as it did. Pure.
 import { hash32 } from '../blockHash.js';
-import { spawnClearance, SPAWN_CLEARANCE_M } from '../spawnedDungeons.js';
-import { dayRollOf } from '../dungeon/dungeonDayRoll.js';
+import { ELITE_NAME_PREFIX, spawnClearance, SPAWN_CLEARANCE_M } from '../spawnedDungeons.js';
+import { dayRollOf, HUGE_DAY_SIZE } from '../dungeon/dungeonDayRoll.js';
 import { provinceKeyBeyondBay } from '../tamriel/tamrielLand.js';
 import { tamrielBiomeAt } from '../tamriel/tamrielBiomes.js';
 import { LOCATION_TYPES } from '../../formats/mapsFile.js';
@@ -22,12 +22,18 @@ const PACK_TAKES_SALT = 0x9d41;
 const PACK_LENDS_SALT = 0x9d43;
 const PACK_CHOICE_SALT = 0x9d42;
 const PACK_NAME_SALT = 0x27c3;
+/**
+ * How many monsters stand at each marker of an Elite dungeon of a pack, by size, where it is not the three of any Elite
+ * one. A pack's cells hold more than Daggerfall's, so a huge one of two a marker is as full as Daggerfall's of three.
+ * @type {Readonly<Record<string, number>>}
+ */
+const ELITE_COPIES_OF_SIZE = Object.freeze({ [HUGE_DAY_SIZE]: 2 });
 
 /** What the day makes of a dungeon: a pack's own, or a regular one that holds one cell of the pack.
  *  @typedef {{ open: OpenPack, isOneCell: boolean }} PackDay */
-/** What a location keeps of its pack: the pack's number, its entrance's shaped land, a whole dungeon's music and sky, and
- *  the enemies that stand where the dungeon type's would, or null for the type's own.
- *  @typedef {Readonly<{ number: number, land: readonly (readonly number[])[], song: ?string, music: ?string, sky: ?string, foes: ?readonly number[] }>} LocationPack */
+/** What a location keeps of its pack: its number, its entrance's shaped land, a whole dungeon's music and sky, its own
+ *  enemies, and how many stand at each marker where it is Elite. Null where it is as in any other dungeon.
+ *  @typedef {Readonly<{ number: number, land: readonly (readonly number[])[], song: ?string, music: ?string, sky: ?string, foes: ?readonly number[], eliteCopies: ?number }>} LocationPack */
 
 /** A random dungeon's name, put together from its pack's parts (packList.js), or null for a pack with none.
  *  @param {import('./packList.js').PackEntry} entry @param {number} seed */
@@ -51,14 +57,13 @@ function packRateAt({ entry, pack }, { province, zone }) {
 /**
  * What the packs make of a dungeon on its day's roll, or null for a dungeon that stays as it is. The first pack by
  * number that takes it, so a later one takes only dungeons no earlier one took; else the first that lends it a cell.
- * Never an Elite one: it stands three monsters for each, and a pack's cells hold many.
  * @param {?{ day: number, roll: any }} dayRoll the roll it is laid from (world/dungeon/dungeonDayRoll.js)
  * @param {number} locationType the kind of place it is @param {PackPlaceOnLand} place
  * @param {readonly OpenPack[]} packs by number @returns {?PackDay}
  */
 export function packDayOf(dayRoll, locationType, place, packs) {
   const roll = dayRoll?.roll;
-  if (!packs.length || !roll || roll.elite || locationType === LOCATION_TYPES.Graveyard) return null;
+  if (!packs.length || !roll || locationType === LOCATION_TYPES.Graveyard) return null;
   const standing = packs.filter((open) => dayRoll.day >= open.entry.fromDay && packRateAt(open, place) > 0);
   const isDrawn = (/** @type {number} */ salt, /** @type {OpenPack} */ { entry }, /** @type {number} */ chance) =>
     hash32(salt, roll.layoutSeed, entry.number) / 2 ** 32 < chance;
@@ -107,7 +112,7 @@ export function layPackDungeon(location, open, roll, { whole, entrance, name } =
     ...(whole ? { mapTableData: { ...location.mapTableData, dungeonType: whole.dungeonType } } : {}),
     ...(exterior ? { exterior: exteriorOf(location, exterior) } : {}),
     curated: packRoomNumber(entry.room), // its rooms are the pack's own (smallerDungeons.js dungeonRoomSize)
-    pack: Object.freeze({ number: entry.number, land: shaped?.land ?? [], song: whole?.song ?? null, music: whole?.music ?? null, sky: whole?.sky ?? null, foes: entry.foes ?? null }),
+    pack: Object.freeze({ number: entry.number, land: shaped?.land ?? [], song: whole?.song ?? null, music: whole?.music ?? null, sky: whole?.sky ?? null, foes: entry.foes ?? null, eliteCopies: ELITE_COPIES_OF_SIZE[roll.size] ?? null }),
   };
 }
 
@@ -119,13 +124,16 @@ export function layPackDungeon(location, open, roll, { whole, entrance, name } =
 export function layLentCell(location, { entry, pack }, roll) {
   const blocks = entry.lends && lendPackCell(location.dungeon.blocks, pack.cells, entry.lends.blocks, roll);
   if (!blocks) return location;
-  const kept = Object.freeze({ number: entry.number, land: [], song: null, music: null, sky: null, foes: null });
+  const kept = Object.freeze({ number: entry.number, land: [], song: null, music: null, sky: null, foes: null, eliteCopies: null });
   return { ...location, dungeon: dungeonOf(location, blocks), curated: packRoomNumber(entry.room), pack: kept };
 }
 
-/** The name on its place: a spawned dungeon's says its pixel, which tells two of one name apart.
+/** The name on its place: an Elite dungeon's says so, and a spawned one's says its pixel, which tells two of one name apart.
  *  @param {any} location @param {string} name */
-const namedAt = (location, name) => name + (location.spawned ? (/ \(-?\d+,-?\d+\)$/.exec(location.name)?.[0] ?? '') : '');
+const namedAt = (location, name) => {
+  const pixel = location.spawned ? (/ \(-?\d+,-?\d+\)$/.exec(location.name)?.[0] ?? '') : '';
+  return `${location.elite ? ELITE_NAME_PREFIX : ''}${name}${pixel}`;
+};
 
 /** Whether an exterior stands where the place's own did: a spawned dungeon may stand in the player's own map square, so
  *  it keeps its distance. @param {any} location @param {{ width: number, height: number }} exterior */

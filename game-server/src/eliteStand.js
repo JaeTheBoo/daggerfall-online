@@ -1,9 +1,9 @@
 // @ts-check
-// An Elite dungeon stands three foes at every marker of its layout, as its page's build stands them
+// An Elite dungeon stands several foes at every marker of its layout (eliteFoesAtMarker), as its page's build stands them
 // (scenes/dungeonContext.js `enemies`): each record then its copies, placed by the same rays on the room's own walls.
 // The foes stream names each by its place in this list, so the count at each marker is the page's whatever the walls.
 import { expandEliteEnemies, eliteCopyRays } from '../../src/characters/dungeonEnemies.js';
-import { ELITE_FOE_MULTIPLIER } from '../../src/world/spawnedDungeons.js';
+import { eliteFoesAtMarker } from '../../src/world/spawnedDungeons.js';
 
 /**
  * The layout's records `list` with an Elite dungeon's copies laid in, in place, before the room's marks are picked
@@ -12,7 +12,7 @@ import { ELITE_FOE_MULTIPLIER } from '../../src/world/spawnedDungeons.js';
  */
 export function standElite(list, location, collider) {
   if (location?.elite !== true || !list.length) return list;
-  const out = expandEliteEnemies(list, { copies: ELITE_FOE_MULTIPLIER, ...eliteCopyRays(collider) });
+  const out = expandEliteEnemies(list, { copies: eliteFoesAtMarker(location), ...eliteCopyRays(collider) });
   list.splice(0, list.length, ...out);
   return list;
 }

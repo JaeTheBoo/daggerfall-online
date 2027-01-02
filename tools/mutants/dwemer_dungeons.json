@@ -10,18 +10,42 @@
   {
     "name": "DWEMER-graveyards-too",
     "file": "src/world/dungeonPacks/packDraw.js",
-    "old": "roll.elite || locationType === LOCATION_TYPES.Graveyard",
-    "new": "roll.elite",
+    "old": "!roll || locationType === LOCATION_TYPES.Graveyard",
+    "new": "!roll",
     "tests": ["test/world/dwemer_dungeons.test.js"],
     "why": "a graveyard is never a ruin"
   },
   {
-    "name": "DWEMER-elite-too",
+    "name": "DWEMER-elite-skipped",
     "file": "src/world/dungeonPacks/packDraw.js",
-    "old": "!roll || roll.elite ||",
-    "new": "!roll ||",
+    "old": "!roll || locationType",
+    "new": "!roll || roll.elite || locationType",
     "tests": ["test/world/dwemer_dungeons.test.js"],
-    "why": "an Elite dungeon stands three foes for each of a cell's many"
+    "why": "an Elite dungeon is drawn as any other"
+  },
+  {
+    "name": "DWEMER-elite-unnamed",
+    "file": "src/world/dungeonPacks/packDraw.js",
+    "old": "${location.elite ? ELITE_NAME_PREFIX : ''}${name}",
+    "new": "${name}",
+    "tests": ["test/world/dungeonpack_draw.test.js"],
+    "why": "an Elite ruin's name still says it is Elite"
+  },
+  {
+    "name": "DWEMER-huge-elite-of-three",
+    "file": "src/world/dungeonPacks/packDraw.js",
+    "old": "ELITE_COPIES_OF_SIZE[roll.size] ?? null",
+    "new": "null",
+    "tests": ["test/world/dungeonpack_draw.test.js"],
+    "why": "a huge Elite ruin stands two monsters a marker"
+  },
+  {
+    "name": "DWEMER-elite-page-of-three",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "copies: eliteFoesAtMarker(dfLocation),",
+    "new": "copies: 3,",
+    "tests": ["test/systems/sd4a_super.test.js"],
+    "why": "the page stands as many as the game server"
   },
   {
     "name": "DWEMER-one-salt-for-both-draws",
@@ -42,8 +66,8 @@
   {
     "name": "DWEMER-lent-cell-moves-the-foes",
     "file": "src/world/dungeonPacks/packDraw.js",
-    "old": "music: null, sky: null, foes: null });",
-    "new": "music: null, sky: null, foes: entry.foes ?? null });",
+    "old": "music: null, sky: null, foes: null, eliteCopies: null });",
+    "new": "music: null, sky: null, foes: entry.foes ?? null, eliteCopies: null });",
     "tests": ["test/world/dungeonpack_draw.test.js"],
     "why": "and its own enemies"
   },

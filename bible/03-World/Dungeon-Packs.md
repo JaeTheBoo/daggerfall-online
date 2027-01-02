@@ -96,7 +96,7 @@ sky: a picture all the way round, drawn behind the walls where a cell is open (`
 An offline page can look at a pack before it ships, listed or not (`src/scenes/dungeonPackBench.js`):
 
 - `?dungeon=<name>&pack=<slug>` stands in one of the pack's dungeons, or in one of its cells closed by its borders. An
-  empty name is a random dungeon, by `&seed=` and `&size=`.
+  empty name is a random dungeon, by `&seed=` and `&size=`. With `&elite` it is an Elite one.
 - `?world&pack=<slug>` walks the land on days the page draws itself, and the pack takes every dungeon past the Bay it
   can.
 
@@ -120,8 +120,10 @@ Deploy the game server before the pages.
 
 ## Rules and limits
 
-- A pack never takes a graveyard, an Elite dungeon, or a dungeon of the Bay. Its cells hold more monsters than
-  Daggerfall's, and an Elite dungeon stands three for each.
+- A pack never takes a graveyard or a dungeon of the Bay.
+- **An Elite dungeon** is taken, and lent a cell, as often as any other. It stands three monsters at each marker, and a
+  huge one of the pack's two (`ELITE_COPIES_OF_SIZE`). A pack's cells hold more monsters than Daggerfall's, so that is as
+  many as a huge Elite dungeon of Daggerfall's has. Its name starts with Elite.
 - The curated blocks (`Delve-II.md`) never stand in a pack's dungeon.
 - Offline, no dungeon rerolls, so no pack is drawn but on the bench.
 - A pack's rooms weigh more than Daggerfall's. Half of the huge Dwemer ruins pass 222 monsters and 304,000 triangles,
