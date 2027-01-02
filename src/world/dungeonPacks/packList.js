@@ -43,7 +43,7 @@ export const DUNGEON_PACKS = Object.freeze([
     slug: 'dwemer-ruin',
     number: 1,
     room: 1,
-    fromDay: firstDay('2027-01-15'),
+    fromDay: firstDay('2027-01-02'),   // for the beta alone: never merge this line
     zones: DWEMER_ZONE_RATES,
     lends: Object.freeze({ chance: DWEMER_CELL_CHANCE, blocks: LENT_DWEMER_BLOCKS }),
     foes: DWEMER_FOES,
