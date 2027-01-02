@@ -1,20 +1,19 @@
 // Which of the day's dungeons a pack takes and what it lays (src/world/dungeonPacks/packDraw.js): the same from one roll
-// on every machine, closed on every side, within its budget, under one name on the map and in the ground. Then the land
-// an entrance shapes (packLand.js), the clock an animated model keeps (packAnimation.js), the bench's own days
+// on every machine, on the day's own plan, under one name on the map and in the ground. Then the land an entrance shapes (packLand.js), the clock an animated model keeps (packAnimation.js), the bench's own days
 // (src/scenes/dungeonPackBench.js) and the music a whole dungeon brings (src/scenes/dungeonPackAir.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPack } from '../../src/world/dungeonPacks/packBlocks.js';
 import { openedPacks, _resetPacks } from '../../src/world/dungeonPacks/openPacks.js';
 import { readDungeonPack } from '../../src/world/dungeonPacks/packFormat.js';
-import { layPackDungeon, packChoice, packDungeonName, packNameOfDay, packOfDay, randomPackBlocks, withDayPack } from '../../src/world/dungeonPacks/packDraw.js';
+import { isPackedAs, layPackDay, layPackDungeon, packChoice, packDayName, packDayOf, packDungeonName, withDayPack } from '../../src/world/dungeonPacks/packDraw.js';
 import { advanceAnimation, animatedMatrix, animationClock, clockAtPart, roundPart } from '../../src/world/dungeonPacks/packAnimation.js';
 import { packLandOf, shapePackLand } from '../../src/world/dungeonPacks/packLand.js';
 import { DUNGEON_PACKS } from '../../src/world/dungeonPacks/packList.js';
 import { PACK_ROOM_FROM } from '../../src/world/dungeonPacks/packNumbers.js';
 import { benchDungeonDays, packBenchLocation, pagePackEntries } from '../../src/scenes/dungeonPackBench.js';
 import { createPackScore } from '../../src/scenes/dungeonPackAir.js';
-import { DAY_ROLL_SIZES, isDayRollFor } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { isDayRollFor } from '../../src/world/dungeon/dungeonDayRoll.js';
 import { curatedTakes } from '../../src/world/dungeon/curatedSplice.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
 import { HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../src/world/terrain/terrainSampler.js';
@@ -22,7 +21,7 @@ import { lairPlaceId } from '../../src/world/tamrielDungeons.js';
 import { LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 import { trs } from '../../src/world/mat4.js';
 import { fadingService } from '../fakeMusicService.mjs';
-import { lairOf, packBlocks, packEntry, packJson } from './dungeonPackFixture.mjs';
+import { lairOf, packBlocks, packEntry, packJson, plannedLair, seedList } from './dungeonPackFixture.mjs';
 
 test.afterEach(_resetPacks);
 
@@ -32,78 +31,103 @@ const opened = (entry, json) => openPack(packEntry({ names: NAMES, ...entry }), 
 /** A lair's roll. @param {number} layoutSeed @param {any} [more] */
 const roll = (layoutSeed, more = {}) => ({ kind: LOCATION_TYPES.DungeonRuin, dungeonType: 0, size: 'medium', richness: 'normal', layoutSeed, nameSeed: 1, ...more });
 const day = (layoutSeed, more) => ({ day: 20_900, roll: roll(layoutSeed, more) });
-const seeds = Array.from({ length: 2000 }, (_, i) => Math.imul(i + 1, 2654435761) >>> 0);
+const seeds = seedList(2000);
+/** A place on the land, as a pack asks of it: on no zone unless one is named. @param {?string} province @param {?string} [zone] */
+const place = (province, zone = null) => ({ province, zone });
+const SKYRIM = place('Skyrim');
+/** The pack a day's roll is taken by. @param {any} dayRoll */
+const taker = (dayRoll, type = LOCATION_TYPES.DungeonRuin, where = SKYRIM) => packDayOf(dayRoll, type, where, openedPacks())?.open ?? null;
+/** How many of `seeds` a draw takes, in parts of one. @param {(seed: number) => any} isTaken */
+const shareOf = (isTaken) => seeds.filter(isTaken).length / seeds.length;
 
 test('a pack takes its share of the dungeons in its provinces from its first day on, and no other', () => {
   opened();
-  const taken = (dayRoll, type = LOCATION_TYPES.DungeonRuin, province = 'Skyrim') => packOfDay(dayRoll, type, province, openedPacks());
-  const share = seeds.filter((seed) => taken(day(seed))).length / seeds.length;
+  const share = shareOf((seed) => taker(day(seed)));
   assert.ok(share > 0.08 && share < 0.12, `one in ten: ${share}`);
-  const seed = seeds.find((s) => taken(day(s)));
-  assert.ok(taken({ ...day(seed), day: 20_000 }), 'its first day');
-  assert.equal(taken({ ...day(seed), day: 19_999 }), null, 'the day before');
-  assert.equal(taken(day(seed), LOCATION_TYPES.DungeonRuin, 'Elsweyr'), null, 'a province it does not name');
-  assert.equal(taken(day(seed), LOCATION_TYPES.DungeonRuin, null), null, 'the Bay');
-  assert.equal(taken(day(seed), LOCATION_TYPES.Graveyard), null, 'a graveyard');
-  assert.equal(taken(day(seed, { elite: true })), null, 'an Elite dungeon');
-  assert.equal(taken({ day: 20_900, roll: null }), null, 'a dungeon on its map id\'s own layout');
-  assert.equal(taken(null), null);
+  const seed = seeds.find((s) => taker(day(s)));
+  assert.ok(taker({ ...day(seed), day: 20_000 }), 'its first day');
+  assert.equal(taker({ ...day(seed), day: 19_999 }), null, 'the day before');
+  assert.equal(taker(day(seed), LOCATION_TYPES.DungeonRuin, place('Elsweyr')), null, 'a province it does not name');
+  assert.equal(taker(day(seed), LOCATION_TYPES.DungeonRuin, place(null)), null, 'the Bay');
+  assert.equal(taker(day(seed), LOCATION_TYPES.Graveyard), null, 'a graveyard');
+  assert.equal(taker(day(seed, { elite: true })), null, 'an Elite dungeon');
+  assert.equal(taker({ day: 20_900, roll: null }), null, 'a dungeon on its map id\'s own layout');
+  assert.equal(taker(null), null);
+});
+
+test('a pack that names zones takes each zone\'s own rate, whatever its province', () => {
+  opened({ zones: { snow: 0.3, ash: 0.1 }, share: 1 });
+  const rateIn = (/** @type {?string} */ zone, province = 'Skyrim') => shareOf((seed) => taker(day(seed), LOCATION_TYPES.DungeonRuin, place(province, zone)));
+  assert.ok(Math.abs(rateIn('snow') - 0.3) < 0.04, `three in ten: ${rateIn('snow')}`);
+  assert.ok(Math.abs(rateIn('ash', 'Morrowind') - 0.1) < 0.03, `one in ten: ${rateIn('ash', 'Morrowind')}`);
+  assert.equal(rateIn('marsh'), 0, 'a zone it does not name');
+  assert.equal(rateIn(null), 0, 'the Bay and the sea');
 });
 
 test('a second pack takes none of the first one\'s dungeons', () => {
   const first = opened({ number: 2, share: 0.5 });
-  const alone = seeds.filter((seed) => packOfDay(day(seed), LOCATION_TYPES.DungeonRuin, 'Skyrim', openedPacks()) === first);
+  const alone = seeds.filter((seed) => taker(day(seed)) === first);
   opened({ number: 3, share: 0.5 });
-  for (const seed of alone) assert.equal(packOfDay(day(seed), LOCATION_TYPES.DungeonRuin, 'Skyrim', openedPacks()), first);
+  for (const seed of alone) assert.equal(taker(day(seed)), first);
 });
 
-test('a random dungeon is closed on every side, holds what its budget says, and begins where a player can arrive', () => {
-  const { cells } = readDungeonPack(packJson());
-  const cost = new Map(cells.map((cell) => [cell.block, cell]));
-  const most = { triangles: 9000, monsters: 60 };
-  const counts = new Set();
-  for (const size of DAY_ROLL_SIZES)
-    for (const layoutSeed of seeds.slice(0, 200)) {
-      const laid = randomPackBlocks(cells, { size, layoutSeed }, most);
-      const at = new Map(laid.map((b) => [`${b.x},${b.z}`, b]));
-      assert.equal(at.size, laid.length, 'one cell a place');
-      const starts = laid.filter((b) => b.isStartingBlock);
-      assert.equal(starts.length, 1);
-      assert.ok(cost.get(starts[0].blockName).start);
-      for (const b of laid) if (b.blockName[0] === 'N') for (const [x, z] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) assert.ok(at.has(`${b.x + x},${b.z + z}`), 'a side left open');
-      for (const key of ['triangles', 'monsters']) assert.ok(laid.reduce((n, b) => n + cost.get(b.blockName)[key], 0) <= most[key], `${key} over the budget`);
-      counts.add(laid.filter((b) => b.blockName[0] === 'N').length);
+test('a regular dungeon may be lent one cell: its name, its entrance and its enemies stay its own', () => {
+  const open = opened({ share: 0.1, lends: { chance: 0.2, blocks: ['NTST1002.RDB', 'NTST1003.RDB', 'BTST1002.RDB'] }, foes: [1, 2, 3] });
+  const dayOf = (/** @type {number} */ seed, type = LOCATION_TYPES.DungeonRuin, where = SKYRIM) => packDayOf(day(seed), type, where, openedPacks());
+  const isLent = (/** @type {number} */ seed) => dayOf(seed)?.isOneCell;
+  assert.ok(Math.abs(shareOf(isLent) - 0.18) < 0.03, `a fifth of the nine in ten it does not take: ${shareOf(isLent)}`);
+  for (const seed of seeds.filter(isLent)) {
+    for (const size of ['small', 'huge']) {
+      const lair = plannedLair(roll(seed, { size }));
+      const laid = withDayPack(lair, SKYRIM, openedPacks());
+      const changed = laid.dungeon.blocks.filter((/** @type {any} */ block, /** @type {number} */ i) => block.blockName !== lair.dungeon.blocks[i].blockName);
+      assert.equal(changed.length, 1, 'one cell of it');
+      assert.ok(open.entry.lends.blocks.includes(changed[0].blockName));
+      assert.equal(changed[0].isStartingBlock, false, 'the way in stays its own');
+      assert.equal(changed[0].blockName[0], size === 'small' ? 'B' : 'N', 'an inner block where it has one to spare');
+      assert.deepEqual(laid.dungeon.blocks.map((/** @type {any} */ b) => [b.x, b.z]), lair.dungeon.blocks.map((/** @type {any} */ b) => [b.x, b.z]));
+      assert.deepEqual([laid.name, laid.exterior, laid.mapTableData], [lair.name, lair.exterior, lair.mapTableData]);
+      assert.equal(laid.pack.foes, null);
+      assert.equal(packDayName(dayOf(seed), roll(seed)), null, 'the map says its own name');
+      assert.equal(curatedTakes(laid), false, 'a page without the pack asks for another room');
     }
-  assert.deepEqual([...counts].sort(), [1, 2, 3], 'a larger roll lays more');
-  assert.deepEqual(randomPackBlocks(cells, { size: 'huge', layoutSeed: 5 }, most), randomPackBlocks(cells, { size: 'huge', layoutSeed: 5 }, most));
-});
-
-test('a pack with no border of its own takes the dungeon\'s, and one with nothing to arrive in lays nothing', () => {
-  const { cells } = readDungeonPack(packJson());
-  const inner = cells.filter((cell) => cell.block[0] === 'N');
-  const laid = randomPackBlocks(inner, { size: 'small', layoutSeed: 1 }, { triangles: 9000, monsters: 60, borders: ['B0000001.RDB'] });
-  assert.equal(laid.filter((b) => b.blockName === 'B0000001.RDB').length, 4);
-  assert.equal(randomPackBlocks(inner, { size: 'small', layoutSeed: 1 }, { triangles: 9000, monsters: 60 }), null);
-  assert.equal(randomPackBlocks(cells.filter((cell) => !cell.start), { size: 'small', layoutSeed: 1 }, { triangles: 9000, monsters: 60 }), null);
+  }
+  const [seed] = seeds.filter(isLent);
+  assert.equal(dayOf(seed, LOCATION_TYPES.Graveyard), null, 'never a graveyard');
+  assert.equal(dayOf(seed, LOCATION_TYPES.DungeonRuin, place('Elsweyr')), null, 'never where the pack has no dungeons');
+  assert.equal(packDayOf(day(seed, { elite: true }), LOCATION_TYPES.DungeonRuin, SKYRIM, openedPacks()), null, 'never an Elite one');
 });
 
 test('the map\'s name for a dungeon is the name it is laid under, and a lair keeps all else it had', () => {
-  opened({ share: 1 });
+  opened({ share: 1, foes: [5, 6, 7] });
   for (const seed of seeds.slice(0, 200)) {
-    const location = lairOf(roll(seed));
-    const laid = withDayPack(location, 'Skyrim', openedPacks());
-    assert.equal(laid.name, packNameOfDay(location.country.dayRoll, LOCATION_TYPES.DungeonRuin, 'Skyrim', openedPacks()));
+    const location = plannedLair(roll(seed));
+    const laid = withDayPack(location, SKYRIM, openedPacks());
+    assert.equal(laid.name, packDayName(packDayOf(location.country.dayRoll, LOCATION_TYPES.DungeonRuin, SKYRIM, openedPacks()), roll(seed)));
     assert.equal(laid.mapTableData.mapId, location.mapTableData.mapId);
     assert.equal(laid.country, location.country);
     assert.equal(laid.dungeon.recordElement, location.dungeon.recordElement, 'its own id seeds its loot and foes');
     assert.equal(laid.dungeon.header.blockCount, laid.dungeon.blocks.length);
     assert.deepEqual(laid.exterior.exteriorData.blockNames.length, 1);
     assert.equal(laid.exterior.exteriorData.buildingCount, 0);
+    assert.deepEqual(laid.pack.foes, [5, 6, 7], 'who lives in it is the pack\'s to say');
   }
   const away = lairOf(roll(seeds[0]));
-  assert.equal(withDayPack(away, 'Elsweyr', openedPacks()), away, 'a dungeon no pack takes is itself');
+  assert.equal(withDayPack(away, place('Elsweyr'), openedPacks()), away, 'a dungeon no pack takes is itself');
   assert.match(packDungeonName({ names: NAMES }, 5), /^(Halls of )?Bth[au](zak|ndur)$/);
   assert.equal(packDungeonName({}, 5), null);
+});
+
+test('a dungeon is laid again when the draw\'s answer for it moves, and kept while it does not', () => {
+  opened({ share: 1 });
+  const lair = plannedLair(roll(seeds[0]));
+  const ask = (where = SKYRIM) => packDayOf(lair.country.dayRoll, LOCATION_TYPES.DungeonRuin, where, openedPacks());
+  const laid = layPackDay(lair, ask());
+  assert.ok(isPackedAs(laid, ask()), 'the same answer, asked again');
+  assert.equal(isPackedAs(laid, ask(place('Elsweyr'))), false, 'its land turned out to be elsewhere');
+  assert.equal(isPackedAs(laid, { ...ask(), isOneCell: true }), false);
+  assert.equal(isPackedAs(laid, { ...ask(), open: opened({ number: 8 }) }), false, 'another pack takes it now');
+  assert.ok(isPackedAs(lair, null) && !isPackedAs(lair, ask()), 'one no pack was asked for');
 });
 
 test('a dungeon made whole stands as it was made, with its music, its sky and its entrance', () => {
@@ -114,7 +138,7 @@ test('a dungeon made whole stands as it was made, with its music, its sky and it
   assert.deepEqual(laid.dungeon.blocks.map((b) => [b.x, b.z, b.blockName, b.isStartingBlock]), [[0, 0, 'NTST1002.RDB', true], [0, -1, 'BTST1001.RDB', false]]);
   assert.equal(laid.mapTableData.dungeonType, 9);
   assert.deepEqual(laid.exterior.exteriorData.blockNames, ['DTST1002.RMB'], 'an entrance no random dungeon takes may be a whole one\'s');
-  assert.deepEqual({ ...laid.pack }, { number: 7, land: [], song: 'DUNGEON5.HMI', music: 'music/0.ogg', sky: 'sky/0.png' });
+  assert.deepEqual({ ...laid.pack }, { number: 7, land: [], song: 'DUNGEON5.HMI', music: 'music/0.ogg', sky: 'sky/0.png', foes: null });
   const random = seeds.find((s) => !packChoice(open, { layoutSeed: s }).whole);
   const drawn = layPackDungeon(lairOf(roll(random)), open, roll(random));
   assert.deepEqual([drawn.pack.song, drawn.pack.music, drawn.pack.sky], [null, null, null]);
@@ -181,7 +205,7 @@ test('the bench opens one pack for every dungeon past the Bay, and never on an o
   assert.equal(pagePackEntries('?online&pack=dwemer-ruin'), DUNGEON_PACKS);
   const [entry, ...more] = pagePackEntries('?world&pack=dwemer-ruin');
   assert.equal(more.length, 0);
-  assert.deepEqual([entry.number, entry.fromDay, entry.share, entry.provinces.length], [DUNGEON_PACKS[0].number, 0, 1, 9]);
+  assert.deepEqual([entry.number, entry.fromDay, entry.zones, entry.share, entry.provinces.length], [DUNGEON_PACKS[0].number, 0, undefined, 1, 9]);
   assert.equal(pagePackEntries('?pack=mine')[0].slug, 'mine', 'one no list names yet');
   assert.equal(benchDungeonDays(new URLSearchParams('online&pack=x')), null);
   assert.equal(benchDungeonDays(new URLSearchParams('world')), null);

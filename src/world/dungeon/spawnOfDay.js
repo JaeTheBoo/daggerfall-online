@@ -13,7 +13,7 @@ import { worldLanePixel } from '../worldWide/worldLanes.js';
 import { getNameBankOfRegion } from '../../characters/nameHelper.js';
 import { isSpawnWorldId } from '../../net/madeDungeonIds.js';
 import { isSpawnDayRoll } from './dungeonDayRoll.js';
-import { withDayPack } from '../dungeonPacks/packDraw.js';
+import { packPlaceAt, withDayPack } from '../dungeonPacks/packDraw.js';
 import { openedPacks } from '../dungeonPacks/openPacks.js';
 
 /** The salt a day's layout seed is mixed with to pick a spawn's template, so the pick is none of the plan's draws. */
@@ -109,6 +109,6 @@ export function spawnCloneOn(templates, { salt, px, py, where = {}, dayRoll = nu
   const blocks = planOfDayRoll(template, roll, spawnPools(templates)) ?? clone.dungeon.blocks;
   const header = clone.dungeon.header && { ...clone.dungeon.header, blockCount: blocks.length };
   const spawn = { ...clone, dungeon: { ...clone.dungeon, ...(header ? { header } : {}), blocks }, dayRoll };
-  // a dungeon pack may take it for the day
-  return withDayPack(spawn, provinceKeyBeyondBay(px, py), openedPacks());
+  // a dungeon pack may take it for the day, or lend it a cell
+  return withDayPack(spawn, packPlaceAt(px, py), openedPacks());
 }

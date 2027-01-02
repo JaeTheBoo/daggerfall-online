@@ -561,7 +561,7 @@
   {
     "name": "TESA8-host-bank-clamp",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "bank = provinceNameBank(province) ?? getNameBankOfRegion(regionIndex);",
+    "old": "bank = provinceNameBank(provinceKeyBeyondBay(px, py)) ?? getNameBankOfRegion(regionIndex);",
     "new": "bank = getNameBankOfRegion(regionIndex);",
     "tests": [
       "test/tesa8_lairs.test.js"
@@ -570,8 +570,8 @@
   {
     "name": "TESA8-host-stale",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    const same = !!had?.country?.dungeon && !!at && had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n      && isLaidOn(had, at.dayRoll);",
-    "new": "    const same = !!had?.country?.dungeon && (!at || had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n      && isLaidOn(had, at.dayRoll));",
+    "old": "    const same = !!had?.country?.dungeon && !!at && had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n      && isLaidOn(had, at.dayRoll) && isPackedAs(had, at.packDay);",
+    "new": "    const same = !!had?.country?.dungeon && (!at || had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n      && isLaidOn(had, at.dayRoll) && isPackedAs(had, at.packDay));",
     "tests": [
       "test/tesa8_lairs.test.js"
     ]

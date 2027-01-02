@@ -9,11 +9,13 @@ import { DUNGEON_TYPES, LOCATION_TYPES } from '../formats/mapsFile.js';
 import { pageHas, pageParam } from '../systems/pageQuery.js';
 import { hash32 } from '../world/blockHash.js';
 import { DEFAULT_DAY_ODDS, dungeonDayOf, rollDayFor } from '../world/dungeon/dungeonDayRoll.js';
+import { isBorderBlock } from '../world/dungeon/dungeonFires.js';
 import { openedPacks } from '../world/dungeonPacks/openPacks.js';
 import { layPackDungeon, packChoice } from '../world/dungeonPacks/packDraw.js';
 import { DUNGEON_PACKS } from '../world/dungeonPacks/packList.js';
 import { PACK_NUMBER_MAX } from '../world/dungeonPacks/packNumbers.js';
 import { PROVINCE_OF_ID } from '../world/tamriel/tamrielLand.js';
+import { lairPools, planOfDayRoll } from '../world/tamrielDungeons.js';
 import { labTemplate } from './delve/delveBench.js';
 
 /** @typedef {import('../world/dungeonPacks/packFormat.js').PackDungeon} PackDungeon */
@@ -32,10 +34,17 @@ export function pagePackEntries(search = globalThis.location?.search ?? '') {
   const slug = benchSlug({ has: (name) => pageHas(name, search), get: (name) => pageParam(name, search) });
   if (!slug) return DUNGEON_PACKS;
   const listed = DUNGEON_PACKS.find((entry) => entry.slug === slug) ?? { slug, number: PACK_NUMBER_MAX, room: PACK_NUMBER_MAX };
-  return [{ ...listed, fromDay: 0, share: 1, provinces: Object.values(PROVINCE_OF_ID) }];
+  return [{ ...listed, fromDay: 0, zones: undefined, share: 1, provinces: Object.values(PROVINCE_OF_ID) }];
 }
 
-const isBorder = (/** @type {{ block: string }} */ cell) => /^b/i.test(cell.block);
+/** The template with the plan a day's roll lays of it, as a dungeon past the Bay has one before a pack takes it.
+ *  @param {any} template @param {{ size: string, layoutSeed: number }} roll */
+function plannedTemplate(template, roll) {
+  const blocks = planOfDayRoll(template, roll, lairPools(new Map([[0, [template]]])));
+  return blocks ? { ...template, dungeon: { ...template.dungeon, blocks } } : template;
+}
+
+const isBorder = (/** @type {{ block: string }} */ cell) => isBorderBlock(cell.block);
 
 /**
  * One cell as a dungeon: itself with a border on each side, or, for a border cell, itself round a cell of the pack.
@@ -64,7 +73,7 @@ export function packBenchLocation(params, maps) {
   const template = labTemplate(maps, DUNGEON_TYPES.Crypt);
   const roll = { size: params.get('size') ?? 'full', layoutSeed: Number(params.get('seed')) >>> 0 };
   const name = params.get('dungeon') ?? '';
-  if (!name) return { location: layPackDungeon(template, open, roll) };
+  if (!name) return { location: layPackDungeon(plannedTemplate(template, roll), open, roll) };
   const isNamed = (/** @type {{ name: string }} */ one) => one.name.toLowerCase() === name.toLowerCase();
   const cell = pack.cells.find(isNamed);
   const whole = pack.dungeons.find(isNamed) ?? (cell && dungeonOfCell(pack, cell, template));

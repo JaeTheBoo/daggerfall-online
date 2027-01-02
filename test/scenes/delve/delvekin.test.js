@@ -125,7 +125,7 @@ test('a host with no kin rolls every foe off the table', async () => {
 
 test("the dungeon's delve host gives its foes' machine the kin at the player's level", () => {
   const src = readFileSync(new URL('../../../src/scenes/delve/delveHost.js', import.meta.url), 'utf8');
-  assert.match(src, /kin: \(type\) => kinPickerOf\(type, lv\(\), \{ underground: true \}\),/);
+  assert.match(src, /kin: \(type\) => kinPickerOf\(type, lv\(\), \{ underground: true, allows: packFoesAllow\(location\) \}\),/);
 });
 
 test('an attempt\'s foes keep one truce, and the next attempt\'s another', async () => {

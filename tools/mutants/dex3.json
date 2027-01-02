@@ -182,7 +182,7 @@
   {
     "name": "DEX3-the-population-reads-DFU",
     "file": "src/characters/dungeonEnemies.js",
-    "old": "  const dungeonTable = encounterTable(dungeonType, place),\n    underwaterTable = encounterTable(UNDERWATER_TABLE, place);",
+    "old": "  const dungeonTable = dungeonFoeTable(dungeonType, place),\n    underwaterTable = encounterTable(UNDERWATER_TABLE, place);",
     "new": "  const dungeonTable = ENCOUNTER_TABLES[dungeonType],\n    underwaterTable = ENCOUNTER_TABLES[UNDERWATER_TABLE];",
     "why": "a dungeon's random foes from DFU's tables with the mod loaded",
     "tests": [
@@ -192,8 +192,8 @@
   {
     "name": "DEX3-the-population-not-the-players",
     "file": "src/characters/dungeonEnemies.js",
-    "old": "  const place = { dungeon, local: true };",
-    "new": "  const place = { dungeon };",
+    "old": "  const place = { dungeon, table, local: true };",
+    "new": "  const place = { dungeon, table };",
     "why": "a population handed no dungeon reads as a roll every machine agrees on, and throws for a die it was never given",
     "tests": [
       "test/systems/enemyExpansion/dex3_encounters.test.js"

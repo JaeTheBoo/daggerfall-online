@@ -13,12 +13,12 @@ import { getDFBlockReplacementData } from '../../src/formats/worldData/worldData
 import { customModelFor, _resetCustomModels } from '../../src/world/customModels.js';
 import { decodedTextureTopDown, hasTextureReplacement, isVendorArchive, preloadTextureArchive, setTextureDeriveContext } from '../../src/systems/textureReplacement.js';
 import { packPictureArchive } from '../../src/world/dungeonPacks/packNumbers.js';
-import { layPackDungeon } from '../../src/world/dungeonPacks/packDraw.js';
+import { layPackDungeon, packDayOf, packPlaceAt } from '../../src/world/dungeonPacks/packDraw.js';
 import { lairCellOf, lairPlaceId, lairSite } from '../../src/world/tamrielDungeons.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
-import { rollLairDay, rolledDayOf, DEFAULT_DAY_ODDS } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { rollLairDay, rolledDayOf, DAY_ROLL_SIZES, DEFAULT_DAY_ODDS } from '../../src/world/dungeon/dungeonDayRoll.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
-import { collectDungeonEnemies, dungeonPlace } from '../../src/characters/dungeonEnemies.js';
+import { collectDungeonEnemies, dungeonFoeTable, dungeonPlace, WATER_SPECIES } from '../../src/characters/dungeonEnemies.js';
 import { roomKeyFor } from '../../src/net/online.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
 import { gsRunsLayout } from '../../server/src/gsDungeons.js';
@@ -29,7 +29,7 @@ import { tamrielReady } from '../../game-server/src/serverTamriel.js';
 import { SERVICES, patternTest } from '../../infra/realm/runningCode.mjs';
 import { FIRST_VISIT_COMPUTATIONS, computationReach } from '../../tools/computationPin.mjs';
 import { pageLairHost } from './pageLairs.mjs';
-import { lairOf } from '../world/dungeonPackFixture.mjs';
+import { plannedLair, seedList } from '../world/dungeonPackFixture.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -90,11 +90,10 @@ test('dungeon packs: every random cell of a shipped pack is laid on some day', (
   for (const entry of DUNGEON_PACKS) {
     const open = openServerPack(entry, folderOf(entry));
     const waiting = new Map(open.pack.cells.filter((cell) => cell.random).map((cell) => [cell.block, cell.name]));
-    const sizes = ['small', 'medium', 'full', 'huge'];
     const choice = { whole: null, entrance: null, name: null };
-    for (let i = 0; i < 40_000 && waiting.size; i++) {
-      const roll = { size: sizes[i % sizes.length], layoutSeed: Math.imul(i + 1, 2654435761) >>> 0 };
-      for (const { blockName } of layPackDungeon(lairOf(null), open, roll, choice).dungeon.blocks) waiting.delete(blockName);
+    for (const [i, layoutSeed] of seedList(8000).entries()) {
+      const roll = { size: DAY_ROLL_SIZES[i % DAY_ROLL_SIZES.length], layoutSeed };
+      for (const { blockName } of layPackDungeon(plannedLair(roll), open, roll, choice).dungeon.blocks) waiting.delete(blockName);
     }
     assert.deepEqual([...waiting.values()], [], `${entry.slug}: cells too heavy to be laid`);
   }
@@ -128,27 +127,42 @@ test('dungeon packs: a deploy that changes a pack restarts the game server, and 
   }
 });
 
-test('dungeon packs: a lair a pack takes for its day is the page\'s, and the server builds its room with its foes', { skip, timeout: 300_000 }, async () => {
+/** How many of each the lairs are looked for: a pack's own, and a regular one that holds one cell. */
+const LAIRS_OF_EACH = 3;
+
+test('dungeon packs: a lair a pack takes for its day, or lends a cell, is the page\'s, and the server builds its room with its foes', { skip, timeout: 300_000 }, async () => {
   const files = loadGameFiles(ARENA2);
   assert.equal(await tamrielReady(files), true);
   openServerPacks();
   const { places: page } = pageLairHost(files, ARENA2);
   const random = seededRng(5);
   const day = Math.max(...DUNGEON_PACKS.map((entry) => entry.fromDay));
-  let taken = 0;
-  for (let py = -600; py < 1400 && taken < 3; py += 8 * 5) for (let px = -900; px < 3300 && taken < 3; px += 8 * 5) {
+  const checked = { whole: 0, oneCell: 0 };
+  const isDone = () => Object.values(checked).every((count) => count === LAIRS_OF_EACH);
+  const [firstLook, step] = [[-900, -600], 8];
+  for (let py = firstLook[1]; py < 1400 && !isDone(); py += step) for (let px = firstLook[0]; px < 3300 && !isDone(); px += step) {
     if (inBay(px, py)) continue;
     const c = lairCellOf(px, py), id = lairPlaceId(c), roll = rollLairDay(DEFAULT_DAY_ODDS, random);
-    const ours = lairAt(files, c, { day, roll });
-    if (!ours?.pack) continue;
-    taken++;
     const site = lairSite(c);
-    assert.deepEqual(ours, page.lairLocationOn(site.px, site.py, { day, roll }), 'the page\'s lair');
+    const packDay = packDayOf({ day, roll }, roll.kind, packPlaceAt(site.px, site.py), openedPacks());
+    const kind = packDay?.isOneCell ? 'oneCell' : 'whole';
+    if (!packDay || checked[kind] === LAIRS_OF_EACH) continue;
+    const ours = lairAt(files, c, { day, roll });
+    if (!ours) continue;   // no lair stands on that cell
+    checked[kind]++;
+    const { entry } = packDay.open;
+    const label = `${ours.name} (${kind}) at ${site.px},${site.py}`;
+    assert.equal(ours.pack?.number, entry.number, label);
+    assert.deepEqual(ours, page.lairLocationOn(site.px, site.py, { day, roll }), `the page's lair: ${label}`);
     assert.deepEqual(madeDungeonOf(files, id, { day, roll }), ours, 'by its id');
-    assert.equal(lairAt(files, c, { day: day - 1, roll })?.pack, undefined, 'the day before, no pack is drawn');
+    const before = lairAt(files, c, { day: day - 1, roll });
+    assert.equal(before?.pack, undefined, 'the day before, no pack is drawn');
+    const isPackCell = (/** @type {{ blockName: string }} */ { blockName }) => packDay.open.pack.cells.some((cell) => cell.block === blockName);
+    const cells = ours.dungeon.blocks.filter(isPackCell).length;
+    if (packDay.isOneCell) assert.deepEqual([cells, ours.name, ours.pack.foes], [1, before.name, null], label);
+    else assert.ok(cells >= 3 && ours.pack.foes === entry.foes, label);
     const built = dungeonLocationFor(ours, { online: true });
     const key = roomKeyFor({ mode: 'dungeon', mapId: id, size: dungeonRoomSize(built), day: rolledDayOf(ours) });
-    const { entry } = openedPacks().find((open) => open.entry.number === ours.pack.number);
     assert.ok(key.includes(`.c${packRoomNumber(entry.room)}`) && key.endsWith(`.d${day}`), key);
     assert.ok(gsRunsLayout({ GAME_SERVER_FOES: 'wss://gs.example.test', GS_REACH: 'all' }, key), `${key} is the server's`);
     const dayRolls = { rollOf: async () => roll };
@@ -156,11 +170,17 @@ test('dungeon packs: a lair a pack takes for its day is the page\'s, and the ser
     assert.equal(level?.roomKey, key, 'built');
     assert.deepEqual(level.dungeon.blocks.map((b) => b.name), ours.dungeon.blocks.map((b) => b.blockName));
     const placed = level.dungeon.blocks.flatMap((b) => b.layout.placements).filter((p) => isPackModelId(p.modelIdNum));
-    assert.ok(placed.length > 50 && placed.every((p) => customModelFor(p.modelIdNum).positions.length), 'its walls stand');
+    assert.ok(placed.length > 5 && placed.every((p) => customModelFor(p.modelIdNum).positions.length), 'its walls stand');
     const foes = collectDungeonEnemies(level.dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ })),
       { ...dungeonPlace(level.location), dungeonType: level.location.mapTableData.dungeonType, playerLevel: 10, alternate: false });
     assert.ok(foes.length > 5, `${foes.length} foes`);
+    if (!packDay.isOneCell) {
+      const isOfDaggerfalls = (/** @type {any} */ foe) => !isPackCell(ours.dungeon.blocks[foe.blockIndex]);
+      const isListed = (/** @type {any} */ foe) => entry.foes.includes(foe.mobileType) || WATER_SPECIES.has(foe.mobileType);
+      assert.deepEqual(foes.filter((foe) => isOfDaggerfalls(foe) && !foe.fixed && !isListed(foe)).map((foe) => foe.mobileType), [], 'Daggerfall\'s cells roll the pack\'s enemies');
+      assert.deepEqual(dungeonFoeTable(level.location.mapTableData.dungeonType, dungeonPlace(level.location)), entry.foes, 'and so does a rest in them');
+    }
     assert.equal(await createLevelSource(ARENA2, undefined, { reach: 'all', loaded: files, dayRolls })(key.replace(/\.c\d+/, '')), null, 'a page without the pack asks for a room nobody lays');
   }
-  assert.equal(taken, 3, 'lairs a pack takes');
+  assert.deepEqual(checked, { whole: LAIRS_OF_EACH, oneCell: LAIRS_OF_EACH }, 'lairs a pack takes, and lends a cell');
 });

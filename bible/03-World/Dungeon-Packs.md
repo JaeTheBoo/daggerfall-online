@@ -12,8 +12,9 @@ game server lay the same dungeon from the same files. The first pack is the Dwem
   `sky/` what a dungeon has of its own. A pack holds data only, never code, and none of Daggerfall's own files. Where a
   model wears a texture of Daggerfall's, `pack.json` names its record and the page reads it from the player's data.
 - **The list** (`src/world/dungeonPacks/packList.js`) names each pack the build ships. An entry has the pack's permanent
-  number, its room word, the first day it is drawn on, its budget and its names. It can stand in for the pack's own
-  share and provinces. A folder the list does not name is never opened by an online page.
+  number, its room word, the first day it is drawn on and its names. It can name the zones of the land the pack is drawn
+  in and the share of each, the cells it lends, who lives in its dungeons, and the blocks it never keeps. With no zones,
+  a pack has its own file's share and provinces. A folder the list does not name is never opened by an online page.
 - **Reading** (`packFormat.js`). A pack is checked whole before anything is laid from it. One that is not whole is said
   in the console, and its dungeons stay Daggerfall's.
 - **The numbers** (`packNumbers.js`). Each pack has 1,000 block, model and picture numbers of its own, worked out from
@@ -22,17 +23,22 @@ game server lay the same dungeon from the same files. The first pack is the Dwem
 - **The page** (`src/scenes/dungeonPacksPage.js`) reads `pack.json` and the blocks at boot. It fetches a model bundle, a
   picture, a song or a sky when a dungeon or an entrance that uses it is built. The game server
   (`game-server/src/dungeonPacks.js`) reads all but the pictures, songs and skies from disk, once a thread.
-- **The draw** (`packDraw.js` `packOfDay`). A pack reads the day's roll and nothing else, so the account service knows
+- **The draw** (`packDraw.js` `packDayOf`). A pack reads the day's roll and nothing else, so the account service knows
   nothing of packs. It hashes the roll's layout seed under a salt of its own. A pack takes the dungeon when its first
-  day has come, the province is one of its own and the hash falls in its share. The packs are asked by number, so a
-  later pack only takes dungeons no earlier one took. A dungeon no pack takes stands exactly as before.
+  day has come and the hash falls in the share of the zone the dungeon stands in (`tamrielBiomes.js`). The packs are
+  asked by number, so a later pack only takes dungeons no earlier one took. A dungeon no pack takes stands exactly as
+  before.
 - **What a pack makes of it** (`packChoice`, `layPackDungeon`). It lays one of its whole dungeons or a random one, each
   as likely as each cell a random one can begin with. It puts one of its entrances over the dungeon and names it.
-- **A random dungeon** (`randomPackBlocks`) begins with a cell that has a way in. A full roll asks for a second inner
-  cell and a huge one for a third. Every open side is closed with one of the pack's border cells, or with the place's
-  own where the pack has none. A budget of triangles and monsters has the last word, so a heavy cell stands alone or
-  takes light borders (`PACK_TRIANGLES_MAX`, `PACK_MONSTERS_MAX`). A cell that does not fit with four of the lightest
-  borders is never laid to begin with. So the Dwemer ruins' entry asks for 95 monsters, where the usual most is 75.
+- **A random dungeon** (`packMix.js` `mixPackCells`) keeps the plan the day's roll laid: the same size and shape. Cells
+  of the pack stand in place of some of its blocks, for every cell opens where Daggerfall's blocks do. The start is
+  always one of the pack's. The inner cells its size asks for come first, from the start outward, and then the borders
+  beside them. Each block after that becomes a cell of the pack by chance, one in three inside and one in four at the
+  sides, while the budget holds it. No cell stands twice while another fits.
+- **The budget** (`PACK_PART_OF_SIZE`) is the most monsters and triangles a dungeon's pack cells hold together. Only the
+  fewest cells may go past it, and then the lightest is laid. Daggerfall's own blocks are not counted.
+- **One cell in a regular dungeon** (`layLentCell`). A dungeon the pack could have taken and did not may hold one of its
+  cells, never as its start. Its name, its entrance, its type and its enemies stay its own.
 - **A cell that is not random** is laid only by a whole dungeon that names it. The Dwemer ruins' two quest cells are
   such cells.
 - **The room** (`src/net/instanceRoom.js`) carries the pack's word after the size, `.c901` for the first pack
@@ -43,6 +49,30 @@ game server lay the same dungeon from the same files. The first pack is the Dwem
 - **What moves at an entrance** (`src/scenes/dungeonPackMovers.js`). `pack.json` lists an animation by the place of its
   model among the block's loose models, with the steps a cell's have. `src/world/rmbLayout.js` hands it on, and the
   streamed world turns the model each frame, out of the town's merged mesh. Each page keeps its own clock.
+
+## The Dwemer ruins
+
+- **Where** (`dwemerZones.js`): one dungeon in twenty in each of 21 zones, and none anywhere else. The zones are those
+  of the provinces UESP names ruins in: all ten of Morrowind, five of Skyrim, four of Hammerfell and two of High Rock.
+  Each zone has a rate of its own in the table, so one can be changed without the rest.
+- **How much of one is Dwemer** (`PACK_PART_OF_SIZE`):
+
+| Size | Fewest inner cells | Fewest border cells | Most monsters | Most triangles |
+| --- | --- | --- | --- | --- |
+| Small | 1 | 2 | 75 | 170,000 |
+| Medium | 2 | 2 | 95 | 170,000 |
+| Large | 2 | 3 | 110 | 220,000 |
+| Huge | 4 | 4 | 150 | 300,000 |
+
+- **The cells** (`dwemerCells.js`): a ledger of every cell and entrance and what each is for. A test holds it to the
+  pack's files both ways. `tools/dwemerCensus.mjs` counts how often each one stands.
+- **Who lives there** (`dwemerFoes.js`): automatons, golems, the dead and vermin, weak to strong. Where a cell of
+  Daggerfall's rolls an enemy, it is drawn from this list, and so is who finds a player at rest. A group is only mixed
+  with others of the list (`dungeonEnemies.js` `packFoesAllow`). Two of Daggerfall's blocks place people of their own,
+  so a ruin never keeps them. The rolled dungeon type still sets the strength and the loot.
+- **Far from a city** some enemies are turned into stronger creatures of the rolled type, as in any dungeon. None of
+  them is a person.
+- **The rare cell**: one in fifty of the regular dungeons in those zones holds one. It can be any cell but a quest's.
 
 ## What a pack's object can have
 
@@ -83,6 +113,8 @@ An online page never listens to it.
    its dungeons.
 4. When a shipped pack's files change, give it a new room word and look at its first day again: a kept day lays its
    dungeons from today's files.
+5. A Dwemer cell added, renamed or taken out is written in `dwemerCells.js`. Run `tools/dwemerCensus.mjs`: it says
+   whether the new cell is ever laid, and whether every doorway still meets another.
 
 Deploy the game server before the pages.
 
@@ -92,8 +124,9 @@ Deploy the game server before the pages.
   Daggerfall's, and an Elite dungeon stands three for each.
 - The curated blocks (`Delve-II.md`) never stand in a pack's dungeon.
 - Offline, no dungeon rerolls, so no pack is drawn but on the bench.
-- A pack's rooms weigh more than Daggerfall's: about thirty times the triangles at the budget's end. The game server
-  holds each room's walls in memory.
+- A pack's rooms weigh more than Daggerfall's. Half of the huge Dwemer ruins pass 222 monsters and 304,000 triangles,
+  Daggerfall's cells among them. Monster packs then grow with the player's level (`src/systems/packGrowth.js`). The game
+  server holds each room's walls in memory.
 - A pack changes no settlement and no building.
 - A model that moves at an entrance has no walls. In Daggerfall Unity it has.
 
@@ -110,6 +143,10 @@ them do what `pack` does here. The steps, their order and the switch are the sam
 - `game-server/src/dungeonPacks.js`, `game-server/src/levels.js` - the game server
 - `test/world/dungeonpack_files.test.js` - the shipped pack opens whole, its objects and animations, and what a broken
   pack says
-- `test/world/dungeonpack_draw.test.js` - which dungeons a pack takes, what it lays, the names, the land and the bench
+- `test/world/dungeonpack_draw.test.js` - which dungeons a pack takes or lends a cell, the names, the land and the bench
+- `test/world/dungeonpack_mix.test.js` - how a pack's cells stand among Daggerfall's
+- `test/world/dwemer_dungeons.test.js` - the ledger, the zones and their rates, the fewest cells, who lives there, and
+  with the game's files every doorway
+- `tools/dwemerCensus.mjs` - how often each Dwemer cell stands, and what the dungeons weigh
 - `test/server/gameserver_dungeonpacks.test.js` - the game server lays a pack's dungeon as the page does, and every
   random cell of a shipped pack is laid on some day

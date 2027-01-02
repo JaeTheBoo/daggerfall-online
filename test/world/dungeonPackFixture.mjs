@@ -1,6 +1,7 @@
 // A small dungeon pack made up for the tests, in the files' own shape: three cells to arrive in or go on to, two
 // borders, two entrances, a dungeon made whole, one model of two triangles in two pictures. No game file is read.
 import { LOCATION_TYPES } from '../../src/formats/mapsFile.js';
+import { lairPools, planOfDayRoll } from '../../src/world/tamrielDungeons.js';
 
 /** One model of a bundle: a triangle in each picture of `pictures`. @param {number[]} pictures @returns {Uint8Array} */
 export function modelBytes(pictures) {
@@ -115,3 +116,16 @@ export const lairOf = (roll, more = {}) => ({
   country: { dungeon: true, dayRoll: { day: 20_900, roll } },
   ...more,
 });
+
+/** The seeds the draws are read over, the same on every run. @param {number} count */
+export const seedList = (count) => Array.from({ length: count }, (_, i) => Math.imul(i + 1, 2654435761) >>> 0);
+
+/** A dungeon of Daggerfall's with five inner blocks and three borders, for a day's plan to be laid from. */
+const PLAN_BLOCKS = ['N0000001.RDB', 'N0000002.RDB', 'N0000003.RDB', 'W0000004.RDB', 'N0000005.RDB', 'B0000001.RDB', 'B0000002.RDB', 'B0000003.RDB']
+  .map((blockName, x) => ({ x, z: 0, blockName, isStartingBlock: x === 0 }));
+/** A lair on the plan its day's roll lays, as a pack finds it. @param {any} roll */
+export function plannedLair(roll) {
+  const lair = lairOf(roll);
+  const template = { ...lair, dungeon: { ...lair.dungeon, blocks: PLAN_BLOCKS } };
+  return { ...lair, dungeon: { ...lair.dungeon, blocks: planOfDayRoll(template, roll, lairPools(new Map([[0, [template]]]))) } };
+}

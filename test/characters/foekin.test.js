@@ -128,7 +128,7 @@ test('a foe with no kin is picked again and again', () => {
 
 test("both hosts stand the named foe first and each of the rest as one of its kin", () => {
   const dungeon = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
-  assert.match(dungeon, /nextKin = kinPickerOf\(type, level, \{ underground: true \}\)/);
+  assert.match(dungeon, /nextKin = kinPickerOf\(type, level, \{ underground: true, allows: packFoesAllow\(dfLocation\) \}\)/);
   assert.match(dungeon, /spawnLooseFoe\(n === 0 \? type : nextKin\(\), spot\.at, \{[^}]*kinGroup \}/);
   const graves = readFileSync(new URL('../../src/scenes/searchPartyHost.js', import.meta.url), 'utf8');
   assert.match(graves, /\.spawnFoe\(n === 0 \? type : nextKin\(\), at,/);

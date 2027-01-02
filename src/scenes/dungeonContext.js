@@ -274,7 +274,7 @@ import { trs, multiply, identity, UP_Y } from '../world/mat4.js';
 import { StaticBatchBuilder, keyResolver, SHADOW_CELL_SIZE } from '../render/staticBatch.js';   // PERF5: the level's static models as one mesh; LA-AUDIT A1: with its shadow cells
 import { Collider } from '../player/collider.js';
 import { ActionSystem } from '../world/actionSystem.js';
-import { collectDungeonEnemies, dungeonPlace, expandEliteEnemies, enemyHierarchyOrder, layoutFoeYawDeg } from '../characters/dungeonEnemies.js'; import { markDungeonChampions, championName } from '../systems/champions.js'; import { lootCrown } from './lootLines.js';   // LOOT7: the layout's champions; LOOT11: a find's line of light
+import { collectDungeonEnemies, dungeonPlace, expandEliteEnemies, enemyHierarchyOrder, layoutFoeYawDeg, packFoesAllow } from '../characters/dungeonEnemies.js'; import { markDungeonChampions, championName } from '../systems/champions.js'; import { lootCrown } from './lootLines.js';   // LOOT7: the layout's champions; LOOT11: a find's line of light
 import { isOnlinePage } from '../systems/online/onlineLane.js';   // ELITE FOES: online play only
 import { wildHallAllows, wildHallFoes } from '../systems/wild/wildDungeons.js';   // PVPDUNGEONS: a hall's high tiers
 import { applyWildFoe, wildPileMore, WILD_RINGS, TIER_GROUND } from '../systems/wild/wildZone.js';   // WILD1: the open zone's dungeons (WILD2: by their ring)
@@ -1193,7 +1193,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   const _eliteOnline = isOnlinePage() || opts.selfId?.() != null;
   const _farGrade = _eliteOnline ? dungeonFarGrade(dfLocation) : 0;
   const _farTerms = farTermsOf(_farGrade, effectiveLevel(playerEntity));
-  const enemies = standLayoutFoes(_stoodEnemies, { level: _superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity), allows: wildHallAllows(dfLocation.wildRing), terms: _farTerms, dungeonType: dfLocation.mapTableData?.dungeonType, seed: _foesSeed });
+  const enemies = standLayoutFoes(_stoodEnemies, { level: _superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity), allows: wildHallAllows(dfLocation.wildRing) ?? packFoesAllow(dfLocation), terms: _farTerms, dungeonType: dfLocation.mapTableData?.dungeonType, seed: _foesSeed });
   if (_superTier) for (const e of enemies) e.superTier = true;   // SD4a: each record says so - its own scale and loot (wearDungeonMarks, eliteLootOpts), on every client alike
   if (!_undercroftHall) markDungeonChampions(enemies, _foesSeed, _farTerms.championPerMille);   // ARENA-FIX 4: no champion among the chained beasts   // LOOT7: the layout's champions, a hash of the place and the marker - every client the same, no wire word
   // ELITE FOES: an Elite Dungeon holds 3 or 4 champions among its foes - a pure pick over the list every client builds,
@@ -1204,7 +1204,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // AUDIT BAL (Balance-Arc.md section 10): offline, ELITE-FLOOR reads the level this dungeon's class foes are built at
   if (elitesAllowed({ onlinePage: isOnlinePage(), inRoom: opts.selfId?.() != null })) pickDungeonElites(enemies, _foesSeed, { elite: !!dfLocation?.elite, count: _superTier ? SUPER_ELITE_FOES : null, classLevel: _eliteOnline ? Infinity : (_superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity)), extra: _farTerms.elites });   // SD4a: a Super dungeon's six
   // the companions its packs grow by stand after the layout's own foes, whose marks are picked by now
-  const _packs = standDungeonPacks(enemies, { location: dfLocation, seed: _foesSeed, level: effectiveLevel(playerEntity), packLevel: ownPackLevel(playerEntity, opts.social?.()), collider, allows: wildHallAllows(dfLocation.wildRing) });
+  const _packs = standDungeonPacks(enemies, { location: dfLocation, seed: _foesSeed, level: effectiveLevel(playerEntity), packLevel: ownPackLevel(playerEntity, opts.social?.()), collider, allows: wildHallAllows(dfLocation.wildRing) ?? packFoesAllow(dfLocation) });
   hearEliteFoesIn(dfLocation);   // QL11: an elite foe slain by my blow in an ELITE-tier dungeon - the condition the act's own module's (systems/questlines/qlEliteFoe.js; AUDIT QUESTLINES ACTS-8: HOST-SPLIT)
   // C8 E1 (?foes): CLASS enemies (mobileType > 43, human morphology)
   // spawn as canonical rigs instead of their C3 billboards - one rig
@@ -3101,7 +3101,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       gameMinutes: start + l + 1, inside: true, inDungeon: true, isResting: true,
       restAsks: playerEntity.restAsks,   // SURV4 + SURV-TIERS: priced at the open (scenes/shared.js) - the bare floor asks twice in Hard; a fire on it, or any Casual floor, once
       enemyAlertActive: !!playerEntity.enemyAlertActive,
-      dungeonType: dfLocation.mapTableData.dungeonType,
+      dungeonType: dfLocation.mapTableData.dungeonType, table: dfLocation.pack?.foes,   // a dungeon pack's own enemies, where it names them
       playerLevel: _superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity),   // SOFTCAP2: mentor mode - the group's level; SD4a: a Super dungeon's at the top band
     });
     // RVN7d (bible/12-Enhanced-AI/Feud-Arc.md 18.4): in its own lair a due revenant answers the rest's first roll ("You
@@ -8399,7 +8399,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         if (_ctxDead) return;
         // two for every player here; the first is the one the message named, elite or not - each of the rest one of its
         // plain kin, no kind again before every kin has stood, so the group is mixed
-        const nextKin = kinPickerOf(type, level, { underground: true }), kinGroup = `srch:${i}:${now}`;
+        const nextKin = kinPickerOf(type, level, { underground: true, allows: packFoesAllow(dfLocation) }), kinGroup = `srch:${i}:${now}`;
         for (const [n, spot] of searchFoeSpots(sb, searchFoeCount()).entries()) {
           Promise.resolve(spawnLooseFoe(n === 0 ? type : nextKin(), spot.at, { yawRad: spot.yawRad, eliteFoe: elite && n === 0, kinGroup })).catch((e) => console.warn('[search] a foe would not stand', e));
         }

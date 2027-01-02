@@ -14,6 +14,7 @@ import { layoutRdbBlock, RDB_SIDE } from '../src/world/rdbLayout.js';
 import { isDungeonExitDoor } from '../src/world/dungeon/dungeonLayout.js';
 import { isBorderBlock } from '../src/world/dungeon/dungeonFires.js';
 import { isMainStoryDungeon } from '../src/world/dungeon/dungeonTextures.js';
+import { getDFBlockReplacementData } from '../src/formats/worldData/worldDataReplacement.js';
 import { lairTemplates, lairPools, lairOfDayRoll, interiorBlocksOfRoll } from '../src/world/tamrielDungeons.js';
 import {
   BAY_LAIR_MIX,
@@ -54,6 +55,9 @@ const DEFAULT_ROLLS = 2000;
 /** A pixel past the Bay the spawns are laid on and the day they are laid for: neither is any part of a plan. */
 const SPAWN_PIXEL = Object.freeze({ px: 2500, py: -900 });
 const SPAWN_DAY = 1;
+/** The editor flats an enemy stands at: a rolled one's and a fixed one's. */
+const MONSTER_MARKER_RECORDS = Object.freeze([15, 16]);
+const CORNERS_OF_TRIANGLE = 3;
 /** The census's own seed, so two runs lay the same lairs. */
 const CENSUS_SEED = 0xd4e5;
 
@@ -125,9 +129,10 @@ export function blockOpenings(layout, getModel) {
 
 /**
  * What the census asks of a block, read once a name: its openings, whether it holds the way in (a start marker) and
- * the way out (an exit door) when it starts a dungeon, and how many quest markers it holds.
+ * the way out (an exit door) when it starts a dungeon, how many quest markers it holds, and what it weighs. An open
+ * pack's block is read from the pack.
  * @param {{ blocks: any }} data loadData's files @param {(id: number) => any} getModel
- * @returns {(blockName: string, isStartingBlock: boolean) => { openings: Record<string, Set<string>>, hasStart: boolean, hasExit: boolean, questMarkers: number }}
+ * @returns {(blockName: string, isStartingBlock: boolean) => { openings: Record<string, Set<string>>, hasStart: boolean, hasExit: boolean, questMarkers: number, monsters: number, triangles: number }}
  */
 export function createBlockFacts(data, getModel) {
   /** @type {Map<string, Record<string, Set<string>>>} */
@@ -137,14 +142,18 @@ export function createBlockFacts(data, getModel) {
   return (blockName, isStartingBlock) => {
     const key = `${isStartingBlock ? 'start' : 'laid'}:${blockName}`;
     if (!factsByKey.has(key)) {
-      const index = data.blocks.getBlockIndex(blockName);
-      const layout = layoutRdbBlock(data.blocks.getBlock(index), index, isStartingBlock, getModel);
+      const packBlock = getDFBlockReplacementData(-1, blockName);
+      const index = packBlock ? packBlock.index : data.blocks.getBlockIndex(blockName);
+      const layout = layoutRdbBlock(packBlock ?? data.blocks.getBlock(index), index, isStartingBlock, getModel);
       if (!openingsByName.has(blockName)) openingsByName.set(blockName, blockOpenings(layout, getModel));
+      const markersOf = (/** @type {number[]} */ ...records) => layout.markers.filter((/** @type {any} */ marker) => records.includes(marker.record)).length;
       factsByKey.set(key, {
         openings: openingsByName.get(blockName),
         hasStart: layout.startMarkers.length > 0,
         hasExit: layout.exitDoors.some(isDungeonExitDoor),
-        questMarkers: layout.markers.filter((/** @type {any} */ marker) => marker.record === SPAWN_MARKER_RECORD || marker.record === ITEM_MARKER_RECORD).length,
+        questMarkers: markersOf(SPAWN_MARKER_RECORD, ITEM_MARKER_RECORD),
+        monsters: markersOf(...MONSTER_MARKER_RECORDS),
+        triangles: layout.placements.reduce((/** @type {number} */ sum, /** @type {any} */ placed) => sum + (getModel(placed.modelIdNum)?.indices.length ?? 0) / CORNERS_OF_TRIANGLE, 0),
       });
     }
     return factsByKey.get(key);

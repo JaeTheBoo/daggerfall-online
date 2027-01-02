@@ -46,8 +46,9 @@ dungeon stands.
   spawn is Elite. `lairName` names it as it names a lair, so it does not keep its template's name. The pools are the
   spawns' own templates' blocks, gathered as a lair's are. Which pixels stand a spawn, and each spawn's clocks, are
   the world's as before (`src/world/spawnedDungeons.js`). The online size draw never shrinks a spawn laid from a roll.
-- **A dungeon pack** (`Dungeon-Packs.md`) may take a rolled lair or spawn. It lays its own cells and entrance there under
-  a name of its own. It reads the same roll, so the service draws and keeps nothing more.
+- **A dungeon pack** (`Dungeon-Packs.md`) may take a rolled lair or spawn. It lays cells of its own among the plan's, an
+  entrance and a name of its own. It may also lend one cell to a dungeon that stays as it is. It reads the same roll, so
+  the service draws and keeps nothing more.
 - **A spawn's own roll** (`src/world/dungeon/spawnOfDay.js` `ownSpawnEntryOf`). Until a day's roll comes, or when none
   does, a spawn stands on a roll worked out from its pixel. It is Elite as the pixel is, at the size the online world
   draws for its id, with normal treasure. It is kept under `OWN_ROLL_DAY`, day 1 of the clock, which the service never

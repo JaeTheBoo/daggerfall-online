@@ -74,8 +74,8 @@
   {
     "name": "dungeondays-moved-roll-relaid",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "\n      && isLaidOn(had, at.dayRoll);",
-    "new": ";",
+    "old": "\n      && isLaidOn(had, at.dayRoll) && isPackedAs",
+    "new": "\n      && isPackedAs",
     "tests": [
       "test/tesa8_lairs.test.js"
     ]
