@@ -58,7 +58,7 @@ test('ELITE-LEDGE: an elite copy stands on the marker\'s own floor - off a walkw
   assert.ok(e2.x > 0.8 && Math.abs(e2.z) < 1e-9 && w2.x < -0.8);
   // the host's rays are the shared ones the game server places its copies by: a ray down from a metre over the
   // marker, three long, and the clearance from chest height
-  assert.match(rd('src/scenes/dungeonContext.js'), /copies: ELITE_FOE_MULTIPLIER,\n(?:\s*\/\/[^\n]*\n)*\s*\.\.\.eliteCopyRays\(collider\),\n\s*\}\)/, 'the host answers with the shared rays');
+  assert.match(rd('src/scenes/dungeonContext.js'), /copies: eliteFoesAtMarker\(dfLocation\),\n(?:\s*\/\/[^\n]*\n)*\s*\.\.\.eliteCopyRays\(collider\),\n\s*\}\)/, 'the host answers with the shared rays');
   const cast = [];
   const rays = eliteCopyRays({ raycast: (from, dir, dist) => (cast.push([from, dir, dist]), dir[1] < 0 ? 0.25 : 2) });
   assert.deepEqual([rays.floor([1, 7, 2]), rays.clearance([1, 7, 2], [1, 0, 0], 1.2)], [7.75, 2]);

@@ -51,7 +51,8 @@ damage and its boss traits. A champion takes its trait's health, damage and spee
 room built from its keep, wears the same marks. A mark its kind refuses, such as a champion below
 `CHAMPION_MIN_LEVEL`, is no mark: the stream does not say it, and the loot does not roll it.
 
-**An Elite dungeon.** It stands three foes at each record before the marks are picked, the record first
+**An Elite dungeon.** It stands three foes at each record before the marks are picked, or what its dungeon pack says
+(`src/world/spawnedDungeons.js` `eliteFoesAtMarker`), the record first
 (`game-server/src/eliteStand.js`). The copies are placed by the client's own `expandEliteEnemies` and
 `eliteCopyRays` on the room's walls, so the count at each record is the page's. The same mark rule then doubles
 each other foe of it.

@@ -282,7 +282,7 @@ import { wildRingAtPlace } from '../systems/wild/etherWild.js';
 import { seaPileMore } from '../systems/sea/seaSpoils.js';   // SEA-SET: the deep's Tidemail, a ruin's pile's last roll   // WILD2: a place's ring by its map pixel - ETHER-WILD: an isle's ruin of the open sea by its band
 import { drawSpecialFoe } from './specialFoeLook.js';   // an Unquiet foe's or a champion's name, once, and every glow's pulse
 import { elitesAllowed, pickDungeonElites, grantEliteLoot, refusesInstantDeath, eliteSize, glowsAfterDeath, glowsYellow, markEliteCorpseBatch, eliteCorpseSize } from '../systems/eliteFoes.js';   // ELITE FOES: 3-4 champions in an Elite Dungeon
-import { ELITE_FOE_MULTIPLIER } from '../world/spawnedDungeons.js';   // ELITE: an elite spawn's foe count
+import { eliteFoesAtMarker } from '../world/spawnedDungeons.js';   // ELITE: an elite spawn's foe count
 import { eliteCopyRays } from '../characters/dungeonEnemies.js';
 import { superFoeLevel, SUPER_ELITE_FOES, sdEndMarks, sdRiftPlace, sdReturnPlace, sdLandingPlace } from '../world/superDungeon/sdDungeon.js';   // SD4a: a Super dungeon's difficulty; SD4b: its end's place
 import { reachableEndOf, LAIR_WALK_WAIT_MS } from '../world/dungeon/dungeonEnd.js';   // SD4b: RVN7d's lair law, lifted - the lair's stand and a Super dungeon's end read one law
@@ -1175,7 +1175,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     }
     return close;
   }
-  // ELITE DUNGEONS: an elite spawned dungeon stands ELITE_FOE_MULTIPLIER foes at every marker.
+  // ELITE DUNGEONS: an elite spawned dungeon stands eliteFoesAtMarker foes at every marker.
   // The extras are pulled back from walls by a ray through this dungeon's own collider (every
   // peer has the same geometry, so every peer builds the same list - the foe frame's index law).
   // The ray starts at chest height so a step or a floor seam does not read as a wall.
@@ -1183,7 +1183,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   let _restingSpots = null;
   const _stoodEnemies = dfLocation?.elite || _superTier   // SD4a: a Super dungeon stands the Elite's three at every marker
     ? expandEliteEnemies(_layoutEnemies, {
-      copies: ELITE_FOE_MULTIPLIER,
+      copies: eliteFoesAtMarker(dfLocation),
       // the clearance and the floor under a copy, the rays the game server places its copies by
       ...eliteCopyRays(collider),
     })

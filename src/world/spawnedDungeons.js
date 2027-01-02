@@ -52,6 +52,9 @@ export const ANY_SPAWN_CHANCE = SPAWN_CHANCE + ELITE_CHANCE;
 export const SPAWN_KEEP = 0.75;
 /** Foes per enemy marker in an elite dungeon (a normal dungeon has one). */
 export const ELITE_FOE_MULTIPLIER = 3;
+/** How many foes stand at each marker of an Elite location: a dungeon pack may say fewer (dungeonPacks/packDraw.js).
+ *  @param {any} location */
+export const eliteFoesAtMarker = (location) => location?.pack?.eliteCopies ?? ELITE_FOE_MULTIPLIER;
 /** Health multiplier for an elite dungeon's foes. */
 export const ELITE_HEALTH_SCALE = 2;
 /** Damage multiplier for an elite dungeon's foes. */
